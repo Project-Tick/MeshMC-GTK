@@ -1,116 +1,19 @@
-/* Copyright 2015-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-
+#include "BaseEntity.h"
 #include "BaseVersion.h"
-
-#include <QJsonObject>
-#include <QStringList>
-#include <QVector>
-#include <memory>
-
 #include "minecraft/VersionFile.h"
 
-#include "BaseEntity.h"
+#define MESH_TYPE_META_VERSION (mesh_meta_version_get_type())
+G_DECLARE_FINAL_TYPE(MeshMetaVersion, mesh_meta_version, MESH, META_VERSION, MeshBaseVersion)
 
-#include "JsonFormat.h"
-
-namespace Meta
-{
-using VersionPtr = std::shared_ptr<class Version>;
-
-class Version : public QObject, public BaseVersion, public BaseEntity
-{
-    Q_OBJECT
-
-public: /* con/des */
-    explicit Version(const QString &uid, const QString &version);
-    virtual ~Version();
-
-    QString descriptor() const override;
-    QString name() const override;
-    QString typeString() const override;
-
-    QString uid() const
-    {
-        return m_uid;
-    }
-    QString version() const
-    {
-        return m_version;
-    }
-    QString type() const
-    {
-        return m_type;
-    }
-    QDateTime time() const;
-    qint64 rawTime() const
-    {
-        return m_time;
-    }
-    const Meta::RequireSet &depends() const
-    {
-        return m_requires;
-    }
-    VersionFilePtr data() const
-    {
-        return m_data;
-    }
-    bool isRecommended() const
-    {
-        return m_recommended;
-    }
-    bool isLoaded() const
-    {
-        return m_data != nullptr;
-    }
-
-    void merge(const VersionPtr &other);
-    void mergeFromList(const VersionPtr &other);
-    void parse(const QJsonObject &obj) override;
-
-    QString localFilename() const override;
-
-public: // for usage by format parsers only
-    void setType(const QString &type);
-    void setTime(const qint64 time);
-    void setRequires(const Meta::RequireSet &depends, const Meta::RequireSet &conflicts);
-    void setVolatile(bool volatile_);
-    void setRecommended(bool recommended);
-    void setProvidesRecommendations();
-    void setData(const VersionFilePtr &data);
-
-signals:
-    void typeChanged();
-    void timeChanged();
-    void requiresChanged();
-
-private:
-    bool m_providesRecommendations = false;
-    bool m_recommended = false;
-    QString m_name;
-    QString m_uid;
-    QString m_version;
-    QString m_type;
-    qint64 m_time = 0;
-    Meta::RequireSet m_requires;
-    Meta::RequireSet m_conflicts;
-    bool m_volatile = false;
-    VersionFilePtr m_data;
-};
-}
-
-Q_DECLARE_METATYPE(Meta::VersionPtr)
+MeshMetaVersion *mesh_meta_version_new(MeshMetaSource *source, MeshMetaEntity *parent,
+                                       const gchar *uid, const gchar *version);
+MeshMetaEntity *mesh_meta_version_entity(MeshMetaVersion *version);
+const gchar *mesh_meta_version_uid(MeshMetaVersion *version);
+gint64 mesh_meta_version_released(MeshMetaVersion *version);
+gboolean mesh_meta_version_recommended(MeshMetaVersion *version);
+gboolean mesh_meta_version_volatile(MeshMetaVersion *version);
+GPtrArray *mesh_meta_version_requires(MeshMetaVersion *version);
+GPtrArray *mesh_meta_version_conflicts(MeshMetaVersion *version);
+MeshVersionFile *mesh_meta_version_file(MeshMetaVersion *version);
+void mesh_meta_version_apply_listing(MeshMetaVersion *version, const MeshMetaVersionInfo *info);

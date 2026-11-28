@@ -23,6 +23,8 @@ typedef struct
     gchar *digest;
     MeshDownloadFlags flags;
     guint stall_timeout_ms;
+    gboolean (*validate_body)(GBytes *bytes, gpointer data, GError **error);
+    gpointer validation_data;
 } MeshDownload;
 
 typedef MeshNetActionClass MeshDownloadClass;
@@ -49,6 +51,7 @@ typedef struct
     MeshNetSink *sink;
     GChecksum *checksum;
     GChecksum *md5;
+    GByteArray *body_to_validate;
     MeshNetProgress progress;
     gpointer progress_data;
 } DownloadTransfer;
@@ -83,6 +86,7 @@ static void reset_attempt(DownloadTransfer *transfer)
     g_clear_pointer(&transfer->sink, mesh_net_sink_free);
     g_clear_pointer(&transfer->checksum, g_checksum_free);
     g_clear_pointer(&transfer->md5, g_checksum_free);
+    g_clear_pointer(&transfer->body_to_validate, g_byte_array_unref);
     transfer->redirects = 0;
     transfer->status = 0;
     transfer->timed_out = FALSE;
@@ -226,8 +230,23 @@ static void finish_body(GTask *task)
     }
     if ((validation->has_maximum_size &&
          !mesh_net_validate_maximum_size(transfer->received, validation->maximum_size, &error)) ||
-        (download->digest && !mesh_net_validate_digest(transfer->checksum, download->digest, &error)) ||
-        !mesh_net_sink_commit(transfer->sink, transfer->request, &body, &error))
+        (download->digest && !mesh_net_validate_digest(transfer->checksum, download->digest, &error)))
+    {
+        fail_attempt(task, g_steal_pointer(&error), FALSE, FALSE);
+        return;
+    }
+    if (transfer->body_to_validate)
+    {
+        g_autoptr(GBytes) bytes = g_byte_array_free_to_bytes(g_steal_pointer(&transfer->body_to_validate));
+        if (!download->validate_body(bytes, download->validation_data, &error))
+        {
+            if (!error)
+                g_set_error_literal(&error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Download failed validation");
+            fail_attempt(task, g_steal_pointer(&error), FALSE, FALSE);
+            return;
+        }
+    }
+    if (!mesh_net_sink_commit(transfer->sink, transfer->request, &body, &error))
     {
         fail_attempt(task, g_steal_pointer(&error), FALSE, FALSE);
         return;
@@ -274,6 +293,8 @@ static void consume_chunk(GObject *source, GAsyncResult *result, gpointer data)
         fail_attempt(task, g_steal_pointer(&error), FALSE, FALSE);
         return;
     }
+    if (transfer->body_to_validate)
+        g_byte_array_append(transfer->body_to_validate, bytes, length);
     if (!mesh_net_sink_write(transfer->sink, chunk, transfer->request, &error))
     {
         fail_attempt(task, g_steal_pointer(&error), FALSE, FALSE);
@@ -309,6 +330,8 @@ static void start_body(GTask *task, GInputStream *stream)
     }
     if (download->entry)
         transfer->md5 = g_checksum_new(G_CHECKSUM_MD5);
+    if (download->validate_body)
+        transfer->body_to_validate = g_byte_array_new();
     start_timer(task, download->stall_timeout_ms);
     if (transfer->progress)
         transfer->progress(0, transfer->content_length, transfer->progress_data);
@@ -460,7 +483,7 @@ static void start_request(GTask *task)
         soup_message_headers_replace(headers, "Accept", "application/json");
     }
     transfer->conditional = FALSE;
-    if (mesh_net_cache_can_revalidate(download->entry))
+    if (!(download->flags & MESH_DOWNLOAD_IGNORE_CACHE) && mesh_net_cache_can_revalidate(download->entry))
     {
         const gchar *etag = mesh_cache_entry_etag(download->entry);
         const gchar *last_modified = mesh_cache_entry_last_modified(download->entry);
@@ -495,7 +518,8 @@ static void download_run_async(MeshNetAction *action, GCancellable *cancellable,
     g_task_set_task_data(task, transfer, transfer_free);
     if (g_task_return_error_if_cancelled(task))
         return;
-    if (download->entry && !mesh_cache_entry_is_stale(download->entry) &&
+    if (!(download->flags & MESH_DOWNLOAD_IGNORE_CACHE) &&
+        download->entry && !mesh_cache_entry_is_stale(download->entry) &&
         g_file_test(download->destination, G_FILE_TEST_IS_REGULAR))
     {
         complete(task, NULL, TRUE);
@@ -555,5 +579,12 @@ MeshNetAction *mesh_download_new(SoupSession *session, const MeshDownloadOptions
     download->validation.expected_digest = download->digest;
     download->flags = options->flags;
     download->stall_timeout_ms = options->stall_timeout_ms;
+    download->validate_body = options->validate_body;
+    download->validation_data = options->validation_data;
+    if (download->validate_body && !download->validation.has_maximum_size)
+    {
+        download->validation.has_maximum_size = TRUE;
+        download->validation.maximum_size = 16 * 1024 * 1024;
+    }
     return MESH_NET_ACTION(download);
 }

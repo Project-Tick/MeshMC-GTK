@@ -1,95 +1,36 @@
-/* Copyright 2015-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QElapsedTimer>
-#include <QJsonObject>
-#include <QObject>
-#include "QObjectPtr.h"
-
+#include "Json.h"
 #include "net/Mode.h"
-#include "net/NetJob.h"
+#include "net/HttpMetaCache.h"
+#include "net/Mirrors.h"
 
-namespace Meta
-{
-struct UpdateState;
+typedef struct _SoupSession SoupSession;
+typedef struct _MeshMetaSource MeshMetaSource;
 
-class BaseEntity
-{
-public: /* types */
-    using Ptr = std::shared_ptr<BaseEntity>;
-    enum class LoadStatus
-    {
-        NotLoaded,
-        Local,
-        Remote
-    };
-    enum class UpdateStatus
-    {
-        NotDone,
-        InProgress,
-        Failed,
-        Succeeded
-    };
+MeshMetaSource *mesh_meta_source_new(const gchar *directory, SoupSession *session, MeshHttpCache *cache,
+                                     MeshMirrors *mirrors, const gchar *const *base_urls);
+MeshMetaSource *mesh_meta_source_ref(MeshMetaSource *source);
+void mesh_meta_source_unref(MeshMetaSource *source);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshMetaSource, mesh_meta_source_unref)
 
-public:
-    virtual ~BaseEntity();
+#define MESH_TYPE_META_ENTITY (mesh_meta_entity_get_type())
+G_DECLARE_FINAL_TYPE(MeshMetaEntity, mesh_meta_entity, MESH, META_ENTITY, GObject)
 
-    virtual void parse(const QJsonObject &obj) = 0;
+/* Validate the entire document before changing any model state. */
+typedef gboolean (*MeshMetaParse)(GObject *owner, JsonObject *object, gboolean apply, GError **error);
 
-    virtual QString localFilename() const = 0;
-    virtual QUrl url() const;
-
-    bool isLoaded() const;
-    bool shouldStartRemoteUpdate() const;
-
-    void load(Net::Mode loadType);
-    Task::Ptr getCurrentTask();
-
-    /// The SHA-256 the parent lists for this, empty if it doesn't list one
-    QByteArray sha256() const;
-    /// Whether what's loaded is what the parent lists. Stale data still loads, it's just not current.
-    bool isCurrent() const;
-
-public: /* for the parent and the parsers only */
-    void setSha256(const QByteArray &sha256);
-    /// The entity listing this one's hash: nullptr for the root index
-    void setParentEntity(BaseEntity *parent);
-
-protected: /* methods */
-    bool loadLocalFile();
-
-private: /* methods */
-    friend class ParsingValidator;
-    class UpdateTask;
-    bool parseData(const QByteArray &data, const QString &what);
-    void startUpdate(bool force);
-    BaseEntity *rootEntity();
-    /// the root's part of UpdateState, from this entity as the root
-    UpdateState rootState() const;
-
-private:
-    LoadStatus m_loadStatus = LoadStatus::NotLoaded;
-    UpdateStatus m_updateStatus = UpdateStatus::NotDone;
-    Task::Ptr m_updateTask;
-    BaseEntity *m_parent = nullptr;
-    QByteArray m_sha256;
-    QByteArray m_loadedSha256;
-    // when the root was last fetched, and when fetching it last failed
-    QElapsedTimer m_fetched;
-    QElapsedTimer m_fetchFailed;
-};
-}
+MeshMetaEntity *mesh_meta_entity_new(MeshMetaSource *source, MeshMetaEntity *parent,
+                                     const gchar *filename, GObject *owner, MeshMetaParse parse);
+MeshMetaSource *mesh_meta_entity_source(MeshMetaEntity *entity);
+const gchar *mesh_meta_entity_filename(MeshMetaEntity *entity);
+const gchar *mesh_meta_entity_sha256(MeshMetaEntity *entity);
+void mesh_meta_entity_set_sha256(MeshMetaEntity *entity, const gchar *hex);
+gboolean mesh_meta_entity_current(MeshMetaEntity *entity);
+gboolean mesh_meta_entity_loaded(MeshMetaEntity *entity);
+gboolean mesh_meta_entity_loading(MeshMetaEntity *entity);
+gboolean mesh_meta_entity_apply(MeshMetaEntity *entity, GBytes *data, GError **error);
+gboolean mesh_meta_entity_load_local(MeshMetaEntity *entity, GError **error);
+void mesh_meta_entity_load_async(MeshMetaEntity *entity, MeshNetMode mode, GCancellable *cancel,
+                                 GAsyncReadyCallback callback, gpointer data);
+gboolean mesh_meta_entity_load_finish(MeshMetaEntity *entity, GAsyncResult *result, GError **error);

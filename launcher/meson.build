@@ -16,7 +16,7 @@ http_sources = []
 http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup]
-  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP']
+  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP']
   http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
     'news/NewsChecker.c', 'screenshots/ImgurUpload.c', 'screenshots/ImgurAlbumCreation.c')
 endif
@@ -99,6 +99,14 @@ launcher_support = static_library(
   'translations/POTranslator.c',
   'translations/TranslationsModel.c',
   'java/download/JavaRuntime.c',
+  'meta/BaseEntity.c',
+  'meta/Index.c',
+  'meta/JsonFormat.c',
+  'meta/UpdateStep.c',
+  'meta/Version.c',
+  'meta/VersionList.c',
+  'minecraft/OneSixVersionFormat.c',
+  'minecraft/VersionFile.c',
   'modplatform/PackContents.c',
   'net/FileSink.c',
   'net/HttpMetaCache.c',
@@ -174,6 +182,12 @@ test('translations', translations_test, env: ['MESH_TEST_LOCALE_DIR=' + meson.cu
 
 news_test = executable('news-test', 'news/NewsEntry_test.c', dependencies: launcher_support_dep)
 test('news', news_test)
+
+meta_test = executable('meta-test', 'meta/Index_test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('meta', meta_test)
+
+meta_update_test = executable('meta-update-test', 'meta/UpdateStep_test.c', dependencies: launcher_support_dep)
+test('meta-update', meta_update_test)
 
 skins_test = executable('skins-test', 'skins/SkinTypes_test.c', dependencies: launcher_support_dep)
 test('skins', skins_test)

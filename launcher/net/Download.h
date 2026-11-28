@@ -13,7 +13,8 @@ typedef enum
     MESH_DOWNLOAD_DEFAULT = 0,
     MESH_DOWNLOAD_ACCEPT_LOCAL = 1 << 0,
     MESH_DOWNLOAD_NO_MIRRORS = 1 << 1,
-    MESH_DOWNLOAD_FORCE_HTTP1 = 1 << 2
+    MESH_DOWNLOAD_FORCE_HTTP1 = 1 << 2,
+    MESH_DOWNLOAD_IGNORE_CACHE = 1 << 3
 } MeshDownloadFlags;
 
 typedef struct
@@ -29,6 +30,10 @@ typedef struct
     MeshNetValidation validation;
     MeshDownloadFlags flags;
     guint stall_timeout_ms;
+    /* Optional schema check before committing a new response. Supply a size limit.
+     * The caller retains the validation data until the action completes. */
+    gboolean (*validate_body)(GBytes *bytes, gpointer data, GError **error);
+    gpointer validation_data;
 } MeshDownloadOptions;
 
 /* The action copies its options and owns a reference to the session. */

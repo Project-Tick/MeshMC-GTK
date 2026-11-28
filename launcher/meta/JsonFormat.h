@@ -1,83 +1,39 @@
-/* Copyright 2015-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QJsonObject>
-#include <memory>
+#include "Json.h"
 
-#include "Exception.h"
-#include "meta/BaseEntity.h"
-#include <set>
-
-namespace Meta
+typedef struct
 {
-class Index;
-class Version;
-class VersionList;
+    gchar *uid;
+    gchar *equals;
+    gchar *suggests;
+} MeshMetaRequirement;
 
-enum class MetadataVersion
+typedef struct
 {
-    Invalid = -1,
-    InitialRelease = 1
-};
+    gchar *uid;
+    gchar *name;
+    gchar *sha256;
+} MeshMetaPackageInfo;
 
-class ParseException : public Exception
+typedef struct
 {
-public:
-    using Exception::Exception;
-};
-struct Require
-{
-    bool operator==(const Require & rhs) const
-    {
-        return uid == rhs.uid;
-    }
-    bool operator<(const Require & rhs) const
-    {
-        return uid < rhs.uid;
-    }
-    bool deepEquals(const Require & rhs) const
-    {
-        return uid == rhs.uid
-            && equalsVersion == rhs.equalsVersion
-            && suggests == rhs.suggests;
-    }
-    QString uid;
-    QString equalsVersion;
-    QString suggests;
-};
+    gchar *version;
+    gchar *type;
+    gchar *sha256;
+    gint64 released;
+    gboolean recommended;
+    gboolean volatile_version;
+    GPtrArray *requires;
+    GPtrArray *conflicts;
+} MeshMetaVersionInfo;
 
-inline Q_DECL_PURE_FUNCTION uint qHash(const Require &key, uint seed = 0) Q_DECL_NOTHROW
-{
-    return qHash(key.uid, seed);
-}
-
-using RequireSet = std::set<Require>;
-
-void parseIndex(const QJsonObject &obj, Index *ptr);
-void parseVersion(const QJsonObject &obj, Version *ptr);
-void parseVersionList(const QJsonObject &obj, VersionList *ptr);
-
-MetadataVersion parseFormatVersion(const QJsonObject &obj, bool required = true);
-void serializeFormatVersion(QJsonObject &obj, MetadataVersion version);
-
-// FIXME: this has a different shape than the others...FIX IT!?
-void parseRequires(const QJsonObject &obj, RequireSet * ptr, const char * keyName = "requires");
-void serializeRequires(QJsonObject & objOut, RequireSet* ptr, const char * keyName = "requires");
-MetadataVersion currentFormatVersion();
-}
-
-Q_DECLARE_METATYPE(std::set<Meta::Require>)
+gboolean mesh_meta_json_format_valid(JsonObject *object, gboolean required, GError **error);
+gboolean mesh_meta_valid_segment(const gchar *name);
+GPtrArray *mesh_meta_json_requirements(JsonObject *object, const gchar *key, GError **error);
+void mesh_meta_json_write_requirements(JsonObject *object, const gchar *key, GPtrArray *requirements);
+GPtrArray *mesh_meta_json_packages(JsonObject *root, GError **error);
+GPtrArray *mesh_meta_json_versions(JsonObject *root, GError **error);
+MeshMetaVersionInfo *mesh_meta_json_version(JsonObject *object, gboolean listed, GError **error);
+void mesh_meta_version_info_free(MeshMetaVersionInfo *info);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshMetaVersionInfo, mesh_meta_version_info_free)

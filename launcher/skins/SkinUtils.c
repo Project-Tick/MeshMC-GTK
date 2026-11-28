@@ -30,17 +30,26 @@ static guint32 big_endian(const guint8 *data)
     return GUINT32_FROM_BE(value);
 }
 
-static GdkPixbuf *decode_png(GBytes *bytes, gboolean cape, GError **error)
+static gboolean valid_png(GBytes *bytes, gboolean cape)
 {
     gsize size;
     const guint8 *data = g_bytes_get_data(bytes, &size);
     if (size < 33 || size > (cape ? MESH_CAPE_MAX_BYTES : MESH_SKIN_MAX_BYTES) ||
         memcmp(data, "\x89PNG\r\n\x1a\n", 8) || memcmp(data + 12, "IHDR", 4) || big_endian(data + 8) != 13)
-        goto invalid;
+        return FALSE;
     const guint width = big_endian(data + 16), height = big_endian(data + 20);
-    if (cape ? (width < 22 || width > 256 || height < 17 || height > 128 ||
-                (height >= 34 && width < 44)) : (width != 64 || (height != 32 && height != 64)))
-        goto invalid;
+    if (cape)
+        return height >= 17 && height <= 128 && width >= (height >= 34 ? 44 : 22) && width <= 256;
+    return width == 64 && (height == 32 || height == 64);
+}
+
+static GdkPixbuf *decode_png(GBytes *bytes, gboolean cape, GError **error)
+{
+    if (!valid_png(bytes, cape))
+    {
+        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Invalid PNG format or texture dimensions");
+        return NULL;
+    }
     g_autoptr(GInputStream) stream = g_memory_input_stream_new_from_bytes(bytes);
     g_autoptr(GdkPixbuf) decoded = gdk_pixbuf_new_from_stream(stream, NULL, error);
     if (!decoded)
@@ -48,10 +57,6 @@ static GdkPixbuf *decode_png(GBytes *bytes, gboolean cape, GError **error)
     if (gdk_pixbuf_get_has_alpha(decoded))
         return g_steal_pointer(&decoded);
     return gdk_pixbuf_add_alpha(decoded, FALSE, 0, 0, 0);
-
-invalid:
-    g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Invalid PNG format or texture dimensions");
-    return NULL;
 }
 
 GdkPixbuf *mesh_cape_decode(GBytes *bytes, GError **error)
