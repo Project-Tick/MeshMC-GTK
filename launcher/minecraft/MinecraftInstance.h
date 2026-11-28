@@ -1,10 +1,11 @@
 #pragma once
-#include "BaseInstance.h"
-#include "minecraft/launch/QuickPlayTarget.h"
-#include "minecraft/mod/Mod.h"
 #include <QDir>
 #include <QProcess>
 #include <java/JavaVersion.h>
+
+#include "BaseInstance.h"
+#include "minecraft/launch/QuickPlayTarget.h"
+#include "minecraft/mod/Mod.h"
 
 class ModFolderModel;
 class WorldList;

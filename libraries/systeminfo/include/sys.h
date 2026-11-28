@@ -4,7 +4,7 @@
 
 namespace Sys
 {
-const uint64_t mebibyte = 1024ull * 1024ull;
+const guint64 mebibyte = 1024ull * 1024ull;
 
 enum class KernelType
 {
@@ -221,7 +221,7 @@ struct DistributionInfo
 
 DistributionInfo getDistributionInfo ();
 
-uint64_t getSystemRam ();
+guint64 getSystemRam ();
 
 Architecture systemArchitecture ();
 

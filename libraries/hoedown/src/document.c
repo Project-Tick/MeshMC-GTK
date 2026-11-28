@@ -20,7 +20,7 @@
 
 #define HOEDOWN_LI_END 8 /* internal list flag */
 
-const char *hoedown_find_block_tag (const char *str, unsigned int len);
+const gchar *hoedown_find_block_tag (const gchar *str, guint len);
 
 /***************
  * LOCAL TYPES *
@@ -29,7 +29,7 @@ const char *hoedown_find_block_tag (const char *str, unsigned int len);
 /* link_ref: reference to a link */
 struct link_ref
 {
-  unsigned int id;
+  guint id;
 
   hoedown_buffer *link;
   hoedown_buffer *title;
@@ -40,10 +40,10 @@ struct link_ref
 /* footnote_ref: reference to a footnote */
 struct footnote_ref
 {
-  unsigned int id;
+  guint id;
 
-  int is_used;
-  unsigned int num;
+  gint is_used;
+  guint num;
 
   hoedown_buffer *contents;
 };
@@ -58,7 +58,7 @@ struct footnote_item
 /* footnote_list: linked list of footnote_item */
 struct footnote_list
 {
-  unsigned int count;
+  guint count;
   struct footnote_item *head;
   struct footnote_item *tail;
 };
@@ -67,21 +67,21 @@ struct footnote_list
 /*   returns the number of chars taken care of */
 /*   data is the pointer of the beginning of the span */
 /*   offset is the number of valid chars before data */
-typedef size_t (*char_trigger) (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
+typedef gsize (*char_trigger) (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
 
-static size_t char_emphasis (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_quote (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_linebreak (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_codespan (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_escape (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_entity (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_langle_tag (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_autolink_url (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_autolink_email (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_autolink_www (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_link (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_superscript (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
-static size_t char_math (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size);
+static gsize char_emphasis (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_quote (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_linebreak (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_codespan (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_escape (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_entity (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_langle_tag (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_autolink_url (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_autolink_email (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_autolink_www (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_link (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_superscript (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
+static gsize char_math (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size);
 
 enum markdown_char_t
 {
@@ -126,11 +126,11 @@ struct hoedown_document
   struct link_ref *refs[REF_TABLE_SIZE];
   struct footnote_list footnotes_found;
   struct footnote_list footnotes_used;
-  uint8_t active_char[256];
+  guint8 active_char[256];
   hoedown_stack work_bufs[2];
   hoedown_extensions ext_flags;
-  size_t max_nesting;
-  int in_link_body;
+  gsize max_nesting;
+  gint in_link_body;
 };
 
 /***************************
@@ -138,9 +138,9 @@ struct hoedown_document
  ***************************/
 
 static hoedown_buffer *
-newbuf (hoedown_document *doc, int type)
+newbuf (hoedown_document *doc, gint type)
 {
-  static const size_t buf_size[2] = { 256, 64 };
+  static const gsize buf_size[2] = { 256, 64 };
   hoedown_buffer *work = NULL;
   hoedown_stack *pool = &doc->work_bufs[type];
 
@@ -160,7 +160,7 @@ newbuf (hoedown_document *doc, int type)
 }
 
 static void
-popbuf (hoedown_document *doc, int type)
+popbuf (hoedown_document *doc, gint type)
 {
   doc->work_bufs[type].size--;
 }
@@ -168,7 +168,7 @@ popbuf (hoedown_document *doc, int type)
 static void
 unscape_text (hoedown_buffer *ob, hoedown_buffer *src)
 {
-  size_t i = 0, org;
+  gsize i = 0, org;
   while (i < src->size)
     {
       org = i;
@@ -186,14 +186,14 @@ unscape_text (hoedown_buffer *ob, hoedown_buffer *src)
     }
 }
 
-static unsigned int
-hash_link_ref (const uint8_t *link_ref, size_t length)
+static guint
+hash_link_ref (const guint8 *link_ref, gsize length)
 {
-  size_t i;
-  unsigned int hash = 0;
+  gsize i;
+  guint hash = 0;
 
   for (i = 0; i < length; ++i)
-    hash = tolower (link_ref[i]) + (hash << 6) + (hash << 16) - hash;
+    hash = g_ascii_tolower (link_ref[i]) + (hash << 6) + (hash << 16) - hash;
 
   return hash;
 }
@@ -201,8 +201,8 @@ hash_link_ref (const uint8_t *link_ref, size_t length)
 static struct link_ref *
 add_link_ref (
     struct link_ref **references,
-    const uint8_t *name,
-    size_t name_size)
+    const guint8 *name,
+    gsize name_size)
 {
   struct link_ref *ref = hoedown_calloc (1, sizeof (struct link_ref));
 
@@ -214,9 +214,9 @@ add_link_ref (
 }
 
 static struct link_ref *
-find_link_ref (struct link_ref **references, uint8_t *name, size_t length)
+find_link_ref (struct link_ref **references, guint8 *name, gsize length)
 {
-  unsigned int hash = hash_link_ref (name, length);
+  guint hash = hash_link_ref (name, length);
   struct link_ref *ref = NULL;
 
   ref = references[hash % REF_TABLE_SIZE];
@@ -235,7 +235,7 @@ find_link_ref (struct link_ref **references, uint8_t *name, size_t length)
 static void
 free_link_refs (struct link_ref **references)
 {
-  size_t i;
+  gsize i;
 
   for (i = 0; i < REF_TABLE_SIZE; ++i)
     {
@@ -254,7 +254,7 @@ free_link_refs (struct link_ref **references)
 }
 
 static struct footnote_ref *
-create_footnote_ref (struct footnote_list *list, const uint8_t *name, size_t name_size)
+create_footnote_ref (struct footnote_list *list, const guint8 *name, gsize name_size)
 {
   struct footnote_ref *ref = hoedown_calloc (1, sizeof (struct footnote_ref));
 
@@ -263,7 +263,7 @@ create_footnote_ref (struct footnote_list *list, const uint8_t *name, size_t nam
   return ref;
 }
 
-static int
+static gint
 add_footnote_ref (struct footnote_list *list, struct footnote_ref *ref)
 {
   struct footnote_item *item = hoedown_calloc (1, sizeof (struct footnote_item));
@@ -286,9 +286,9 @@ add_footnote_ref (struct footnote_list *list, struct footnote_ref *ref)
 }
 
 static struct footnote_ref *
-find_footnote_ref (struct footnote_list *list, uint8_t *name, size_t length)
+find_footnote_ref (struct footnote_list *list, guint8 *name, gsize length)
 {
-  unsigned int hash = hash_link_ref (name, length);
+  guint hash = hash_link_ref (name, length);
   struct footnote_item *item = NULL;
 
   item = list->head;
@@ -311,7 +311,7 @@ free_footnote_ref (struct footnote_ref *ref)
 }
 
 static void
-free_footnote_list (struct footnote_list *list, int free_refs)
+free_footnote_list (struct footnote_list *list, gint free_refs)
 {
   struct footnote_item *item = list->head;
   struct footnote_item *next;
@@ -337,17 +337,17 @@ free_footnote_list (struct footnote_list *list, int free_refs)
  * should instead extract an Unicode codepoint from
  * this character and check for space properties.
  */
-static int
-_isspace (int c)
+static gint
+_isspace (gint c)
 {
   return c == ' ' || c == '\n';
 }
 
 /* is_empty_all: verify that all the data is spacing */
-static int
-is_empty_all (const uint8_t *data, size_t size)
+static gint
+is_empty_all (const guint8 *data, gsize size)
 {
-  size_t i = 0;
+  gsize i = 0;
   while (i < size && _isspace (data[i]))
     i++;
   return i == size;
@@ -358,9 +358,9 @@ is_empty_all (const uint8_t *data, size_t size)
  * case, this collapses a newline with the previous space, if possible.
  */
 static void
-replace_spacing (hoedown_buffer *ob, const uint8_t *data, size_t size)
+replace_spacing (hoedown_buffer *ob, const guint8 *data, gsize size)
 {
-  size_t i = 0, mark;
+  gsize i = 0, mark;
   hoedown_buffer_grow (ob, size);
   while (1)
     {
@@ -384,15 +384,15 @@ replace_spacing (hoedown_buffer *ob, const uint8_t *data, size_t size)
 
 /* is_mail_autolink • looks for the address part of a mail autolink and '>' */
 /* this is less strict than the original markdown e-mail address matching */
-static size_t
-is_mail_autolink (uint8_t *data, size_t size)
+static gsize
+is_mail_autolink (guint8 *data, gsize size)
 {
-  size_t i = 0, nb = 0;
+  gsize i = 0, nb = 0;
 
   /* address is assumed to be: [-@._a-zA-Z0-9]+ with exactly one '@' */
   for (i = 0; i < size; ++i)
     {
-      if (isalnum (data[i]))
+      if (g_ascii_isalnum (data[i]))
         continue;
 
       switch (data[i])
@@ -417,10 +417,10 @@ is_mail_autolink (uint8_t *data, size_t size)
 }
 
 /* tag_length • returns the length of the given tag, or 0 is it's not valid */
-static size_t
-tag_length (uint8_t *data, size_t size, hoedown_autolink_type *autolink)
+static gsize
+tag_length (guint8 *data, gsize size, hoedown_autolink_type *autolink)
 {
-  size_t i, j;
+  gsize i, j;
 
   /* a valid tag can't be shorter than 3 chars */
   if (size < 3)
@@ -431,14 +431,14 @@ tag_length (uint8_t *data, size_t size, hoedown_autolink_type *autolink)
     return 0;
   i = (data[1] == '/') ? 2 : 1;
 
-  if (!isalnum (data[i]))
+  if (!g_ascii_isalnum (data[i]))
     return 0;
 
   /* scheme test */
   *autolink = HOEDOWN_AUTOLINK_NONE;
 
   /* try to find the beginning of an URI */
-  while (i < size && (isalnum (data[i]) || data[i] == '.' || data[i] == '+' || data[i] == '-'))
+  while (i < size && (g_ascii_isalnum (data[i]) || data[i] == '.' || data[i] == '+' || data[i] == '-'))
     i++;
 
   if (i > 1 && data[i] == '@')
@@ -493,11 +493,11 @@ tag_length (uint8_t *data, size_t size, hoedown_autolink_type *autolink)
 
 /* parse_inline • parses inline markdown elements */
 static void
-parse_inline (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+parse_inline (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
-  size_t i = 0, end = 0, consumed = 0;
+  gsize i = 0, end = 0, consumed = 0;
   hoedown_buffer work = { 0, 0, 0, 0, NULL, NULL, NULL };
-  uint8_t *active_char = doc->active_char;
+  guint8 *active_char = doc->active_char;
 
   if (doc->work_bufs[BUFFER_SPAN].size +
           doc->work_bufs[BUFFER_BLOCK].size >
@@ -536,10 +536,10 @@ parse_inline (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t s
 }
 
 /* is_escaped • returns whether special char at data[loc] is escaped by '\\' */
-static int
-is_escaped (uint8_t *data, size_t loc)
+static gint
+is_escaped (guint8 *data, gsize loc)
 {
-  size_t i = loc;
+  gsize i = loc;
   while (i >= 1 && data[i - 1] == '\\')
     i--;
 
@@ -548,10 +548,10 @@ is_escaped (uint8_t *data, size_t loc)
 }
 
 /* find_emph_char • looks for the next emph uint8_t, skipping other constructs */
-static size_t
-find_emph_char (uint8_t *data, size_t size, uint8_t c)
+static gsize
+find_emph_char (guint8 *data, gsize size, guint8 c)
 {
-  size_t i = 0;
+  gsize i = 0;
 
   while (i < size)
     {
@@ -574,8 +574,8 @@ find_emph_char (uint8_t *data, size_t size, uint8_t c)
       /* skipping a codespan */
       if (data[i] == '`')
         {
-          size_t span_nb = 0, bt;
-          size_t tmp_i = 0;
+          gsize span_nb = 0, bt;
+          gsize tmp_i = 0;
 
           /* counting the number of opening backticks */
           while (i < size && data[i] == '`')
@@ -607,8 +607,8 @@ find_emph_char (uint8_t *data, size_t size, uint8_t c)
       /* skipping a link */
       else if (data[i] == '[')
         {
-          size_t tmp_i = 0;
-          uint8_t cc;
+          gsize tmp_i = 0;
+          guint8 cc;
 
           i++;
           while (i < size && data[i] != ']')
@@ -662,12 +662,12 @@ find_emph_char (uint8_t *data, size_t size, uint8_t c)
 
 /* parse_emph1 • parsing single emphase */
 /* closed by a symbol not preceded by spacing and not followed by symbol */
-static size_t
-parse_emph1 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, uint8_t c)
+static gsize
+parse_emph1 (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, guint8 c)
 {
-  size_t i = 0, len;
+  gsize i = 0, len;
   hoedown_buffer *work = 0;
-  int r;
+  gint r;
 
   /* skipping one symbol if coming from emph3 */
   if (size > 1 && data[0] == c && data[1] == c)
@@ -687,7 +687,7 @@ parse_emph1 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t si
 
           if (doc->ext_flags & HOEDOWN_EXT_NO_INTRA_EMPHASIS)
             {
-              if (i + 1 < size && isalnum (data[i + 1]))
+              if (i + 1 < size && g_ascii_isalnum (data[i + 1]))
                 continue;
             }
 
@@ -708,12 +708,12 @@ parse_emph1 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t si
 }
 
 /* parse_emph2 • parsing single emphase */
-static size_t
-parse_emph2 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, uint8_t c)
+static gsize
+parse_emph2 (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, guint8 c)
 {
-  size_t i = 0, len;
+  gsize i = 0, len;
   hoedown_buffer *work = 0;
-  int r;
+  gint r;
 
   while (i < size)
     {
@@ -744,11 +744,11 @@ parse_emph2 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t si
 
 /* parse_emph3 • parsing single emphase */
 /* finds the first closing tag, and delegates to the other emph */
-static size_t
-parse_emph3 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, uint8_t c)
+static gsize
+parse_emph3 (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, guint8 c)
 {
-  size_t i = 0, len;
-  int r;
+  gsize i = 0, len;
+  gint r;
 
   while (i < size)
     {
@@ -794,11 +794,11 @@ parse_emph3 (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t si
 }
 
 /* parse_math • parses a math span until the given ending delimiter */
-static size_t
-parse_math (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size, const char *end, size_t delimsz, int displaymode)
+static gsize
+parse_math (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size, const gchar *end, gsize delimsz, gint displaymode)
 {
   hoedown_buffer text = { NULL, 0, 0, 0, NULL, NULL, NULL };
-  size_t i = delimsz;
+  gsize i = delimsz;
 
   if (!doc->md.math)
     return 0;
@@ -836,11 +836,11 @@ parse_math (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t off
 }
 
 /* char_emphasis • single and double emphasis parsing */
-static size_t
-char_emphasis (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_emphasis (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
-  uint8_t c = data[0];
-  size_t ret;
+  guint8 c = data[0];
+  gsize ret;
 
   if (doc->ext_flags & HOEDOWN_EXT_NO_INTRA_EMPHASIS)
     {
@@ -878,8 +878,8 @@ char_emphasis (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t 
 }
 
 /* char_linebreak • '\n' preceded by two spaces (assuming linebreak != 0) */
-static size_t
-char_linebreak (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_linebreak (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   if (offset < 2 || data[-1] != ' ' || data[-2] != ' ')
     return 0;
@@ -892,11 +892,11 @@ char_linebreak (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t
 }
 
 /* char_codespan • '`' parsing a code span (assuming codespan != 0) */
-static size_t
-char_codespan (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_codespan (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   hoedown_buffer work = { NULL, 0, 0, 0, NULL, NULL, NULL };
-  size_t end, nb = 0, i, f_begin, f_end;
+  gsize end, nb = 0, i, f_begin, f_end;
 
   /* counting the number of backticks in the delimiter */
   while (nb < size && data[nb] == '`')
@@ -943,10 +943,10 @@ char_codespan (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t 
 }
 
 /* char_quote • '"' parsing a quote */
-static size_t
-char_quote (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_quote (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
-  size_t end, nq = 0, i, f_begin, f_end;
+  gsize end, nq = 0, i, f_begin, f_end;
 
   /* counting the number of quotes in the delimiter */
   while (nq < size && data[nq] == '"')
@@ -996,19 +996,19 @@ char_quote (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t off
 }
 
 /* char_escape • '\\' backslash escape */
-static size_t
-char_escape (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_escape (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
-  static const char *escape_chars = "\\`*_{}[]()#+-.!:|&<>^~=\"$";
+  static const gchar *escape_chars = "\\`*_{}[]()#+-.!:|&<>^~=\"$";
   hoedown_buffer work = { 0, 0, 0, 0, NULL, NULL, NULL };
-  size_t w;
+  gsize w;
 
   if (size > 1)
     {
       if (data[1] == '\\' && (doc->ext_flags & HOEDOWN_EXT_MATH) &&
           size > 2 && (data[2] == '(' || data[2] == '['))
         {
-          const char *end = (data[2] == '[') ? "\\\\]" : "\\\\)";
+          const gchar *end = (data[2] == '[') ? "\\\\]" : "\\\\)";
           w = parse_math (ob, doc, data, offset, size, end, 3, data[2] == '[');
           if (w)
             return w;
@@ -1036,16 +1036,16 @@ char_escape (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t of
 
 /* char_entity • '&' escaped when it doesn't belong to an entity */
 /* valid entities are assumed to be anything matching &#?[A-Za-z0-9]+; */
-static size_t
-char_entity (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_entity (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
-  size_t end = 1;
+  gsize end = 1;
   hoedown_buffer work = { 0, 0, 0, 0, NULL, NULL, NULL };
 
   if (end < size && data[end] == '#')
     end++;
 
-  while (end < size && isalnum (data[end]))
+  while (end < size && g_ascii_isalnum (data[end]))
     end++;
 
   if (end < size && data[end] == ';')
@@ -1066,13 +1066,13 @@ char_entity (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t of
 }
 
 /* char_langle_tag • '<' when tags or autolinks are allowed */
-static size_t
-char_langle_tag (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_langle_tag (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   hoedown_buffer work = { NULL, 0, 0, 0, NULL, NULL, NULL };
   hoedown_autolink_type altype = HOEDOWN_AUTOLINK_NONE;
-  size_t end = tag_length (data, size, &altype);
-  int ret = 0;
+  gsize end = tag_length (data, size, &altype);
+  gint ret = 0;
 
   work.data = data;
   work.size = end;
@@ -1098,11 +1098,11 @@ char_langle_tag (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_
     return end;
 }
 
-static size_t
-char_autolink_www (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_autolink_www (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   hoedown_buffer *link, *link_url, *link_text;
-  size_t link_len, rewind;
+  gsize link_len, rewind;
 
   if (!doc->md.link || doc->in_link_body)
     return 0;
@@ -1134,11 +1134,11 @@ char_autolink_www (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, siz
   return link_len;
 }
 
-static size_t
-char_autolink_email (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_autolink_email (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   hoedown_buffer *link;
-  size_t link_len, rewind;
+  gsize link_len, rewind;
 
   if (!doc->md.autolink || doc->in_link_body)
     return 0;
@@ -1155,11 +1155,11 @@ char_autolink_email (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, s
   return link_len;
 }
 
-static size_t
-char_autolink_url (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_autolink_url (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   hoedown_buffer *link;
-  size_t link_len, rewind;
+  gsize link_len, rewind;
 
   if (!doc->md.autolink || doc->in_link_body)
     return 0;
@@ -1177,18 +1177,18 @@ char_autolink_url (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, siz
 }
 
 /* char_link • '[': parsing a link, a footnote or an image */
-static size_t
-char_link (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_link (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
-  int is_img = (offset && data[-1] == '!' && !is_escaped (data - offset, offset - 1));
-  int is_footnote = (doc->ext_flags & HOEDOWN_EXT_FOOTNOTES && data[1] == '^');
-  size_t i = 1, txt_e, link_b = 0, link_e = 0, title_b = 0, title_e = 0;
+  gint is_img = (offset && data[-1] == '!' && !is_escaped (data - offset, offset - 1));
+  gint is_footnote = (doc->ext_flags & HOEDOWN_EXT_FOOTNOTES && data[1] == '^');
+  gsize i = 1, txt_e, link_b = 0, link_e = 0, title_b = 0, title_e = 0;
   hoedown_buffer *content = NULL;
   hoedown_buffer *link = NULL;
   hoedown_buffer *title = NULL;
   hoedown_buffer *u_link = NULL;
-  size_t org_work_size = doc->work_bufs[BUFFER_SPAN].size;
-  int ret = 0, in_title = 0, qtype = 0;
+  gsize org_work_size = doc->work_bufs[BUFFER_SPAN].size;
+  gint ret = 0, in_title = 0, qtype = 0;
 
   /* checking whether the correct renderer exists */
   if ((is_footnote && !doc->md.footnote_ref) || (is_img && !doc->md.image) || (!is_img && !is_footnote && !doc->md.link))
@@ -1241,7 +1241,7 @@ char_link (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offs
   /* inline style link */
   if (i < size && data[i] == '(')
     {
-      size_t nb_p;
+      gsize nb_p;
 
       /* skipping initial spacing */
       i++;
@@ -1443,10 +1443,10 @@ cleanup:
   return ret ? i : 0;
 }
 
-static size_t
-char_superscript (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_superscript (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
-  size_t sup_start, sup_len;
+  gsize sup_start, sup_len;
   hoedown_buffer *sup;
 
   if (!doc->md.superscript)
@@ -1482,8 +1482,8 @@ char_superscript (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size
   return (sup_start == 2) ? sup_len + 1 : sup_len;
 }
 
-static size_t
-char_math (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offset, size_t size)
+static gsize
+char_math (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize offset, gsize size)
 {
   /* double dollar */
   if (size > 1 && data[1] == '$')
@@ -1501,10 +1501,10 @@ char_math (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t offs
  *********************************/
 
 /* is_empty • returns the line length when it is empty, 0 otherwise */
-static size_t
-is_empty (const uint8_t *data, size_t size)
+static gsize
+is_empty (const guint8 *data, gsize size)
 {
-  size_t i;
+  gsize i;
 
   for (i = 0; i < size && data[i] != '\n'; i++)
     if (data[i] != ' ')
@@ -1514,11 +1514,11 @@ is_empty (const uint8_t *data, size_t size)
 }
 
 /* is_hrule • returns whether a line is a horizontal rule */
-static int
-is_hrule (uint8_t *data, size_t size)
+static gint
+is_hrule (guint8 *data, gsize size)
 {
-  size_t i = 0, n = 0;
-  uint8_t c;
+  gsize i = 0, n = 0;
+  guint8 c;
 
   /* skipping initial spaces */
   if (size < 3)
@@ -1558,11 +1558,11 @@ is_hrule (uint8_t *data, size_t size)
 /* check if a line is a code fence; return the
  * end of the code fence. if passed, width of
  * the fence rule and character will be returned */
-static size_t
-is_codefence (uint8_t *data, size_t size, size_t *width, uint8_t *chr)
+static gsize
+is_codefence (guint8 *data, gsize size, gsize *width, guint8 *chr)
 {
-  size_t i = 0, n = 1;
-  uint8_t c;
+  gsize i = 0, n = 1;
+  guint8 c;
 
   /* skipping initial spaces */
   if (size < 3)
@@ -1601,10 +1601,10 @@ is_codefence (uint8_t *data, size_t size, size_t *width, uint8_t *chr)
 }
 
 /* expects single line, checks if it's a codefence and extracts language */
-static size_t
-parse_codefence (uint8_t *data, size_t size, hoedown_buffer *lang, size_t *width, uint8_t *chr)
+static gsize
+parse_codefence (guint8 *data, gsize size, hoedown_buffer *lang, gsize *width, guint8 *chr)
 {
-  size_t i, w, lang_start;
+  gsize i, w, lang_start;
 
   i = w = is_codefence (data, size, width, chr);
   if (i == 0)
@@ -1632,15 +1632,15 @@ parse_codefence (uint8_t *data, size_t size, hoedown_buffer *lang, size_t *width
 }
 
 /* is_atxheader • returns whether the line is a hash-prefixed header */
-static int
-is_atxheader (hoedown_document *doc, uint8_t *data, size_t size)
+static gint
+is_atxheader (hoedown_document *doc, guint8 *data, gsize size)
 {
   if (data[0] != '#')
     return 0;
 
   if (doc->ext_flags & HOEDOWN_EXT_SPACE_HEADERS)
     {
-      size_t level = 0;
+      gsize level = 0;
 
       while (level < size && level < 6 && data[level] == '#')
         level++;
@@ -1653,10 +1653,10 @@ is_atxheader (hoedown_document *doc, uint8_t *data, size_t size)
 }
 
 /* is_headerline • returns whether the line is a setext-style hdr underline */
-static int
-is_headerline (uint8_t *data, size_t size)
+static gint
+is_headerline (guint8 *data, gsize size)
 {
-  size_t i = 0;
+  gsize i = 0;
 
   /* test of level 1 header */
   if (data[i] == '=')
@@ -1681,10 +1681,10 @@ is_headerline (uint8_t *data, size_t size)
   return 0;
 }
 
-static int
-is_next_headerline (uint8_t *data, size_t size)
+static gint
+is_next_headerline (guint8 *data, gsize size)
 {
-  size_t i = 0;
+  gsize i = 0;
 
   while (i < size && data[i] != '\n')
     i++;
@@ -1696,10 +1696,10 @@ is_next_headerline (uint8_t *data, size_t size)
 }
 
 /* prefix_quote • returns blockquote prefix length */
-static size_t
-prefix_quote (uint8_t *data, size_t size)
+static gsize
+prefix_quote (guint8 *data, gsize size)
 {
-  size_t i = 0;
+  gsize i = 0;
   if (i < size && data[i] == ' ')
     i++;
   if (i < size && data[i] == ' ')
@@ -1719,8 +1719,8 @@ prefix_quote (uint8_t *data, size_t size)
 }
 
 /* prefix_code • returns prefix length for block code*/
-static size_t
-prefix_code (uint8_t *data, size_t size)
+static gsize
+prefix_code (guint8 *data, gsize size)
 {
   if (size > 3 && data[0] == ' ' && data[1] == ' ' && data[2] == ' ' && data[3] == ' ')
     return 4;
@@ -1729,10 +1729,10 @@ prefix_code (uint8_t *data, size_t size)
 }
 
 /* prefix_oli • returns ordered list item prefix */
-static size_t
-prefix_oli (uint8_t *data, size_t size)
+static gsize
+prefix_oli (guint8 *data, gsize size)
 {
-  size_t i = 0;
+  gsize i = 0;
 
   if (i < size && data[i] == ' ')
     i++;
@@ -1757,10 +1757,10 @@ prefix_oli (uint8_t *data, size_t size)
 }
 
 /* prefix_uli • returns ordered list item prefix */
-static size_t
-prefix_uli (uint8_t *data, size_t size)
+static gsize
+prefix_uli (guint8 *data, gsize size)
 {
-  size_t i = 0;
+  gsize i = 0;
 
   if (i < size && data[i] == ' ')
     i++;
@@ -1781,14 +1781,14 @@ prefix_uli (uint8_t *data, size_t size)
 }
 
 /* parse_block • parsing of one block, returning next uint8_t to parse */
-static void parse_block (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size);
+static void parse_block (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size);
 
 /* parse_blockquote • handles parsing of a blockquote fragment */
-static size_t
-parse_blockquote (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+static gsize
+parse_blockquote (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
-  size_t beg, end = 0, pre, work_size = 0;
-  uint8_t *work_data = 0;
+  gsize beg, end = 0, pre, work_size = 0;
+  guint8 *work_data = 0;
   hoedown_buffer *out = 0;
 
   out = newbuf (doc, BUFFER_BLOCK);
@@ -1828,16 +1828,16 @@ parse_blockquote (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size
   return end;
 }
 
-static size_t
-parse_htmlblock (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, int do_render);
+static gsize
+parse_htmlblock (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, gint do_render);
 
 /* parse_blockquote • handles parsing of a regular paragraph */
-static size_t
-parse_paragraph (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+static gsize
+parse_paragraph (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
   hoedown_buffer work = { NULL, 0, 0, 0, NULL, NULL, NULL };
-  size_t i = 0, end = 0;
-  int level = 0;
+  gsize i = 0, end = 0;
+  gint level = 0;
 
   work.data = data;
 
@@ -1881,7 +1881,7 @@ parse_paragraph (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_
 
       if (work.size)
         {
-          size_t beg;
+          gsize beg;
           i = work.size;
           work.size -= 1;
 
@@ -1921,15 +1921,15 @@ parse_paragraph (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_
 }
 
 /* parse_fencedcode • handles parsing of a block-level code fragment */
-static size_t
-parse_fencedcode (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+static gsize
+parse_fencedcode (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
   hoedown_buffer text = { 0, 0, 0, 0, NULL, NULL, NULL };
   hoedown_buffer lang = { 0, 0, 0, 0, NULL, NULL, NULL };
-  size_t i = 0, text_start, line_start;
-  size_t w, w2;
-  size_t width, width2;
-  uint8_t chr, chr2;
+  gsize i = 0, text_start, line_start;
+  gsize w, w2;
+  gsize width, width2;
+  guint8 chr, chr2;
 
   /* parse codefence line */
   while (i < size && data[i] != '\n')
@@ -1964,10 +1964,10 @@ parse_fencedcode (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size
   return i;
 }
 
-static size_t
-parse_blockcode (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+static gsize
+parse_blockcode (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
-  size_t beg, end, pre;
+  gsize beg, end, pre;
   hoedown_buffer *work = 0;
 
   work = newbuf (doc, BUFFER_BLOCK);
@@ -2012,12 +2012,12 @@ parse_blockcode (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_
 
 /* parse_listitem • parsing of a single list item */
 /*    assuming initial prefix is already removed */
-static size_t
-parse_listitem (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, hoedown_list_flags *flags)
+static gsize
+parse_listitem (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, hoedown_list_flags *flags)
 {
   hoedown_buffer *work = 0, *inter = 0;
-  size_t beg = 0, end, pre, sublist = 0, orgpre = 0, i;
-  int in_empty = 0, has_inside_empty = 0, in_fence = 0;
+  gsize beg = 0, end, pre, sublist = 0, orgpre = 0, i;
+  gint in_empty = 0, has_inside_empty = 0, in_fence = 0;
 
   /* keeping track of the first indentation prefix */
   while (orgpre < 3 && orgpre < size && data[orgpre] == ' ')
@@ -2046,7 +2046,7 @@ parse_listitem (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t
   /* process the following lines */
   while (beg < size)
     {
-      size_t has_next_uli = 0, has_next_oli = 0;
+      gsize has_next_uli = 0, has_next_oli = 0;
 
       end++;
 
@@ -2160,11 +2160,11 @@ parse_listitem (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t
 }
 
 /* parse_list • parsing ordered or unordered list block */
-static size_t
-parse_list (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, hoedown_list_flags flags)
+static gsize
+parse_list (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, hoedown_list_flags flags)
 {
   hoedown_buffer *work = 0;
-  size_t i = 0, j;
+  gsize i = 0, j;
 
   work = newbuf (doc, BUFFER_BLOCK);
 
@@ -2184,11 +2184,11 @@ parse_list (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t siz
 }
 
 /* parse_atxheader • parsing of atx-style headers */
-static size_t
-parse_atxheader (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+static gsize
+parse_atxheader (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
-  size_t level = 0;
-  size_t i, end, skip;
+  gsize level = 0;
+  gsize i, end, skip;
 
   while (level < size && level < 6 && data[level] == '#')
     level++;
@@ -2223,7 +2223,7 @@ parse_atxheader (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_
 
 /* parse_footnote_def • parse a single footnote definition */
 static void
-parse_footnote_def (hoedown_buffer *ob, hoedown_document *doc, unsigned int num, uint8_t *data, size_t size)
+parse_footnote_def (hoedown_buffer *ob, hoedown_document *doc, guint num, guint8 *data, gsize size)
 {
   hoedown_buffer *work = 0;
   work = newbuf (doc, BUFFER_SPAN);
@@ -2264,15 +2264,15 @@ parse_footnote_list (hoedown_buffer *ob, hoedown_document *doc, struct footnote_
 /* htmlblock_is_end • check for end of HTML block : </tag>( *)\n */
 /*    returns tag length on match, 0 otherwise */
 /*    assumes data starts with "<" */
-static size_t
+static gsize
 htmlblock_is_end (
-    const char *tag,
-    size_t tag_len,
+    const gchar *tag,
+    gsize tag_len,
     hoedown_document *doc,
-    uint8_t *data,
-    size_t size)
+    guint8 *data,
+    gsize size)
 {
-  size_t i = tag_len + 3, w;
+  gsize i = tag_len + 3, w;
 
   /* try to match the end tag */
   /* note: we're not considering tags like "</tag >" which are still valid */
@@ -2291,15 +2291,15 @@ htmlblock_is_end (
 
 /* htmlblock_find_end • try to find HTML block ending tag */
 /*    returns the length on match, 0 otherwise */
-static size_t
+static gsize
 htmlblock_find_end (
-    const char *tag,
-    size_t tag_len,
+    const gchar *tag,
+    gsize tag_len,
     hoedown_document *doc,
-    uint8_t *data,
-    size_t size)
+    guint8 *data,
+    gsize size)
 {
-  size_t i = 0, w;
+  gsize i = 0, w;
 
   while (1)
     {
@@ -2318,15 +2318,15 @@ htmlblock_find_end (
 /* htmlblock_find_end_strict • try to find end of HTML block in strict mode */
 /*    (it must be an unindented line, and have a blank line afterwads) */
 /*    returns the length on match, 0 otherwise */
-static size_t
+static gsize
 htmlblock_find_end_strict (
-    const char *tag,
-    size_t tag_len,
+    const gchar *tag,
+    gsize tag_len,
     hoedown_document *doc,
-    uint8_t *data,
-    size_t size)
+    guint8 *data,
+    gsize size)
 {
-  size_t i = 0, mark;
+  gsize i = 0, mark;
 
   while (1)
     {
@@ -2349,12 +2349,12 @@ htmlblock_find_end_strict (
 }
 
 /* parse_htmlblock • parsing of inline HTML block */
-static size_t
-parse_htmlblock (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size, int do_render)
+static gsize
+parse_htmlblock (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size, gint do_render)
 {
   hoedown_buffer work = { NULL, 0, 0, 0, NULL, NULL, NULL };
-  size_t i, j = 0, tag_len, tag_end;
-  const char *curtag = NULL;
+  gsize i, j = 0, tag_len, tag_end;
+  const gchar *curtag = NULL;
 
   work.data = data;
 
@@ -2426,7 +2426,7 @@ parse_htmlblock (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_
 
   /* if not found, trying a second pass looking for indented match */
   /* but not if tag is "ins" or "del" (following original Markdown.pl) */
-  if (!tag_end && strcmp (curtag, "ins") != 0 && strcmp (curtag, "del") != 0)
+  if (!tag_end && g_strcmp0 (curtag, "ins") != 0 && g_strcmp0 (curtag, "del") != 0)
     tag_end = htmlblock_find_end (curtag, tag_len, doc, data, size);
 
   if (!tag_end)
@@ -2444,13 +2444,13 @@ static void
 parse_table_row (
     hoedown_buffer *ob,
     hoedown_document *doc,
-    uint8_t *data,
-    size_t size,
-    size_t columns,
+    guint8 *data,
+    gsize size,
+    gsize columns,
     hoedown_table_flags *col_data,
     hoedown_table_flags header_flag)
 {
-  size_t i = 0, col, len;
+  gsize i = 0, col, len;
   hoedown_buffer *row_work = 0;
 
   if (!doc->md.table_cell || !doc->md.table_row)
@@ -2463,7 +2463,7 @@ parse_table_row (
 
   for (col = 0; col < columns && i < size; ++col)
     {
-      size_t cell_start, cell_end;
+      gsize cell_start, cell_end;
       hoedown_buffer *cell_work;
 
       cell_work = newbuf (doc, BUFFER_SPAN);
@@ -2499,17 +2499,17 @@ parse_table_row (
   popbuf (doc, BUFFER_SPAN);
 }
 
-static size_t
+static gsize
 parse_table_header (
     hoedown_buffer *ob,
     hoedown_document *doc,
-    uint8_t *data,
-    size_t size,
-    size_t *columns,
+    guint8 *data,
+    gsize size,
+    gsize *columns,
     hoedown_table_flags **column_data)
 {
-  int pipes;
-  size_t i = 0, col, header_end, under_end;
+  gint pipes;
+  gsize i = 0, col, header_end, under_end;
 
   pipes = 0;
   while (i < size && data[i] != '\n')
@@ -2547,7 +2547,7 @@ parse_table_header (
 
   for (col = 0; col < *columns && i < under_end; ++col)
     {
-      size_t dashes = 0;
+      gsize dashes = 0;
 
       while (i < under_end && data[i] == ' ')
         i++;
@@ -2597,20 +2597,20 @@ parse_table_header (
   return under_end + 1;
 }
 
-static size_t
+static gsize
 parse_table (
     hoedown_buffer *ob,
     hoedown_document *doc,
-    uint8_t *data,
-    size_t size)
+    guint8 *data,
+    gsize size)
 {
-  size_t i;
+  gsize i;
 
   hoedown_buffer *work = 0;
   hoedown_buffer *header_work = 0;
   hoedown_buffer *body_work = 0;
 
-  size_t columns;
+  gsize columns;
   hoedown_table_flags *col_data = NULL;
 
   work = newbuf (doc, BUFFER_BLOCK);
@@ -2623,8 +2623,8 @@ parse_table (
 
       while (i < size)
         {
-          size_t row_start;
-          int pipes = 0;
+          gsize row_start;
+          gint pipes = 0;
 
           row_start = i;
 
@@ -2668,10 +2668,10 @@ parse_table (
 
 /* parse_block • parsing of one block, returning next uint8_t to parse */
 static void
-parse_block (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t size)
+parse_block (hoedown_buffer *ob, hoedown_document *doc, guint8 *data, gsize size)
 {
-  size_t beg, end, i;
-  uint8_t *txt_data;
+  gsize beg, end, i;
+  guint8 *txt_data;
   beg = 0;
 
   if (doc->work_bufs[BUFFER_SPAN].size +
@@ -2735,16 +2735,16 @@ parse_block (hoedown_buffer *ob, hoedown_document *doc, uint8_t *data, size_t si
  *********************/
 
 /* is_footnote • returns whether a line is a footnote definition or not */
-static int
-is_footnote (const uint8_t *data, size_t beg, size_t end, size_t *last, struct footnote_list *list)
+static gint
+is_footnote (const guint8 *data, gsize beg, gsize end, gsize *last, struct footnote_list *list)
 {
-  size_t i = 0;
+  gsize i = 0;
   hoedown_buffer *contents = 0;
-  size_t ind = 0;
-  int in_empty = 0;
-  size_t start = 0;
+  gsize ind = 0;
+  gint in_empty = 0;
+  gsize start = 0;
 
-  size_t id_offset, id_end;
+  gsize id_offset, id_end;
 
   /* up to 3 optional leading spaces */
   if (beg + 3 >= end)
@@ -2870,15 +2870,15 @@ is_footnote (const uint8_t *data, size_t beg, size_t end, size_t *last, struct f
 }
 
 /* is_ref • returns whether a line is a reference or not */
-static int
-is_ref (const uint8_t *data, size_t beg, size_t end, size_t *last, struct link_ref **refs)
+static gint
+is_ref (const guint8 *data, gsize beg, gsize end, gsize *last, struct link_ref **refs)
 {
   /*    int n; */
-  size_t i = 0;
-  size_t id_offset, id_end;
-  size_t link_offset, link_end;
-  size_t title_offset, title_end;
-  size_t line_end;
+  gsize i = 0;
+  gsize id_offset, id_end;
+  gsize link_offset, link_end;
+  gsize title_offset, title_end;
+  gsize line_end;
 
   /* up to 3 optional leading spaces */
   if (beg + 3 >= end)
@@ -3016,7 +3016,7 @@ is_ref (const uint8_t *data, size_t beg, size_t end, size_t *last, struct link_r
 }
 
 static void
-expand_tabs (hoedown_buffer *ob, const uint8_t *line, size_t size)
+expand_tabs (hoedown_buffer *ob, const guint8 *line, gsize size)
 {
   /* This code makes two assumptions:
    * - Input is valid UTF-8.  (Any byte with top two bits 10 is skipped,
@@ -3024,11 +3024,11 @@ expand_tabs (hoedown_buffer *ob, const uint8_t *line, size_t size)
    * - Input contains no combining characters.  (Combining characters
    *   should be skipped but are not.)
    */
-  size_t i = 0, tab = 0;
+  gsize i = 0, tab = 0;
 
   while (i < size)
     {
-      size_t org = i;
+      gsize org = i;
 
       while (i < size && line[i] != '\t')
         {
@@ -3063,7 +3063,7 @@ hoedown_document *
 hoedown_document_new (
     const hoedown_renderer *renderer,
     hoedown_extensions extensions,
-    size_t max_nesting)
+    gsize max_nesting)
 {
   hoedown_document *doc = NULL;
 
@@ -3132,14 +3132,14 @@ hoedown_document_new (
 }
 
 void
-hoedown_document_render (hoedown_document *doc, hoedown_buffer *ob, const uint8_t *data, size_t size)
+hoedown_document_render (hoedown_document *doc, hoedown_buffer *ob, const guint8 *data, gsize size)
 {
-  static const uint8_t UTF8_BOM[] = { 0xEF, 0xBB, 0xBF };
+  static const guint8 UTF8_BOM[] = { 0xEF, 0xBB, 0xBF };
 
   hoedown_buffer *text;
-  size_t beg, end;
+  gsize beg, end;
 
-  int footnotes_enabled;
+  gint footnotes_enabled;
 
   text = hoedown_buffer_new (64);
 
@@ -3229,9 +3229,9 @@ hoedown_document_render (hoedown_document *doc, hoedown_buffer *ob, const uint8_
 }
 
 void
-hoedown_document_render_inline (hoedown_document *doc, hoedown_buffer *ob, const uint8_t *data, size_t size)
+hoedown_document_render_inline (hoedown_document *doc, hoedown_buffer *ob, const guint8 *data, gsize size)
 {
-  size_t i = 0, mark;
+  gsize i = 0, mark;
   hoedown_buffer *text = hoedown_buffer_new (64);
 
   /* reset the references table */
@@ -3280,7 +3280,7 @@ hoedown_document_render_inline (hoedown_document *doc, hoedown_buffer *ob, const
 void
 hoedown_document_free (hoedown_document *doc)
 {
-  size_t i;
+  gsize i;
 
   for (i = 0; i < (size_t) doc->work_bufs[BUFFER_SPAN].asize; ++i)
     hoedown_buffer_free (doc->work_bufs[BUFFER_SPAN].item[i]);

@@ -1,7 +1,9 @@
 #include "CapeCache.h"
+
+#include <string.h>
+
 #include "FileSystem.h"
 #include "SkinUtils.h"
-#include <string.h>
 #ifdef MESH_SKIN_HTTP
 #include "net/Download.h"
 #include "net/NetJob.h"

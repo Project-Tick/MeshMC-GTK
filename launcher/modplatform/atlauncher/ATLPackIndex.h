@@ -16,11 +16,11 @@
 
 #pragma once
 
-#include "ATLPackManifest.h"
-
 #include <QMetaType>
 #include <QString>
 #include <QVector>
+
+#include "ATLPackManifest.h"
 
 namespace ATLauncher
 {

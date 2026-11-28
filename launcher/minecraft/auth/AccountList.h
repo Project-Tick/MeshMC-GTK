@@ -15,12 +15,12 @@
 
 #pragma once
 
-#include "MinecraftAccount.h"
-
 #include <QAbstractListModel>
 #include <QObject>
 #include <QSharedPointer>
 #include <QVariant>
+
+#include "MinecraftAccount.h"
 
 /*!
  * List of available Minecraft accounts.

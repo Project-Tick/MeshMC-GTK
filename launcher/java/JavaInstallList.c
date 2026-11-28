@@ -112,6 +112,7 @@ load_async (MeshVersionList *base, GCancellable *cancellable, GAsyncReadyCallbac
 {
   MeshJavaInstallList *list = MESH_JAVA_INSTALL_LIST (base);
   g_autoptr (GTask) task = g_task_new (base, cancellable, callback, data);
+  g_task_set_source_tag (task, load_async);
   if (g_task_return_error_if_cancelled (task))
     return;
   if (list->waiting)
@@ -122,6 +123,7 @@ load_async (MeshVersionList *base, GCancellable *cancellable, GAsyncReadyCallbac
   list->waiting = g_ptr_array_new_with_free_func (g_object_unref);
   g_ptr_array_add (list->waiting, g_steal_pointer (&task));
   g_autoptr (GTask) discovery = g_task_new (list, NULL, paths_ready, NULL);
+  g_task_set_source_tag (discovery, load_async);
   g_task_set_task_data (discovery, mesh_java_managed_root (list->settings), g_free);
   g_task_run_in_thread (discovery, discover_paths);
 }

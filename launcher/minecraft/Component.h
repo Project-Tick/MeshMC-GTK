@@ -1,12 +1,13 @@
 #pragma once
 
-#include "ProblemProvider.h"
-#include "QObjectPtr.h"
-#include "meta/JsonFormat.h"
 #include <QDateTime>
 #include <QJsonDocument>
 #include <QList>
 #include <memory>
+
+#include "ProblemProvider.h"
+#include "QObjectPtr.h"
+#include "meta/JsonFormat.h"
 
 class PackProfile;
 class LaunchProfile;
@@ -42,8 +43,8 @@ public:
   bool isVersionChangeable ();
 
   // DEPRECATED: explicit numeric order values, used for loading old non-component config. TODO: refactor and move to migration code
-  void setOrder (int order);
-  int getOrder ();
+  void setOrder (gint order);
+  gint getOrder ();
 
   QString getID ();
   QString getName ();
@@ -98,7 +99,7 @@ public: /* data */
 
   // DEPRECATED: explicit numeric order values, used for loading old non-component config. TODO: refactor and move to migration code
   bool m_orderOverride = false;
-  int m_order = 0;
+  gint m_order = 0;
 
   // load state
   std::shared_ptr<Meta::Version> m_metaVersion;

@@ -6,18 +6,16 @@
 
 #pragma once
 
-#include "minecraft/auth/AccountList.h"
-#include "minecraft/auth/AccountTask.h"
-#include <QDialog>
-
 #include <QDialog>
 #include <QIcon>
 #include <QNetworkReply>
 #include <QString>
 #include <QTimer>
 #include <QUrl>
-
 #include <nonstd/optional>
+
+#include "minecraft/auth/AccountList.h"
+#include "minecraft/auth/AccountTask.h"
 
 class QAbstractButton;
 class QMenu;
@@ -171,6 +169,6 @@ private:
   QTimer m_externalLoginTimer;
   QString m_code;
   QUrl m_codeUrl;
-  int m_externalLoginElapsed = 0;
-  int m_externalLoginTimeout = 0;
+  gint m_externalLoginElapsed = 0;
+  gint m_externalLoginTimeout = 0;
 };

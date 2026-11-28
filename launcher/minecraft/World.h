@@ -14,10 +14,9 @@
  */
 
 #pragma once
-#include <functional>
-
 #include <QDateTime>
 #include <QFileInfo>
+#include <functional>
 #include <nonstd/optional>
 
 struct GameType

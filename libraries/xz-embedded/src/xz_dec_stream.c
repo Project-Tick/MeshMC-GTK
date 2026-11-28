@@ -21,7 +21,7 @@ struct xz_dec_hash
 {
   vli_type unpadded;
   vli_type uncompressed;
-  uint32_t crc32;
+  guint32 crc32;
 };
 
 struct xz_dec
@@ -42,14 +42,14 @@ struct xz_dec
   } sequence;
 
   /* Position in variable-length integers and Check fields */
-  uint32_t pos;
+  guint32 pos;
 
   /* Variable-length integer decoded by dec_vli() */
   vli_type vli;
 
   /* Saved in_pos and out_pos */
-  size_t in_start;
-  size_t out_start;
+  gsize in_start;
+  gsize out_start;
 
 #ifdef XZ_USE_CRC64
   /* CRC32 or CRC64 value in Block or CRC32 value in Index */
@@ -87,7 +87,7 @@ struct xz_dec
     vli_type uncompressed;
 
     /* Size of the Block Header field */
-    uint32_t size;
+    guint32 size;
   } block_header;
 
   /* Information collected when decoding Blocks */
@@ -142,9 +142,9 @@ struct xz_dec
    */
   struct
   {
-    size_t pos;
-    size_t size;
-    uint8_t buf[1024];
+    gsize pos;
+    gsize size;
+    guint8 buf[1024];
   } temp;
 
   struct xz_dec_lzma2 *lzma2;
@@ -157,8 +157,8 @@ struct xz_dec
 
 #ifdef XZ_DEC_ANY_CHECK
 /* Sizes of the Check field with different Check IDs */
-static const uint8_t check_sizes[16] = { 0, 4, 4, 4, 8, 8, 8, 16,
-                                         16, 16, 32, 32, 32, 64, 64, 64 };
+static const guint8 check_sizes[16] = { 0, 4, 4, 4, 8, 8, 8, 16,
+                                        16, 16, 32, 32, 32, 64, 64, 64 };
 #endif
 
 /*
@@ -170,7 +170,7 @@ static const uint8_t check_sizes[16] = { 0, 4, 4, 4, 8, 8, 8, 16,
 static bool
 fill_temp (struct xz_dec *s, struct xz_buf *b)
 {
-  size_t copy_size = min_t (size_t, b->in_size - b->in_pos, s->temp.size - s->temp.pos);
+  gsize copy_size = min_t (size_t, b->in_size - b->in_pos, s->temp.size - s->temp.pos);
 
   memcpy (s->temp.buf + s->temp.pos, b->in + b->in_pos, copy_size);
   b->in_pos += copy_size;
@@ -187,9 +187,9 @@ fill_temp (struct xz_dec *s, struct xz_buf *b)
 
 /* Decode a variable-length integer (little-endian base-128 encoding) */
 static enum xz_ret
-dec_vli (struct xz_dec *s, const uint8_t *in, size_t *in_pos, size_t in_size)
+dec_vli (struct xz_dec *s, const guint8 *in, gsize *in_pos, gsize in_size)
 {
-  uint8_t byte;
+  guint8 byte;
 
   if (s->pos == 0)
     s->vli = 0;
@@ -299,7 +299,7 @@ dec_block (struct xz_dec *s, struct xz_buf *b)
 static void
 index_update (struct xz_dec *s, const struct xz_buf *b)
 {
-  size_t in_used = b->in_pos - s->in_start;
+  gsize in_used = b->in_pos - s->in_start;
   s->index.size += in_used;
   s->crc = xz_crc32 (b->in + s->in_start, in_used, s->crc);
 }
@@ -367,7 +367,7 @@ dec_index (struct xz_dec *s, struct xz_buf *b)
  * The "bits" argument allows using the same code for both CRC32 and CRC64.
  */
 static enum xz_ret
-crc_validate (struct xz_dec *s, struct xz_buf *b, uint32_t bits)
+crc_validate (struct xz_dec *s, struct xz_buf *b, guint32 bits)
 {
   do
     {
@@ -781,8 +781,8 @@ dec_main (struct xz_dec *s, struct xz_buf *b)
 XZ_EXTERN enum xz_ret
 xz_dec_run (struct xz_dec *s, struct xz_buf *b)
 {
-  size_t in_start;
-  size_t out_start;
+  gsize in_start;
+  gsize out_start;
   enum xz_ret ret;
 
   if (DEC_IS_SINGLE (s->mode))
@@ -819,7 +819,7 @@ xz_dec_run (struct xz_dec *s, struct xz_buf *b)
 }
 
 XZ_EXTERN struct xz_dec *
-xz_dec_init (enum xz_mode mode, uint32_t dict_max)
+xz_dec_init (enum xz_mode mode, guint32 dict_max)
 {
   struct xz_dec *s = kmalloc (sizeof (*s), GFP_KERNEL);
   if (s == NULL)

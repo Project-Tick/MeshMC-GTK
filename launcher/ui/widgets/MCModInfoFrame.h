@@ -15,8 +15,9 @@
 
 #pragma once
 
-#include "minecraft/mod/Mod.h"
 #include <QFrame>
+
+#include "minecraft/mod/Mod.h"
 
 namespace Ui
 {

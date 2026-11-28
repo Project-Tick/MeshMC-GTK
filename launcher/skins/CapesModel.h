@@ -1,6 +1,7 @@
 #pragma once
-#include "CapeCache.h"
 #include <json-glib/json-glib.h>
+
+#include "CapeCache.h"
 
 #define MESH_TYPE_CAPE_ENTRY (mesh_cape_entry_get_type ())
 G_DECLARE_FINAL_TYPE (MeshCapeEntry, mesh_cape_entry, MESH, CAPE_ENTRY, GObject)

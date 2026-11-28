@@ -1,6 +1,8 @@
 #include "FittedIconEngine.h"
-#include "CappedIconEngine.h"
+
 #include <math.h>
+
+#include "CappedIconEngine.h"
 
 GdkPixbuf *
 mesh_icon_texture_pixels (GdkTexture *texture)
@@ -46,7 +48,7 @@ mesh_icon_fit_pixels (GdkPixbuf *image, gint width, gint height)
           image = cropped;
         }
     }
-  const double scale = MIN ((double) width / iw, (double) height / ih);
+  const gdouble scale = MIN ((double) width / iw, (double) height / ih);
   const gint tw = MAX (1, (gint) round (iw * scale)), th = MAX (1, (gint) round (ih * scale));
   const gint factor = MIN (tw / iw, th / ih);
   g_autoptr (GdkPixbuf) sharp = NULL;
@@ -76,11 +78,11 @@ static void fitted_init (GdkPaintableInterface *iface);
 G_DEFINE_TYPE_WITH_CODE (MeshFittedIcon, mesh_fitted_icon, G_TYPE_OBJECT, G_IMPLEMENT_INTERFACE (GDK_TYPE_PAINTABLE, fitted_init))
 
 static void
-draw_centered (GdkPaintable *image, GtkSnapshot *snapshot, double width, double height)
+draw_centered (GdkPaintable *image, GtkSnapshot *snapshot, gdouble width, gdouble height)
 {
-  const double aspect = gdk_paintable_get_intrinsic_aspect_ratio (image);
-  const double w = aspect > 0 ? MIN (width, height * aspect) : width;
-  const double h = aspect > 0 ? MIN (height, width / aspect) : height;
+  const gdouble aspect = gdk_paintable_get_intrinsic_aspect_ratio (image);
+  const gdouble w = aspect > 0 ? MIN (width, height * aspect) : width;
+  const gdouble h = aspect > 0 ? MIN (height, width / aspect) : height;
   const graphene_point_t offset = GRAPHENE_POINT_INIT ((width - w) / 2, (height - h) / 2);
   gtk_snapshot_save (snapshot);
   gtk_snapshot_translate (snapshot, &offset);
@@ -89,7 +91,7 @@ draw_centered (GdkPaintable *image, GtkSnapshot *snapshot, double width, double 
 }
 
 static void
-snapshot (GdkPaintable *paintable, GdkSnapshot *snapshot, double width, double height)
+snapshot (GdkPaintable *paintable, GdkSnapshot *snapshot, gdouble width, gdouble height)
 {
   MeshFittedIcon *icon = (MeshFittedIcon *) paintable;
   if (MESH_IS_FILE_ICON (icon->source) || GDK_IS_TEXTURE (icon->source))

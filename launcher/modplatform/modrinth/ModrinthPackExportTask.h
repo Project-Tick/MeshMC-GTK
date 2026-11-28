@@ -135,9 +135,9 @@ private:
   QMap<QString, ResolvedFile> m_resolved;
   QList<PendingFile> m_pending;
 
-  int m_lookupsOutstanding = 0;
-  int m_lookupsDone = 0;
-  int m_lookupsTotal = 0;
+  gint m_lookupsOutstanding = 0;
+  gint m_lookupsDone = 0;
+  gint m_lookupsTotal = 0;
   QList<QPointer<NetJob>> m_activeJobs;
 
   Task::Ptr m_zipTask;

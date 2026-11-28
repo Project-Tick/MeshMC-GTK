@@ -15,12 +15,13 @@
 
 #pragma once
 
-#include "JavaCommon.h"
-#include "ui/pages/BasePage.h"
 #include <Application.h>
 #include <QDialog>
 #include <QObjectPtr.h>
 #include <memory>
+
+#include "JavaCommon.h"
+#include "ui/pages/BasePage.h"
 
 class SettingsObject;
 

@@ -16,13 +16,13 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QWidget>
 
 #include "TechnicData.h"
 #include "net/NetJob.h"
 #include "tasks/Task.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 namespace Ui
 {

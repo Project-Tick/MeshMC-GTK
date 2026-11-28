@@ -6,12 +6,12 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QModelIndex>
 #include <QWidget>
 
 #include "ui/pages/BasePage.h"
 #include "ui/themes/ThemeArchive.h"
-#include <Application.h>
 
 class ConsolePreview;
 class IconThemeSelectionWidget;

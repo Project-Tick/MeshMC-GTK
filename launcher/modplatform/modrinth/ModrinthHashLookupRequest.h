@@ -7,9 +7,10 @@
 
 #pragma once
 
-#include "net/NetAction.h"
 #include <QFileInfo>
 #include <QJsonObject>
+
+#include "net/NetAction.h"
 
 namespace Modrinth
 {

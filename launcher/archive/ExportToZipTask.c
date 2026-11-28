@@ -118,6 +118,7 @@ void
 mesh_export_zip_async (GFile *output, const gchar *directory, const gchar *const *files, const gchar *prefix, const gchar *const *exclude, GHashTable *extra_files, GCancellable *cancellable, MeshZipProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer user_data)
 {
   g_autoptr (GTask) task = g_task_new (output, cancellable, callback, user_data);
+  g_task_set_source_tag (task, mesh_export_zip_async);
   g_task_set_check_cancellable (task, FALSE);
   ExportZip *job = g_new0 (ExportZip, 1);
   job->directory = mesh_fs_absolute (directory);

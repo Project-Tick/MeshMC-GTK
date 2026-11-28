@@ -15,9 +15,10 @@
 
 #pragma once
 
-#include "BaseVersion.h"
 #include <BaseInstance.h>
 #include <QDialog>
+
+#include "BaseVersion.h"
 
 class BaseInstance;
 

@@ -3,7 +3,7 @@
 #include <string.h>
 
 MeshLogLevel
-mesh_log_level (const char *name, gsize length)
+mesh_log_level (const gchar *name, gsize length)
 {
   static const struct
   {
@@ -28,7 +28,7 @@ mesh_log_level (const char *name, gsize length)
 }
 
 MeshLogLevel
-mesh_log_level_from_line (const char *line, gsize length, gsize *prefix_length)
+mesh_log_level_from_line (const gchar *line, gsize length, gsize *prefix_length)
 {
   *prefix_length = 0;
   if (length < 5 || memcmp (line, "!![", 3) != 0)

@@ -15,12 +15,13 @@
 
 #pragma once
 
-#include "VisualGroup.h"
 #include <QCache>
 #include <QLineEdit>
 #include <QListView>
 #include <QScrollBar>
 #include <functional>
+
+#include "VisualGroup.h"
 
 struct InstanceViewRoles
 {
@@ -171,7 +172,7 @@ private: /* methods */
   int itemWidth () const;
   void setHovered (const QModelIndex &index);
   int calculateItemsPerRow () const;
-  int verticalScrollToValue (const QModelIndex &index, const QRect &rect, QListView::ScrollHint hint) const;
+  gint verticalScrollToValue (const QModelIndex &index, const QRect &rect, QListView::ScrollHint hint) const;
   QPixmap renderToPixmap (const QModelIndexList &indices, QRect *r) const;
   QList<QPair<QRect, QModelIndex>> draggablePaintPairs (const QModelIndexList &indices, QRect *r) const;
 

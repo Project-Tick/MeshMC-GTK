@@ -7,8 +7,7 @@
  * You can do whatever you want with this file.
  */
 
-#ifndef XZ_PRIVATE_H
-#define XZ_PRIVATE_H
+#pragma once
 
 #ifdef __KERNEL__
 #include <asm/unaligned.h>
@@ -104,7 +103,7 @@
  * Allocate memory for LZMA2 decoder. xz_dec_lzma2_reset() must be used
  * before calling xz_dec_lzma2_run().
  */
-XZ_EXTERN struct xz_dec_lzma2 *xz_dec_lzma2_create (enum xz_mode mode, uint32_t dict_max);
+XZ_EXTERN struct xz_dec_lzma2 *xz_dec_lzma2_create (enum xz_mode mode, guint32 dict_max);
 
 /*
  * Decode the LZMA2 properties (one byte) and reset the decoder. Return
@@ -112,7 +111,7 @@ XZ_EXTERN struct xz_dec_lzma2 *xz_dec_lzma2_create (enum xz_mode mode, uint32_t 
  * big enough, and XZ_OPTIONS_ERROR if props indicates something that this
  * decoder doesn't support.
  */
-XZ_EXTERN enum xz_ret xz_dec_lzma2_reset (struct xz_dec_lzma2 *s, uint8_t props);
+XZ_EXTERN enum xz_ret xz_dec_lzma2_reset (struct xz_dec_lzma2 *s, guint8 props);
 
 /* Decode raw LZMA2 stream from b->in to b->out. */
 XZ_EXTERN enum xz_ret xz_dec_lzma2_run (struct xz_dec_lzma2 *s, struct xz_buf *b);
@@ -133,7 +132,7 @@ XZ_EXTERN struct xz_dec_bcj *xz_dec_bcj_create (bool single_call);
  * is needed. Returns XZ_OK if the given Filter ID is supported.
  * Otherwise XZ_OPTIONS_ERROR is returned.
  */
-XZ_EXTERN enum xz_ret xz_dec_bcj_reset (struct xz_dec_bcj *s, uint8_t id);
+XZ_EXTERN enum xz_ret xz_dec_bcj_reset (struct xz_dec_bcj *s, guint8 id);
 
 /*
  * Decode raw BCJ + LZMA2 stream. This must be used only if there actually is
@@ -144,6 +143,4 @@ XZ_EXTERN enum xz_ret xz_dec_bcj_run (struct xz_dec_bcj *s, struct xz_dec_lzma2 
 
 /* Free the memory allocated for the BCJ filters. */
 #define xz_dec_bcj_end(s) kfree (s)
-#endif
-
 #endif

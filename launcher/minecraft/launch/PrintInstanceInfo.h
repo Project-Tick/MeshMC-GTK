@@ -15,10 +15,11 @@
 
 #pragma once
 
-#include "minecraft/auth/AuthSession.h"
-#include "minecraft/launch/QuickPlayTarget.h"
 #include <launch/LaunchStep.h>
 #include <memory>
+
+#include "minecraft/auth/AuthSession.h"
+#include "minecraft/launch/QuickPlayTarget.h"
 
 // FIXME: temporary wrapper for existing task.
 class PrintInstanceInfo : public LaunchStep

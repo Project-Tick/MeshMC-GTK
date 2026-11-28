@@ -1,8 +1,9 @@
 #pragma once
 
+#include <gtk/gtk.h>
+
 #include "BaseVersionList.h"
 #include "Filter.h"
-#include <gtk/gtk.h>
 
 G_BEGIN_DECLS
 

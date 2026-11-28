@@ -120,8 +120,8 @@ struct SearchQuery
   SearchFilters filters;
   /* Index into this provider's sortingMethods(). Out-of-range
    * values fall back to the first entry. */
-  int sortIndex = 0;
-  int offset = 0;
+  gint sortIndex = 0;
+  gint offset = 0;
 };
 
 /* Which versions of a project to list. Empty filters are omitted

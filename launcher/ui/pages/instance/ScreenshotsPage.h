@@ -15,10 +15,10 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QMainWindow>
 
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 class QFileSystemModel;
 class QIdentityProxyModel;

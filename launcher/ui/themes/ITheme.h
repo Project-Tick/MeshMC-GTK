@@ -1,10 +1,11 @@
 #pragma once
-#include "Colors.h"
-#include "TitleBar.h"
 #include <QMap>
 #include <QPalette>
 #include <QString>
 #include <QStringList>
+
+#include "Colors.h"
+#include "TitleBar.h"
 
 /// A theme: colours for the widget style, which ThemeManager finishes (the accent, then the
 /// disabled colours) and applies. Design/Theming.md in the MultiMC repository.

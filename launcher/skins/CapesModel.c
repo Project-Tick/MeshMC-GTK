@@ -1,8 +1,10 @@
 #include "CapesModel.h"
+
+#include <string.h>
+
 #include "Json.h"
 #include "SkinUtils.h"
 #include "translations/POTranslator.h"
-#include <string.h>
 
 struct _MeshCapeEntry
 {
@@ -122,7 +124,7 @@ mesh_capes_model_new (MeshCapeCache *cache)
 {
   MeshCapesModel *model = g_object_new (MESH_TYPE_CAPES_MODEL, NULL);
   model->cache = g_object_ref (cache);
-  g_signal_connect_object (cache, "cape-ready", G_CALLBACK (updated), model, 0);
+  g_signal_connect_object (cache, "cape-ready", G_CALLBACK (updated), model, G_CONNECT_DEFAULT);
   mesh_capes_model_set_profile (model, NULL);
   return model;
 }

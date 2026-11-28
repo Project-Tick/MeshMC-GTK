@@ -22,11 +22,10 @@
 #include <QSet>
 #include <QString>
 
-#include "Mod.h"
-#include "ModMetadataIndex.h"
-
 #include "LocalModParseTask.h"
+#include "Mod.h"
 #include "ModFolderLoadTask.h"
+#include "ModMetadataIndex.h"
 
 class LegacyInstance;
 class BaseInstance;
@@ -133,14 +132,14 @@ public slots:
 private slots:
   void directoryChanged (QString path);
   void finishUpdate ();
-  void finishModParse (int token);
+  void finishModParse (gint token);
 
 signals:
   void updateFinished ();
 
 private:
   void resolveMod (Mod &m);
-  bool setModStatus (int index, ModStatusAction action);
+  bool setModStatus (gint index, ModStatusAction action);
 
 protected:
   virtual bool
@@ -157,6 +156,6 @@ protected:
   std::shared_ptr<ModMetadataIndex> m_metadataIndex;
   QMap<QString, int> modsIndex;
   QMap<int, LocalModParseTask::ResultPtr> activeTickets;
-  int nextResolutionTicket = 0;
+  gint nextResolutionTicket = 0;
   QList<Mod> mods;
 };

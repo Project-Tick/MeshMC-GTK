@@ -1,8 +1,8 @@
 #include "DesktopServices.h"
 
-#include <glib/gstdio.h>
-
 #include <errno.h>
+
+#include <glib/gstdio.h>
 
 #ifdef G_OS_UNIX
 #include <unistd.h>
@@ -112,7 +112,7 @@ mesh_desktop_open_directory (const gchar *path, GError **error)
     }
   if (g_mkdir_with_parents (path, 0777) != 0)
     {
-      const int code = errno;
+      const gint code = errno;
       g_autofree gchar *display_path = g_filename_display_name (path);
       g_set_error (error, G_IO_ERROR, g_io_error_from_errno (code), "%s: %s", display_path, g_strerror (code));
       return FALSE;

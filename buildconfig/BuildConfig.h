@@ -18,11 +18,11 @@ public:
   QString LAUNCHER_GIT;
 
   /// The major version number.
-  int VERSION_MAJOR;
+  gint VERSION_MAJOR;
   /// The minor version number.
-  int VERSION_MINOR;
+  gint VERSION_MINOR;
   /// The build number, -1 for a build without one. The version is major.minor.build.
-  int VERSION_BUILD;
+  gint VERSION_BUILD;
 
   /**
    * The version channel

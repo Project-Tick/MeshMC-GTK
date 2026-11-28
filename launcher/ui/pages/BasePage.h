@@ -70,8 +70,8 @@ public:
   };
 
 public:
-  int stackIndex = -1;
-  int listIndex = -1;
+  gint stackIndex = -1;
+  gint listIndex = -1;
 
 protected:
   BasePageContainer *m_container = nullptr;

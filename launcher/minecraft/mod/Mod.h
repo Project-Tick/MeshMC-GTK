@@ -122,7 +122,7 @@ protected:
   bool m_enabled = true;
   bool m_resolving = false;
   bool m_resolved = false;
-  int m_resolutionTicket = 0;
+  gint m_resolutionTicket = 0;
   ModType m_type = MOD_UNKNOWN;
   std::shared_ptr<ModDetails> m_localDetails;
 };

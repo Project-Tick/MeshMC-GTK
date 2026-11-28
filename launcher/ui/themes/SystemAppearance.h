@@ -6,10 +6,10 @@
 
 #pragma once
 
-#include "Colors.h"
-
 #include <QObject>
 #include <QPalette>
+
+#include "Colors.h"
 
 /// The system's bright/dark setting, colours and accent, and when they change.
 /// Windows 10 1809+ (registry), macOS 10.14+ (AppKit), Linux (the desktop portal).

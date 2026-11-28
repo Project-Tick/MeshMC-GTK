@@ -15,8 +15,9 @@
 
 #pragma once
 
-#include "ui/pages/BasePageProvider.h"
 #include <QDialog>
+
+#include "ui/pages/BasePageProvider.h"
 
 class PageContainer;
 class PageDialog : public QDialog

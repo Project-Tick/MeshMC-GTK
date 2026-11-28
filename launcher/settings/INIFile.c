@@ -32,7 +32,7 @@ mesh_ini_escape (const gchar *text)
           break;
         }
     }
-  return g_string_free (escaped, FALSE);
+  return g_string_free_and_steal (escaped);
 }
 
 gchar *
@@ -52,7 +52,7 @@ mesh_ini_unescape (const gchar *text)
       else
         g_string_append_c (plain, *p);
     }
-  return g_string_free (plain, FALSE);
+  return g_string_free_and_steal (plain);
 }
 
 static const gchar *

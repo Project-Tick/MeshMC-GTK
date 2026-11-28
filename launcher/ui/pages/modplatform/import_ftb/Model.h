@@ -7,15 +7,13 @@
 
 #pragma once
 
-#include <RWStorage.h>
-
 #include <QAbstractListModel>
 #include <QIcon>
 #include <QList>
 #include <QMetaType>
 #include <QString>
 #include <QStringList>
-
+#include <RWStorage.h>
 #include <functional>
 #include <nonstd/optional>
 

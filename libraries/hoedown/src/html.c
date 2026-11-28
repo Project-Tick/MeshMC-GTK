@@ -10,10 +10,10 @@
 #define USE_XHTML(opt) (opt->flags & HOEDOWN_HTML_USE_XHTML)
 
 hoedown_html_tag
-hoedown_html_is_tag (const uint8_t *data, size_t size, const char *tagname)
+hoedown_html_is_tag (const guint8 *data, gsize size, const gchar *tagname)
 {
-  size_t i;
-  int closed = 0;
+  gsize i;
+  gint closed = 0;
 
   if (size < 3 || data[0] != '<')
     return HOEDOWN_HTML_TAG_NONE;
@@ -38,20 +38,20 @@ hoedown_html_is_tag (const uint8_t *data, size_t size, const char *tagname)
   if (i == size)
     return HOEDOWN_HTML_TAG_NONE;
 
-  if (isspace (data[i]) || data[i] == '>')
+  if (g_ascii_isspace (data[i]) || data[i] == '>')
     return closed ? HOEDOWN_HTML_TAG_CLOSE : HOEDOWN_HTML_TAG_OPEN;
 
   return HOEDOWN_HTML_TAG_NONE;
 }
 
 static void
-escape_html (hoedown_buffer *ob, const uint8_t *source, size_t length)
+escape_html (hoedown_buffer *ob, const guint8 *source, gsize length)
 {
   hoedown_escape_html (ob, source, length, 0);
 }
 
 static void
-escape_href (hoedown_buffer *ob, const uint8_t *source, size_t length)
+escape_href (hoedown_buffer *ob, const guint8 *source, gsize length)
 {
   hoedown_escape_href (ob, source, length);
 }
@@ -59,7 +59,7 @@ escape_href (hoedown_buffer *ob, const uint8_t *source, size_t length)
 /********************
  * GENERIC RENDERER *
  ********************/
-static int
+static gint
 rndr_autolink (hoedown_buffer *ob, const hoedown_buffer *link, hoedown_autolink_type type, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
@@ -136,7 +136,7 @@ rndr_blockquote (hoedown_buffer *ob, const hoedown_buffer *content, const hoedow
   HOEDOWN_BUFPUTSL (ob, "</blockquote>\n");
 }
 
-static int
+static gint
 rndr_codespan (hoedown_buffer *ob, const hoedown_buffer *text, const hoedown_renderer_data *data)
 {
   HOEDOWN_BUFPUTSL (ob, "<code>");
@@ -146,7 +146,7 @@ rndr_codespan (hoedown_buffer *ob, const hoedown_buffer *text, const hoedown_ren
   return 1;
 }
 
-static int
+static gint
 rndr_strikethrough (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -158,7 +158,7 @@ rndr_strikethrough (hoedown_buffer *ob, const hoedown_buffer *content, const hoe
   return 1;
 }
 
-static int
+static gint
 rndr_double_emphasis (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -171,7 +171,7 @@ rndr_double_emphasis (hoedown_buffer *ob, const hoedown_buffer *content, const h
   return 1;
 }
 
-static int
+static gint
 rndr_emphasis (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -183,7 +183,7 @@ rndr_emphasis (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_
   return 1;
 }
 
-static int
+static gint
 rndr_underline (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -196,7 +196,7 @@ rndr_underline (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown
   return 1;
 }
 
-static int
+static gint
 rndr_highlight (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -209,7 +209,7 @@ rndr_highlight (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown
   return 1;
 }
 
-static int
+static gint
 rndr_quote (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -222,7 +222,7 @@ rndr_quote (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_ren
   return 1;
 }
 
-static int
+static gint
 rndr_linebreak (hoedown_buffer *ob, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
@@ -231,7 +231,7 @@ rndr_linebreak (hoedown_buffer *ob, const hoedown_renderer_data *data)
 }
 
 static void
-rndr_header (hoedown_buffer *ob, const hoedown_buffer *content, int level, const hoedown_renderer_data *data)
+rndr_header (hoedown_buffer *ob, const hoedown_buffer *content, gint level, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
 
@@ -248,7 +248,7 @@ rndr_header (hoedown_buffer *ob, const hoedown_buffer *content, int level, const
   hoedown_buffer_printf (ob, "</h%d>\n", level);
 }
 
-static int
+static gint
 rndr_link (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_buffer *link, const hoedown_buffer *title, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
@@ -298,7 +298,7 @@ rndr_listitem (hoedown_buffer *ob, const hoedown_buffer *content, hoedown_list_f
   HOEDOWN_BUFPUTSL (ob, "<li>");
   if (content)
     {
-      size_t size = content->size;
+      gsize size = content->size;
       while (size && content->data[size - 1] == '\n')
         size--;
 
@@ -311,7 +311,7 @@ static void
 rndr_paragraph (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
-  size_t i = 0;
+  gsize i = 0;
 
   if (ob->size)
     hoedown_buffer_putc (ob, '\n');
@@ -319,7 +319,7 @@ rndr_paragraph (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown
   if (!content || !content->size)
     return;
 
-  while (i < content->size && isspace (content->data[i]))
+  while (i < content->size && g_ascii_isspace (content->data[i]))
     i++;
 
   if (i == content->size)
@@ -328,7 +328,7 @@ rndr_paragraph (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown
   HOEDOWN_BUFPUTSL (ob, "<p>");
   if (state->flags & HOEDOWN_HTML_HARD_WRAP)
     {
-      size_t org;
+      gsize org;
       while (i < content->size)
         {
           org = i;
@@ -359,7 +359,7 @@ rndr_paragraph (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown
 static void
 rndr_raw_block (hoedown_buffer *ob, const hoedown_buffer *text, const hoedown_renderer_data *data)
 {
-  size_t org, sz;
+  gsize org, sz;
 
   if (!text)
     return;
@@ -383,7 +383,7 @@ rndr_raw_block (hoedown_buffer *ob, const hoedown_buffer *text, const hoedown_re
   hoedown_buffer_putc (ob, '\n');
 }
 
-static int
+static gint
 rndr_triple_emphasis (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -403,7 +403,7 @@ rndr_hrule (hoedown_buffer *ob, const hoedown_renderer_data *data)
   hoedown_buffer_puts (ob, USE_XHTML (state) ? "<hr/>\n" : "<hr>\n");
 }
 
-static int
+static gint
 rndr_image (hoedown_buffer *ob, const hoedown_buffer *link, const hoedown_buffer *title, const hoedown_buffer *alt, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
@@ -427,7 +427,7 @@ rndr_image (hoedown_buffer *ob, const hoedown_buffer *link, const hoedown_buffer
   return 1;
 }
 
-static int
+static gint
 rndr_raw_html (hoedown_buffer *ob, const hoedown_buffer *text, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
@@ -529,7 +529,7 @@ rndr_tablecell (hoedown_buffer *ob, const hoedown_buffer *content, hoedown_table
     }
 }
 
-static int
+static gint
 rndr_superscript (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_renderer_data *data)
 {
   if (!content || !content->size)
@@ -565,10 +565,10 @@ rndr_footnotes (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown
 }
 
 static void
-rndr_footnote_def (hoedown_buffer *ob, const hoedown_buffer *content, unsigned int num, const hoedown_renderer_data *data)
+rndr_footnote_def (hoedown_buffer *ob, const hoedown_buffer *content, guint num, const hoedown_renderer_data *data)
 {
-  size_t i = 0;
-  int pfound = 0;
+  gsize i = 0;
+  gint pfound = 0;
 
   /* insert anchor at the end of first paragraph block */
   if (content)
@@ -603,15 +603,15 @@ rndr_footnote_def (hoedown_buffer *ob, const hoedown_buffer *content, unsigned i
   HOEDOWN_BUFPUTSL (ob, "</li>\n");
 }
 
-static int
-rndr_footnote_ref (hoedown_buffer *ob, unsigned int num, const hoedown_renderer_data *data)
+static gint
+rndr_footnote_ref (hoedown_buffer *ob, guint num, const hoedown_renderer_data *data)
 {
   hoedown_buffer_printf (ob, "<sup id=\"fnref%d\"><a href=\"#fn%d\" rel=\"footnote\">%d</a></sup>", num, num, num);
   return 1;
 }
 
-static int
-rndr_math (hoedown_buffer *ob, const hoedown_buffer *text, int displaymode, const hoedown_renderer_data *data)
+static gint
+rndr_math (hoedown_buffer *ob, const hoedown_buffer *text, gint displaymode, const hoedown_renderer_data *data)
 {
   hoedown_buffer_put (ob, (const uint8_t *) (displaymode ? "\\[" : "\\("), 2);
   escape_html (ob, text->data, text->size);
@@ -620,7 +620,7 @@ rndr_math (hoedown_buffer *ob, const hoedown_buffer *text, int displaymode, cons
 }
 
 static void
-toc_header (hoedown_buffer *ob, const hoedown_buffer *content, int level, const hoedown_renderer_data *data)
+toc_header (hoedown_buffer *ob, const hoedown_buffer *content, gint level, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state = data->opaque;
 
@@ -663,7 +663,7 @@ toc_header (hoedown_buffer *ob, const hoedown_buffer *content, int level, const 
     }
 }
 
-static int
+static gint
 toc_link (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_buffer *link, const hoedown_buffer *title, const hoedown_renderer_data *data)
 {
   if (content && content->size)
@@ -672,7 +672,7 @@ toc_link (hoedown_buffer *ob, const hoedown_buffer *content, const hoedown_buffe
 }
 
 static void
-toc_finalize (hoedown_buffer *ob, int inline_render, const hoedown_renderer_data *data)
+toc_finalize (hoedown_buffer *ob, gint inline_render, const hoedown_renderer_data *data)
 {
   hoedown_html_renderer_state *state;
 
@@ -691,7 +691,7 @@ toc_finalize (hoedown_buffer *ob, int inline_render, const hoedown_renderer_data
 }
 
 hoedown_renderer *
-hoedown_html_toc_renderer_new (int nesting_level)
+hoedown_html_toc_renderer_new (gint nesting_level)
 {
   static const hoedown_renderer cb_default = {
     NULL,
@@ -754,7 +754,7 @@ hoedown_html_toc_renderer_new (int nesting_level)
 }
 
 hoedown_renderer *
-hoedown_html_renderer_new (hoedown_html_flags render_flags, int nesting_level)
+hoedown_html_renderer_new (hoedown_html_flags render_flags, gint nesting_level)
 {
   static const hoedown_renderer cb_default = {
     NULL,

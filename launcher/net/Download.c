@@ -206,8 +206,7 @@ fail_attempt (GTask *task, GError *error, gboolean unreachable, gboolean allow_l
     {
       reset_attempt (transfer);
       ++transfer->attempt;
-      g_free (transfer->uri);
-      transfer->uri = g_strdup (transfer->candidates[transfer->attempt]);
+      g_set_str (&transfer->uri, transfer->candidates[transfer->attempt]);
       start_request (task);
       return;
     }
@@ -532,6 +531,7 @@ download_run_async (MeshNetAction *action, GCancellable *cancellable, MeshNetPro
 {
   MeshDownload *download = (MeshDownload *) action;
   g_autoptr (GTask) task = g_task_new (action, cancellable, callback, data);
+  g_task_set_source_tag (task, download_run_async);
   g_task_set_check_cancellable (task, FALSE);
   DownloadTransfer *transfer = g_new0 (DownloadTransfer, 1);
   transfer->outer = cancellable ? g_object_ref (cancellable) : NULL;
@@ -555,8 +555,7 @@ download_run_async (MeshNetAction *action, GCancellable *cancellable, MeshNetPro
   else
     transfer->candidates = mesh_mirrors_candidates (
         download->flags & MESH_DOWNLOAD_NO_MIRRORS ? NULL : download->mirrors, download->uri);
-  g_free (transfer->uri);
-  transfer->uri = g_strdup (transfer->candidates[0]);
+  g_set_str (&transfer->uri, transfer->candidates[0]);
   start_request (task);
 }
 

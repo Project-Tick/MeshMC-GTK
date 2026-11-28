@@ -7,16 +7,15 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QTextBrowser>
 #include <QTreeView>
 #include <QWidget>
 
+#include "Model.h"
 #include "QObjectPtr.h"
 #include "tasks/Task.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
-
-#include "Model.h"
 
 class NewInstanceDialog;
 

@@ -1,7 +1,9 @@
 #include "IconUtils.h"
+
+#include <string.h>
+
 #include "CappedIconEngine.h"
 #include "FittedIconEngine.h"
-#include <string.h>
 
 static const gchar *extensions[] = { "svg", "png", "ico", "gif", "jpg", "jpeg" };
 

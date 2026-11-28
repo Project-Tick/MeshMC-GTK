@@ -1,7 +1,8 @@
 #pragma once
 
-#include "BaseVersion.h"
 #include <gio/gio.h>
+
+#include "BaseVersion.h"
 
 G_BEGIN_DECLS
 

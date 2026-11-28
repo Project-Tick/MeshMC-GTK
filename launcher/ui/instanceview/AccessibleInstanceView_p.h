@@ -1,9 +1,10 @@
 #pragma once
 
-#include "QtCore/qpointer.h"
 #include <QAbstractItemView>
 #include <QAccessibleWidget>
 #include <QtGui/qaccessible.h>
+
+#include "QtCore/qpointer.h"
 #ifndef QT_NO_ACCESSIBILITY
 #include "InstanceView.h"
 // #include <QHeaderView>

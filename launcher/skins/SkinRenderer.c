@@ -1,10 +1,13 @@
 #include "SkinRenderer.h"
-#include "SkinUtils.h"
-#include "TextureMappings.h"
-#include <epoxy/gl.h>
+
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
+
+#include <epoxy/gl.h>
+
+#include "SkinUtils.h"
+#include "TextureMappings.h"
 
 typedef struct
 {
@@ -18,7 +21,7 @@ typedef struct
 typedef struct
 {
   GLuint vertices[3];
-  float depth;
+  gfloat depth;
 } Triangle;
 
 struct _MeshSkinRenderer
@@ -28,7 +31,7 @@ struct _MeshSkinRenderer
   GArray *vertices;
   GArray *indices;
   GArray *translucent;
-  float width[2], height[2];
+  gfloat width[2], height[2];
 };
 
 static GLuint
@@ -114,8 +117,8 @@ mesh_skin_renderer_new (GError **error)
   glBindVertexArray (renderer->vao);
   glBindBuffer (GL_ARRAY_BUFFER, renderer->vbo);
   glBindBuffer (GL_ELEMENT_ARRAY_BUFFER, renderer->ebo);
-  const size_t offsets[] = { offsetof (Vertex, position), offsetof (Vertex, uv), offsetof (Vertex, material),
-                             offsetof (Vertex, transparent) };
+  const gsize offsets[] = { offsetof (Vertex, position), offsetof (Vertex, uv), offsetof (Vertex, material),
+                            offsetof (Vertex, transparent) };
   const GLint dimensions[] = { 3, 2, 1, 1 };
   for (guint i = 0; i < G_N_ELEMENTS (offsets); ++i)
     {
@@ -190,7 +193,7 @@ quad (MeshSkinRenderer *renderer, const Point *corners, const guint *order, cons
 }
 
 static void
-box (MeshSkinRenderer *renderer, float w, float h, float d, float x, float y, const MeshSkinMapping *mapping)
+box (MeshSkinRenderer *renderer, gfloat w, gfloat h, gfloat d, gfloat x, gfloat y, const MeshSkinMapping *mapping)
 {
   Point p[] = {
     { -w / 2, -h / 2, d / 2 }, { w / 2, -h / 2, d / 2 }, { w / 2, h / 2, d / 2 }, { -w / 2, h / 2, d / 2 }, { -w / 2, -h / 2, -d / 2 }, { w / 2, -h / 2, -d / 2 }, { w / 2, h / 2, -d / 2 }, { -w / 2, h / 2, -d / 2 }
@@ -199,7 +202,7 @@ box (MeshSkinRenderer *renderer, float w, float h, float d, float x, float y, co
     {
       if (mapping->material == MESH_CAPE_TEXTURE)
         {
-          const float yy = p[i].y - 8, zz = p[i].z + .5f;
+          const gfloat yy = p[i].y - 8, zz = p[i].z + .5f;
           p[i] = (Point){ -p[i].x, 8 + yy * .98480775f + zz * .17364818f,
                           -2 + yy * .17364818f - zz * .98480775f };
         }
@@ -258,8 +261,8 @@ mesh_skin_renderer_set_textures (MeshSkinRenderer *renderer, GdkPixbuf *skin, Gd
   upload (renderer, 1, cape);
   const gboolean modern = gdk_pixbuf_get_height (skin) >= 64;
   const gboolean slim = model == MESH_SKIN_SLIM;
-  const float arm = slim ? 3 : 4;
-  const float offset = 4 + arm / 2;
+  const gfloat arm = slim ? 3 : 4;
+  const gfloat offset = 4 + arm / 2;
   if (cape)
     box (renderer, 10, 16, 1, 0, 0, &mesh_skin_cape_layout[gdk_pixbuf_get_height (cape) >= 34 ? 0 : 1]);
   box (renderer, 8, 8, 8, 0, 12, &mesh_skin_head);
@@ -291,7 +294,7 @@ mesh_skin_renderer_set_textures (MeshSkinRenderer *renderer, GdkPixbuf *skin, Gd
 static gint
 farthest (gconstpointer a, gconstpointer b)
 {
-  const float left = ((const Triangle *) a)->depth, right = ((const Triangle *) b)->depth;
+  const gfloat left = ((const Triangle *) a)->depth, right = ((const Triangle *) b)->depth;
   return (left < right) - (left > right);
 }
 
@@ -299,12 +302,12 @@ static void
 contrast (const GdkRGBA *color, GLfloat out[3])
 {
   /* Adjust OKLab lightness, keeping hue and chroma. */
-  const float r = color->red, g = color->green, b = color->blue;
-  float l = cbrtf (.4122214708f * r + .5363325363f * g + .0514459929f * b);
-  float m = cbrtf (.2119034982f * r + .6806995451f * g + .1073969566f * b);
-  float s = cbrtf (.0883024619f * r + .2817188376f * g + .6299787005f * b);
-  const float lightness = .2104542553f * l + .7936177850f * m - .0040720468f * s;
-  const float shift = lightness < .035f ? .035f : -.035f;
+  const gfloat r = color->red, g = color->green, b = color->blue;
+  gfloat l = cbrtf (.4122214708f * r + .5363325363f * g + .0514459929f * b);
+  gfloat m = cbrtf (.2119034982f * r + .6806995451f * g + .1073969566f * b);
+  gfloat s = cbrtf (.0883024619f * r + .2817188376f * g + .6299787005f * b);
+  const gfloat lightness = .2104542553f * l + .7936177850f * m - .0040720468f * s;
+  const gfloat shift = lightness < .035f ? .035f : -.035f;
   l += shift;
   m += shift;
   s += shift;
@@ -317,7 +320,7 @@ contrast (const GdkRGBA *color, GLfloat out[3])
 }
 
 void
-mesh_skin_renderer_draw (MeshSkinRenderer *renderer, gint width, gint height, gint scale, float spin, float lift, float distance, const GdkRGBA *background)
+mesh_skin_renderer_draw (MeshSkinRenderer *renderer, gint width, gint height, gint scale, gfloat spin, gfloat lift, gfloat distance, const GdkRGBA *background)
 {
   if (width <= 0 || height <= 0)
     return;
@@ -338,10 +341,10 @@ mesh_skin_renderer_draw (MeshSkinRenderer *renderer, gint width, gint height, gi
 
   if (renderer->indices->len)
     {
-      const float sy = sinf (spin), cy = cosf (spin), sp = sinf (lift), cp = cosf (lift);
+      const gfloat sy = sinf (spin), cy = cosf (spin), sp = sinf (lift), cp = cosf (lift);
       const Point direction = { sy * cp, sp, cy * cp };
-      const float focal = 1 / tanf ((float) G_PI / 8), horizontal = focal * height / width;
-      const float a = -(100.f + .1f) / (100.f - .1f), b = -(2.f * 100.f * .1f) / (100.f - .1f);
+      const gfloat focal = 1 / tanf ((float) G_PI / 8), horizontal = focal * height / width;
+      const gfloat a = -(100.f + .1f) / (100.f - .1f), b = -(2.f * 100.f * .1f) / (100.f - .1f);
       const GLfloat matrix[] = { horizontal * cy, -focal * sy * sp, a * direction.x, -direction.x,
                                  0, focal * cp, a * direction.y, -direction.y, -horizontal * sy, -focal * cy * sp,
                                  a * direction.z, -direction.z, 0, 0, b - a * distance, distance };

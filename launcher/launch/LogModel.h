@@ -1,6 +1,7 @@
 #pragma once
-#include "MessageLevel.h"
 #include <gio/gio.h>
+
+#include "MessageLevel.h"
 
 #define MESH_TYPE_LOG_LINE (mesh_log_line_get_type ())
 G_DECLARE_FINAL_TYPE (MeshLogLine, mesh_log_line, MESH, LOG_LINE, GObject)

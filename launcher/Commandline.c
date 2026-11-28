@@ -77,7 +77,7 @@ option_label (const MeshCommand *command, const MeshCommandOption *option, gbool
       else
         g_string_append_printf (label, "%c<%s>", separator, option->name);
     }
-  return g_string_free (g_steal_pointer (&label), FALSE);
+  return g_string_free_and_steal (g_steal_pointer (&label));
 }
 
 gchar *
@@ -97,7 +97,7 @@ mesh_command_usage (const MeshCommand *command, const gchar *program, gboolean u
           g_string_append_printf (usage, positional && option->required ? " <%s>" : " [%s]", label);
         }
     }
-  return g_string_free (g_steal_pointer (&usage), FALSE);
+  return g_string_free_and_steal (g_steal_pointer (&usage));
 }
 
 gchar *
@@ -126,7 +126,7 @@ mesh_command_help (const MeshCommand *command, const gchar *program, gint indent
                                   option->documentation ? option->documentation : "");
         }
     }
-  return g_string_free (g_steal_pointer (&help), FALSE);
+  return g_string_free_and_steal (g_steal_pointer (&help));
 }
 
 static const MeshCommandOption *

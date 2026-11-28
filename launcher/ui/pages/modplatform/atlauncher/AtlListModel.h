@@ -17,10 +17,10 @@
 #pragma once
 
 #include <QAbstractListModel>
-
-#include "net/NetJob.h"
 #include <QIcon>
 #include <modplatform/atlauncher/ATLPackIndex.h>
+
+#include "net/NetJob.h"
 
 namespace Atl
 {

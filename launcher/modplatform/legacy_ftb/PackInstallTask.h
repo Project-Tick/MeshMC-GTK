@@ -1,4 +1,6 @@
 #pragma once
+#include <nonstd/optional>
+
 #include "InstanceTask.h"
 #include "PackHelpers.h"
 #include "meta/Index.h"
@@ -7,10 +9,6 @@
 #include "net/NetJob.h"
 #include "quazip.h"
 #include "quazipdir.h"
-
-#include "net/NetJob.h"
-
-#include <nonstd/optional>
 
 namespace LegacyFTB
 {

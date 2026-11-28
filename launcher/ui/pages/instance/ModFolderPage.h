@@ -15,16 +15,14 @@
 
 #pragma once
 
-#include "modplatform/ContentType.h"
-#include "modplatform/ModDownloadTypes.h"
-
+#include <Application.h>
 #include <QMainWindow>
 #include <QSortFilterProxyModel>
 
 #include "minecraft/MinecraftInstance.h"
+#include "modplatform/ContentType.h"
+#include "modplatform/ModDownloadTypes.h"
 #include "ui/pages/BasePage.h"
-
-#include <Application.h>
 
 class ModFolderModel;
 namespace Ui

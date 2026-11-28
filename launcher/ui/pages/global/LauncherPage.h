@@ -15,13 +15,13 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QDialog>
 #include <memory>
+#include <translations/TranslationsModel.h>
 
 #include "java/JavaChecker.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
-#include <translations/TranslationsModel.h>
 
 class QTextCharFormat;
 class SettingsObject;

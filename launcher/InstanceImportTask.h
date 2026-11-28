@@ -15,16 +15,16 @@
 
 #pragma once
 
-#include "InstanceTask.h"
-#include "QObjectPtr.h"
-#include "net/NetJob.h"
-#include "settings/SettingsObject.h"
 #include <QFuture>
 #include <QFutureWatcher>
 #include <QUrl>
 #include <atomic>
-
 #include <nonstd/optional>
+
+#include "InstanceTask.h"
+#include "QObjectPtr.h"
+#include "net/NetJob.h"
+#include "settings/SettingsObject.h"
 
 class QuaZip;
 class QDir;
@@ -58,7 +58,7 @@ public:
 
   explicit InstanceImportTask (const QUrl sourceUrl);
   void
-  setBrowserDownload (int projectId, int fileId, const QString &fileName)
+  setBrowserDownload (gint projectId, gint fileId, const QString &fileName)
   {
     m_browserProject = projectId;
     m_browserFile = fileId;
@@ -120,8 +120,8 @@ private: /* data */
   shared_qobject_ptr<Flame::FileResolvingTask> m_modIdResolver;
   PackSourceHint m_packHint;
   bool m_trustedSource = false;
-  int m_browserProject = 0;
-  int m_browserFile = 0;
+  gint m_browserProject = 0;
+  gint m_browserFile = 0;
   QString m_browserFileName;
   QUrl m_sourceUrl;
   QString m_archivePath;

@@ -180,6 +180,7 @@ void
 mesh_net_job_run_async (const gchar *name, GPtrArray *actions, GCancellable *cancellable, MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_net_job_run_async);
   g_task_set_check_cancellable (task, FALSE);
   NetJob *job = g_new0 (NetJob, 1);
   job->name = g_strdup (name);

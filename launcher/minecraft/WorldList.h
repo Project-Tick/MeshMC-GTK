@@ -15,12 +15,13 @@
 
 #pragma once
 
-#include "minecraft/World.h"
 #include <QAbstractListModel>
 #include <QDir>
 #include <QList>
 #include <QMimeData>
 #include <QString>
+
+#include "minecraft/World.h"
 
 class QFileSystemWatcher;
 

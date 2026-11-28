@@ -39,8 +39,8 @@ compare_versions (void)
     }
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/version/compare", compare_versions);

@@ -170,8 +170,8 @@ run (MeshLaunchStep *step, gpointer data)
   g_clear_object (&command->process);
   command->process = mesh_logged_process_new ();
   mesh_logged_process_set_detachable (command->process, command->game);
-  g_signal_connect_object (command->process, "log", G_CALLBACK (publish_log), step, 0);
-  g_signal_connect_object (command->process, "state-changed", G_CALLBACK (state_changed), step, 0);
+  g_signal_connect_object (command->process, "log", G_CALLBACK (publish_log), step, G_CONNECT_DEFAULT);
+  g_signal_connect_object (command->process, "state-changed", G_CALLBACK (state_changed), step, G_CONNECT_DEFAULT);
   g_autoptr (GError) error = NULL;
   if (!mesh_logged_process_start (command->process, argv, command->directory, (const gchar *const *) env, &error))
     {

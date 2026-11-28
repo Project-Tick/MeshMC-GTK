@@ -1,6 +1,8 @@
 #include "LaunchTask.h"
-#include "translations/POTranslator.h"
+
 #include <string.h>
+
+#include "translations/POTranslator.h"
 
 struct _MeshLaunchTask
 {
@@ -80,8 +82,8 @@ next (MeshLaunchTask *launch)
   MeshLaunchStep *step = launch->steps->pdata[launch->started++];
   launch->active = step;
   g_signal_connect_object (step, "started", G_CALLBACK (mesh_task_report_step), launch, G_CONNECT_SWAPPED);
-  g_signal_connect_object (step, "finished", G_CALLBACK (step_finished), launch, 0);
-  g_signal_connect_object (step, "progress", G_CALLBACK (progress), launch, 0);
+  g_signal_connect_object (step, "finished", G_CALLBACK (step_finished), launch, G_CONNECT_DEFAULT);
+  g_signal_connect_object (step, "progress", G_CALLBACK (progress), launch, G_CONNECT_DEFAULT);
   g_signal_connect_object (step, "status", G_CALLBACK (mesh_task_set_status), launch, G_CONNECT_SWAPPED);
   g_signal_connect_object (step, "details", G_CALLBACK (mesh_task_set_details), launch, G_CONNECT_SWAPPED);
   g_signal_connect_object (step, "step-progress", G_CALLBACK (mesh_task_report_step), launch, G_CONNECT_SWAPPED);
@@ -301,7 +303,7 @@ mesh_launch_task_censor (MeshLaunchTask *task, const gchar *text)
       else
         g_string_append_c (out, *p++);
     }
-  return g_string_free (g_steal_pointer (&out), FALSE);
+  return g_string_free_and_steal (g_steal_pointer (&out));
 }
 
 void
@@ -342,5 +344,5 @@ mesh_launch_task_substitute (MeshLaunchTask *task, const gchar *command)
       else
         g_string_append_c (text, *p++);
     }
-  return g_string_free (g_steal_pointer (&text), FALSE);
+  return g_string_free_and_steal (g_steal_pointer (&text));
 }

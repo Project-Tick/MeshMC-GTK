@@ -44,23 +44,23 @@ struct xz_dec_bcj
    * data (in a single .xz Block). We care only about the lowest 32
    * bits so this doesn't need to be uint64_t even with big files.
    */
-  uint32_t pos;
+  guint32 pos;
 
   /* x86 filter state */
-  uint32_t x86_prev_mask;
+  guint32 x86_prev_mask;
 
   /* Temporary space to hold the variables from struct xz_buf */
-  uint8_t *out;
-  size_t out_pos;
-  size_t out_size;
+  guint8 *out;
+  gsize out_pos;
+  gsize out_size;
 
   struct
   {
     /* Amount of already filtered data in the beginning of buf */
-    size_t filtered;
+    gsize filtered;
 
     /* Total amount of data currently stored in buf  */
-    size_t size;
+    gsize size;
 
     /*
      * Buffer to hold a mix of filtered and unfiltered data. This
@@ -74,7 +74,7 @@ struct xz_dec_bcj
      * ARM-Thumb        2           2
      * SPARC            4           0
      */
-    uint8_t buf[16];
+    guint8 buf[16];
   } temp;
 };
 
@@ -83,27 +83,27 @@ struct xz_dec_bcj
  * This is used to test the most significant byte of a memory address
  * in an x86 instruction.
  */
-static inline int
-bcj_x86_test_msbyte (uint8_t b)
+static inline gint
+bcj_x86_test_msbyte (guint8 b)
 {
   return b == 0x00 || b == 0xFF;
 }
 
-static size_t
-bcj_x86 (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
+static gsize
+bcj_x86 (struct xz_dec_bcj *s, guint8 *buf, gsize size)
 {
   static const bool mask_to_allowed_status[8] = { true, true, true, false,
                                                   true, false, false, false };
 
-  static const uint8_t mask_to_bit_num[8] = { 0, 1, 2, 2, 3, 3, 3, 3 };
+  static const guint8 mask_to_bit_num[8] = { 0, 1, 2, 2, 3, 3, 3, 3 };
 
-  size_t i;
-  size_t prev_pos = (size_t) -1;
-  uint32_t prev_mask = s->x86_prev_mask;
-  uint32_t src;
-  uint32_t dest;
-  uint32_t j;
-  uint8_t b;
+  gsize i;
+  gsize prev_pos = (size_t) -1;
+  guint32 prev_mask = s->x86_prev_mask;
+  guint32 src;
+  guint32 dest;
+  guint32 j;
+  guint8 b;
 
   if (size <= 4)
     return 0;
@@ -171,11 +171,11 @@ bcj_x86 (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
 #endif
 
 #ifdef XZ_DEC_POWERPC
-static size_t
-bcj_powerpc (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
+static gsize
+bcj_powerpc (struct xz_dec_bcj *s, guint8 *buf, gsize size)
 {
-  size_t i;
-  uint32_t instr;
+  gsize i;
+  guint32 instr;
 
   for (i = 0; i + 4 <= size; i += 4)
     {
@@ -195,11 +195,11 @@ bcj_powerpc (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
 #endif
 
 #ifdef XZ_DEC_IA64
-static size_t
-bcj_ia64 (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
+static gsize
+bcj_ia64 (struct xz_dec_bcj *s, guint8 *buf, gsize size)
 {
-  static const uint8_t branch_table[32] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                            4, 4, 6, 6, 0, 0, 7, 7, 4, 4, 0, 0, 4, 4, 0, 0 };
+  static const guint8 branch_table[32] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                           4, 4, 6, 6, 0, 0, 7, 7, 4, 4, 0, 0, 4, 4, 0, 0 };
 
   /*
    * The local variables take a little bit stack space, but it's less
@@ -208,30 +208,30 @@ bcj_ia64 (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
    */
 
   /* Loop counters */
-  size_t i;
-  size_t j;
+  gsize i;
+  gsize j;
 
   /* Instruction slot (0, 1, or 2) in the 128-bit instruction word */
-  uint32_t slot;
+  guint32 slot;
 
   /* Bitwise offset of the instruction indicated by slot */
-  uint32_t bit_pos;
+  guint32 bit_pos;
 
   /* bit_pos split into byte and bit parts */
-  uint32_t byte_pos;
-  uint32_t bit_res;
+  guint32 byte_pos;
+  guint32 bit_res;
 
   /* Address part of an instruction */
-  uint32_t addr;
+  guint32 addr;
 
   /* Mask used to detect which instructions to convert */
-  uint32_t mask;
+  guint32 mask;
 
   /* 41-bit instruction stored somewhere in the lowest 48 bits */
-  uint64_t instr;
+  guint64 instr;
 
   /* Instruction normalized with bit_res for easier manipulation */
-  uint64_t norm;
+  guint64 norm;
 
   for (i = 0; i + 16 <= size; i += 16)
     {
@@ -275,11 +275,11 @@ bcj_ia64 (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
 #endif
 
 #ifdef XZ_DEC_ARM
-static size_t
-bcj_arm (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
+static gsize
+bcj_arm (struct xz_dec_bcj *s, guint8 *buf, gsize size)
 {
-  size_t i;
-  uint32_t addr;
+  gsize i;
+  guint32 addr;
 
   for (i = 0; i + 4 <= size; i += 4)
     {
@@ -301,11 +301,11 @@ bcj_arm (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
 #endif
 
 #ifdef XZ_DEC_ARMTHUMB
-static size_t
-bcj_armthumb (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
+static gsize
+bcj_armthumb (struct xz_dec_bcj *s, guint8 *buf, gsize size)
 {
-  size_t i;
-  uint32_t addr;
+  gsize i;
+  guint32 addr;
 
   for (i = 0; i + 4 <= size; i += 2)
     {
@@ -329,11 +329,11 @@ bcj_armthumb (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
 #endif
 
 #ifdef XZ_DEC_SPARC
-static size_t
-bcj_sparc (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
+static gsize
+bcj_sparc (struct xz_dec_bcj *s, guint8 *buf, gsize size)
 {
-  size_t i;
-  uint32_t instr;
+  gsize i;
+  guint32 instr;
 
   for (i = 0; i + 4 <= size; i += 4)
     {
@@ -362,9 +362,9 @@ bcj_sparc (struct xz_dec_bcj *s, uint8_t *buf, size_t size)
  * avoid pointers to static data (at least on x86).
  */
 static void
-bcj_apply (struct xz_dec_bcj *s, uint8_t *buf, size_t *pos, size_t size)
+bcj_apply (struct xz_dec_bcj *s, guint8 *buf, gsize *pos, gsize size)
 {
-  size_t filtered;
+  gsize filtered;
 
   buf += *pos;
   size -= *pos;
@@ -419,7 +419,7 @@ bcj_apply (struct xz_dec_bcj *s, uint8_t *buf, size_t *pos, size_t size)
 static void
 bcj_flush (struct xz_dec_bcj *s, struct xz_buf *b)
 {
-  size_t copy_size;
+  gsize copy_size;
 
   copy_size = min_t (size_t, s->temp.filtered, b->out_size - b->out_pos);
   memcpy (b->out + b->out_pos, s->temp.buf, copy_size);
@@ -438,7 +438,7 @@ bcj_flush (struct xz_dec_bcj *s, struct xz_buf *b)
 XZ_EXTERN enum xz_ret
 xz_dec_bcj_run (struct xz_dec_bcj *s, struct xz_dec_lzma2 *lzma2, struct xz_buf *b)
 {
-  size_t out_start;
+  gsize out_start;
 
   /*
    * Flush pending already filtered data to the output buffer. Return
@@ -557,7 +557,7 @@ xz_dec_bcj_create (bool single_call)
 }
 
 XZ_EXTERN enum xz_ret
-xz_dec_bcj_reset (struct xz_dec_bcj *s, uint8_t id)
+xz_dec_bcj_reset (struct xz_dec_bcj *s, guint8 id)
 {
   switch (id)
     {

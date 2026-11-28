@@ -71,6 +71,6 @@ private:
   QSet<QUrl> m_pending;
   /* Bumped by flush(); replies from an older generation are dropped. */
   quint64 m_generation = 0;
-  int m_lastWidth = 0;
+  gint m_lastWidth = 0;
   bool m_relayoutQueued = false;
 };

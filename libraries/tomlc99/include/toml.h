@@ -22,8 +22,7 @@
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 */
-#ifndef TOML_H
-#define TOML_H
+#pragma once
 
 #include <stdint.h>
 #include <stdio.h>
@@ -68,13 +67,13 @@ struct toml_timestamp_t
 {
   struct
   { /* internal. do not use. */
-    int year, month, day;
-    int hour, minute, second, millisec;
-    char z[10];
+    gint year, month, day;
+    gint hour, minute, second, millisec;
+    gchar z[10];
   } __buffer;
-  int *year, *month, *day;
-  int *hour, *minute, *second, *millisec;
-  char *z;
+  gint *year, *month, *day;
+  gint *hour, *minute, *second, *millisec;
+  gchar *z;
 };
 
 /*-----------------------------------------------------------------
@@ -82,14 +81,14 @@ struct toml_timestamp_t
  */
 struct toml_datum_t
 {
-  int ok;
+  gint ok;
   union
   {
     toml_timestamp_t *ts; /* ts must be freed after use */
-    char *s;              /* string value. s must be freed after use */
-    int b;                /* bool value */
-    int64_t i;            /* int value */
-    double d;             /* double value */
+    gchar *s;             /* string value. s must be freed after use */
+    gint b;               /* bool value */
+    gint64 i;             /* int value */
+    gdouble d;            /* double value */
   } u;
 };
 
@@ -160,7 +159,7 @@ TOML_EXTERN void toml_set_memutil (void *(*xxmalloc) (size_t),
  *  deprecated
  */
 /* A raw value, must be processed by toml_rto* before using. */
-typedef const char *toml_raw_t;
+typedef const gchar *toml_raw_t;
 TOML_EXTERN toml_raw_t toml_raw_in (const toml_table_t *tab, const char *key);
 TOML_EXTERN toml_raw_t toml_raw_at (const toml_array_t *arr, int idx);
 TOML_EXTERN int toml_rtos (toml_raw_t s, char **ret);
@@ -169,5 +168,3 @@ TOML_EXTERN int toml_rtoi (toml_raw_t s, int64_t *ret);
 TOML_EXTERN int toml_rtod (toml_raw_t s, double *ret);
 TOML_EXTERN int toml_rtod_ex (toml_raw_t s, double *ret, char *buf, int buflen);
 TOML_EXTERN int toml_rtots (toml_raw_t s, toml_timestamp_t *ret);
-
-#endif /* TOML_H */

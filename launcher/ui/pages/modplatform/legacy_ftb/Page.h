@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QTextBrowser>
 #include <QTreeView>
 #include <QWidget>
@@ -24,7 +25,6 @@
 #include "modplatform/legacy_ftb/PackHelpers.h"
 #include "tasks/Task.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 class NewInstanceDialog;
 

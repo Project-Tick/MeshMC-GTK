@@ -1,6 +1,7 @@
 #pragma once
-#include "errors.h"
 #include <sstream>
+
+#include "errors.h"
 
 namespace java
 {

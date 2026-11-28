@@ -1,7 +1,8 @@
 #include "InstanceShortcuts.h"
-#include "Json.h"
 
 #include <glib/gstdio.h>
+
+#include "Json.h"
 
 typedef struct
 {

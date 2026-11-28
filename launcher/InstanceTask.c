@@ -93,6 +93,7 @@ void
 mesh_instance_task_run_async (MeshInstanceTask *task, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) async = g_task_new (task, cancellable, callback, data);
+  g_task_set_source_tag (async, mesh_instance_task_run_async);
   MeshInstanceTaskPrivate *priv = mesh_instance_task_get_instance_private (task);
   if (priv->active)
     {

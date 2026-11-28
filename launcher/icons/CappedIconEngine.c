@@ -74,7 +74,7 @@ mesh_file_icon_pixels (MeshFileIcon *icon, gint width, gint height)
 }
 
 static void
-snapshot (GdkPaintable *paintable, GdkSnapshot *snapshot, double width, double height)
+snapshot (GdkPaintable *paintable, GdkSnapshot *snapshot, gdouble width, gdouble height)
 {
   g_autoptr (GdkPixbuf) pixels = mesh_file_icon_pixels (MESH_FILE_ICON (paintable), ceil (width), ceil (height));
   if (!pixels)

@@ -1,8 +1,9 @@
 #include "FileSystem.h"
 
 #include <errno.h>
-#include <glib/gstdio.h>
 #include <string.h>
+
+#include <glib/gstdio.h>
 
 GBytes *
 mesh_fs_read (const gchar *path, GError **error)
@@ -290,7 +291,7 @@ mesh_fs_clean_filename (const gchar *name, gunichar replacement)
       const gunichar c = g_utf8_get_char (p);
       g_string_append_unichar (result, c < 128 && strchr ("\"\\/?<>:;*|!+\r\n", c) ? replacement : c);
     }
-  return g_string_free (result, FALSE);
+  return g_string_free_and_steal (result);
 }
 
 gchar *

@@ -1,7 +1,8 @@
 #pragma once
-#include "classfile.h"
 #include <map>
 #include <vector>
+
+#include "classfile.h"
 
 namespace java
 {
@@ -72,7 +73,7 @@ protected:
    * representing a field descriptor representing the annotation type corresponding
    * to the annotation represented by this annotation structure.
    */
-  uint16_t type_index;
+  guint16 type_index;
   /**
    * map between element_name_index and value.
    *
@@ -95,7 +96,7 @@ public:
       : type_index (type_index), pool (pool) {};
   ~annotation ()
   {
-    for (unsigned i = 0; i < name_val_pairs.size (); i++)
+    for (guint i = 0; i < name_val_pairs.size (); i++)
       {
         delete name_val_pairs[i].second;
       }
@@ -125,7 +126,7 @@ class element_value_simple : public element_value
 {
 protected:
   /// index of the constant in the constant pool
-  uint16_t index;
+  guint16 index;
 
 public:
   element_value_simple (element_value_type type, uint16_t index, constant_pool &pool)
@@ -155,7 +156,7 @@ protected:
    * name (§4.2.1) of the type of the enum constant represented by this element_value
    * structure.
    */
-  uint16_t typeIndex;
+  guint16 typeIndex;
   /**
    * The value of the const_name_index item must be a valid index into the constant_pool
    * table.
@@ -163,7 +164,7 @@ protected:
    * representing the simple name of the enum constant represented by this element_value
    * structure.
    */
-  uint16_t valueIndex;
+  guint16 valueIndex;
 
 public:
   element_value_enum (element_value_type type, uint16_t typeIndex, uint16_t valueIndex, constant_pool &pool)
@@ -176,7 +177,7 @@ public:
   {
     return valueIndex;
   }
-  uint16_t
+  guint16
   getTypeIndex ()
   {
     return typeIndex;
@@ -201,7 +202,7 @@ protected:
    *
    * Or in plain english, you can store type information in annotations. Yay.
    */
-  uint16_t classIndex;
+  guint16 classIndex;
 
 public:
   element_value_class (element_value_type type, uint16_t classIndex, constant_pool &pool)
@@ -259,7 +260,7 @@ public:
       : element_value (type, pool), values (values) {};
   ~element_value_array ()
   {
-    for (unsigned i = 0; i < values.size (); i++)
+    for (guint i = 0; i < values.size (); i++)
       {
         delete values[i];
       }

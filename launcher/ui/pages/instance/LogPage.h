@@ -15,12 +15,12 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QWidget>
 
 #include "BaseInstance.h"
 #include "launch/LaunchTask.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 namespace Ui
 {

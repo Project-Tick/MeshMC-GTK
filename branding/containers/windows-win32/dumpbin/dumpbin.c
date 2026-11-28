@@ -18,19 +18,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-typedef unsigned char u8;
-typedef unsigned int u32;
+typedef guchar u8;
+typedef guint u32;
 
 struct image
 {
   const u8 *data;
-  size_t size;
+  gsize size;
   const u8 *sections;
-  unsigned nsections;
+  guint nsections;
   u32 image_base; /* low 32 bits; only used for the old delay-load format, which is PE32 */
 };
 
-static unsigned
+static guint
 rd16 (const u8 *p)
 {
   return p[0] | p[1] << 8;
@@ -42,10 +42,10 @@ rd32 (const u8 *p)
 }
 
 /* File offset of an RVA, or 0 if no section holds it. */
-static size_t
+static gsize
 rva_to_offset (const struct image *img, u32 rva)
 {
-  unsigned i;
+  guint i;
   for (i = 0; i < img->nsections; i++)
     {
       const u8 *s = img->sections + i * 40;
@@ -62,10 +62,10 @@ rva_to_offset (const struct image *img, u32 rva)
 }
 
 /* The NUL-terminated string at an RVA, or NULL if it isn't inside the file. */
-static const char *
+static const gchar *
 string_at (const struct image *img, u32 rva)
 {
-  size_t off = rva_to_offset (img, rva), end;
+  gsize off = rva_to_offset (img, rva), end;
   if (off == 0 || off >= img->size)
     return NULL;
   for (end = off; end < img->size; end++)
@@ -76,22 +76,22 @@ string_at (const struct image *img, u32 rva)
 
 /* stdout is in text mode: "\n" comes out as CRLF, like dumpbin's. */
 static void
-print_line (const char *s)
+print_line (const gchar *s)
 {
   printf ("%s\n", s);
 }
 
-static int
-dump (const char *path)
+static gint
+dump (const gchar *path)
 {
   struct image img;
   FILE *f;
   u8 *buf;
-  long len;
-  size_t pe, opt, dirs;
-  unsigned characteristics, optsize, magic, ndirs;
+  glong len;
+  gsize pe, opt, dirs;
+  guint characteristics, optsize, magic, ndirs;
   u32 import_rva = 0, delay_rva = 0;
-  char line[1024];
+  gchar line[1024];
 
   f = fopen (path, "rb");
   if (!f)
@@ -165,12 +165,12 @@ dump (const char *path)
   /* Import descriptors are 20 bytes, the DLL name RVA at +12, ended by an all-zero one. */
   if (import_rva)
     {
-      size_t d = rva_to_offset (&img, import_rva);
+      gsize d = rva_to_offset (&img, import_rva);
       print_line ("  Image has the following dependencies:");
       print_line ("");
       for (; d && d + 20 <= img.size; d += 20)
         {
-          const char *name;
+          const gchar *name;
           if (rd32 (buf + d + 12) == 0 && rd32 (buf + d + 16) == 0)
             break;
           name = string_at (&img, rd32 (buf + d + 12));
@@ -190,13 +190,13 @@ dump (const char *path)
      format, where the name is a virtual address rather than an RVA. */
   if (delay_rva)
     {
-      size_t d = rva_to_offset (&img, delay_rva);
+      gsize d = rva_to_offset (&img, delay_rva);
       print_line ("  Image has the following delay load dependencies:");
       print_line ("");
       for (; d && d + 32 <= img.size; d += 32)
         {
           u32 attributes = rd32 (buf + d), name_ref = rd32 (buf + d + 4);
-          const char *name;
+          const gchar *name;
           if (name_ref == 0)
             break;
           if (!(attributes & 1))
@@ -223,11 +223,11 @@ not_pe:
   return 1;
 }
 
-static int
-is_option (const char *arg, const char *name)
+static gint
+is_option (const gchar *arg, const gchar *name)
 {
-  const char *a;
-  const char *n;
+  const gchar *a;
+  const gchar *n;
   if (arg[0] != '/' && arg[0] != '-')
     return 0;
   for (a = arg + 1, n = name; *a && *n; a++, n++)
@@ -236,10 +236,10 @@ is_option (const char *arg, const char *name)
   return *a == 0 && *n == 0;
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
-  int i, dependents = 0, files = 0, failed = 0;
+  gint i, dependents = 0, files = 0, failed = 0;
 
   for (i = 1; i < argc; i++)
     {

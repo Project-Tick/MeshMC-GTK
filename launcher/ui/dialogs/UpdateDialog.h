@@ -15,8 +15,9 @@
 
 #pragma once
 
-#include "net/NetJob.h"
 #include <QDialog>
+
+#include "net/NetJob.h"
 
 namespace Ui
 {

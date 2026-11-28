@@ -76,7 +76,7 @@ protected:
   bool eventFilter (QObject *watched, QEvent *event) override;
 
 private:
-  void toggleItem (int index);
+  void toggleItem (gint index);
 
 private:
   QString m_defaultText;

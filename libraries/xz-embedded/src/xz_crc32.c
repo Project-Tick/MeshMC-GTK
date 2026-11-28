@@ -30,11 +30,11 @@ STATIC_RW_DATA uint32_t xz_crc32_table[256];
 XZ_EXTERN void
 xz_crc32_init (void)
 {
-  const uint32_t poly = 0xEDB88320;
+  const guint32 poly = 0xEDB88320;
 
-  uint32_t i;
-  uint32_t j;
-  uint32_t r;
+  guint32 i;
+  guint32 j;
+  guint32 r;
 
   for (i = 0; i < 256; ++i)
     {
@@ -49,7 +49,7 @@ xz_crc32_init (void)
 }
 
 XZ_EXTERN uint32_t
-xz_crc32 (const uint8_t *buf, size_t size, uint32_t crc)
+xz_crc32 (const guint8 *buf, gsize size, guint32 crc)
 {
   crc = ~crc;
 

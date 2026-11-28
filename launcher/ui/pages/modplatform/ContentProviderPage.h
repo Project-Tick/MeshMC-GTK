@@ -87,13 +87,13 @@ public:
 private slots:
   void triggerSearch ();
   void onSearchTextEdited ();
-  void onSortChanged (int index);
+  void onSortChanged (gint index);
   void onCurrentChanged (const QModelIndex &current,
                          const QModelIndex &previous);
-  void onVersionChanged (int index);
+  void onVersionChanged (gint index);
   void onSelectionButtonClicked ();
   void onToggleRequested (const QModelIndex &index);
-  void onEntryUpdated (int row);
+  void onEntryUpdated (gint row);
   void onSearchStateChanged ();
   void onAnchorClicked (const QUrl &url);
   /* The provider has to be asked again: version or loaders changed. */
@@ -118,7 +118,7 @@ private:
 
   /* Index into the current project's versions, or -1. */
   int selectedVersionIndex () const;
-  void queueProject (int row, int versionIndex);
+  void queueProject (gint row, gint versionIndex);
 
   /* Selects the row matching a slug we were asked to jump to, if the
    * results contain it. */

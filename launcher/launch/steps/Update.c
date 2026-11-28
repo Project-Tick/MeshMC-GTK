@@ -52,7 +52,7 @@ execute (MeshLaunchStep *step, gpointer data)
       return;
     }
   update->child = g_steal_pointer (&child);
-  g_signal_connect_object (update->child, "finished", G_CALLBACK (child_finished), step, 0);
+  g_signal_connect_object (update->child, "finished", G_CALLBACK (child_finished), step, G_CONNECT_DEFAULT);
   g_signal_connect_object (update->child, "progress", G_CALLBACK (mesh_task_set_progress), step, G_CONNECT_SWAPPED);
   g_signal_connect_object (update->child, "status", G_CALLBACK (mesh_task_set_status), step, G_CONNECT_SWAPPED);
   g_signal_connect_object (update->child, "details", G_CALLBACK (mesh_task_set_details), step, G_CONNECT_SWAPPED);

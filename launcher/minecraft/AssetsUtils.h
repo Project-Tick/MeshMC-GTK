@@ -15,10 +15,11 @@
 
 #pragma once
 
-#include "net/NetAction.h"
-#include "net/NetJob.h"
 #include <QMap>
 #include <QString>
+
+#include "net/NetAction.h"
+#include "net/NetJob.h"
 
 struct AssetObject
 {

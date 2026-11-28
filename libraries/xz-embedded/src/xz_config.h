@@ -7,8 +7,7 @@
  * You can do whatever you want with this file.
  */
 
-#ifndef XZ_CONFIG_H
-#define XZ_CONFIG_H
+#pragma once
 
 /* Uncomment to enable CRC64 support. */
 /* #define XZ_USE_CRC64 */
@@ -72,8 +71,8 @@ typedef unsigned char bool;
 
 /* Inline functions to access unaligned unsigned 32-bit integers */
 #ifndef get_unaligned_le32
-static inline uint32_t
-get_unaligned_le32 (const uint8_t *buf)
+static inline guint32
+get_unaligned_le32 (const guint8 *buf)
 {
   return (uint32_t) buf[0] | ((uint32_t) buf[1] << 8) | ((uint32_t) buf[2] << 16) |
          ((uint32_t) buf[3] << 24);
@@ -81,8 +80,8 @@ get_unaligned_le32 (const uint8_t *buf)
 #endif
 
 #ifndef get_unaligned_be32
-static inline uint32_t
-get_unaligned_be32 (const uint8_t *buf)
+static inline guint32
+get_unaligned_be32 (const guint8 *buf)
 {
   return (uint32_t) (buf[0] << 24) | ((uint32_t) buf[1] << 16) | ((uint32_t) buf[2] << 8) |
          (uint32_t) buf[3];
@@ -91,7 +90,7 @@ get_unaligned_be32 (const uint8_t *buf)
 
 #ifndef put_unaligned_le32
 static inline void
-put_unaligned_le32 (uint32_t val, uint8_t *buf)
+put_unaligned_le32 (guint32 val, guint8 *buf)
 {
   buf[0] = (uint8_t) val;
   buf[1] = (uint8_t) (val >> 8);
@@ -102,7 +101,7 @@ put_unaligned_le32 (uint32_t val, uint8_t *buf)
 
 #ifndef put_unaligned_be32
 static inline void
-put_unaligned_be32 (uint32_t val, uint8_t *buf)
+put_unaligned_be32 (guint32 val, guint8 *buf)
 {
   buf[0] = (uint8_t) (val >> 24);
   buf[1] = (uint8_t) (val >> 16);
@@ -118,6 +117,4 @@ put_unaligned_be32 (uint32_t val, uint8_t *buf)
  */
 #ifndef get_le32
 #define get_le32 get_unaligned_le32
-#endif
-
 #endif

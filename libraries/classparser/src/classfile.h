@@ -1,8 +1,9 @@
 #pragma once
+#include <map>
+
 #include "annotations.h"
 #include "constants.h"
 #include "membuffer.h"
-#include <map>
 namespace java
 {
 /**

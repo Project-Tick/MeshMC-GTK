@@ -54,8 +54,8 @@ private:
   void userMoveTo (int position);
 
 private: /* data */
-  int m_positions;
-  int m_position = 0;
+  gint m_positions;
+  gint m_position = 0;
   // where the handle is, in positions, so resizing doesn't move it; between detents while it moves
   qreal m_handle = 0;
   bool m_dragging = false;

@@ -1,7 +1,8 @@
 #pragma once
 
-#include "MessageLevel.h"
 #include <gio/gio.h>
+
+#include "MessageLevel.h"
 
 G_BEGIN_DECLS
 

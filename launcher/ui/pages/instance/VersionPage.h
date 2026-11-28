@@ -78,10 +78,10 @@ private slots:
 
 private:
   Component *current ();
-  int currentRow ();
+  gint currentRow ();
   void updateButtons (int row = -1);
   void preselect (int row = 0);
-  int doUpdate ();
+  gint doUpdate ();
 
 protected:
   QMenu *createPopupMenu () override;
@@ -94,7 +94,7 @@ private:
   QSortFilterProxyModel *m_filterModel;
   std::shared_ptr<PackProfile> m_profile;
   MinecraftInstance *m_inst;
-  int currentIdx = 0;
+  gint currentIdx = 0;
   bool controlsEnabled = false;
 
 public slots:

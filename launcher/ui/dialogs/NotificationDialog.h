@@ -1,5 +1,4 @@
-#ifndef NOTIFICATIONDIALOG_H
-#define NOTIFICATIONDIALOG_H
+#pragma once
 
 #include <QDialog>
 
@@ -30,8 +29,8 @@ protected:
 private:
   Ui::NotificationDialog *ui;
 
-  int m_dontShowAgainTime = 10;
-  int m_closeTime = 5;
+  gint m_dontShowAgainTime = 10;
+  gint m_closeTime = 5;
 
   QString m_dontShowAgainText;
   QString m_closeText;
@@ -40,5 +39,3 @@ private slots:
   void on_dontShowAgainBtn_clicked ();
   void on_closeBtn_clicked ();
 };
-
-#endif // NOTIFICATIONDIALOG_H

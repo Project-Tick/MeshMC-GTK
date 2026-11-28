@@ -31,10 +31,10 @@ public:
   static QString siteHost ();
 
   /* Minecraft, in CurseForge's game list. */
-  static int minecraftGameId ();
+  static gint minecraftGameId ();
   /* Section id for modpacks. Deliberately not part of ContentType:
    * modpacks create instances rather than being installed into one. */
-  static int modpackClassId ();
+  static gint modpackClassId ();
 
   QString id () const override;
   QString displayName () const override;

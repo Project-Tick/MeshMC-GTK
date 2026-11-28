@@ -35,7 +35,7 @@ struct VisualRow
     return items.size ();
   }
   inline QModelIndex &
-  operator[] (int i)
+  operator[] (gint i)
   {
     return items[i];
   }
@@ -52,8 +52,8 @@ struct VisualGroup
   QString text;
   bool collapsed = false;
   QVector<VisualRow> rows;
-  int firstItemIndex = 0;
-  int m_verticalPosition = 0;
+  gint firstItemIndex = 0;
+  gint m_verticalPosition = 0;
 
   /* logic */
   /// update the internal list of items and flow them into the rows.
@@ -63,28 +63,28 @@ struct VisualGroup
   void drawHeader (QPainter *painter, const QStyleOptionViewItem &option);
 
   /// height of the group, in total. includes a small bit of padding.
-  int totalHeight () const;
+  gint totalHeight () const;
 
   /// height of the group header, in pixels
-  int headerHeight () const;
+  gint headerHeight () const;
 
   /// height of the group content, in pixels
-  int contentHeight () const;
+  gint contentHeight () const;
 
   /// the number of visual rows this group has
-  int numRows () const;
+  gint numRows () const;
 
   /// actually calculate the above value
-  int calculateNumRows () const;
+  gint calculateNumRows () const;
 
   /// the height at which this group starts, in pixels
-  int verticalPosition () const;
+  gint verticalPosition () const;
 
   /// relative geometry - top of the row of the given item
-  int rowTopOf (const QModelIndex &index) const;
+  gint rowTopOf (const QModelIndex &index) const;
 
   /// height of the row of the given item
-  int rowHeightOf (const QModelIndex &index) const;
+  gint rowHeightOf (const QModelIndex &index) const;
 
   /// x/y position of the given item inside the group (in items!)
   QPair<int, int> positionOf (const QModelIndex &index) const;

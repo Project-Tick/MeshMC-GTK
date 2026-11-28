@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <QObjectPtr.h>
 #include <QWidget>
 
 #include "Application.h"
@@ -23,7 +24,6 @@
 #include "java/JavaChecker.h"
 #include "minecraft/WorldList.h"
 #include "ui/pages/BasePage.h"
-#include <QObjectPtr.h>
 
 class JavaChecker;
 namespace Ui

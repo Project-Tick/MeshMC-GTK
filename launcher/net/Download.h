@@ -1,10 +1,11 @@
 #pragma once
 
+#include <libsoup/soup.h>
+
 #include "net/HttpMetaCache.h"
 #include "net/Mirrors.h"
 #include "net/NetAction.h"
 #include "net/Validator.h"
-#include <libsoup/soup.h>
 
 G_BEGIN_DECLS
 

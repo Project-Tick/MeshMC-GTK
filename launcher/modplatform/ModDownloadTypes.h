@@ -29,7 +29,7 @@ struct SelectedMod
   QString fileName;
   QString downloadUrl;
   QString sha1;
-  int fileSize = 0;
+  gint fileSize = 0;
   QString platform; // "curseforge" or "modrinth"
   QString mcVersion;
   QString loaders;
@@ -53,7 +53,7 @@ struct DependencyInfo
   QString fileName;
   QString downloadUrl;
   QString sha1;
-  int fileSize = 0;
+  gint fileSize = 0;
   QString platform;
   QString versionType;
   bool isRequired = true;
@@ -80,7 +80,7 @@ struct DownloadItem
   QString fileName;
   QString downloadUrl;
   QString sha1;
-  int fileSize = 0;
+  gint fileSize = 0;
   bool isDependency = false;
 
   /* Provenance — required to write the sidecar after install and to

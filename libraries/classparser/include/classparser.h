@@ -15,8 +15,9 @@
  * limitations under the License.
  */
 #pragma once
-#include "classparser_config.h"
 #include <QString>
+
+#include "classparser_config.h"
 
 namespace classparser
 {

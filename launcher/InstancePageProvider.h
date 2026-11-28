@@ -1,4 +1,6 @@
 #pragma once
+#include <FileSystem.h>
+
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/legacy/LegacyInstance.h"
 #include "ui/pages/BasePage.h"
@@ -19,7 +21,6 @@
 #include "ui/pages/instance/TexturePackPage.h"
 #include "ui/pages/instance/VersionPage.h"
 #include "ui/pages/instance/WorldListPage.h"
-#include <FileSystem.h>
 
 class InstancePageProvider : public QObject, public BasePageProvider
 {

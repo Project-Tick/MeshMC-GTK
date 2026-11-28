@@ -84,6 +84,7 @@ void
 mesh_java_probe_async (const gchar *const *paths, const MeshJavaCheckOptions *defaults, GCancellable *cancellable, MeshJavaProbeProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_java_probe_async);
   if (!defaults)
     {
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Java checker options are missing");

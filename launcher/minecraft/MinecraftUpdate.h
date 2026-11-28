@@ -18,11 +18,11 @@
 #include <QList>
 #include <QObject>
 #include <QUrl>
+#include <quazip.h>
 
 #include "minecraft/VersionFilterData.h"
 #include "net/NetJob.h"
 #include "tasks/Task.h"
-#include <quazip.h>
 
 class MinecraftVersion;
 class MinecraftInstance;
@@ -49,7 +49,7 @@ private:
   MinecraftInstance *m_inst = nullptr;
   QList<std::shared_ptr<Task>> m_tasks;
   QString m_preFailure;
-  int m_currentTask = -1;
+  gint m_currentTask = -1;
   bool m_abort = false;
   bool m_failed_out_of_order = false;
   QString m_fail_reason;

@@ -15,16 +15,15 @@
 
 #pragma once
 
-#include <tasks/Task.h>
-
 #include <QJsonObject>
+#include <QJsonParseError>
 #include <QNetworkReply>
 #include <QString>
 #include <QTimer>
 #include <qsslerror.h>
+#include <tasks/Task.h>
 
 #include "MinecraftAccount.h"
-#include <QJsonParseError>
 
 /**
  * Enum for describing the state of the current task.

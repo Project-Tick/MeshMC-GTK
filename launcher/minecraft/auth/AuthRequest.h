@@ -49,7 +49,7 @@ protected slots:
 
 public:
   QNetworkReply::NetworkError error_;
-  int httpStatus_ = 0;
+  gint httpStatus_ = 0;
   QString errorString_;
 
 protected:

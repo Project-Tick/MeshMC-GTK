@@ -17,17 +17,16 @@
 
 #pragma once
 
-#include "ATLPackManifest.h"
 #include <meta/VersionList.h>
+#include <nonstd/optional>
 
+#include "ATLPackManifest.h"
 #include "InstanceTask.h"
 #include "meta/Version.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
 #include "net/NetJob.h"
 #include "settings/INISettingsObject.h"
-
-#include <nonstd/optional>
 
 namespace ATLauncher
 {

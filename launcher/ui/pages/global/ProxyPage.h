@@ -15,11 +15,11 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QDialog>
 #include <memory>
 
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 namespace Ui
 {
@@ -62,7 +62,7 @@ private:
   void loadSettings ();
 
 private slots:
-  void proxyChanged (int);
+  void proxyChanged (gint);
 
 private:
   Ui::ProxyPage *ui;

@@ -1,6 +1,8 @@
 #include "POTranslator.h"
-#include "FileSystem.h"
+
 #include <string.h>
+
+#include "FileSystem.h"
 
 struct _MeshPoCatalog
 {
@@ -321,7 +323,7 @@ message_key (const gchar *context, const gchar *id)
   if (prefix)
     g_string_append_len (key, context, prefix);
   g_string_append (key, id);
-  return g_string_free (key, FALSE);
+  return g_string_free_and_steal (key);
 }
 
 static gboolean
@@ -634,5 +636,5 @@ mesh_tr_format (const gchar *context, const gchar *id, const gchar *const *argum
         }
       g_string_append_c (result, *p++);
     }
-  return g_string_free (result, FALSE);
+  return g_string_free_and_steal (result);
 }

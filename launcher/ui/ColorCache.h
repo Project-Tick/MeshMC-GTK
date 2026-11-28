@@ -1,9 +1,10 @@
 #pragma once
-#include "Colors.h"
 #include <MessageLevel.h>
 #include <QMap>
 #include <QString>
 #include <QtGui/QColor>
+
+#include "Colors.h"
 
 class ColorCache
 {
@@ -16,13 +17,13 @@ public:
   };
 
   void
-  addColor (int key, QColor color)
+  addColor (gint key, QColor color)
   {
     m_colors[key] = { color, blend (color), blendBackground (color) };
   }
 
   QColor
-  getFront (int key)
+  getFront (gint key)
   {
     auto iter = m_colors.find (key);
     if (iter == m_colors.end ())
@@ -33,7 +34,7 @@ public:
   }
 
   QColor
-  getBack (int key)
+  getBack (gint key)
   {
     auto iter = m_colors.find (key);
     if (iter == m_colors.end ())

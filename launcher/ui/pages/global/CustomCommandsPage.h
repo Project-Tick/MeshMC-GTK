@@ -15,12 +15,12 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QDialog>
 #include <memory>
 
 #include "ui/pages/BasePage.h"
 #include "ui/widgets/CustomCommands.h"
-#include <Application.h>
 
 class CustomCommandsPage : public QWidget, public BasePage
 {

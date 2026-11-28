@@ -16,13 +16,12 @@
 
 #pragma once
 
-#include "AtlFilterModel.h"
-#include "AtlListModel.h"
-
 #include <QWidget>
 #include <modplatform/atlauncher/ATLPackInstallTask.h>
 
 #include "Application.h"
+#include "AtlFilterModel.h"
+#include "AtlListModel.h"
 #include "tasks/Task.h"
 #include "ui/pages/BasePage.h"
 

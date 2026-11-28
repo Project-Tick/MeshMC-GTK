@@ -44,49 +44,49 @@
 struct dictionary
 {
   /* Beginning of the history buffer */
-  uint8_t *buf;
+  guint8 *buf;
 
   /* Old position in buf (before decoding more data) */
-  size_t start;
+  gsize start;
 
   /* Position in buf */
-  size_t pos;
+  gsize pos;
 
   /*
    * How full dictionary is. This is used to detect corrupt input that
    * would read beyond the beginning of the uncompressed stream.
    */
-  size_t full;
+  gsize full;
 
   /* Write limit; we don't write to buf[limit] or later bytes. */
-  size_t limit;
+  gsize limit;
 
   /*
    * End of the dictionary buffer. In multi-call mode, this is
    * the same as the dictionary size. In single-call mode, this
    * indicates the size of the output buffer.
    */
-  size_t end;
+  gsize end;
 
   /*
    * Size of the dictionary as specified in Block Header. This is used
    * together with "full" to detect corrupt input that would make us
    * read beyond the beginning of the uncompressed stream.
    */
-  uint32_t size;
+  guint32 size;
 
   /*
    * Maximum allowed dictionary size in multi-call mode.
    * This is ignored in single-call mode.
    */
-  uint32_t size_max;
+  guint32 size_max;
 
   /*
    * Amount of memory currently allocated for the dictionary.
    * This is used only with XZ_DYNALLOC. (With XZ_PREALLOC,
    * size_max is always the same as the allocated size.)
    */
-  uint32_t allocated;
+  guint32 allocated;
 
   /* Operation mode */
   enum xz_mode mode;
@@ -95,50 +95,50 @@ struct dictionary
 /* Range decoder */
 struct rc_dec
 {
-  uint32_t range;
-  uint32_t code;
+  guint32 range;
+  guint32 code;
 
   /*
    * Number of initializing bytes remaining to be read
    * by rc_read_init().
    */
-  uint32_t init_bytes_left;
+  guint32 init_bytes_left;
 
   /*
    * Buffer from which we read our input. It can be either
    * temp.buf or the caller-provided input buffer.
    */
-  const uint8_t *in;
-  size_t in_pos;
-  size_t in_limit;
+  const guint8 *in;
+  gsize in_pos;
+  gsize in_limit;
 };
 
 /* Probabilities for a length decoder. */
 struct lzma_len_dec
 {
   /* Probability of match length being at least 10 */
-  uint16_t choice;
+  guint16 choice;
 
   /* Probability of match length being at least 18 */
-  uint16_t choice2;
+  guint16 choice2;
 
   /* Probabilities for match lengths 2-9 */
-  uint16_t low[POS_STATES_MAX][LEN_LOW_SYMBOLS];
+  guint16 low[POS_STATES_MAX][LEN_LOW_SYMBOLS];
 
   /* Probabilities for match lengths 10-17 */
-  uint16_t mid[POS_STATES_MAX][LEN_MID_SYMBOLS];
+  guint16 mid[POS_STATES_MAX][LEN_MID_SYMBOLS];
 
   /* Probabilities for match lengths 18-273 */
-  uint16_t high[LEN_HIGH_SYMBOLS];
+  guint16 high[LEN_HIGH_SYMBOLS];
 };
 
 struct lzma_dec
 {
   /* Distances of latest four matches */
-  uint32_t rep0;
-  uint32_t rep1;
-  uint32_t rep2;
-  uint32_t rep3;
+  guint32 rep0;
+  guint32 rep1;
+  guint32 rep2;
+  guint32 rep3;
 
   /* Types of the most recently seen LZMA symbols */
   enum lzma_state state;
@@ -147,7 +147,7 @@ struct lzma_dec
    * Length of a match. This is updated so that dict_repeat can
    * be called again to finish repeating the whole match.
    */
-  uint32_t len;
+  guint32 len;
 
   /*
    * LZMA properties or related bit masks (number of literal
@@ -155,55 +155,55 @@ struct lzma_dec
    * position bits, and a mask dervied from the number
    * position bits)
    */
-  uint32_t lc;
-  uint32_t literal_pos_mask; /* (1 << lp) - 1 */
-  uint32_t pos_mask;         /* (1 << pb) - 1 */
+  guint32 lc;
+  guint32 literal_pos_mask; /* (1 << lp) - 1 */
+  guint32 pos_mask;         /* (1 << pb) - 1 */
 
   /* If 1, it's a match. Otherwise it's a single 8-bit literal. */
-  uint16_t is_match[STATES][POS_STATES_MAX];
+  guint16 is_match[STATES][POS_STATES_MAX];
 
   /* If 1, it's a repeated match. The distance is one of rep0 .. rep3. */
-  uint16_t is_rep[STATES];
+  guint16 is_rep[STATES];
 
   /*
    * If 0, distance of a repeated match is rep0.
    * Otherwise check is_rep1.
    */
-  uint16_t is_rep0[STATES];
+  guint16 is_rep0[STATES];
 
   /*
    * If 0, distance of a repeated match is rep1.
    * Otherwise check is_rep2.
    */
-  uint16_t is_rep1[STATES];
+  guint16 is_rep1[STATES];
 
   /* If 0, distance of a repeated match is rep2. Otherwise it is rep3. */
-  uint16_t is_rep2[STATES];
+  guint16 is_rep2[STATES];
 
   /*
    * If 1, the repeated match has length of one byte. Otherwise
    * the length is decoded from rep_len_decoder.
    */
-  uint16_t is_rep0_long[STATES][POS_STATES_MAX];
+  guint16 is_rep0_long[STATES][POS_STATES_MAX];
 
   /*
    * Probability tree for the highest two bits of the match
    * distance. There is a separate probability tree for match
    * lengths of 2 (i.e. MATCH_LEN_MIN), 3, 4, and [5, 273].
    */
-  uint16_t dist_slot[DIST_STATES][DIST_SLOTS];
+  guint16 dist_slot[DIST_STATES][DIST_SLOTS];
 
   /*
    * Probility trees for additional bits for match distance
    * when the distance is in the range [4, 127].
    */
-  uint16_t dist_special[FULL_DISTANCES - DIST_MODEL_END];
+  guint16 dist_special[FULL_DISTANCES - DIST_MODEL_END];
 
   /*
    * Probability tree for the lowest four bits of a match
    * distance that is equal to or greater than 128.
    */
-  uint16_t dist_align[ALIGN_SIZE];
+  guint16 dist_align[ALIGN_SIZE];
 
   /* Length of a normal match */
   struct lzma_len_dec match_len_dec;
@@ -212,7 +212,7 @@ struct lzma_dec
   struct lzma_len_dec rep_len_dec;
 
   /* Probabilities of literals */
-  uint16_t literal[LITERAL_CODERS_MAX][LITERAL_CODER_SIZE];
+  guint16 literal[LITERAL_CODERS_MAX][LITERAL_CODER_SIZE];
 };
 
 struct lzma2_dec
@@ -235,13 +235,13 @@ struct lzma2_dec
   enum lzma2_seq next_sequence;
 
   /* Uncompressed size of LZMA chunk (2 MiB at maximum) */
-  uint32_t uncompressed;
+  guint32 uncompressed;
 
   /*
    * Compressed size of LZMA chunk or compressed/uncompressed
    * size of uncompressed chunk (64 KiB at maximum)
    */
-  uint32_t compressed;
+  guint32 compressed;
 
   /*
    * True if dictionary reset is needed. This is false before
@@ -278,8 +278,8 @@ struct xz_dec_lzma2
    */
   struct
   {
-    uint32_t size;
-    uint8_t buf[3 * LZMA_IN_REQUIRED];
+    guint32 size;
+    guint8 buf[3 * LZMA_IN_REQUIRED];
   } temp;
 };
 
@@ -308,7 +308,7 @@ dict_reset (struct dictionary *dict, struct xz_buf *b)
 
 /* Set dictionary write limit */
 static void
-dict_limit (struct dictionary *dict, size_t out_max)
+dict_limit (struct dictionary *dict, gsize out_max)
 {
   if (dict->end - dict->pos <= out_max)
     dict->limit = dict->end;
@@ -329,10 +329,10 @@ dict_has_space (const struct dictionary *dict)
  * still empty. This special case is needed for single-call decoding to
  * avoid writing a '\0' to the end of the destination buffer.
  */
-static inline uint32_t
-dict_get (const struct dictionary *dict, uint32_t dist)
+static inline guint32
+dict_get (const struct dictionary *dict, guint32 dist)
 {
-  size_t offset = dict->pos - dist - 1;
+  gsize offset = dict->pos - dist - 1;
 
   if (dist >= dict->pos)
     offset += dict->end;
@@ -344,7 +344,7 @@ dict_get (const struct dictionary *dict, uint32_t dist)
  * Put one byte into the dictionary. It is assumed that there is space for it.
  */
 static inline void
-dict_put (struct dictionary *dict, uint8_t byte)
+dict_put (struct dictionary *dict, guint8 byte)
 {
   dict->buf[dict->pos++] = byte;
 
@@ -358,10 +358,10 @@ dict_put (struct dictionary *dict, uint8_t byte)
  * updated to indicate how many bytes were left to be repeated.
  */
 static bool
-dict_repeat (struct dictionary *dict, uint32_t *len, uint32_t dist)
+dict_repeat (struct dictionary *dict, guint32 *len, guint32 dist)
 {
-  size_t back;
-  uint32_t left;
+  gsize back;
+  guint32 left;
 
   if (dist >= dict->full || dist >= dict->size)
     return false;
@@ -389,9 +389,9 @@ dict_repeat (struct dictionary *dict, uint32_t *len, uint32_t dist)
 
 /* Copy uncompressed data as is from input to dictionary and output buffers. */
 static void
-dict_uncompressed (struct dictionary *dict, struct xz_buf *b, uint32_t *left)
+dict_uncompressed (struct dictionary *dict, struct xz_buf *b, guint32 *left)
 {
-  size_t copy_size;
+  gsize copy_size;
 
   while (*left > 0 && b->in_pos < b->in_size && b->out_pos < b->out_size)
     {
@@ -429,10 +429,10 @@ dict_uncompressed (struct dictionary *dict, struct xz_buf *b, uint32_t *left)
  * enough space in b->out. This is guaranteed because caller uses dict_limit()
  * before decoding data into the dictionary.
  */
-static uint32_t
+static guint32
 dict_flush (struct dictionary *dict, struct xz_buf *b)
 {
-  size_t copy_size = dict->pos - dict->start;
+  gsize copy_size = dict->pos - dict->start;
 
   if (DEC_IS_MULTI (dict->mode))
     {
@@ -519,10 +519,10 @@ rc_normalize (struct rc_dec *rc)
  * and it generates 10-20 % faster code than GCC 3.x from this file anyway.)
  */
 static __always_inline int
-rc_bit (struct rc_dec *rc, uint16_t *prob)
+rc_bit (struct rc_dec *rc, guint16 *prob)
 {
-  uint32_t bound;
-  int bit;
+  guint32 bound;
+  gint bit;
 
   rc_normalize (rc);
   bound = (rc->range >> RC_BIT_MODEL_TOTAL_BITS) * *prob;
@@ -545,9 +545,9 @@ rc_bit (struct rc_dec *rc, uint16_t *prob)
 
 /* Decode a bittree starting from the most significant bit. */
 static __always_inline uint32_t
-rc_bittree (struct rc_dec *rc, uint16_t *probs, uint32_t limit)
+rc_bittree (struct rc_dec *rc, guint16 *probs, guint32 limit)
 {
-  uint32_t symbol = 1;
+  guint32 symbol = 1;
 
   do
     {
@@ -563,10 +563,10 @@ rc_bittree (struct rc_dec *rc, uint16_t *probs, uint32_t limit)
 
 /* Decode a bittree starting from the least significant bit. */
 static __always_inline void
-rc_bittree_reverse (struct rc_dec *rc, uint16_t *probs, uint32_t *dest, uint32_t limit)
+rc_bittree_reverse (struct rc_dec *rc, guint16 *probs, guint32 *dest, guint32 limit)
 {
-  uint32_t symbol = 1;
-  uint32_t i = 0;
+  guint32 symbol = 1;
+  guint32 i = 0;
 
   do
     {
@@ -585,9 +585,9 @@ rc_bittree_reverse (struct rc_dec *rc, uint16_t *probs, uint32_t *dest, uint32_t
 
 /* Decode direct bits (fixed fifty-fifty probability) */
 static inline void
-rc_direct (struct rc_dec *rc, uint32_t *dest, uint32_t limit)
+rc_direct (struct rc_dec *rc, guint32 *dest, guint32 limit)
 {
-  uint32_t mask;
+  guint32 mask;
 
   do
     {
@@ -606,12 +606,12 @@ rc_direct (struct rc_dec *rc, uint32_t *dest, uint32_t limit)
  ********/
 
 /* Get pointer to literal coder probability array. */
-static uint16_t *
+static guint16 *
 lzma_literal_probs (struct xz_dec_lzma2 *s)
 {
-  uint32_t prev_byte = dict_get (&s->dict, 0);
-  uint32_t low = prev_byte >> (8 - s->lzma.lc);
-  uint32_t high = (s->dict.pos & s->lzma.literal_pos_mask) << s->lzma.lc;
+  guint32 prev_byte = dict_get (&s->dict, 0);
+  guint32 low = prev_byte >> (8 - s->lzma.lc);
+  guint32 high = (s->dict.pos & s->lzma.literal_pos_mask) << s->lzma.lc;
   return s->lzma.literal[low + high];
 }
 
@@ -619,12 +619,12 @@ lzma_literal_probs (struct xz_dec_lzma2 *s)
 static void
 lzma_literal (struct xz_dec_lzma2 *s)
 {
-  uint16_t *probs;
-  uint32_t symbol;
-  uint32_t match_byte;
-  uint32_t match_bit;
-  uint32_t offset;
-  uint32_t i;
+  guint16 *probs;
+  guint32 symbol;
+  guint32 match_byte;
+  guint32 match_bit;
+  guint32 offset;
+  guint32 i;
 
   probs = lzma_literal_probs (s);
 
@@ -664,10 +664,10 @@ lzma_literal (struct xz_dec_lzma2 *s)
 
 /* Decode the length of the match into s->lzma.len. */
 static void
-lzma_len (struct xz_dec_lzma2 *s, struct lzma_len_dec *l, uint32_t pos_state)
+lzma_len (struct xz_dec_lzma2 *s, struct lzma_len_dec *l, guint32 pos_state)
 {
-  uint16_t *probs;
-  uint32_t limit;
+  guint16 *probs;
+  guint32 limit;
 
   if (!rc_bit (&s->rc, &l->choice))
     {
@@ -696,11 +696,11 @@ lzma_len (struct xz_dec_lzma2 *s, struct lzma_len_dec *l, uint32_t pos_state)
 
 /* Decode a match. The distance will be stored in s->lzma.rep0. */
 static void
-lzma_match (struct xz_dec_lzma2 *s, uint32_t pos_state)
+lzma_match (struct xz_dec_lzma2 *s, guint32 pos_state)
 {
-  uint16_t *probs;
-  uint32_t dist_slot;
-  uint32_t limit;
+  guint16 *probs;
+  guint32 dist_slot;
+  guint32 limit;
 
   lzma_state_match (&s->lzma.state);
 
@@ -742,9 +742,9 @@ lzma_match (struct xz_dec_lzma2 *s, uint32_t pos_state)
  * seen matches. The distance will be stored in s->lzma.rep0.
  */
 static void
-lzma_rep_match (struct xz_dec_lzma2 *s, uint32_t pos_state)
+lzma_rep_match (struct xz_dec_lzma2 *s, guint32 pos_state)
 {
-  uint32_t tmp;
+  guint32 tmp;
 
   if (!rc_bit (&s->rc, &s->lzma.is_rep0[s->lzma.state]))
     {
@@ -788,7 +788,7 @@ lzma_rep_match (struct xz_dec_lzma2 *s, uint32_t pos_state)
 static bool
 lzma_main (struct xz_dec_lzma2 *s)
 {
-  uint32_t pos_state;
+  guint32 pos_state;
 
   /*
    * If the dictionary was reached during the previous call, try to
@@ -837,8 +837,8 @@ lzma_main (struct xz_dec_lzma2 *s)
 static void
 lzma_reset (struct xz_dec_lzma2 *s)
 {
-  uint16_t *probs;
-  size_t i;
+  guint16 *probs;
+  gsize i;
 
   s->lzma.state = STATE_LIT_LIT;
   s->lzma.rep0 = 0;
@@ -868,7 +868,7 @@ lzma_reset (struct xz_dec_lzma2 *s)
  * reset and true is returned.
  */
 static bool
-lzma_props (struct xz_dec_lzma2 *s, uint8_t props)
+lzma_props (struct xz_dec_lzma2 *s, guint8 props)
 {
   if (props > (4 * 5 + 4) * 9 + 8)
     return false;
@@ -920,8 +920,8 @@ lzma_props (struct xz_dec_lzma2 *s, uint8_t props)
 static bool
 lzma2_lzma (struct xz_dec_lzma2 *s, struct xz_buf *b)
 {
-  size_t in_avail;
-  uint32_t tmp;
+  gsize in_avail;
+  guint32 tmp;
 
   in_avail = b->in_size - b->in_pos;
   if (s->temp.size > 0 || s->lzma2.compressed == 0)
@@ -1012,7 +1012,7 @@ lzma2_lzma (struct xz_dec_lzma2 *s, struct xz_buf *b)
 XZ_EXTERN enum xz_ret
 xz_dec_lzma2_run (struct xz_dec_lzma2 *s, struct xz_buf *b)
 {
-  uint32_t tmp;
+  guint32 tmp;
 
   while (b->in_pos < b->in_size || s->lzma2.sequence == SEQ_LZMA_RUN)
     {
@@ -1186,7 +1186,7 @@ xz_dec_lzma2_run (struct xz_dec_lzma2 *s, struct xz_buf *b)
 }
 
 XZ_EXTERN struct xz_dec_lzma2 *
-xz_dec_lzma2_create (enum xz_mode mode, uint32_t dict_max)
+xz_dec_lzma2_create (enum xz_mode mode, guint32 dict_max)
 {
   struct xz_dec_lzma2 *s = kmalloc (sizeof (*s), GFP_KERNEL);
   if (s == NULL)
@@ -1214,7 +1214,7 @@ xz_dec_lzma2_create (enum xz_mode mode, uint32_t dict_max)
 }
 
 XZ_EXTERN enum xz_ret
-xz_dec_lzma2_reset (struct xz_dec_lzma2 *s, uint8_t props)
+xz_dec_lzma2_reset (struct xz_dec_lzma2 *s, guint8 props)
 {
   /* This limits dictionary size to 3 GiB to keep parsing simpler. */
   if (props > 39)

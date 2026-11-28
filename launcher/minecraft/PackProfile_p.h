@@ -1,10 +1,11 @@
 #pragma once
 
-#include "Component.h"
 #include <QList>
 #include <QMap>
 #include <QTimer>
 #include <map>
+
+#include "Component.h"
 
 class MinecraftInstance;
 using ComponentContainer = QList<ComponentPtr>;

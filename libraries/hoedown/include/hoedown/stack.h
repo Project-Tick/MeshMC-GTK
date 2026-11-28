@@ -1,7 +1,6 @@
 /* stack.h - simple stacking */
 
-#ifndef HOEDOWN_STACK_H
-#define HOEDOWN_STACK_H
+#pragma once
 
 #include <stddef.h>
 
@@ -47,5 +46,3 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
-
-#endif /** HOEDOWN_STACK_H **/

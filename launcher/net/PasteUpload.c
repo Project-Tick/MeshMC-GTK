@@ -51,6 +51,7 @@ void
 mesh_paste_upload_async (SoupSession *session, const gchar *text, const gchar *token, const gchar *user_agent, GCancellable *cancellable, MeshNetProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (session, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_paste_upload_async);
   if (g_task_return_error_if_cancelled (task))
     return;
   JsonObject *section = json_object_new ();

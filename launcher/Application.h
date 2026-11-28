@@ -1,5 +1,6 @@
 #pragma once
 
+#include <BaseInstance.h>
 #include <QApplication>
 #include <QDateTime>
 #include <QDebug>
@@ -7,8 +8,6 @@
 #include <QIcon>
 #include <QUrl>
 #include <memory>
-
-#include <BaseInstance.h>
 
 #include "minecraft/launch/QuickPlayTarget.h"
 
@@ -260,8 +259,8 @@ private:
   std::map<QString, InstanceXtras> m_instanceExtras;
 
   // main state variables
-  size_t m_openWindows = 0;
-  size_t m_runningInstances = 0;
+  gsize m_openWindows = 0;
+  gsize m_runningInstances = 0;
   bool m_updateRunning = false;
 
   // main window, if any

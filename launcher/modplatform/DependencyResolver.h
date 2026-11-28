@@ -133,8 +133,8 @@ private:
   std::shared_ptr<ModMetadataIndex> m_installed;
   QString m_mcVersion;
   QString m_loader;
-  int m_currentModIndex = 0;
-  int m_pendingRequests = 0;
+  gint m_currentModIndex = 0;
+  gint m_pendingRequests = 0;
 
   /* Lookups still in flight, so abort() can call them off. Guarded
    * pointers because a job deletes itself once it has reported. */

@@ -1,7 +1,8 @@
 #pragma once
 
-#include "net/NetAction.h"
 #include <libsoup/soup.h>
+
+#include "net/NetAction.h"
 
 G_BEGIN_DECLS
 

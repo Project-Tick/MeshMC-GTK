@@ -1,9 +1,10 @@
 #pragma once
-#include "Mod.h"
-#include "ModDetails.h"
 #include <QDebug>
 #include <QObject>
 #include <QRunnable>
+
+#include "Mod.h"
+#include "ModDetails.h"
 
 class LocalModParseTask : public QObject, public QRunnable
 {
@@ -25,7 +26,7 @@ public:
   void run ();
 
 signals:
-  void finished (int token);
+  void finished (gint token);
 
 private:
   void processAsZip ();
@@ -33,7 +34,7 @@ private:
   void processAsLitemod ();
 
 private:
-  int m_token;
+  gint m_token;
   Mod::ModType m_type;
   QFileInfo m_modFile;
   ResultPtr m_result;

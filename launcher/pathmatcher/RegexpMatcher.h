@@ -1,5 +1,6 @@
-#include "IPathMatcher.h"
 #include <QRegularExpression>
+
+#include "IPathMatcher.h"
 
 class RegexpMatcher : public IPathMatcher
 {

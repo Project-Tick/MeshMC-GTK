@@ -1,11 +1,10 @@
 
 #pragma once
 #include <QObject>
+#include <katabasis/DeviceFlow.h>
 
 #include "QObjectPtr.h"
 #include "minecraft/auth/AuthStep.h"
-
-#include <katabasis/DeviceFlow.h>
 
 class MSAStep : public AuthStep
 {

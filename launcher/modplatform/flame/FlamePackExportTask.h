@@ -41,7 +41,7 @@ struct FlamePackExportOptions
   QString output;
   MMCZip::FilterFileFunction filter;
   /* MiB, or 0 for "do not state a requirement". */
-  int recommendedRAM = 0;
+  gint recommendedRAM = 0;
 };
 
 /*

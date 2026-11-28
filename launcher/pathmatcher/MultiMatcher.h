@@ -1,6 +1,7 @@
-#include "IPathMatcher.h"
 #include <QRegularExpression>
 #include <SeparatorPrefixTree.h>
+
+#include "IPathMatcher.h"
 
 class MultiMatcher : public IPathMatcher
 {

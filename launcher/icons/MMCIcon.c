@@ -87,7 +87,7 @@ mesh_icon_paintable (MeshIcon *icon, GtkIconTheme *theme, gint size, gint scale)
     return g_object_ref (icon->custom);
   if (theme && icon->theme_key && gtk_icon_theme_has_icon (theme, icon->theme_key))
     return GDK_PAINTABLE (gtk_icon_theme_lookup_icon (theme, icon->theme_key, NULL, MAX (1, size), MAX (1, scale),
-                                                      GTK_TEXT_DIR_NONE, 0));
+                                                      GTK_TEXT_DIR_NONE, GTK_ICON_LOOKUP_NONE));
   if (icon->builtin)
     return g_object_ref (icon->builtin);
   return NULL;

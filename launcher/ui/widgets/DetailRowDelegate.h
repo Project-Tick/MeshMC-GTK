@@ -27,8 +27,8 @@ public:
   QSize sizeHint (const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
 private: /* data */
-  static const int MARGIN = 4;
+  static const gint MARGIN = 4;
   QSize m_pictureSize;
-  int m_detailsRole;
+  gint m_detailsRole;
   PaintPicture m_paintPicture;
 };

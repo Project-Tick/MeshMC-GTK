@@ -67,6 +67,7 @@ load (MeshVersionList *base, GCancellable *cancel, GAsyncReadyCallback callback,
 {
   MeshMetaVersionList *list = MESH_META_VERSION_LIST (base);
   GTask *task = g_task_new (base, cancel, callback, data);
+  g_task_set_source_tag (task, load);
   mesh_meta_entity_load_async (list->entity, MESH_NET_ONLINE, cancel, loaded, task);
 }
 
@@ -236,7 +237,7 @@ mesh_meta_version_list_get (MeshMetaVersionList *list, const gchar *version)
     {
       item = mesh_meta_version_new (mesh_meta_entity_source (list->entity), list->entity, list->uid, version);
       g_hash_table_insert (list->lookup, g_strdup (version), item);
-      g_signal_connect_object (item, "metadata-changed", G_CALLBACK (version_changed), list, 0);
+      g_signal_connect_object (item, "metadata-changed", G_CALLBACK (version_changed), list, G_CONNECT_DEFAULT);
     }
   return g_object_ref (item);
 }

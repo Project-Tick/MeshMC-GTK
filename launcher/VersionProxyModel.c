@@ -233,10 +233,9 @@ mesh_version_proxy_recommended (MeshVersionProxy *proxy)
 void
 mesh_version_proxy_set_current (MeshVersionProxy *proxy, const gchar *version)
 {
-  if (!g_strcmp0 (version, proxy->current))
+  if (g_strcmp0 (version, proxy->current) == 0)
     return;
-  g_free (proxy->current);
-  proxy->current = g_strdup (version);
+  g_set_str (&proxy->current, version);
   g_signal_emit (proxy, presentation_changed, 0);
 }
 
@@ -319,9 +318,9 @@ gchar *
 mesh_version_proxy_tooltip (MeshVersionProxy *proxy, MeshBaseVersion *version, guint position)
 {
   const gchar *icon = mesh_version_proxy_indicator (proxy, version, position);
-  if (!g_strcmp0 (icon, "star"))
+  if (g_strcmp0 (icon, "star") == 0)
     return g_strdup (mesh_tr ("Recommended"));
-  if (!g_strcmp0 (icon, "bug"))
+  if (g_strcmp0 (icon, "bug") == 0)
     return g_strdup (mesh_tr ("Latest"));
   return format_field (proxy, version, MESH_VERSION_ID);
 }

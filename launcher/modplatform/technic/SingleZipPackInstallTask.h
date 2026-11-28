@@ -15,16 +15,14 @@
 
 #pragma once
 
-#include "InstanceTask.h"
-#include "net/NetJob.h"
-
-#include "quazip.h"
-
 #include <QFutureWatcher>
 #include <QStringList>
 #include <QUrl>
-
 #include <nonstd/optional>
+
+#include "InstanceTask.h"
+#include "net/NetJob.h"
+#include "quazip.h"
 
 namespace Technic
 {

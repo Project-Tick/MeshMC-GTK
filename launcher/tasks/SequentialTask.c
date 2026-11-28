@@ -40,8 +40,8 @@ next (MeshSequentialTask *sequence)
     }
   MeshTask *child = sequence->children->pdata[sequence->position++];
   sequence->active = child;
-  g_signal_connect_object (child, "finished", G_CALLBACK (finished), sequence, 0);
-  g_signal_connect_object (child, "progress", G_CALLBACK (forward_progress), sequence, 0);
+  g_signal_connect_object (child, "finished", G_CALLBACK (finished), sequence, G_CONNECT_DEFAULT);
+  g_signal_connect_object (child, "progress", G_CALLBACK (forward_progress), sequence, G_CONNECT_DEFAULT);
   g_signal_connect_object (child, "status", G_CALLBACK (mesh_task_set_status), sequence, G_CONNECT_SWAPPED);
   g_signal_connect_object (child, "details", G_CALLBACK (mesh_task_set_details), sequence, G_CONNECT_SWAPPED);
   g_signal_connect_object (child, "step-progress", G_CALLBACK (mesh_task_report_step), sequence, G_CONNECT_SWAPPED);

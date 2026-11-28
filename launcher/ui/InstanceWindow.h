@@ -19,11 +19,9 @@
 #include <QSystemTrayIcon>
 
 #include "LaunchController.h"
-#include "launch/LaunchTask.h"
-
-#include "ui/pages/BasePageContainer.h"
-
 #include "QObjectPtr.h"
+#include "launch/LaunchTask.h"
+#include "ui/pages/BasePageContainer.h"
 
 class QPushButton;
 class PageContainer;

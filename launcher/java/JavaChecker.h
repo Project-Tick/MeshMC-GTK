@@ -1,7 +1,8 @@
 #pragma once
 
-#include "java/JavaVersion.h"
 #include <gio/gio.h>
+
+#include "java/JavaVersion.h"
 
 G_BEGIN_DECLS
 

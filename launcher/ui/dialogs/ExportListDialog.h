@@ -45,7 +45,7 @@ public:
 
 private:
   void buildUi ();
-  void formatChanged (int index);
+  void formatChanged (gint index);
 
   /* Re-renders from the current format and options. Cheap enough to
    * run on every keystroke in the template box. */

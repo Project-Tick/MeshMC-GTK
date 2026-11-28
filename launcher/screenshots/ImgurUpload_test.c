@@ -1,5 +1,6 @@
-#include "screenshots/ImgurAlbumCreation.h"
 #include <string.h>
+
+#include "screenshots/ImgurAlbumCreation.h"
 
 static void
 album_form (void)
@@ -21,8 +22,8 @@ album_form (void)
   const gchar *data = g_bytes_get_data (body, &size);
   g_assert_cmpmem (data, size, expected, strlen (expected));
 }
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/imgur/album-form", album_form);

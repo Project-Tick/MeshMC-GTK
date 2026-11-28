@@ -86,9 +86,9 @@ private:
   QString m_loader;
   ModPlatform::ContentType m_contentType = ModPlatform::ContentType::Mod;
   QList<UpdateInfo> m_updates;
-  int m_pending = 0;
-  int m_total = 0;
-  int m_completed = 0;
+  gint m_pending = 0;
+  gint m_total = 0;
+  gint m_completed = 0;
 
   /* Lookups still in flight, so abort() can call them off. Guarded
    * pointers because a job deletes itself once it has reported. */

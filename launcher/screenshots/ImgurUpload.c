@@ -1,9 +1,11 @@
 #include "ImgurUpload.h"
+
+#include <string.h>
+
 #include "FileSystem.h"
 #include "ImgurAlbumCreation.h"
 #include "Json.h"
 #include "net/JsonPost.h"
-#include <string.h>
 
 #define MAX_IMAGE_BYTES (10 * 1024 * 1024)
 
@@ -32,8 +34,7 @@ prepare_upload (GTask *task, gpointer source, gpointer unused, GCancellable *can
   GBytes *image = mesh_fs_read_limited (mesh_screenshot_file (action->shot), MAX_IMAGE_BYTES, cancel, &error);
   if (image && !g_bytes_get_size (image))
     {
-      g_bytes_unref (image);
-      image = NULL;
+      g_clear_pointer (&image, g_bytes_unref);
       g_set_error_literal (&error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Screenshot file is empty");
     }
   if (image)
@@ -158,6 +159,7 @@ run_async (MeshNetAction *base, GCancellable *cancel, MeshNetProgress progress, 
 {
   MeshImgurAction *action = MESH_IMGUR_ACTION (base);
   g_autoptr (GTask) task = g_task_new (base, cancel, callback, data);
+  g_task_set_source_tag (task, run_async);
   if (g_task_return_error_if_cancelled (task))
     return;
   if (action->active)
@@ -166,7 +168,7 @@ run_async (MeshNetAction *base, GCancellable *cancel, MeshNetProgress progress, 
       return;
     }
   g_autoptr (GUri) uri = g_uri_parse (action->uri, G_URI_FLAGS_NONE, NULL);
-  if (!uri || g_strcmp0 (g_uri_get_scheme (uri), "https") || !g_uri_get_host (uri) ||
+  if (!uri || g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 || !g_uri_get_host (uri) ||
       !*g_uri_get_host (uri) || g_uri_get_userinfo (uri))
     {
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Invalid HTTPS URL for Imgur");
@@ -179,6 +181,7 @@ run_async (MeshNetAction *base, GCancellable *cancel, MeshNetProgress progress, 
     {
       action->active = TRUE;
       g_autoptr (GTask) read = g_task_new (action, cancel, image_ready, g_object_ref (task));
+      g_task_set_source_tag (read, run_async);
       g_task_run_in_thread (read, prepare_upload);
     }
   else

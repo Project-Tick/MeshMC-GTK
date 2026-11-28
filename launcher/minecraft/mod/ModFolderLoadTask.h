@@ -1,10 +1,11 @@
 #pragma once
-#include "Mod.h"
 #include <QDir>
 #include <QMap>
 #include <QObject>
 #include <QRunnable>
 #include <memory>
+
+#include "Mod.h"
 
 class ModFolderLoadTask : public QObject, public QRunnable
 {

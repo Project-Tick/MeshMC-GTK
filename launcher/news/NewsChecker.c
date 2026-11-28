@@ -103,6 +103,7 @@ void
 mesh_news_checker_reload_async (MeshNewsChecker *news, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (news, cancel, callback, data);
+  g_task_set_source_tag (task, mesh_news_checker_reload_async);
   if (g_task_return_error_if_cancelled (task))
     return;
   if (news->loading)

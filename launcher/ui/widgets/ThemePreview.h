@@ -1,7 +1,8 @@
 #pragma once
 
-#include "Colors.h"
 #include <gtk/gtk.h>
+
+#include "Colors.h"
 
 G_BEGIN_DECLS
 

@@ -1,9 +1,10 @@
 #pragma once
 
-#include "QObjectPtr.h"
 #include <QMultiMap>
 #include <QString>
 #include <memory>
+
+#include "QObjectPtr.h"
 
 class MinecraftAccount;
 class QNetworkAccessManager;

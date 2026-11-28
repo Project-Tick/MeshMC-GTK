@@ -15,9 +15,10 @@
 
 #pragma once
 
-#include "ui/pages/BasePage.h"
 #include <functional>
 #include <memory>
+
+#include "ui/pages/BasePage.h"
 
 class BasePageProvider
 {

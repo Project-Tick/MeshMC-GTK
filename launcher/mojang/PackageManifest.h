@@ -7,12 +7,13 @@
 
 #pragma once
 
-#include "tasks/Task.h"
 #include <QString>
 #include <QStringList>
 #include <cstdint>
 #include <map>
 #include <set>
+
+#include "tasks/Task.h"
 
 namespace mojang_files
 {
@@ -157,7 +158,7 @@ struct File
 {
   Hash hash;
   bool executable;
-  std::uint64_t size = 0;
+  std::guint64 size = 0;
 };
 
 struct Package

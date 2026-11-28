@@ -56,8 +56,8 @@ test_truncated_stream (void)
   g_assert_null (output);
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/gzip/round-trip", test_round_trip);

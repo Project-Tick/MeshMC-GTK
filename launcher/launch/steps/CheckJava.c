@@ -108,7 +108,7 @@ run (MeshLaunchStep *step, gpointer data)
   g_autofree gchar *line = g_strdup_printf ("Java path is:\n%s\n\n", path);
   mesh_launch_step_log (step, MESH_LOG_LAUNCHER, line);
   g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GFileInfo) info = g_file_query_info (file, "time::modified,time::modified-usec", 0, NULL, NULL);
+  g_autoptr (GFileInfo) info = g_file_query_info (file, "time::modified,time::modified-usec", G_FILE_QUERY_INFO_NONE, NULL, NULL);
   const gint64 timestamp = info ? (gint64) g_file_info_get_attribute_uint64 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED) * 1000 +
                                       g_file_info_get_attribute_uint32 (info, G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC) / 1000
                                 : 0;

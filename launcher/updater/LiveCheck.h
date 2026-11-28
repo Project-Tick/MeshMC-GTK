@@ -28,5 +28,5 @@ bool waitFor (const QString &file, int timeoutMs, const IsRunning &running = isR
 
 /// How long a new build gets to start: slow disks and virus scanners of new executables
 /// take seconds (GH-3887)
-const int DEFAULT_TIMEOUT_MS = 30000;
+const gint DEFAULT_TIMEOUT_MS = 30000;
 }

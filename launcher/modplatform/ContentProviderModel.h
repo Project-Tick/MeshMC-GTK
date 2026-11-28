@@ -294,9 +294,9 @@ private:
   /* Non-empty while the rows are the answer to searchProject() rather
    * than to a search term. */
   QString m_projectLookupId;
-  int m_sortIndex = 0;
+  gint m_sortIndex = 0;
   bool m_searched = false;
-  int m_nextSearchOffset = 0;
+  gint m_nextSearchOffset = 0;
 
   enum SearchState
   {

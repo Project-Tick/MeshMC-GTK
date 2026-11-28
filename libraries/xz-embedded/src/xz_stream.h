@@ -7,8 +7,7 @@
  * You can do whatever you want with this file.
  */
 
-#ifndef XZ_STREAM_H
-#define XZ_STREAM_H
+#pragma once
 
 #if defined(__KERNEL__) && !XZ_INTERNAL_CRC32
 #include <linux/crc32.h>
@@ -39,7 +38,7 @@
  * compressed size of the file to less than 256 MiB and may also weaken
  * error detection slightly.
  */
-typedef uint64_t vli_type;
+typedef guint64 vli_type;
 
 #define VLI_MAX ((vli_type) - 1 / 2)
 #define VLI_UNKNOWN ((vli_type) - 1)
@@ -58,5 +57,3 @@ enum xz_check
 
 /* Maximum possible Check ID */
 #define XZ_CHECK_MAX 15
-
-#endif

@@ -40,7 +40,7 @@ enum Field
   Authors = 1 << 0,
   Url = 1 << 1,
   Version = 1 << 2,
-  FileName = 1 << 3
+  FileName = 1 << 3 G_GNUC_FLAG_ENUM
 };
 Q_DECLARE_FLAGS (Fields, Field)
 

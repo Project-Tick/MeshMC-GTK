@@ -11,7 +11,7 @@
 
 #ifndef GPERF_DOWNCASE
 #define GPERF_DOWNCASE 1
-static unsigned char gperf_downcase[256] = {
+static guchar gperf_downcase[256] = {
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
   15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
   30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44,
@@ -35,13 +35,13 @@ static unsigned char gperf_downcase[256] = {
 
 #ifndef GPERF_CASE_STRNCMP
 #define GPERF_CASE_STRNCMP 1
-static int
-gperf_case_strncmp (register const char *s1, register const char *s2, register unsigned int n)
+static gint
+gperf_case_strncmp (register const gchar *s1, register const gchar *s2, register guint n)
 {
   for (; n > 0;)
     {
-      unsigned char c1 = gperf_downcase[(unsigned char) *s1++];
-      unsigned char c2 = gperf_downcase[(unsigned char) *s2++];
+      guchar c1 = gperf_downcase[(unsigned char) *s1++];
+      guchar c2 = gperf_downcase[(unsigned char) *s2++];
       if (c1 != 0 && c1 == c2)
         {
           n--;
@@ -60,10 +60,10 @@ __inline
 inline
 #endif
 #endif
-    static unsigned int
-    hash (register const char *str, register unsigned int len)
+    static guint
+    hash (register const gchar *str, register guint len)
 {
-  static const unsigned char asso_values[] = {
+  static const guchar asso_values[] = {
     25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
     25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
     25, 25, 25, 25, 25, 25, 25, 25, 25, 25,
@@ -111,8 +111,8 @@ __inline
     __attribute__ ((__gnu_inline__))
 #endif
 #endif
-    const char *
-    hoedown_find_block_tag (register const char *str, register unsigned int len)
+    const gchar *
+    hoedown_find_block_tag (register const gchar *str, register guint len)
 {
   enum
   {

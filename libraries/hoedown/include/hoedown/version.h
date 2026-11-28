@@ -1,7 +1,6 @@
 /* version.h - holds Hoedown's version */
 
-#ifndef HOEDOWN_VERSION_H
-#define HOEDOWN_VERSION_H
+#pragma once
 
 #ifdef __cplusplus
 extern "C"
@@ -27,5 +26,3 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
-
-#endif /** HOEDOWN_VERSION_H **/

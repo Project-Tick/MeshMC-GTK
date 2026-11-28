@@ -1,7 +1,6 @@
 /* html.h - HTML renderer and utilities */
 
-#ifndef HOEDOWN_HTML_H
-#define HOEDOWN_HTML_H
+#pragma once
 
 #include "buffer.h"
 #include "document.h"
@@ -78,5 +77,3 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
-
-#endif /** HOEDOWN_HTML_H **/

@@ -14,23 +14,24 @@
  * at xzdec from XZ Utils if a few KiB bigger tool is not a problem.
  */
 
-#include "xz.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
-static uint8_t in[BUFSIZ];
-static uint8_t out[BUFSIZ];
+#include "xz.h"
 
-int
-main (int argc, char **argv)
+static guint8 in[BUFSIZ];
+static guint8 out[BUFSIZ];
+
+gint
+main (gint argc, gchar **argv)
 {
   struct xz_buf b;
   struct xz_dec *s;
   enum xz_ret ret;
-  const char *msg;
+  const gchar *msg;
 
-  if (argc >= 2 && strcmp (argv[1], "--help") == 0)
+  if (argc >= 2 && g_strcmp0 (argv[1], "--help") == 0)
     {
       fputs ("Uncompress a .xz file from stdin to stdout.\n"
              "Arguments other than `--help' are ignored.\n",

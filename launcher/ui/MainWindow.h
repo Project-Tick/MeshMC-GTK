@@ -15,11 +15,10 @@
 
 #pragma once
 
-#include <memory>
-
 #include <QMainWindow>
 #include <QProcess>
 #include <QTimer>
+#include <memory>
 
 #include "BaseInstance.h"
 #include "minecraft/auth/MinecraftAccount.h"

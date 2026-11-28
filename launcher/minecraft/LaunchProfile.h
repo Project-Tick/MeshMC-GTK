@@ -1,8 +1,9 @@
 #pragma once
-#include "Library.h"
 #include <ProblemProvider.h>
 #include <QString>
 #include <sys.h>
+
+#include "Library.h"
 
 class LaunchProfile : public ProblemProvider
 {

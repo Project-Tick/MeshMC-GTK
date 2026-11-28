@@ -30,5 +30,5 @@ private:
   std::vector<GameOptionItem> contents;
   bool loaded = false;
   QString path;
-  int version = 0;
+  gint version = 0;
 };

@@ -17,11 +17,11 @@
 
 #pragma once
 
+#include <QWidget>
+
 #include "Application.h"
 #include "ModrinthData.h"
 #include "ui/pages/BasePage.h"
-
-#include <QWidget>
 
 namespace Ui
 {

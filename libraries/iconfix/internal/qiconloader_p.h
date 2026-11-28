@@ -33,7 +33,13 @@
 
 #pragma once
 
+#include <QtCore/QHash>
+#include <QtCore/QTypeInfo>
+#include <QtCore/QVector>
 #include <QtCore/qglobal.h>
+#include <QtGui/QIcon>
+#include <QtGui/QIconEngine>
+#include <QtGui/QPixmapCache>
 
 //
 //  W A R N I N G
@@ -45,13 +51,6 @@
 //
 // We mean it.
 //
-
-#include <QtCore/QHash>
-#include <QtCore/QTypeInfo>
-#include <QtCore/QVector>
-#include <QtGui/QIcon>
-#include <QtGui/QIconEngine>
-#include <QtGui/QPixmapCache>
 
 namespace QtXdg
 {

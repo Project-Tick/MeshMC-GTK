@@ -32,7 +32,7 @@
  * All other characters will be escaped to %XX.
  *
  */
-static const uint8_t HREF_SAFE[UINT8_MAX + 1] = {
+static const guint8 HREF_SAFE[UINT8_MAX + 1] = {
   0,
   0,
   0,
@@ -292,11 +292,11 @@ static const uint8_t HREF_SAFE[UINT8_MAX + 1] = {
 };
 
 void
-hoedown_escape_href (hoedown_buffer *ob, const uint8_t *data, size_t size)
+hoedown_escape_href (hoedown_buffer *ob, const guint8 *data, gsize size)
 {
-  static const char hex_chars[] = "0123456789ABCDEF";
-  size_t i = 0, mark;
-  char hex_str[3];
+  static const gchar hex_chars[] = "0123456789ABCDEF";
+  gsize i = 0, mark;
+  gchar hex_str[3];
 
   hex_str[0] = '%';
 
@@ -369,7 +369,7 @@ hoedown_escape_href (hoedown_buffer *ob, const uint8_t *data, size_t size)
  * / --> &#x2F;     forward slash is included as it helps end an HTML entity
  *
  */
-static const uint8_t HTML_ESCAPE_TABLE[UINT8_MAX + 1] = {
+static const guint8 HTML_ESCAPE_TABLE[UINT8_MAX + 1] = {
   0,
   0,
   0,
@@ -628,7 +628,7 @@ static const uint8_t HTML_ESCAPE_TABLE[UINT8_MAX + 1] = {
   0,
 };
 
-static const char *HTML_ESCAPES[] = {
+static const gchar *HTML_ESCAPES[] = {
   "",
   "&quot;",
   "&amp;",
@@ -639,9 +639,9 @@ static const char *HTML_ESCAPES[] = {
 };
 
 void
-hoedown_escape_html (hoedown_buffer *ob, const uint8_t *data, size_t size, int secure)
+hoedown_escape_html (hoedown_buffer *ob, const guint8 *data, gsize size, gint secure)
 {
-  size_t i = 0, mark;
+  gsize i = 0, mark;
 
   while (1)
     {

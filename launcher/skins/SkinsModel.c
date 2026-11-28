@@ -1,9 +1,12 @@
 #include "SkinsModel.h"
+
+#include <errno.h>
+#include <string.h>
+
+#include <glib/gstdio.h>
+
 #include "FileSystem.h"
 #include "SkinUtils.h"
-#include <errno.h>
-#include <glib/gstdio.h>
-#include <string.h>
 
 struct _MeshSkinsModel
 {
@@ -55,7 +58,7 @@ mesh_skins_model_find (MeshSkinsModel *model, const gchar *name)
   for (guint i = 0; i < length; ++i)
     {
       g_autoptr (MeshSkinEntry) entry = g_list_model_get_item (G_LIST_MODEL (model->items), i);
-      if (!g_strcmp0 (name, mesh_skin_entry_name (entry)))
+      if (g_strcmp0 (name, mesh_skin_entry_name (entry)) == 0)
         return g_steal_pointer (&entry);
     }
   return NULL;
@@ -166,7 +169,7 @@ mesh_skins_model_watch (MeshSkinsModel *model, GError **error)
       model->monitor = g_file_monitor_directory (dir, G_FILE_MONITOR_WATCH_MOVES, NULL, error);
       if (!model->monitor)
         return FALSE;
-      g_signal_connect_object (model->monitor, "changed", G_CALLBACK (changed), model, 0);
+      g_signal_connect_object (model->monitor, "changed", G_CALLBACK (changed), model, G_CONNECT_DEFAULT);
     }
   return TRUE;
 }
@@ -184,7 +187,7 @@ mesh_skins_model_set_directory (MeshSkinsModel *model, const gchar *directory, G
   g_autofree gchar *path = g_canonicalize_filename (directory, NULL);
   if (!mesh_fs_ensure_directory (path, error))
     return FALSE;
-  if (!g_strcmp0 (path, model->directory))
+  if (g_strcmp0 (path, model->directory) == 0)
     return mesh_skins_model_reload (model, error);
   gchar *prior = model->directory;
   model->directory = g_steal_pointer (&path);
@@ -236,8 +239,8 @@ mesh_skins_model_new (const gchar *directory, MeshSettings *settings, GError **e
     return NULL;
   if (settings)
     {
-      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (setting_changed), model, 0);
-      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (setting_reset), model, 0);
+      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (setting_changed), model, G_CONNECT_DEFAULT);
+      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (setting_reset), model, G_CONNECT_DEFAULT);
     }
   return g_steal_pointer (&model);
 }

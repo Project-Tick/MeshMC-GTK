@@ -16,7 +16,7 @@ struct MojangDownloadInfo
   /// sha-1 checksum of the file
   QString sha1;
   /// size of the file in bytes, -1 when unknown
-  int size = -1;
+  gint size = -1;
 };
 
 struct MojangLibraryDownloadInfo
@@ -73,7 +73,7 @@ struct MojangAssetIndexInfo : public MojangDownloadInfo
   }
 
   // data
-  int totalSize;
+  gint totalSize;
   QString id;
   bool known = true;
 };

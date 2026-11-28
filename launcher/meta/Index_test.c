@@ -1,7 +1,8 @@
+#include <string.h>
+
 #include "FileSystem.h"
 #include "Index.h"
 #include "minecraft/OneSixVersionFormat.h"
-#include <string.h>
 #ifdef MESH_META_HTTP
 #include <libsoup/soup.h>
 #endif
@@ -222,8 +223,8 @@ mirrors_and_validation (void)
 }
 #endif
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/metadata/index-identity", index_identity);

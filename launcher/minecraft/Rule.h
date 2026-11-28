@@ -15,11 +15,12 @@
 
 #pragma once
 
-#include "OpSys.h"
 #include <QJsonObject>
 #include <QList>
 #include <QString>
 #include <memory>
+
+#include "OpSys.h"
 
 class Library;
 class Rule;

@@ -1,9 +1,11 @@
 #pragma once
-#include "javaendian.h"
-#include <exception>
 #include <stdint.h>
+
+#include <exception>
 #include <string>
 #include <vector>
+
+#include "javaendian.h"
 
 namespace util
 {
@@ -49,7 +51,7 @@ public:
   void
   read_jstr (std::string &str)
   {
-    uint16_t length = 0;
+    guint16 length = 0;
     read_be (length);
     str.append (current, length);
     current += length;
@@ -58,12 +60,12 @@ public:
    * Skip N bytes
    */
   void
-  skip (std::size_t N)
+  skip (std::gsize N)
   {
     current += N;
   }
 
 private:
-  char *start, *end, *current;
+  gchar *start, *end, *current;
 };
 }

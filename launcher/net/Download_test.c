@@ -156,6 +156,7 @@ fake_run (MeshNetAction *action, GCancellable *cancellable, MeshNetProgress prog
 {
   TestAction *test = (TestAction *) action;
   g_autoptr (GTask) task = g_task_new (action, cancellable, callback, data);
+  g_task_set_source_tag (task, fake_run);
   ++test->times;
   ++test->batch->concurrent;
   test->batch->peak = MAX (test->batch->peak, test->batch->concurrent);
@@ -372,12 +373,11 @@ request_done (GObject *source, GAsyncResult *async, gpointer data)
   g_main_loop_quit (request->loop);
 }
 
-static gboolean
+static void
 request_deadline (gpointer data)
 {
   (void) data;
   g_error ("Local HTTP test did not complete");
-  return G_SOURCE_REMOVE;
 }
 
 static MeshNetResponse *
@@ -386,7 +386,7 @@ download (SoupSession *session, const MeshDownloadOptions *options, GCancellable
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   g_autoptr (MeshNetAction) action = mesh_download_new (session, options);
   Request request = { .loop = loop };
-  const guint deadline = g_timeout_add_seconds (10, request_deadline, NULL);
+  const guint deadline = g_timeout_add_seconds_once (10, request_deadline, NULL);
   mesh_net_action_run_async (action, cancellable, NULL, NULL, request_done, &request);
   g_main_loop_run (loop);
   g_source_remove (deadline);
@@ -554,7 +554,7 @@ http_post (void)
   const MeshJsonPostOptions options = { .uri = url, .curseforge_key = "test-key", .paste_token = "test-token" };
   g_autoptr (GBytes) request = g_bytes_new_static ("{}", 2);
   PostResult response = { .loop = loop };
-  const guint timeout = g_timeout_add_seconds (10, request_deadline, NULL);
+  const guint timeout = g_timeout_add_seconds_once (10, request_deadline, NULL);
   mesh_json_post_async (session, &options, request, NULL, NULL, NULL, post_finished, &response);
   g_main_loop_run (loop);
   g_source_remove (timeout);
@@ -564,8 +564,8 @@ http_post (void)
 }
 #endif
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/net/mirrors", mirrors);

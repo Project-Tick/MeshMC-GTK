@@ -3,16 +3,19 @@
 #endif
 
 #include "java/download/JavaDownloadTask.h"
+
+#include <errno.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <archive.h>
+#include <archive_entry.h>
+#include <glib/gstdio.h>
+
 #include "FileSystem.h"
 #include "Json.h"
 #include "java/JavaUtils.h"
 #include "net/Download.h"
-#include <archive.h>
-#include <archive_entry.h>
-#include <errno.h>
-#include <glib/gstdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 typedef struct
 {
@@ -150,7 +153,7 @@ set_executable (const gchar *path, guint bits, GError **error)
   return TRUE;
 #else
   g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GFileInfo) info = g_file_query_info (file, G_FILE_ATTRIBUTE_UNIX_MODE, 0, NULL, error);
+  g_autoptr (GFileInfo) info = g_file_query_info (file, G_FILE_ATTRIBUTE_UNIX_MODE, G_FILE_QUERY_INFO_NONE, NULL, error);
   if (!info)
     return FALSE;
   const guint32 mode = g_file_info_get_attribute_uint32 (info, G_FILE_ATTRIBUTE_UNIX_MODE);
@@ -627,6 +630,7 @@ void
 mesh_java_download_async (SoupSession *session, const MeshJavaRuntime *runtime, const gchar *destination, GCancellable *cancellable, MeshJavaDownloadProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_java_download_async);
   g_task_set_check_cancellable (task, FALSE);
   if (g_task_return_error_if_cancelled (task))
     return;

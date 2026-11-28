@@ -15,10 +15,11 @@
 
 #pragma once
 
-#include "ui/pages/BasePage.h"
 #include <Application.h>
 #include <QWidget>
 #include <memory>
+
+#include "ui/pages/BasePage.h"
 
 class LanguageSelectionWidget;
 

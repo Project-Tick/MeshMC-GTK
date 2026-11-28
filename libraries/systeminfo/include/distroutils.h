@@ -1,5 +1,6 @@
-#include "sys.h"
 #include <QString>
+
+#include "sys.h"
 
 namespace Sys
 {

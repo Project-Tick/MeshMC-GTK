@@ -1,7 +1,8 @@
 #pragma once
 
-#include "java/JavaChecker.h"
 #include <gtk/gtk.h>
+
+#include "java/JavaChecker.h"
 
 G_BEGIN_DECLS
 

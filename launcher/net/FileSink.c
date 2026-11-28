@@ -1,8 +1,10 @@
 #include "net/FileSink.h"
-#include "FileSystem.h"
 
 #include <errno.h>
+
 #include <glib/gstdio.h>
+
+#include "FileSystem.h"
 
 struct _MeshNetSink
 {

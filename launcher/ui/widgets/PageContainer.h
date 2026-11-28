@@ -80,7 +80,7 @@ public slots:
 
 private slots:
   void currentChanged (const QModelIndex &current);
-  void showPage (int row);
+  void showPage (gint row);
 
 private:
   BasePageContainer *m_container = nullptr;

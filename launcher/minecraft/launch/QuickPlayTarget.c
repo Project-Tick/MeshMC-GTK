@@ -1,6 +1,8 @@
 #include "QuickPlayTarget.h"
-#include "MMCStrings.h"
+
 #include <string.h>
+
+#include "MMCStrings.h"
 
 struct _MeshQuickPlayTarget
 {

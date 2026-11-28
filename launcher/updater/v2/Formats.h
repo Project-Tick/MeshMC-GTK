@@ -33,9 +33,9 @@ namespace UpdaterV2
 {
 
 // Size limits, checked before the signature
-const int MaxDocumentSize = 64 * 1024;
-const int MaxManifestSize = 8 * 1024 * 1024;
-const int MaxSignatureFileSize = 8 * 194;
+const gint MaxDocumentSize = 64 * 1024;
+const gint MaxManifestSize = 8 * 1024 * 1024;
+const gint MaxSignatureFileSize = 8 * 194;
 
 struct KeysDocument
 {

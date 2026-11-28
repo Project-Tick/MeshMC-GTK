@@ -35,7 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void *(*ppmalloc) (size_t) = malloc;
+static void *(*ppmalloc) (gsize) = malloc;
 static void (*ppfree) (void *) = free;
 
 void
@@ -52,9 +52,9 @@ toml_set_memutil (void *(*xxmalloc) (size_t),
 #define FREE(a) ppfree (a)
 
 static void *
-CALLOC (size_t nmemb, size_t sz)
+CALLOC (gsize nmemb, gsize sz)
 {
-  int nb = sz * nmemb;
+  gint nb = sz * nmemb;
   void *p = MALLOC (nb);
   if (p)
     {
@@ -63,11 +63,11 @@ CALLOC (size_t nmemb, size_t sz)
   return p;
 }
 
-static char *
-STRDUP (const char *s)
+static gchar *
+STRDUP (const gchar *s)
 {
-  int len = strlen (s);
-  char *p = MALLOC (len + 1);
+  gint len = strlen (s);
+  gchar *p = MALLOC (len + 1);
   if (p)
     {
       memcpy (p, s, len);
@@ -76,11 +76,11 @@ STRDUP (const char *s)
   return p;
 }
 
-static char *
-STRNDUP (const char *s, size_t n)
+static gchar *
+STRNDUP (const gchar *s, gsize n)
 {
-  size_t len = strnlen (s, n);
-  char *p = MALLOC (len + 1);
+  gsize len = strnlen (s, n);
+  gchar *p = MALLOC (len + 1);
   if (p)
     {
       memcpy (p, s, len);
@@ -93,12 +93,12 @@ STRNDUP (const char *s, size_t n)
  * Convert a char in utf8 into UCS, and store it in *ret.
  * Return #bytes consumed or -1 on failure.
  */
-int
-toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
+gint
+toml_utf8_to_ucs (const gchar *orig, gint len, gint64 *ret)
 {
-  const unsigned char *buf = (const unsigned char *) orig;
-  unsigned i = *buf++;
-  int64_t v;
+  const guchar *buf = (const unsigned char *) orig;
+  guint i = *buf++;
+  gint64 v;
 
   /* 0x00000000 - 0x0000007F:
      0xxxxxxx
@@ -118,7 +118,7 @@ toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
       if (len < 2)
         return -1;
       v = i & 0x1f;
-      for (int j = 0; j < 1; j++)
+      for (gint j = 0; j < 1; j++)
         {
           i = *buf++;
           if (0x2 != (i >> 6))
@@ -136,7 +136,7 @@ toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
       if (len < 3)
         return -1;
       v = i & 0x0F;
-      for (int j = 0; j < 2; j++)
+      for (gint j = 0; j < 2; j++)
         {
           i = *buf++;
           if (0x2 != (i >> 6))
@@ -154,7 +154,7 @@ toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
       if (len < 4)
         return -1;
       v = i & 0x07;
-      for (int j = 0; j < 3; j++)
+      for (gint j = 0; j < 3; j++)
         {
           i = *buf++;
           if (0x2 != (i >> 6))
@@ -172,7 +172,7 @@ toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
       if (len < 5)
         return -1;
       v = i & 0x03;
-      for (int j = 0; j < 4; j++)
+      for (gint j = 0; j < 4; j++)
         {
           i = *buf++;
           if (0x2 != (i >> 6))
@@ -190,7 +190,7 @@ toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
       if (len < 6)
         return -1;
       v = i & 0x01;
-      for (int j = 0; j < 5; j++)
+      for (gint j = 0; j < 5; j++)
         {
           i = *buf++;
           if (0x2 != (i >> 6))
@@ -207,8 +207,8 @@ toml_utf8_to_ucs (const char *orig, int len, int64_t *ret)
  *	Return #bytes used in buf to encode the char, or
  *	-1 on error.
  */
-int
-toml_ucs_to_utf8 (int64_t code, char buf[6])
+gint
+toml_ucs_to_utf8 (gint64 code, gchar buf[6])
 {
   /* http://stackoverflow.com/questions/6240055/manually-converting-unicode-codepoints-into-utf-8-and-utf-16 */
   /* The UCS code values 0xd800–0xdfff (UTF-16 surrogates) as well
@@ -301,45 +301,45 @@ toml_ucs_to_utf8 (int64_t code, char buf[6])
 typedef struct toml_keyval_t toml_keyval_t;
 struct toml_keyval_t
 {
-  const char *key; /* key to this value */
-  const char *val; /* the raw value */
+  const gchar *key; /* key to this value */
+  const gchar *val; /* the raw value */
 };
 
 typedef struct toml_arritem_t toml_arritem_t;
 struct toml_arritem_t
 {
-  int valtype; /* for value kind: 'i'nt, 'd'ouble, 'b'ool, 's'tring, 't'ime, 'D'ate, 'T'imestamp */
-  char *val;
+  gint valtype; /* for value kind: 'i'nt, 'd'ouble, 'b'ool, 's'tring, 't'ime, 'D'ate, 'T'imestamp */
+  gchar *val;
   toml_array_t *arr;
   toml_table_t *tab;
 };
 
 struct toml_array_t
 {
-  const char *key; /* key to this array */
-  int kind;        /* element kind: 'v'alue, 'a'rray, or 't'able, 'm'ixed */
-  int type;        /* for value kind: 'i'nt, 'd'ouble, 'b'ool, 's'tring, 't'ime, 'D'ate, 'T'imestamp, 'm'ixed */
+  const gchar *key; /* key to this array */
+  gint kind;        /* element kind: 'v'alue, 'a'rray, or 't'able, 'm'ixed */
+  gint type;        /* for value kind: 'i'nt, 'd'ouble, 'b'ool, 's'tring, 't'ime, 'D'ate, 'T'imestamp, 'm'ixed */
 
-  int nitem; /* number of elements */
+  gint nitem; /* number of elements */
   toml_arritem_t *item;
 };
 
 struct toml_table_t
 {
-  const char *key; /* key to this table */
-  bool implicit;   /* table was created implicitly */
-  bool readonly;   /* no more modification allowed */
+  const gchar *key; /* key to this table */
+  bool implicit;    /* table was created implicitly */
+  bool readonly;    /* no more modification allowed */
 
   /* key-values in the table */
-  int nkval;
+  gint nkval;
   toml_keyval_t **kval;
 
   /* arrays in the table */
-  int narr;
+  gint narr;
   toml_array_t **arr;
 
   /* tables in the table */
-  int ntab;
+  gint ntab;
   toml_table_t **tab;
 };
 
@@ -369,19 +369,19 @@ typedef struct token_t token_t;
 struct token_t
 {
   tokentype_t tok;
-  int lineno;
-  char *ptr; /* points into context->start */
-  int len;
-  int eof;
+  gint lineno;
+  gchar *ptr; /* points into context->start */
+  gint len;
+  gint eof;
 };
 
 typedef struct context_t context_t;
 struct context_t
 {
-  char *start;
-  char *stop;
-  char *errbuf;
-  int errbufsz;
+  gchar *start;
+  gchar *stop;
+  gchar *errbuf;
+  gint errbufsz;
 
   token_t tok;
   toml_table_t *root;
@@ -389,8 +389,8 @@ struct context_t
 
   struct
   {
-    int top;
-    char *key[10];
+    gint top;
+    gchar *key[10];
     token_t tok[10];
   } tpath;
 };
@@ -399,55 +399,55 @@ struct context_t
 #define TOSTRING(x) STRINGIFY (x)
 #define FLINE __FILE__ ":" TOSTRING (__LINE__)
 
-static int next_token (context_t *ctx, int dotisspecial);
+static gint next_token (context_t *ctx, gint dotisspecial);
 
 /*
   Error reporting. Call when an error is detected. Always return -1.
 */
-static int
-e_outofmemory (context_t *ctx, const char *fline)
+static gint
+e_outofmemory (context_t *ctx, const gchar *fline)
 {
   snprintf (ctx->errbuf, ctx->errbufsz, "ERROR: out of memory (%s)", fline);
   return -1;
 }
 
-static int
-e_internal (context_t *ctx, const char *fline)
+static gint
+e_internal (context_t *ctx, const gchar *fline)
 {
   snprintf (ctx->errbuf, ctx->errbufsz, "internal error (%s)", fline);
   return -1;
 }
 
-static int
-e_syntax (context_t *ctx, int lineno, const char *msg)
+static gint
+e_syntax (context_t *ctx, gint lineno, const gchar *msg)
 {
   snprintf (ctx->errbuf, ctx->errbufsz, "line %d: %s", lineno, msg);
   return -1;
 }
 
-static int
-e_badkey (context_t *ctx, int lineno)
+static gint
+e_badkey (context_t *ctx, gint lineno)
 {
   snprintf (ctx->errbuf, ctx->errbufsz, "line %d: bad key", lineno);
   return -1;
 }
 
-static int
-e_keyexists (context_t *ctx, int lineno)
+static gint
+e_keyexists (context_t *ctx, gint lineno)
 {
   snprintf (ctx->errbuf, ctx->errbufsz, "line %d: key exists", lineno);
   return -1;
 }
 
-static int
-e_forbid (context_t *ctx, int lineno, const char *msg)
+static gint
+e_forbid (context_t *ctx, gint lineno, const gchar *msg)
 {
   snprintf (ctx->errbuf, ctx->errbufsz, "line %d: %s", lineno, msg);
   return -1;
 }
 
 static void *
-expand (void *p, int sz, int newsz)
+expand (void *p, gint sz, gint newsz)
 {
   void *s = MALLOC (newsz);
   if (!s)
@@ -459,7 +459,7 @@ expand (void *p, int sz, int newsz)
 }
 
 static void **
-expand_ptrarr (void **p, int n)
+expand_ptrarr (void **p, gint n)
 {
   void **s = MALLOC ((n + 1) * sizeof (void *));
   if (!s)
@@ -472,7 +472,7 @@ expand_ptrarr (void **p, int n)
 }
 
 static toml_arritem_t *
-expand_arritem (toml_arritem_t *p, int n)
+expand_arritem (toml_arritem_t *p, gint n)
 {
   toml_arritem_t *pp = expand (p, n * sizeof (*p), (n + 1) * sizeof (*p));
   if (!pp)
@@ -482,23 +482,23 @@ expand_arritem (toml_arritem_t *p, int n)
   return pp;
 }
 
-static char *
-norm_lit_str (const char *src, int srclen, int multiline, char *errbuf, int errbufsz)
+static gchar *
+norm_lit_str (const gchar *src, gint srclen, gint multiline, gchar *errbuf, gint errbufsz)
 {
-  char *dst = 0; /* will write to dst[] and return it */
-  int max = 0;   /* max size of dst[] */
-  int off = 0;   /* cur offset in dst[] */
-  const char *sp = src;
-  const char *sq = src + srclen;
-  int ch;
+  gchar *dst = 0; /* will write to dst[] and return it */
+  gint max = 0;   /* max size of dst[] */
+  gint off = 0;   /* cur offset in dst[] */
+  const gchar *sp = src;
+  const gchar *sq = src + srclen;
+  gint ch;
 
   /* scan forward on src */
   for (;;)
     {
       if (off >= max - 10)
         { /* have some slack for misc stuff */
-          int newmax = max + 50;
-          char *x = expand (dst, max, newmax);
+          gint newmax = max + 50;
+          gchar *x = expand (dst, max, newmax);
           if (!x)
             {
               xfree (dst);
@@ -537,23 +537,23 @@ norm_lit_str (const char *src, int srclen, int multiline, char *errbuf, int errb
  * Convert src to raw unescaped utf-8 string.
  * Returns NULL if error with errmsg in errbuf.
  */
-static char *
-norm_basic_str (const char *src, int srclen, int multiline, char *errbuf, int errbufsz)
+static gchar *
+norm_basic_str (const gchar *src, gint srclen, gint multiline, gchar *errbuf, gint errbufsz)
 {
-  char *dst = 0; /* will write to dst[] and return it */
-  int max = 0;   /* max size of dst[] */
-  int off = 0;   /* cur offset in dst[] */
-  const char *sp = src;
-  const char *sq = src + srclen;
-  int ch;
+  gchar *dst = 0; /* will write to dst[] and return it */
+  gint max = 0;   /* max size of dst[] */
+  gint off = 0;   /* cur offset in dst[] */
+  const gchar *sp = src;
+  const gchar *sq = src + srclen;
+  gint ch;
 
   /* scan forward on src */
   for (;;)
     {
       if (off >= max - 10)
         { /* have some slack for misc stuff */
-          int newmax = max + 50;
-          char *x = expand (dst, max, newmax);
+          gint newmax = max + 50;
+          gchar *x = expand (dst, max, newmax);
           if (!x)
             {
               xfree (dst);
@@ -615,9 +615,9 @@ norm_basic_str (const char *src, int srclen, int multiline, char *errbuf, int er
         case 'u':
         case 'U':
           {
-            int64_t ucs = 0;
-            int nhex = (ch == 'u' ? 4 : 8);
-            for (int i = 0; i < nhex; i++)
+            gint64 ucs = 0;
+            gint nhex = (ch == 'u' ? 4 : 8);
+            for (gint i = 0; i < nhex; i++)
               {
                 if (sp >= sq)
                   {
@@ -626,9 +626,9 @@ norm_basic_str (const char *src, int srclen, int multiline, char *errbuf, int er
                     return 0;
                   }
                 ch = *sp++;
-                int v = ('0' <= ch && ch <= '9')
-                            ? ch - '0'
-                            : (('A' <= ch && ch <= 'F') ? ch - 'A' + 10 : -1);
+                gint v = ('0' <= ch && ch <= '9')
+                             ? ch - '0'
+                             : (('A' <= ch && ch <= 'F') ? ch - 'A' + 10 : -1);
                 if (-1 == v)
                   {
                     snprintf (errbuf, errbufsz, "invalid hex chars for \\u or \\U");
@@ -637,7 +637,7 @@ norm_basic_str (const char *src, int srclen, int multiline, char *errbuf, int er
                   }
                 ucs = ucs * 16 + v;
               }
-            int n = toml_ucs_to_utf8 (ucs, &dst[off]);
+            gint n = toml_ucs_to_utf8 (ucs, &dst[off]);
             if (-1 == n)
               {
                 snprintf (errbuf, errbufsz, "illegal ucs code in \\u or \\U");
@@ -684,21 +684,21 @@ norm_basic_str (const char *src, int srclen, int multiline, char *errbuf, int er
 }
 
 /* Normalize a key. Convert all special chars to raw unescaped utf-8 chars. */
-static char *
+static gchar *
 normalize_key (context_t *ctx, token_t strtok)
 {
-  const char *sp = strtok.ptr;
-  const char *sq = strtok.ptr + strtok.len;
-  int lineno = strtok.lineno;
-  char *ret;
-  int ch = *sp;
-  char ebuf[80];
+  const gchar *sp = strtok.ptr;
+  const gchar *sq = strtok.ptr + strtok.len;
+  gint lineno = strtok.lineno;
+  gchar *ret;
+  gint ch = *sp;
+  gchar ebuf[80];
 
   /* handle quoted string */
   if (ch == '\'' || ch == '\"')
     {
       /* if ''' or """, take 3 chars off front and back. Else, take 1 char off. */
-      int multiline = 0;
+      gint multiline = 0;
       if (sp[1] == ch && sp[2] == ch)
         {
           sp += 3, sq -= 3;
@@ -738,11 +738,11 @@ normalize_key (context_t *ctx, token_t strtok)
     }
 
   /* for bare-key allow only this regex: [A-Za-z0-9_-]+ */
-  const char *xp;
+  const gchar *xp;
   for (xp = sp; xp != sq; xp++)
     {
-      int k = *xp;
-      if (isalnum (k))
+      gint k = *xp;
+      if (g_ascii_isalnum (k))
         continue;
       if (k == '_' || k == '-')
         continue;
@@ -763,10 +763,10 @@ normalize_key (context_t *ctx, token_t strtok)
  * Look up key in tab. Return 0 if not found, or
  * 'v'alue, 'a'rray or 't'able depending on the element.
  */
-static int
-check_key (toml_table_t *tab, const char *key, toml_keyval_t **ret_val, toml_array_t **ret_arr, toml_table_t **ret_tab)
+static gint
+check_key (toml_table_t *tab, const gchar *key, toml_keyval_t **ret_val, toml_array_t **ret_arr, toml_table_t **ret_tab)
 {
-  int i;
+  gint i;
   void *dummy;
 
   if (!ret_tab)
@@ -782,7 +782,7 @@ check_key (toml_table_t *tab, const char *key, toml_keyval_t **ret_val, toml_arr
 
   for (i = 0; i < tab->nkval; i++)
     {
-      if (0 == strcmp (key, tab->kval[i]->key))
+      if (0 == g_strcmp0 (key, tab->kval[i]->key))
         {
           *ret_val = tab->kval[i];
           return 'v';
@@ -790,7 +790,7 @@ check_key (toml_table_t *tab, const char *key, toml_keyval_t **ret_val, toml_arr
     }
   for (i = 0; i < tab->narr; i++)
     {
-      if (0 == strcmp (key, tab->arr[i]->key))
+      if (0 == g_strcmp0 (key, tab->arr[i]->key))
         {
           *ret_arr = tab->arr[i];
           return 'a';
@@ -798,7 +798,7 @@ check_key (toml_table_t *tab, const char *key, toml_keyval_t **ret_val, toml_arr
     }
   for (i = 0; i < tab->ntab; i++)
     {
-      if (0 == strcmp (key, tab->tab[i]->key))
+      if (0 == g_strcmp0 (key, tab->tab[i]->key))
         {
           *ret_tab = tab->tab[i];
           return 't';
@@ -807,8 +807,8 @@ check_key (toml_table_t *tab, const char *key, toml_keyval_t **ret_val, toml_arr
   return 0;
 }
 
-static int
-key_kind (toml_table_t *tab, const char *key)
+static gint
+key_kind (toml_table_t *tab, const gchar *key)
 {
   return check_key (tab, key, 0, 0, 0);
 }
@@ -821,7 +821,7 @@ create_keyval_in_table (context_t *ctx, toml_table_t *tab, token_t keytok)
   /* first, normalize the key to be used for lookup.
    * remember to free it if we error out.
    */
-  char *newkey = normalize_key (ctx, keytok);
+  gchar *newkey = normalize_key (ctx, keytok);
   if (!newkey)
     return 0;
 
@@ -835,7 +835,7 @@ create_keyval_in_table (context_t *ctx, toml_table_t *tab, token_t keytok)
     }
 
   /* make a new entry */
-  int n = tab->nkval;
+  gint n = tab->nkval;
   toml_keyval_t **base;
   if (0 == (base = (toml_keyval_t **) expand_ptrarr ((void **) tab->kval, n)))
     {
@@ -866,7 +866,7 @@ create_keytable_in_table (context_t *ctx, toml_table_t *tab, token_t keytok)
   /* first, normalize the key to be used for lookup.
    * remember to free it if we error out.
    */
-  char *newkey = normalize_key (ctx, keytok);
+  gchar *newkey = normalize_key (ctx, keytok);
   if (!newkey)
     return 0;
 
@@ -888,7 +888,7 @@ create_keytable_in_table (context_t *ctx, toml_table_t *tab, token_t keytok)
     }
 
   /* create a new table entry */
-  int n = tab->ntab;
+  gint n = tab->ntab;
   toml_table_t **base;
   if (0 == (base = (toml_table_t **) expand_ptrarr ((void **) tab->tab, n)))
     {
@@ -917,12 +917,12 @@ static toml_array_t *
 create_keyarray_in_table (context_t *ctx,
                           toml_table_t *tab,
                           token_t keytok,
-                          char kind)
+                          gchar kind)
 {
   /* first, normalize the key to be used for lookup.
    * remember to free it if we error out.
    */
-  char *newkey = normalize_key (ctx, keytok);
+  gchar *newkey = normalize_key (ctx, keytok);
   if (!newkey)
     return 0;
 
@@ -935,7 +935,7 @@ create_keyarray_in_table (context_t *ctx,
     }
 
   /* make a new array entry */
-  int n = tab->narr;
+  gint n = tab->narr;
   toml_array_t **base;
   if (0 == (base = (toml_array_t **) expand_ptrarr ((void **) tab->arr, n)))
     {
@@ -963,7 +963,7 @@ static toml_arritem_t *
 create_value_in_array (context_t *ctx,
                        toml_array_t *parent)
 {
-  const int n = parent->nitem;
+  const gint n = parent->nitem;
   toml_arritem_t *base = expand_arritem (parent->item, n);
   if (!base)
     {
@@ -981,7 +981,7 @@ static toml_array_t *
 create_array_in_array (context_t *ctx,
                        toml_array_t *parent)
 {
-  const int n = parent->nitem;
+  const gint n = parent->nitem;
   toml_arritem_t *base = expand_arritem (parent->item, n);
   if (!base)
     {
@@ -1006,7 +1006,7 @@ static toml_table_t *
 create_table_in_array (context_t *ctx,
                        toml_array_t *parent)
 {
-  int n = parent->nitem;
+  gint n = parent->nitem;
   toml_arritem_t *base = expand_arritem (parent->item, n);
   if (!base)
     {
@@ -1025,8 +1025,8 @@ create_table_in_array (context_t *ctx,
   return ret;
 }
 
-static int
-skip_newlines (context_t *ctx, int isdotspecial)
+static gint
+skip_newlines (context_t *ctx, gint isdotspecial)
 {
   while (ctx->tok.tok == NEWLINE)
     {
@@ -1038,10 +1038,10 @@ skip_newlines (context_t *ctx, int isdotspecial)
   return 0;
 }
 
-static int parse_keyval (context_t *ctx, toml_table_t *tab);
+static gint parse_keyval (context_t *ctx, toml_table_t *tab);
 
-static inline int
-eat_token (context_t *ctx, tokentype_t typ, int isdotspecial, const char *fline)
+static inline gint
+eat_token (context_t *ctx, tokentype_t typ, gint isdotspecial, const gchar *fline)
 {
   if (ctx->tok.tok != typ)
     return e_internal (ctx, fline);
@@ -1055,7 +1055,7 @@ eat_token (context_t *ctx, tokentype_t typ, int isdotspecial, const char *fline)
 /* We are at '{ ... }'.
  * Parse the table.
  */
-static int
+static gint
 parse_inline_table (context_t *ctx, toml_table_t *tab)
 {
   if (eat_token (ctx, LBRACE, 1, FLINE))
@@ -1097,8 +1097,8 @@ parse_inline_table (context_t *ctx, toml_table_t *tab)
   return 0;
 }
 
-static int
-valtype (const char *val)
+static gint
+valtype (const gchar *val)
 {
   toml_timestamp_t ts;
   if (*val == '\'' || *val == '"')
@@ -1121,7 +1121,7 @@ valtype (const char *val)
 }
 
 /* We are at '[...]' */
-static int
+static gint
 parse_array (context_t *ctx, toml_array_t *arr)
 {
   if (eat_token (ctx, LBRACKET, 0, FLINE))
@@ -1146,8 +1146,8 @@ parse_array (context_t *ctx, toml_array_t *arr)
             else if (arr->kind != 'v')
               arr->kind = 'm';
 
-            char *val = ctx->tok.ptr;
-            int vlen = ctx->tok.len;
+            gchar *val = ctx->tok.ptr;
+            gint vlen = ctx->tok.len;
 
             /* make a new value in array */
             toml_arritem_t *newval = create_value_in_array (ctx, arr);
@@ -1229,7 +1229,7 @@ parse_array (context_t *ctx, toml_array_t *arr)
    key = [ array ]
    key = { table }
 */
-static int
+static gint
 parse_keyval (context_t *ctx, toml_table_t *tab)
 {
   if (tab->readonly)
@@ -1250,7 +1250,7 @@ parse_keyval (context_t *ctx, toml_table_t *tab)
       */
       toml_table_t *subtab = 0;
       {
-        char *subtabstr = normalize_key (ctx, key);
+        gchar *subtabstr = normalize_key (ctx, key);
         if (!subtabstr)
           return -1;
 
@@ -1326,7 +1326,7 @@ parse_keyval (context_t *ctx, toml_table_t *tab)
 typedef struct tabpath_t tabpath_t;
 struct tabpath_t
 {
-  int cnt;
+  gint cnt;
   token_t key[10];
 };
 
@@ -1334,16 +1334,16 @@ struct tabpath_t
  * Scan forward and fill tabpath until it enters ] or ]]
  * There will be at least one entry on return.
  */
-static int
+static gint
 fill_tabpath (context_t *ctx)
 {
-  int lineno = ctx->tok.lineno;
-  int i;
+  gint lineno = ctx->tok.lineno;
+  gint i;
 
   /* clear tpath */
   for (i = 0; i < ctx->tpath.top; i++)
     {
-      char **p = &ctx->tpath.key[i];
+      gchar **p = &ctx->tpath.key[i];
       xfree (*p);
       *p = 0;
     }
@@ -1357,7 +1357,7 @@ fill_tabpath (context_t *ctx)
       if (ctx->tok.tok != STRING)
         return e_syntax (ctx, lineno, "invalid or missing key");
 
-      char *key = normalize_key (ctx, ctx->tok);
+      gchar *key = normalize_key (ctx, ctx->tok);
       if (!key)
         return -1;
       ctx->tpath.tok[ctx->tpath.top] = ctx->tok;
@@ -1386,15 +1386,15 @@ fill_tabpath (context_t *ctx)
 /* Walk tabpath from the root, and create new tables on the way.
  * Sets ctx->curtab to the final table.
  */
-static int
+static gint
 walk_tabpath (context_t *ctx)
 {
   /* start from root */
   toml_table_t *curtab = ctx->root;
 
-  for (int i = 0; i < ctx->tpath.top; i++)
+  for (gint i = 0; i < ctx->tpath.top; i++)
     {
-      const char *key = ctx->tpath.key[i];
+      const gchar *key = ctx->tpath.key[i];
 
       toml_keyval_t *nextval = 0;
       toml_array_t *nextarr = 0;
@@ -1421,7 +1421,7 @@ walk_tabpath (context_t *ctx)
 
         default:
           { /* Not found. Let's create an implicit table. */
-            int n = curtab->ntab;
+            gint n = curtab->ntab;
             toml_table_t **base = (toml_table_t **) expand_ptrarr ((void **) curtab->tab, n);
             if (0 == base)
               return e_outofmemory (ctx, FLINE);
@@ -1453,13 +1453,13 @@ walk_tabpath (context_t *ctx)
 }
 
 /* handle lines like [x.y.z] or [[x.y.z]] */
-static int
+static gint
 parse_select (context_t *ctx)
 {
   assert (ctx->tok.tok == LBRACKET);
 
   /* true if [[ */
-  int llb = (ctx->tok.ptr + 1 < ctx->stop && ctx->tok.ptr[1] == '[');
+  gint llb = (ctx->tok.ptr + 1 < ctx->stop && ctx->tok.ptr[1] == '[');
   /* need to detect '[[' on our own because next_token() will skip whitespace,
      and '[ [' would be taken as '[[', which is wrong. */
 
@@ -1499,7 +1499,7 @@ parse_select (context_t *ctx)
       /* [[x.y.z]] -> create z = [] in x.y */
       toml_array_t *arr = 0;
       {
-        char *zstr = normalize_key (ctx, z);
+        gchar *zstr = normalize_key (ctx, z);
         if (!zstr)
           return -1;
         arr = toml_array_in (ctx->curtab, zstr);
@@ -1554,9 +1554,9 @@ parse_select (context_t *ctx)
 }
 
 toml_table_t *
-toml_parse (char *conf,
-            char *errbuf,
-            int errbufsz)
+toml_parse (gchar *conf,
+            gchar *errbuf,
+            gint errbufsz)
 {
   context_t ctx;
 
@@ -1627,13 +1627,13 @@ toml_parse (char *conf,
     }
 
   /* success */
-  for (int i = 0; i < ctx.tpath.top; i++)
+  for (gint i = 0; i < ctx.tpath.top; i++)
     xfree (ctx.tpath.key[i]);
   return ctx.root;
 
 fail:
   // Something bad has happened. Free resources and return error.
-  for (int i = 0; i < ctx.tpath.top; i++)
+  for (gint i = 0; i < ctx.tpath.top; i++)
     xfree (ctx.tpath.key[i]);
   toml_free (ctx.root);
   return 0;
@@ -1641,12 +1641,12 @@ fail:
 
 toml_table_t *
 toml_parse_file (FILE *fp,
-                 char *errbuf,
-                 int errbufsz)
+                 gchar *errbuf,
+                 gint errbufsz)
 {
-  int bufsz = 0;
-  char *buf = 0;
-  int off = 0;
+  gint bufsz = 0;
+  gchar *buf = 0;
+  gint off = 0;
 
   /* read from fp into buf */
   while (!feof (fp))
@@ -1654,8 +1654,8 @@ toml_parse_file (FILE *fp,
 
       if (off == bufsz)
         {
-          int xsz = bufsz + 1000;
-          char *x = expand (buf, bufsz, xsz);
+          gint xsz = bufsz + 1000;
+          gchar *x = expand (buf, bufsz, xsz);
           if (!x)
             {
               snprintf (errbuf, errbufsz, "out of memory");
@@ -1667,7 +1667,7 @@ toml_parse_file (FILE *fp,
         }
 
       errno = 0;
-      int n = fread (buf + off, 1, bufsz - off, fp);
+      gint n = fread (buf + off, 1, bufsz - off, fp);
       if (ferror (fp))
         {
           snprintf (errbuf, errbufsz, "%s",
@@ -1681,8 +1681,8 @@ toml_parse_file (FILE *fp,
   /* tag on a NUL to cap the string */
   if (off == bufsz)
     {
-      int xsz = bufsz + 1;
-      char *x = expand (buf, bufsz, xsz);
+      gint xsz = bufsz + 1;
+      gchar *x = expand (buf, bufsz, xsz);
       if (!x)
         {
           snprintf (errbuf, errbufsz, "out of memory");
@@ -1719,8 +1719,8 @@ xfree_arr (toml_array_t *p)
     return;
 
   xfree (p->key);
-  const int n = p->nitem;
-  for (int i = 0; i < n; i++)
+  const gint n = p->nitem;
+  for (gint i = 0; i < n; i++)
     {
       toml_arritem_t *a = &p->item[i];
       if (a->val)
@@ -1737,7 +1737,7 @@ xfree_arr (toml_array_t *p)
 static void
 xfree_tab (toml_table_t *p)
 {
-  int i;
+  gint i;
 
   if (!p)
     return;
@@ -1766,7 +1766,7 @@ toml_free (toml_table_t *tab)
 }
 
 static void
-set_token (context_t *ctx, tokentype_t tok, int lineno, char *ptr, int len)
+set_token (context_t *ctx, tokentype_t tok, gint lineno, gchar *ptr, gint len)
 {
   token_t t;
   t.tok = tok;
@@ -1778,28 +1778,28 @@ set_token (context_t *ctx, tokentype_t tok, int lineno, char *ptr, int len)
 }
 
 static void
-set_eof (context_t *ctx, int lineno)
+set_eof (context_t *ctx, gint lineno)
 {
   set_token (ctx, NEWLINE, lineno, ctx->stop, 0);
   ctx->tok.eof = 1;
 }
 
 /* Scan p for n digits compositing entirely of [0-9] */
-static int
-scan_digits (const char *p, int n)
+static gint
+scan_digits (const gchar *p, gint n)
 {
-  int ret = 0;
-  for (; n > 0 && isdigit (*p); n--, p++)
+  gint ret = 0;
+  for (; n > 0 && g_ascii_isdigit (*p); n--, p++)
     {
       ret = 10 * ret + (*p - '0');
     }
   return n ? -1 : ret;
 }
 
-static int
-scan_date (const char *p, int *YY, int *MM, int *DD)
+static gint
+scan_date (const gchar *p, gint *YY, gint *MM, gint *DD)
 {
-  int year, month, day;
+  gint year, month, day;
   year = scan_digits (p, 4);
   month = (year >= 0 && p[4] == '-') ? scan_digits (p + 5, 2) : -1;
   day = (month >= 0 && p[7] == '-') ? scan_digits (p + 8, 2) : -1;
@@ -1812,10 +1812,10 @@ scan_date (const char *p, int *YY, int *MM, int *DD)
   return (year >= 0 && month >= 0 && day >= 0) ? 0 : -1;
 }
 
-static int
-scan_time (const char *p, int *hh, int *mm, int *ss)
+static gint
+scan_time (const gchar *p, gint *hh, gint *mm, gint *ss)
 {
-  int hour, minute, second;
+  gint hour, minute, second;
   hour = scan_digits (p, 2);
   minute = (hour >= 0 && p[2] == ':') ? scan_digits (p + 3, 2) : -1;
   second = (minute >= 0 && p[5] == ':') ? scan_digits (p + 6, 2) : -1;
@@ -1828,13 +1828,13 @@ scan_time (const char *p, int *hh, int *mm, int *ss)
   return (hour >= 0 && minute >= 0 && second >= 0) ? 0 : -1;
 }
 
-static int
-scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
+static gint
+scan_string (context_t *ctx, gchar *p, gint lineno, gint dotisspecial)
 {
-  char *orig = p;
+  gchar *orig = p;
   if (0 == strncmp (p, "'''", 3))
     {
-      char *q = p + 3;
+      gchar *q = p + 3;
 
       while (1)
         {
@@ -1854,7 +1854,7 @@ scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
 
   if (0 == strncmp (p, "\"\"\"", 3))
     {
-      char *q = p + 3;
+      gchar *q = p + 3;
 
       while (1)
         {
@@ -1875,8 +1875,8 @@ scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
 
       // the string is [p+3, q-1]
 
-      int hexreq = 0; /* #hex required */
-      int escape = 0;
+      gint hexreq = 0; /* #hex required */
+      gint escape = 0;
       for (p += 3; p < q; p++)
         {
           if (escape)
@@ -1935,8 +1935,8 @@ scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
 
   if ('\"' == *p)
     {
-      int hexreq = 0; /* #hex required */
-      int escape = 0;
+      gint hexreq = 0; /* #hex required */
+      gint escape = 0;
       for (p++; *p; p++)
         {
           if (escape)
@@ -1994,7 +1994,7 @@ scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
   if (0 == scan_date (p, 0, 0, 0) || 0 == scan_time (p, 0, 0, 0))
     {
       // forward thru the timestamp
-      for (; strchr ("0123456789.:+-T Z", toupper (*p)); p++)
+      for (; strchr ("0123456789.:+-T Z", g_ascii_toupper (*p)); p++)
         ;
       // squeeze out any spaces at end of string
       for (; p[-1] == ' '; p--)
@@ -2007,7 +2007,7 @@ scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
   /* literals */
   for (; *p && *p != '\n'; p++)
     {
-      int ch = *p;
+      gint ch = *p;
       if (ch == '.' && dotisspecial)
         break;
       if ('A' <= ch && ch <= 'Z')
@@ -2023,12 +2023,12 @@ scan_string (context_t *ctx, char *p, int lineno, int dotisspecial)
   return 0;
 }
 
-static int
-next_token (context_t *ctx, int dotisspecial)
+static gint
+next_token (context_t *ctx, gint dotisspecial)
 {
-  int lineno = ctx->tok.lineno;
-  char *p = ctx->tok.ptr;
-  int i;
+  gint lineno = ctx->tok.lineno;
+  gchar *p = ctx->tok.ptr;
+  gint i;
 
   /* eat this tok */
   for (i = 0; i < ctx->tok.len; i++)
@@ -2092,8 +2092,8 @@ next_token (context_t *ctx, int dotisspecial)
   return 0;
 }
 
-const char *
-toml_key_in (const toml_table_t *tab, int keyidx)
+const gchar *
+toml_key_in (const toml_table_t *tab, gint keyidx)
 {
   if (keyidx < tab->nkval)
     return tab->kval[keyidx]->key;
@@ -2110,54 +2110,54 @@ toml_key_in (const toml_table_t *tab, int keyidx)
 }
 
 toml_raw_t
-toml_raw_in (const toml_table_t *tab, const char *key)
+toml_raw_in (const toml_table_t *tab, const gchar *key)
 {
-  int i;
+  gint i;
   for (i = 0; i < tab->nkval; i++)
     {
-      if (0 == strcmp (key, tab->kval[i]->key))
+      if (0 == g_strcmp0 (key, tab->kval[i]->key))
         return tab->kval[i]->val;
     }
   return 0;
 }
 
 toml_array_t *
-toml_array_in (const toml_table_t *tab, const char *key)
+toml_array_in (const toml_table_t *tab, const gchar *key)
 {
-  int i;
+  gint i;
   for (i = 0; i < tab->narr; i++)
     {
-      if (0 == strcmp (key, tab->arr[i]->key))
+      if (0 == g_strcmp0 (key, tab->arr[i]->key))
         return tab->arr[i];
     }
   return 0;
 }
 
 toml_table_t *
-toml_table_in (const toml_table_t *tab, const char *key)
+toml_table_in (const toml_table_t *tab, const gchar *key)
 {
-  int i;
+  gint i;
   for (i = 0; i < tab->ntab; i++)
     {
-      if (0 == strcmp (key, tab->tab[i]->key))
+      if (0 == g_strcmp0 (key, tab->tab[i]->key))
         return tab->tab[i];
     }
   return 0;
 }
 
 toml_raw_t
-toml_raw_at (const toml_array_t *arr, int idx)
+toml_raw_at (const toml_array_t *arr, gint idx)
 {
   return (0 <= idx && idx < arr->nitem) ? arr->item[idx].val : 0;
 }
 
-char
+gchar
 toml_array_kind (const toml_array_t *arr)
 {
   return arr->kind;
 }
 
-char
+gchar
 toml_array_type (const toml_array_t *arr)
 {
   if (arr->kind != 'v')
@@ -2169,72 +2169,72 @@ toml_array_type (const toml_array_t *arr)
   return arr->type;
 }
 
-int
+gint
 toml_array_nelem (const toml_array_t *arr)
 {
   return arr->nitem;
 }
 
-const char *
+const gchar *
 toml_array_key (const toml_array_t *arr)
 {
   return arr ? arr->key : (const char *) NULL;
 }
 
-int
+gint
 toml_table_nkval (const toml_table_t *tab)
 {
   return tab->nkval;
 }
 
-int
+gint
 toml_table_narr (const toml_table_t *tab)
 {
   return tab->narr;
 }
 
-int
+gint
 toml_table_ntab (const toml_table_t *tab)
 {
   return tab->ntab;
 }
 
-const char *
+const gchar *
 toml_table_key (const toml_table_t *tab)
 {
   return tab ? tab->key : (const char *) NULL;
 }
 
 toml_array_t *
-toml_array_at (const toml_array_t *arr, int idx)
+toml_array_at (const toml_array_t *arr, gint idx)
 {
   return (0 <= idx && idx < arr->nitem) ? arr->item[idx].arr : 0;
 }
 
 toml_table_t *
-toml_table_at (const toml_array_t *arr, int idx)
+toml_table_at (const toml_array_t *arr, gint idx)
 {
   return (0 <= idx && idx < arr->nitem) ? arr->item[idx].tab : 0;
 }
 
-int
+gint
 toml_rtots (toml_raw_t src_, toml_timestamp_t *ret)
 {
   if (!src_)
     return -1;
 
-  const char *p = src_;
-  int must_parse_time = 0;
+  const gchar *p = src_;
+  gint must_parse_time = 0;
 
   memset (ret, 0, sizeof (*ret));
 
-  int *year = &ret->__buffer.year;
-  int *month = &ret->__buffer.month;
-  int *day = &ret->__buffer.day;
-  int *hour = &ret->__buffer.hour;
-  int *minute = &ret->__buffer.minute;
-  int *second = &ret->__buffer.second;
-  int *millisec = &ret->__buffer.millisec;
+  gint *year = &ret->__buffer.year;
+  gint *month = &ret->__buffer.month;
+  gint *day = &ret->__buffer.day;
+  gint *hour = &ret->__buffer.hour;
+  gint *minute = &ret->__buffer.minute;
+  gint *second = &ret->__buffer.second;
+  gint *millisec = &ret->__buffer.millisec;
 
   /* parse date YYYY-MM-DD */
   if (0 == scan_date (p, year, month, day))
@@ -2265,7 +2265,7 @@ toml_rtots (toml_raw_t src_, toml_timestamp_t *ret)
       p += 8;
       if (*p == '.')
         {
-          char *qq;
+          gchar *qq;
           p++;
           errno = 0;
           *millisec = strtol (p, &qq, 0);
@@ -2285,7 +2285,7 @@ toml_rtots (toml_raw_t src_, toml_timestamp_t *ret)
       if (*p)
         {
           /* parse and copy Z */
-          char *z = ret->__buffer.z;
+          gchar *z = ret->__buffer.z;
           ret->z = z;
           if (*p == 'Z' || *p == 'z')
             {
@@ -2297,7 +2297,7 @@ toml_rtots (toml_raw_t src_, toml_timestamp_t *ret)
             {
               *z++ = *p++;
 
-              if (!(isdigit (p[0]) && isdigit (p[1])))
+              if (!(g_ascii_isdigit (p[0]) && g_ascii_isdigit (p[1])))
                 return -1;
               *z++ = *p++;
               *z++ = *p++;
@@ -2306,7 +2306,7 @@ toml_rtots (toml_raw_t src_, toml_timestamp_t *ret)
                 {
                   *z++ = *p++;
 
-                  if (!(isdigit (p[0]) && isdigit (p[1])))
+                  if (!(g_ascii_isdigit (p[0]) && g_ascii_isdigit (p[1])))
                     return -1;
                   *z++ = *p++;
                   *z++ = *p++;
@@ -2326,20 +2326,20 @@ toml_rtots (toml_raw_t src_, toml_timestamp_t *ret)
 }
 
 /* Raw to boolean */
-int
-toml_rtob (toml_raw_t src, int *ret_)
+gint
+toml_rtob (toml_raw_t src, gint *ret_)
 {
   if (!src)
     return -1;
-  int dummy;
-  int *ret = ret_ ? ret_ : &dummy;
+  gint dummy;
+  gint *ret = ret_ ? ret_ : &dummy;
 
-  if (0 == strcmp (src, "true"))
+  if (0 == g_strcmp0 (src, "true"))
     {
       *ret = 1;
       return 0;
     }
-  if (0 == strcmp (src, "false"))
+  if (0 == g_strcmp0 (src, "false"))
     {
       *ret = 0;
       return 0;
@@ -2348,19 +2348,19 @@ toml_rtob (toml_raw_t src, int *ret_)
 }
 
 /* Raw to integer */
-int
-toml_rtoi (toml_raw_t src, int64_t *ret_)
+gint
+toml_rtoi (toml_raw_t src, gint64 *ret_)
 {
   if (!src)
     return -1;
 
-  char buf[100];
-  char *p = buf;
-  char *q = p + sizeof (buf);
-  const char *s = src;
-  int base = 0;
-  int64_t dummy;
-  int64_t *ret = ret_ ? ret_ : &dummy;
+  gchar buf[100];
+  gchar *p = buf;
+  gchar *q = p + sizeof (buf);
+  const gchar *s = src;
+  gint base = 0;
+  gint64 dummy;
+  gint64 *ret = ret_ ? ret_ : &dummy;
 
   /* allow +/- */
   if (s[0] == '+' || s[0] == '-')
@@ -2399,7 +2399,7 @@ toml_rtoi (toml_raw_t src, int64_t *ret_)
   /* just strip underscores and pass to strtoll */
   while (*s && p < q)
     {
-      int ch = *s++;
+      gint ch = *s++;
       switch (ch)
         {
         case '_':
@@ -2423,23 +2423,23 @@ toml_rtoi (toml_raw_t src, int64_t *ret_)
   *p = 0;
 
   /* Run strtoll on buf to get the integer */
-  char *endp;
+  gchar *endp;
   errno = 0;
   *ret = strtoll (buf, &endp, base);
   return (errno || *endp) ? -1 : 0;
 }
 
-int
-toml_rtod_ex (toml_raw_t src, double *ret_, char *buf, int buflen)
+gint
+toml_rtod_ex (toml_raw_t src, gdouble *ret_, gchar *buf, gint buflen)
 {
   if (!src)
     return -1;
 
-  char *p = buf;
-  char *q = p + buflen;
-  const char *s = src;
-  double dummy;
-  double *ret = ret_ ? ret_ : &dummy;
+  gchar *p = buf;
+  gchar *q = p + buflen;
+  const gchar *s = src;
+  gdouble dummy;
+  gdouble *ret = ret_ ? ret_ : &dummy;
 
   /* allow +/- */
   if (s[0] == '+' || s[0] == '-')
@@ -2451,10 +2451,10 @@ toml_rtod_ex (toml_raw_t src, double *ret_, char *buf, int buflen)
 
   /* decimal point, if used, must be surrounded by at least one digit on each side */
   {
-    char *dot = strchr (s, '.');
+    gchar *dot = strchr (s, '.');
     if (dot)
       {
-        if (dot == s || !isdigit (dot[-1]) || !isdigit (dot[1]))
+        if (dot == s || !g_ascii_isdigit (dot[-1]) || !g_ascii_isdigit (dot[1]))
           return -1;
       }
   }
@@ -2466,7 +2466,7 @@ toml_rtod_ex (toml_raw_t src, double *ret_, char *buf, int buflen)
   /* just strip underscores and pass to strtod */
   while (*s && p < q)
     {
-      int ch = *s++;
+      gint ch = *s++;
       if (ch == '_')
         {
           // disallow '__'
@@ -2486,32 +2486,32 @@ toml_rtod_ex (toml_raw_t src, double *ret_, char *buf, int buflen)
   *p = 0;
 
   /* Run strtod on buf to get the value */
-  char *endp;
+  gchar *endp;
   errno = 0;
   *ret = strtod (buf, &endp);
   return (errno || *endp) ? -1 : 0;
 }
 
-int
-toml_rtod (toml_raw_t src, double *ret_)
+gint
+toml_rtod (toml_raw_t src, gdouble *ret_)
 {
-  char buf[100];
+  gchar buf[100];
   return toml_rtod_ex (src, ret_, buf, sizeof (buf));
 }
 
-int
-toml_rtos (toml_raw_t src, char **ret)
+gint
+toml_rtos (toml_raw_t src, gchar **ret)
 {
-  int multiline = 0;
-  const char *sp;
-  const char *sq;
+  gint multiline = 0;
+  const gchar *sp;
+  const gchar *sq;
 
   *ret = 0;
   if (!src)
     return -1;
 
-  int qchar = src[0];
-  int srclen = strlen (src);
+  gint qchar = src[0];
+  gint srclen = strlen (src);
   if (!(qchar == '\'' || qchar == '"'))
     {
       return -1;
@@ -2559,7 +2559,7 @@ toml_rtos (toml_raw_t src, char **ret)
 }
 
 toml_datum_t
-toml_string_at (const toml_array_t *arr, int idx)
+toml_string_at (const toml_array_t *arr, gint idx)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2568,7 +2568,7 @@ toml_string_at (const toml_array_t *arr, int idx)
 }
 
 toml_datum_t
-toml_bool_at (const toml_array_t *arr, int idx)
+toml_bool_at (const toml_array_t *arr, gint idx)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2577,7 +2577,7 @@ toml_bool_at (const toml_array_t *arr, int idx)
 }
 
 toml_datum_t
-toml_int_at (const toml_array_t *arr, int idx)
+toml_int_at (const toml_array_t *arr, gint idx)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2586,7 +2586,7 @@ toml_int_at (const toml_array_t *arr, int idx)
 }
 
 toml_datum_t
-toml_double_at (const toml_array_t *arr, int idx)
+toml_double_at (const toml_array_t *arr, gint idx)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2595,7 +2595,7 @@ toml_double_at (const toml_array_t *arr, int idx)
 }
 
 toml_datum_t
-toml_timestamp_at (const toml_array_t *arr, int idx)
+toml_timestamp_at (const toml_array_t *arr, gint idx)
 {
   toml_timestamp_t ts;
   toml_datum_t ret;
@@ -2629,7 +2629,7 @@ toml_timestamp_at (const toml_array_t *arr, int idx)
 }
 
 toml_datum_t
-toml_string_in (const toml_table_t *arr, const char *key)
+toml_string_in (const toml_table_t *arr, const gchar *key)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2642,7 +2642,7 @@ toml_string_in (const toml_table_t *arr, const char *key)
 }
 
 toml_datum_t
-toml_bool_in (const toml_table_t *arr, const char *key)
+toml_bool_in (const toml_table_t *arr, const gchar *key)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2651,7 +2651,7 @@ toml_bool_in (const toml_table_t *arr, const char *key)
 }
 
 toml_datum_t
-toml_int_in (const toml_table_t *arr, const char *key)
+toml_int_in (const toml_table_t *arr, const gchar *key)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2660,7 +2660,7 @@ toml_int_in (const toml_table_t *arr, const char *key)
 }
 
 toml_datum_t
-toml_double_in (const toml_table_t *arr, const char *key)
+toml_double_in (const toml_table_t *arr, const gchar *key)
 {
   toml_datum_t ret;
   memset (&ret, 0, sizeof (ret));
@@ -2669,7 +2669,7 @@ toml_double_in (const toml_table_t *arr, const char *key)
 }
 
 toml_datum_t
-toml_timestamp_in (const toml_table_t *arr, const char *key)
+toml_timestamp_in (const toml_table_t *arr, const gchar *key)
 {
   toml_timestamp_t ts;
   toml_datum_t ret;

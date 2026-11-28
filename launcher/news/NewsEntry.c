@@ -1,7 +1,9 @@
 #include "NewsEntry.h"
-#include "translations/POTranslator.h"
+
 #include <stdio.h>
 #include <string.h>
+
+#include "translations/POTranslator.h"
 
 struct _MeshNewsEntry
 {
@@ -129,7 +131,7 @@ safe_link (const gchar *link)
 {
   g_autoptr (GUri) uri = g_uri_parse (link, G_URI_FLAGS_NONE, NULL);
   if (uri && g_uri_get_host (uri) && !g_uri_get_userinfo (uri) &&
-      (!g_strcmp0 (g_uri_get_scheme (uri), "https") || !g_strcmp0 (g_uri_get_scheme (uri), "http")))
+      (g_strcmp0 (g_uri_get_scheme (uri), "https") == 0 || g_strcmp0 (g_uri_get_scheme (uri), "http") == 0))
     return g_strdup (link);
   return NULL;
 }
@@ -213,8 +215,7 @@ end_element (GMarkupParseContext *context, const gchar *name, gpointer data, GEr
         entry->date = parse_date (value);
       if (parse->field == CONTENT || (parse->field == DESCRIPTION && !entry->content))
         {
-          g_free (entry->content);
-          entry->content = g_strdup (value);
+          g_set_str (&entry->content, value);
         }
       parse->field = NONE;
     }

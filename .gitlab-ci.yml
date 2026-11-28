@@ -4,12 +4,21 @@ include:
   - local: '.gitlab/ci/fedora-distribution.gitlab-ci.yml'
   - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
   - local: '.gitlab/ci/mingw-defaults.gitlab-ci.yml'
+  - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
+    inputs:
+      job-stage: "analysis"
+  - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
+    inputs:
+      job-stage: "analysis"
+      job-name: "gobject-linter-latest"
+      image-ref: "ghcr.io/bilelmoussaoui/gobject-linter:latest"
+      allow-failure: true
 
 stages:
   - prepare
   - check
   - build
-  # - analysis
+  - analysis
   # - docs
   # - android
   # - flatpak
@@ -19,7 +28,7 @@ stages:
 
 variables:
   FDO_UPSTREAM_REPO: YongDo-Hyun/MeshMC
-  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_SUBMODULE_STRATEGY: none
   MESON_BUILD_DIR: "_build"
 
 workflow:

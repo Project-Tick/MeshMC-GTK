@@ -15,12 +15,12 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QDialog>
 #include <memory>
 
 #include "java/JavaChecker.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 class SettingsObject;
 

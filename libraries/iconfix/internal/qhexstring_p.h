@@ -71,7 +71,7 @@ struct HexString
   {
     const ushort hexChars[] = { '0', '1', '2', '3', '4', '5', '6', '7',
                                 '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
-    const char *c = reinterpret_cast<const char *> (&val);
+    const gchar *c = reinterpret_cast<const char *> (&val);
     for (uint i = 0; i < sizeof (T); ++i)
       {
         *dest++ = hexChars[*c & 0xf];
@@ -91,7 +91,7 @@ struct QConcatenable<HexString<T>>
   {
     ExactSize = true
   };
-  static int
+  static gint
   size (const HexString<T> &)
   {
     return sizeof (T) * 2;

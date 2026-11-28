@@ -1,6 +1,8 @@
 #include "java/JavaUtils.h"
-#include "FileSystem.h"
+
 #include <string.h>
+
+#include "FileSystem.h"
 #ifdef G_OS_WIN32
 #include <windows.h>
 #endif
@@ -138,7 +140,7 @@ static void
 add_candidate (Candidates *candidates, const gchar *path)
 {
   g_autoptr (GFile) file = g_file_new_for_path (path);
-  g_autoptr (GFileInfo) info = g_file_query_info (file, "standard::type,access::can-execute,id::file", 0, NULL, NULL);
+  g_autoptr (GFileInfo) info = g_file_query_info (file, "standard::type,access::can-execute,id::file", G_FILE_QUERY_INFO_NONE, NULL, NULL);
   if (!info || g_file_info_get_file_type (info) != G_FILE_TYPE_REGULAR)
     return;
 #ifndef G_OS_WIN32

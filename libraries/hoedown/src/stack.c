@@ -1,13 +1,13 @@
 #include "hoedown/stack.h"
 
-#include "hoedown/buffer.h"
-
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "hoedown/buffer.h"
+
 void
-hoedown_stack_init (hoedown_stack *st, size_t initial_size)
+hoedown_stack_init (hoedown_stack *st, gsize initial_size)
 {
   assert (st);
 
@@ -29,7 +29,7 @@ hoedown_stack_uninit (hoedown_stack *st)
 }
 
 void
-hoedown_stack_grow (hoedown_stack *st, size_t neosz)
+hoedown_stack_grow (hoedown_stack *st, gsize neosz)
 {
   assert (st);
 

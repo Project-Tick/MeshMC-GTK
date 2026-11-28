@@ -1,9 +1,10 @@
+#include <string.h>
+
 #include "FileSystem.h"
 #include "Json.h"
 #include "skins/CapesModel.h"
 #include "skins/SkinUtils.h"
 #include "skins/SkinsModel.h"
-#include <string.h>
 
 static void
 skins (void)
@@ -98,8 +99,8 @@ capes (void)
   g_assert_no_error (error);
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/skins/catalog", skins);

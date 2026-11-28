@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include <RWStorage.h>
-
 #include <QAbstractListModel>
 #include <QIcon>
 #include <QList>
@@ -17,11 +15,10 @@
 #include <QStringList>
 #include <QStyledItemDelegate>
 #include <QThreadPool>
-
+#include <RWStorage.h>
 #include <functional>
-#include <net/NetJob.h>
-
 #include <modplatform/flame/FlamePackIndex.h>
+#include <net/NetJob.h>
 
 namespace Flame
 {

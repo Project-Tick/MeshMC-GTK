@@ -1,9 +1,9 @@
-#include "MMCZip.h"
-#include "archive/ExportToZipTask.h"
-
 #include <archive.h>
 #include <archive_entry.h>
 #include <glib/gstdio.h>
+
+#include "MMCZip.h"
+#include "archive/ExportToZipTask.h"
 
 typedef struct
 {
@@ -237,8 +237,8 @@ jar_priority (Fixture *fixture, gconstpointer unused)
   g_assert_true (g_bytes_equal (mod_content, contents));
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add ("/zip/compress-directory", Fixture, NULL, setup, compress_directory, teardown);

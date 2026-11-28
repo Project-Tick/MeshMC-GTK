@@ -1,9 +1,9 @@
 #pragma once
 
+#include <memory>
+
 #include "net/Mode.h"
 #include "tasks/Task.h"
-
-#include <memory>
 class PackProfile;
 struct ComponentUpdateTaskData;
 

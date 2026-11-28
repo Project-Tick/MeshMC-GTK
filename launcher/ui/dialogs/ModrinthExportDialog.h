@@ -7,8 +7,9 @@
 
 #pragma once
 
-#include "ExportInstanceDialog.h"
 #include <QDialog>
+
+#include "ExportInstanceDialog.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui

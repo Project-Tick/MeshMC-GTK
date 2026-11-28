@@ -1,3 +1,6 @@
+#include <stdio.h>
+#include <string.h>
+
 #include "launch/LaunchTask.h"
 #include "launch/steps/CheckJava.h"
 #include "launch/steps/LookupServerAddress.h"
@@ -7,8 +10,6 @@
 #include "launch/steps/Update.h"
 #include "settings/INISettingsObject.h"
 #include "tasks/SequentialTask.h"
-#include <stdio.h>
-#include <string.h>
 
 typedef struct
 {
@@ -189,14 +190,14 @@ aborted (void)
   pipeline (TRUE);
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   if (argc == 2 && g_str_equal (argv[1], "--game-fixture"))
     {
-      char line[64];
-      if (!fgets (line, sizeof (line), stdin) || strcmp (line, "setup\n") ||
-          !fgets (line, sizeof (line), stdin) || strcmp (line, "launch\n"))
+      gchar line[64];
+      if (!fgets (line, sizeof (line), stdin) || g_strcmp0 (line, "setup\n") != 0 ||
+          !fgets (line, sizeof (line), stdin) || g_strcmp0 (line, "launch\n") != 0)
         return 3;
       puts ("!![Warning]!hello SECRET");
       return 0;
@@ -213,7 +214,7 @@ main (int argc, char **argv)
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/launch/success", success);
   g_test_add_func ("/launch/aborted", aborted);
-  const int status = g_test_run ();
+  const gint status = g_test_run ();
   g_free (test_executable);
   return status;
 }

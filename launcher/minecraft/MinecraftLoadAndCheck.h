@@ -18,11 +18,10 @@
 #include <QList>
 #include <QObject>
 #include <QUrl>
-
-#include "tasks/Task.h"
 #include <quazip.h>
 
 #include "QObjectPtr.h"
+#include "tasks/Task.h"
 
 class MinecraftVersion;
 class MinecraftInstance;

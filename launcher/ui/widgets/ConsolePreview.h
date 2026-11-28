@@ -33,6 +33,6 @@ protected:
 
 private: /* data */
   QString m_family;
-  int m_size = 11;
+  gint m_size = 11;
   QMap<QString, QColor> m_logColors;
 };

@@ -10,8 +10,8 @@ struct _MeshSkinWidget
   GdkPixbuf *cape;
   MeshSkinModel model;
   GdkRGBA background;
-  float spin, lift, distance;
-  float drag_spin, drag_lift;
+  gfloat spin, lift, distance;
+  gfloat drag_spin, drag_lift;
   gboolean dirty;
 };
 

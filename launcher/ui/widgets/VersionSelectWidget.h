@@ -15,9 +15,10 @@
 
 #pragma once
 
-#include "BaseVersionList.h"
 #include <QSortFilterProxyModel>
 #include <QWidget>
+
+#include "BaseVersionList.h"
 
 class VersionProxyModel;
 class VersionListView;
@@ -70,7 +71,7 @@ private:
   QString m_currentVersion;
   BaseVersionList *m_vlist = nullptr;
   VersionProxyModel *m_proxyModel = nullptr;
-  int resizeOnColumn = 0;
+  gint resizeOnColumn = 0;
   Task *loadTask;
   bool preselectedAlready = false;
 

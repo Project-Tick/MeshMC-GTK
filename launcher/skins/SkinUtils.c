@@ -1,6 +1,8 @@
 #include "SkinUtils.h"
-#include "mesh-skin-assets.h"
+
 #include <string.h>
+
+#include "mesh-skin-assets.h"
 
 GBytes *
 mesh_skin_resource (const gchar *group, const gchar *file, GError **error)

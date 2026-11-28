@@ -15,8 +15,9 @@
 
 #pragma once
 
-#include "settings/SettingsObject.h"
 #include <QString>
+
+#include "settings/SettingsObject.h"
 
 namespace Technic
 {

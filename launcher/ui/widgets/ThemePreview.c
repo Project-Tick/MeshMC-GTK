@@ -2,7 +2,7 @@
 
 typedef struct
 {
-  double x, y, width, height;
+  gdouble x, y, width, height;
 } MeshThemePreviewRect;
 
 typedef enum
@@ -24,10 +24,10 @@ set_color (cairo_t *cairo, MeshColor color)
 }
 
 static void
-draw_shape (cairo_t *cairo, MeshThemePreviewShape shape, MeshThemePreviewRect bounds, double radius, MeshColor fill, const MeshColor *stroke)
+draw_shape (cairo_t *cairo, MeshThemePreviewShape shape, MeshThemePreviewRect bounds, gdouble radius, MeshColor fill, const MeshColor *stroke)
 {
-  const double right = bounds.x + bounds.width;
-  const double bottom = bounds.y + bounds.height;
+  const gdouble right = bounds.x + bounds.width;
+  const gdouble bottom = bounds.y + bounds.height;
 
   cairo_new_path (cairo);
   if (shape == MESH_PREVIEW_ELLIPSE)
@@ -74,14 +74,14 @@ inset (MeshThemePreviewRect rect)
 static void
 draw_layout (cairo_t *cairo, MeshThemePreviewRect rect, const MeshThemePreviewPalette *palette)
 {
-  const double title_height = 14.0;
+  const gdouble title_height = 14.0;
   draw_shape (cairo, MESH_PREVIEW_RECTANGLE, inset (rect), 4.0, palette->window, &palette->outline);
   draw_shape (cairo, MESH_PREVIEW_RECTANGLE,
               (MeshThemePreviewRect){ rect.x + 1, rect.y + 1, rect.width - 2, title_height },
               3.0, palette->title, NULL);
   draw_shape (cairo, MESH_PREVIEW_RECTANGLE, (MeshThemePreviewRect){ rect.x + 8, rect.y + 6, 36, 3 },
               1.5, palette->window_text, NULL);
-  for (int i = 0; i < 3; ++i)
+  for (gint i = 0; i < 3; ++i)
     {
       draw_shape (cairo, MESH_PREVIEW_ELLIPSE,
                   (MeshThemePreviewRect){ rect.x + rect.width - 12.5 - i * 9, rect.y + 5, 5, 5 },
@@ -91,8 +91,8 @@ draw_layout (cairo_t *cairo, MeshThemePreviewRect rect, const MeshThemePreviewPa
   const MeshThemePreviewRect list = { rect.x + 8, rect.y + title_height + 8,
                                       rect.width * 0.55, rect.height - title_height - 16 };
   draw_shape (cairo, MESH_PREVIEW_RECTANGLE, inset (list), 0.0, palette->base, &palette->outline);
-  const double row_height = 11.0;
-  for (int i = 0; i < 4 && 3 + (i + 1) * row_height <= list.height; ++i)
+  const gdouble row_height = 11.0;
+  for (gint i = 0; i < 4 && 3 + (i + 1) * row_height <= list.height; ++i)
     {
       const MeshThemePreviewRect row = { list.x + 2, list.y + 2 + i * row_height, list.width - 4, row_height - 1 };
       if (i == 1)
@@ -102,8 +102,8 @@ draw_layout (cairo_t *cairo, MeshThemePreviewRect rect, const MeshThemePreviewPa
                   1.5, i == 1 ? palette->highlighted_text : palette->text, NULL);
     }
 
-  const double right = list.x + list.width + 8;
-  const double width = rect.x + rect.width - 8 - right;
+  const gdouble right = list.x + list.width + 8;
+  const gdouble width = rect.x + rect.width - 8 - right;
   const MeshThemePreviewRect field = { right, list.y, width, 13 };
   draw_shape (cairo, MESH_PREVIEW_RECTANGLE, inset (field), 2.0, palette->base, &palette->outline);
   draw_shape (cairo, MESH_PREVIEW_RECTANGLE, (MeshThemePreviewRect){ field.x + 4, field.y + 5, width * 0.5, 3 },
@@ -119,10 +119,10 @@ draw_layout (cairo_t *cairo, MeshThemePreviewRect rect, const MeshThemePreviewPa
 }
 
 static void
-draw_preview (GtkDrawingArea *area, cairo_t *cairo, int width, int height, gpointer palette)
+draw_preview (GtkDrawingArea *area, cairo_t *cairo, gint width, gint height, gpointer palette)
 {
   (void) area;
-  const double scale = MIN ((double) width / PREVIEW_WIDTH, (double) height / PREVIEW_HEIGHT);
+  const gdouble scale = MIN ((double) width / PREVIEW_WIDTH, (double) height / PREVIEW_HEIGHT);
   if (scale <= 0)
     return;
 

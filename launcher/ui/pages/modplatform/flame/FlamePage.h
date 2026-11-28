@@ -17,12 +17,12 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QWidget>
+#include <modplatform/flame/FlamePackIndex.h>
 
 #include "tasks/Task.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
-#include <modplatform/flame/FlamePackIndex.h>
 
 namespace Ui
 {
@@ -84,5 +84,5 @@ private:
   Flame::IndexedPack current;
 
   QString selectedVersion;
-  int selectedVersionIndex = -1;
+  gint selectedVersionIndex = -1;
 };

@@ -7,11 +7,11 @@
 
 #pragma once
 
-#include "InstanceTask.h"
-#include "Model.h"
-
 #include <QFuture>
 #include <QFutureWatcher>
+
+#include "InstanceTask.h"
+#include "Model.h"
 
 namespace ImportFTB
 {

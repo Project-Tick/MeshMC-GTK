@@ -15,12 +15,12 @@
 
 #pragma once
 
+#include <Application.h>
+#include <LoggedProcess.h>
 #include <QMainWindow>
 
 #include "minecraft/MinecraftInstance.h"
 #include "ui/pages/BasePage.h"
-#include <Application.h>
-#include <LoggedProcess.h>
 
 class WorldList;
 namespace Ui

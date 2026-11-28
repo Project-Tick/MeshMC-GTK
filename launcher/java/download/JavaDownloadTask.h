@@ -1,8 +1,9 @@
 #pragma once
 
+#include <libsoup/soup.h>
+
 #include "java/download/JavaRuntime.h"
 #include "net/NetJob.h"
-#include <libsoup/soup.h>
 
 typedef enum
 {

@@ -7,12 +7,11 @@
 #pragma once
 
 #include <QDialog>
+#include <QFileIconProvider>
 #include <QString>
-
 #include <memory>
 
 #include "tasks/Task.h"
-#include <QFileIconProvider>
 
 class FileIgnoreProxy;
 class MinecraftInstance;

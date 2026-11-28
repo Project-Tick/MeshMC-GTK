@@ -8,8 +8,9 @@
 
 #pragma once
 
-#include "BaseInstance.h"
 #include <QDialog>
+
+#include "BaseInstance.h"
 
 namespace Ui
 {

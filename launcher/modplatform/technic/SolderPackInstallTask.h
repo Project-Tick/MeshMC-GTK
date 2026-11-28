@@ -17,10 +17,9 @@
 #pragma once
 
 #include <InstanceTask.h>
+#include <QUrl>
 #include <net/NetJob.h>
 #include <tasks/Task.h>
-
-#include <QUrl>
 
 namespace Technic
 {

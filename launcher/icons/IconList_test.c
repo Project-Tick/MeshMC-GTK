@@ -46,8 +46,8 @@ catalog (void)
   g_assert_no_error (error);
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/icons/catalog", catalog);

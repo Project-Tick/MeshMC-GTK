@@ -1,7 +1,8 @@
 #pragma once
 
-#include "FileSystem.h"
 #include <json-glib/json-glib.h>
+
+#include "FileSystem.h"
 
 G_BEGIN_DECLS
 

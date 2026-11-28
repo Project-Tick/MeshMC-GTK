@@ -71,7 +71,7 @@ private:
 
   VersionProxyModel *m_proxyModel = nullptr;
 
-  int resizeOnColumn = -1;
+  gint resizeOnColumn = -1;
 
   Task *loadTask = nullptr;
 };

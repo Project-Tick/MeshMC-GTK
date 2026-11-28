@@ -1,15 +1,13 @@
 #pragma once
 
-#include <RWStorage.h>
-#include <modplatform/legacy_ftb/PackHelpers.h>
-
 #include <QAbstractListModel>
 #include <QIcon>
 #include <QSortFilterProxyModel>
 #include <QStyledItemDelegate>
 #include <QThreadPool>
-
+#include <RWStorage.h>
 #include <functional>
+#include <modplatform/legacy_ftb/PackHelpers.h>
 
 namespace LegacyFTB
 {

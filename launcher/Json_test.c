@@ -98,8 +98,8 @@ validation (void)
   g_assert_null (mesh_json_require_matching (json_array_get_element (array, 12), NULL, version, NULL));
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/json/strict-documents", strict_documents);

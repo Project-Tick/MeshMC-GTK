@@ -15,11 +15,11 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QMainWindow>
 #include <QString>
 
 #include "ui/pages/BasePage.h"
-#include <Application.h>
 
 namespace Ui
 {
@@ -84,12 +84,12 @@ private slots:
 
   void nameEdited (const QString &name);
   void addressEdited (const QString &address);
-  void resourceIndexChanged (int index);
+  void resourceIndexChanged (gint index);
 
   void ShowContextMenu (const QPoint &pos);
 
 private: // data
-  int currentServer = -1;
+  gint currentServer = -1;
   bool m_locked = true;
   Ui::ServersPage *ui = nullptr;
   ServersModel *m_model = nullptr;

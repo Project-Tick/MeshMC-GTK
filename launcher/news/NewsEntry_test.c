@@ -1,5 +1,6 @@
-#include "NewsEntry.h"
 #include <string.h>
+
+#include "NewsEntry.h"
 
 static GPtrArray *
 parse (const gchar *xml, GError **error)
@@ -56,8 +57,8 @@ invalid (void)
   g_assert_null (parse ("<rss><item></rss>", &error));
   g_assert_error (error, G_MARKUP_ERROR, G_MARKUP_ERROR_PARSE);
 }
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/news/rss", rss);

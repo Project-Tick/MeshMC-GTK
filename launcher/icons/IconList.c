@@ -1,9 +1,11 @@
 #include "IconList.h"
+
+#include <string.h>
+
 #include "CappedIconEngine.h"
 #include "FileSystem.h"
 #include "IconUtils.h"
 #include "mesh-instance-icons.h"
-#include <string.h>
 
 #define ICON_RESOURCE_PATH "/org/projecttick/MeshMC/instance-icons"
 
@@ -167,8 +169,8 @@ apply_scan (MeshIconList *list, GHashTable *files)
       const gchar *name = item->data;
       IconFile *file = g_hash_table_lookup (files, name);
       MeshIcon *old = g_hash_table_lookup (list->entries, name);
-      if (old && !g_strcmp0 (mesh_icon_path (old), file ? file->path : NULL) &&
-          !g_strcmp0 (mesh_icon_fingerprint (old), file ? file->fingerprint : NULL))
+      if (old && g_strcmp0 (mesh_icon_path (old), file ? file->path : NULL) == 0 &&
+          g_strcmp0 (mesh_icon_fingerprint (old), file ? file->fingerprint : NULL) == 0)
         {
           g_hash_table_insert (next, g_strdup (name), g_object_ref (old));
           g_ptr_array_add (rows, old);
@@ -225,7 +227,7 @@ monitor_directory (const gchar *path, MeshIconList *list, GError **error)
   g_autoptr (GFile) dir = g_file_new_for_path (path);
   GFileMonitor *monitor = g_file_monitor_directory (dir, G_FILE_MONITOR_WATCH_MOVES, NULL, error);
   if (monitor)
-    g_signal_connect_object (monitor, "changed", G_CALLBACK (directory_changed), list, 0);
+    g_signal_connect_object (monitor, "changed", G_CALLBACK (directory_changed), list, G_CONNECT_DEFAULT);
   return monitor;
 }
 
@@ -351,8 +353,8 @@ mesh_icon_list_new (const gchar *const *builtin_paths, const gchar *directory, G
     {
       g_autoptr (GVariant) value = mesh_settings_get (settings, "DefaultInstanceIcon");
       apply_setting (list, "DefaultInstanceIcon", value);
-      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (setting_changed), list, 0);
-      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (setting_reset), list, 0);
+      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (setting_changed), list, G_CONNECT_DEFAULT);
+      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (setting_reset), list, G_CONNECT_DEFAULT);
     }
   return g_steal_pointer (&list);
 }

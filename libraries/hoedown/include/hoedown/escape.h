@@ -1,7 +1,6 @@
 /* escape.h - escape utilities */
 
-#ifndef HOEDOWN_ESCAPE_H
-#define HOEDOWN_ESCAPE_H
+#pragma once
 
 #include "buffer.h"
 
@@ -23,5 +22,3 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
-
-#endif /** HOEDOWN_ESCAPE_H **/

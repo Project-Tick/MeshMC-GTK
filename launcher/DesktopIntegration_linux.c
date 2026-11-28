@@ -1,8 +1,8 @@
+#include <glib/gstdio.h>
+
 #include "DesktopIntegration.h"
 #include "FileSystem.h"
-
 #include "translations/POTranslator.h"
-#include <glib/gstdio.h>
 
 static const gchar desktop_id[] = "org.projecttick.MeshMC";
 static const gchar desktop_file[] = "org.projecttick.MeshMC.desktop";
@@ -109,7 +109,7 @@ quote_exec (const gchar *argument)
       g_string_append_c (quoted, *p);
     }
   g_string_append_c (quoted, '"');
-  return g_string_free (quoted, FALSE);
+  return g_string_free_and_steal (quoted);
 }
 
 static GBytes *

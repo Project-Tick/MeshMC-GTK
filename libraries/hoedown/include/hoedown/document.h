@@ -1,7 +1,6 @@
 /* document.h - generic markdown parser */
 
-#ifndef HOEDOWN_DOCUMENT_H
-#define HOEDOWN_DOCUMENT_H
+#pragma once
 
 #include "autolink.h"
 #include "buffer.h"
@@ -170,5 +169,3 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
-
-#endif /** HOEDOWN_DOCUMENT_H **/

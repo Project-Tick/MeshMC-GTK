@@ -1,6 +1,7 @@
+#include <string.h>
+
 #include "FileSystem.h"
 #include "translations/TranslationsModel.h"
-#include <string.h>
 
 static void
 bundled_catalogs (void)
@@ -88,8 +89,8 @@ selection (void)
   g_assert_no_error (error);
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/translations/bundled-catalogs", bundled_catalogs);

@@ -1,7 +1,6 @@
 /* buffer.h - simple, fast buffers */
 
-#ifndef HOEDOWN_BUFFER_H
-#define HOEDOWN_BUFFER_H
+#pragma once
 
 #include <stdarg.h>
 #include <stddef.h>
@@ -127,5 +126,3 @@ extern "C"
 #ifdef __cplusplus
 }
 #endif
-
-#endif /** HOEDOWN_BUFFER_H **/

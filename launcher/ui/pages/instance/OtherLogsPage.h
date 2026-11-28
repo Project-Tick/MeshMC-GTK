@@ -15,11 +15,11 @@
 
 #pragma once
 
+#include <Application.h>
 #include <QWidget>
+#include <pathmatcher/IPathMatcher.h>
 
 #include "ui/pages/BasePage.h"
-#include <Application.h>
-#include <pathmatcher/IPathMatcher.h>
 
 namespace Ui
 {
@@ -61,7 +61,7 @@ public:
 
 private slots:
   void populateSelectLogBox ();
-  void on_selectLogBox_currentIndexChanged (const int index);
+  void on_selectLogBox_currentIndexChanged (const gint index);
   void on_btnReload_clicked ();
   void on_btnPaste_clicked ();
   void on_btnCopy_clicked ();

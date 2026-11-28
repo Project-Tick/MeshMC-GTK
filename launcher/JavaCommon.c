@@ -168,6 +168,7 @@ void
 mesh_java_test_async (GtkWindow *parent, const MeshJavaCheckOptions *options, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_java_test_async);
   if (g_task_return_error_if_cancelled (task))
     return;
   if (!options || !options->path || !options->checker_jar)

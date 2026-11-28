@@ -1,9 +1,8 @@
 #pragma once
 
-#include "ITheme.h"
-
 #include <QMap>
 
+#include "ITheme.h"
 #include "ReuseInfo.h"
 
 /**

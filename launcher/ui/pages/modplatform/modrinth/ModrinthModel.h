@@ -8,12 +8,12 @@
 
 #pragma once
 
-#include "ModrinthData.h"
-#include "net/NetJob.h"
-
 #include <QAbstractListModel>
 #include <QVector>
 #include <nonstd/optional>
+
+#include "ModrinthData.h"
+#include "net/NetJob.h"
 
 namespace Modrinth
 {

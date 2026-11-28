@@ -11,34 +11,34 @@
 #define strncasecmp _strnicmp
 #endif
 
-int
-hoedown_autolink_is_safe (const uint8_t *data, size_t size)
+gint
+hoedown_autolink_is_safe (const guint8 *data, gsize size)
 {
-  static const size_t valid_uris_count = 6;
-  static const char *valid_uris[] = {
+  static const gsize valid_uris_count = 6;
+  static const gchar *valid_uris[] = {
     "http://", "https://", "/", "#", "ftp://", "mailto:"
   };
-  static const size_t valid_uris_size[] = { 7, 8, 1, 1, 6, 7 };
-  size_t i;
+  static const gsize valid_uris_size[] = { 7, 8, 1, 1, 6, 7 };
+  gsize i;
 
   for (i = 0; i < valid_uris_count; ++i)
     {
-      size_t len = valid_uris_size[i];
+      gsize len = valid_uris_size[i];
 
       if (size > len &&
           strncasecmp ((char *) data, valid_uris[i], len) == 0 &&
-          isalnum (data[len]))
+          g_ascii_isalnum (data[len]))
         return 1;
     }
 
   return 0;
 }
 
-static size_t
-autolink_delim (uint8_t *data, size_t link_end, size_t max_rewind, size_t size)
+static gsize
+autolink_delim (guint8 *data, gsize link_end, gsize max_rewind, gsize size)
 {
-  uint8_t cclose, copen = 0;
-  size_t i;
+  guint8 cclose, copen = 0;
+  gsize i;
 
   for (i = 0; i < link_end; ++i)
     if (data[i] == '<')
@@ -54,9 +54,9 @@ autolink_delim (uint8_t *data, size_t link_end, size_t max_rewind, size_t size)
 
       else if (data[link_end - 1] == ';')
         {
-          size_t new_end = link_end - 2;
+          gsize new_end = link_end - 2;
 
-          while (new_end > 0 && isalpha (data[new_end]))
+          while (new_end > 0 && g_ascii_isalpha (data[new_end]))
             new_end--;
 
           if (new_end < link_end - 2 && data[new_end] == '&')
@@ -94,9 +94,9 @@ autolink_delim (uint8_t *data, size_t link_end, size_t max_rewind, size_t size)
 
   if (copen != 0)
     {
-      size_t closing = 0;
-      size_t opening = 0;
-      size_t i = 0;
+      gsize closing = 0;
+      gsize opening = 0;
+      gsize i = 0;
 
       /* Try to close the final punctuation sign in this same line;
        * if we managed to close it outside of the URL, that means that it's
@@ -135,19 +135,19 @@ autolink_delim (uint8_t *data, size_t link_end, size_t max_rewind, size_t size)
   return link_end;
 }
 
-static size_t
-check_domain (uint8_t *data, size_t size, int allow_short)
+static gsize
+check_domain (guint8 *data, gsize size, gint allow_short)
 {
-  size_t i, np = 0;
+  gsize i, np = 0;
 
-  if (!isalnum (data[0]))
+  if (!g_ascii_isalnum (data[0]))
     return 0;
 
   for (i = 1; i < size - 1; ++i)
     {
       if (strchr (".:", data[i]) != NULL)
         np++;
-      else if (!isalnum (data[i]) && data[i] != '-')
+      else if (!g_ascii_isalnum (data[i]) && data[i] != '-')
         break;
     }
 
@@ -167,18 +167,18 @@ check_domain (uint8_t *data, size_t size, int allow_short)
     }
 }
 
-size_t
+gsize
 hoedown_autolink__www (
-    size_t *rewind_p,
+    gsize *rewind_p,
     hoedown_buffer *link,
-    uint8_t *data,
-    size_t max_rewind,
-    size_t size,
-    unsigned int flags)
+    guint8 *data,
+    gsize max_rewind,
+    gsize size,
+    guint flags)
 {
-  size_t link_end;
+  gsize link_end;
 
-  if (max_rewind > 0 && !ispunct (data[-1]) && !isspace (data[-1]))
+  if (max_rewind > 0 && !g_ascii_ispunct (data[-1]) && !g_ascii_isspace (data[-1]))
     return 0;
 
   if (size < 4 || memcmp (data, "www.", strlen ("www.")) != 0)
@@ -189,7 +189,7 @@ hoedown_autolink__www (
   if (link_end == 0)
     return 0;
 
-  while (link_end < size && !isspace (data[link_end]))
+  while (link_end < size && !g_ascii_isspace (data[link_end]))
     link_end++;
 
   link_end = autolink_delim (data, link_end, max_rewind, size);
@@ -203,23 +203,23 @@ hoedown_autolink__www (
   return (int) link_end;
 }
 
-size_t
+gsize
 hoedown_autolink__email (
-    size_t *rewind_p,
+    gsize *rewind_p,
     hoedown_buffer *link,
-    uint8_t *data,
-    size_t max_rewind,
-    size_t size,
-    unsigned int flags)
+    guint8 *data,
+    gsize max_rewind,
+    gsize size,
+    guint flags)
 {
-  size_t link_end, rewind;
-  int nb = 0, np = 0;
+  gsize link_end, rewind;
+  gint nb = 0, np = 0;
 
   for (rewind = 0; rewind < max_rewind; ++rewind)
     {
-      uint8_t c = data[-1 - rewind];
+      guint8 c = data[-1 - rewind];
 
-      if (isalnum (c))
+      if (g_ascii_isalnum (c))
         continue;
 
       if (strchr (".+-_", c) != NULL)
@@ -233,9 +233,9 @@ hoedown_autolink__email (
 
   for (link_end = 0; link_end < size; ++link_end)
     {
-      uint8_t c = data[link_end];
+      guint8 c = data[link_end];
 
-      if (isalnum (c))
+      if (g_ascii_isalnum (c))
         continue;
 
       if (c == '@')
@@ -247,7 +247,7 @@ hoedown_autolink__email (
     }
 
   if (link_end < 2 || nb != 1 || np == 0 ||
-      !isalpha (data[link_end - 1]))
+      !g_ascii_isalpha (data[link_end - 1]))
     return 0;
 
   link_end = autolink_delim (data, link_end, max_rewind, size);
@@ -261,21 +261,21 @@ hoedown_autolink__email (
   return link_end;
 }
 
-size_t
+gsize
 hoedown_autolink__url (
-    size_t *rewind_p,
+    gsize *rewind_p,
     hoedown_buffer *link,
-    uint8_t *data,
-    size_t max_rewind,
-    size_t size,
-    unsigned int flags)
+    guint8 *data,
+    gsize max_rewind,
+    gsize size,
+    guint flags)
 {
-  size_t link_end, rewind = 0, domain_len;
+  gsize link_end, rewind = 0, domain_len;
 
   if (size < 4 || data[1] != '/' || data[2] != '/')
     return 0;
 
-  while (rewind < max_rewind && isalpha (data[-1 - rewind]))
+  while (rewind < max_rewind && g_ascii_isalpha (data[-1 - rewind]))
     rewind++;
 
   if (!hoedown_autolink_is_safe (data - rewind, size + rewind))
@@ -292,7 +292,7 @@ hoedown_autolink__url (
     return 0;
 
   link_end += domain_len;
-  while (link_end < size && !isspace (data[link_end]))
+  while (link_end < size && !g_ascii_isspace (data[link_end]))
     link_end++;
 
   link_end = autolink_delim (data, link_end, max_rewind, size);

@@ -1,13 +1,14 @@
 #pragma once
 
+#include <QFuture>
+#include <QFutureWatcher>
+#include <QUrl>
+
 #include "BaseInstance.h"
 #include "BaseVersion.h"
 #include "InstanceTask.h"
 #include "net/NetJob.h"
 #include "settings/SettingsObject.h"
-#include <QFuture>
-#include <QFutureWatcher>
-#include <QUrl>
 
 class LegacyUpgradeTask : public InstanceTask
 {

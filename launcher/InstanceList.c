@@ -1,5 +1,9 @@
 #include "InstanceList.h"
 
+#include <errno.h>
+
+#include <glib/gstdio.h>
+
 #include "FileSystem.h"
 #include "InstanceShortcuts.h"
 #include "Json.h"
@@ -8,9 +12,6 @@
 #include "modplatform/PackContents.h"
 #include "settings/INIFile.h"
 #include "settings/INISettingsObject.h"
-
-#include <errno.h>
-#include <glib/gstdio.h>
 
 #define STAGING_ROOT "_LAUNCHER_TEMP"
 
@@ -126,7 +127,7 @@ mesh_instance_list_find (MeshInstanceList *list, const gchar *id)
   for (guint i = 0; i < g_list_model_get_n_items (model); ++i)
     {
       g_autoptr (MeshInstance) instance = g_list_model_get_item (model, i);
-      if (!g_strcmp0 (id, mesh_instance_id (instance)))
+      if (g_strcmp0 (id, mesh_instance_id (instance)) == 0)
         return g_steal_pointer (&instance);
     }
   return NULL;
@@ -250,7 +251,7 @@ mesh_instance_list_set_roots (MeshInstanceList *list, const gchar *primary, cons
       GFileMonitor *monitor = g_file_monitor_directory (root, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
       if (!monitor)
         continue;
-      g_signal_connect_object (monitor, "changed", G_CALLBACK (instances_root_changed), list, 0);
+      g_signal_connect_object (monitor, "changed", G_CALLBACK (instances_root_changed), list, G_CONNECT_DEFAULT);
       g_ptr_array_add (list->monitors, monitor);
     }
   return mesh_instance_list_reload (list, error);
@@ -291,8 +292,8 @@ mesh_instance_list_new (MeshSettings *settings, const gchar *primary, const gcha
       list->settings = g_object_ref (settings);
       stored_primary = mesh_settings_get (settings, "InstanceDir");
       extra = mesh_settings_get (settings, "AdditionalInstanceDirs");
-      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (config_changed), list, 0);
-      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (config_reset), list, 0);
+      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (config_changed), list, G_CONNECT_DEFAULT);
+      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (config_reset), list, G_CONNECT_DEFAULT);
     }
   g_auto (GStrv) additional = mesh_instance_list_decode_roots (setting_string (extra));
   if (!mesh_instance_list_set_roots (list, primary ? primary : setting_string (stored_primary),
@@ -503,7 +504,7 @@ mesh_instance_list_reload (MeshInstanceList *list, GError **error)
       g_autoptr (MeshInstance) instance = load_instance (list, g_hash_table_lookup (paths, id), &load_error);
       if (instance)
         {
-          g_signal_connect_object (instance, "properties-changed", G_CALLBACK (instance_changed), list, 0);
+          g_signal_connect_object (instance, "properties-changed", G_CALLBACK (instance_changed), list, G_CONNECT_DEFAULT);
           g_list_store_append (list->model, instance);
         }
       else if (load_error)
@@ -603,7 +604,7 @@ mesh_instance_list_remove_group (MeshInstanceList *list, const gchar *group, GEr
   gpointer key, value;
   g_hash_table_iter_init (&iter, list->groups_by_instance);
   while (g_hash_table_iter_next (&iter, &key, &value))
-    if (!g_strcmp0 (group, value))
+    if (g_strcmp0 (group, value) == 0)
       {
         g_ptr_array_add (removed, g_strdup (key));
         g_hash_table_iter_remove (&iter);
@@ -1205,6 +1206,7 @@ staged (GObject *source, GAsyncResult *result, gpointer data)
     }
   mesh_instance_set_applying_pack_update (current, TRUE);
   g_autoptr (GTask) work = g_task_new (list, NULL, pack_finished, g_object_ref (task));
+  g_task_set_source_tag (work, staged);
   g_task_set_task_data (work, job, NULL);
   g_task_run_in_thread (work, commit_pack);
 }
@@ -1213,6 +1215,7 @@ void
 mesh_instance_list_run_async (MeshInstanceList *list, MeshInstanceTask *child, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (list, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_instance_list_run_async);
   g_task_set_check_cancellable (task, FALSE);
   if (g_task_return_error_if_cancelled (task))
     return;

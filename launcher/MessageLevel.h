@@ -18,9 +18,9 @@ typedef enum
   MESH_LOG_FATAL
 } MeshLogLevel;
 
-MeshLogLevel mesh_log_level (const char *name, gsize length);
+MeshLogLevel mesh_log_level (const gchar *name, gsize length);
 
 /* Report the byte length of a complete marker, including unknown levels. */
-MeshLogLevel mesh_log_level_from_line (const char *line, gsize length, gsize *prefix_length);
+MeshLogLevel mesh_log_level_from_line (const gchar *line, gsize length, gsize *prefix_length);
 
 G_END_DECLS

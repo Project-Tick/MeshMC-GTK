@@ -15,8 +15,8 @@
 
 struct BlockedMod
 {
-  int projectId;
-  int fileId;
+  gint projectId;
+  gint fileId;
   QString fileName;
   QString targetPath;
   bool found = false;

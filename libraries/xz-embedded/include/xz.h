@@ -8,8 +8,7 @@
  * You can do whatever you want with this file.
  */
 
-#ifndef XZ_H
-#define XZ_H
+#pragma once
 
 #ifdef __KERNEL__
 #include <linux/stddef.h>
@@ -317,6 +316,4 @@ extern "C"
 
 #ifdef __cplusplus
 }
-#endif
-
 #endif

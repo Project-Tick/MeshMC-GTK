@@ -1,10 +1,11 @@
 #pragma once
 
-#include "PackHelpers.h"
-#include "net/NetJob.h"
 #include <QByteArray>
 #include <QObject>
 #include <QTemporaryDir>
+
+#include "PackHelpers.h"
+#include "net/NetJob.h"
 
 namespace LegacyFTB
 {

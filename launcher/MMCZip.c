@@ -1,10 +1,11 @@
 #include "MMCZip.h"
 
+#include <errno.h>
+#include <string.h>
+
 #include <archive.h>
 #include <archive_entry.h>
-#include <errno.h>
 #include <glib/gstdio.h>
-#include <string.h>
 
 typedef struct
 {

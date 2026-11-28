@@ -1,9 +1,10 @@
 #include "TranslationsModel.h"
 
+#include <string.h>
+
 #include "FileSystem.h"
 #include "Json.h"
 #include "MMCStrings.h"
-#include <string.h>
 
 #ifdef MESH_TRANSLATION_HTTP
 #include "net/Download.h"
@@ -428,7 +429,7 @@ select_catalog (MeshTranslationsModel *model, const gchar *key, GError **error)
   if (!english && language && language->path)
     {
       g_autoptr (GFile) file = g_file_new_for_path (language->path);
-      g_autoptr (GFileInfo) info = g_file_query_info (file, "etag::value,time::modified,time::modified-usec,standard::size", 0, NULL, NULL);
+      g_autoptr (GFileInfo) info = g_file_query_info (file, "etag::value,time::modified,time::modified-usec,standard::size", G_FILE_QUERY_INFO_NONE, NULL, NULL);
       if (info)
         {
           const gchar *etag = g_file_info_get_etag (info);
@@ -554,14 +555,14 @@ mesh_translations_model_new (const gchar *directory, const gchar *bundled_direct
   g_autoptr (GFile) root = g_file_new_for_path (model->directory);
   model->monitor = g_file_monitor_directory (root, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
   if (model->monitor)
-    g_signal_connect_object (model->monitor, "changed", G_CALLBACK (files_changed), model, 0);
+    g_signal_connect_object (model->monitor, "changed", G_CALLBACK (files_changed), model, G_CONNECT_DEFAULT);
   mesh_translations_reload (model, NULL);
   g_autoptr (GVariant) preferred = settings ? mesh_settings_get (settings, "Language") : NULL;
   select_catalog (model, preferred && g_variant_is_of_type (preferred, G_VARIANT_TYPE_STRING) ? g_variant_get_string (preferred, NULL) : MESH_DEFAULT_LANGUAGE, NULL);
   if (settings)
     {
-      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (language_changed), model, 0);
-      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (language_reset), model, 0);
+      g_signal_connect_object (settings, "setting-changed", G_CALLBACK (language_changed), model, G_CONNECT_DEFAULT);
+      g_signal_connect_object (settings, "setting-reset", G_CALLBACK (language_reset), model, G_CONNECT_DEFAULT);
     }
   return model;
 }
@@ -660,7 +661,7 @@ fetch_language (GTask *task, const gchar *key, gboolean required)
   if (language->path)
     {
       g_autoptr (GFile) file = g_file_new_for_path (language->path);
-      g_autoptr (GFileInfo) info = g_file_query_info (file, G_FILE_ATTRIBUTE_STANDARD_SIZE, 0, NULL, NULL);
+      g_autoptr (GFileInfo) info = g_file_query_info (file, G_FILE_ATTRIBUTE_STANDARD_SIZE, G_FILE_QUERY_INFO_NONE, NULL, NULL);
       if (info && g_file_info_get_size (info) == (goffset) language->size)
         {
           g_autoptr (GBytes) bytes = mesh_fs_read (language->path, NULL);
@@ -716,6 +717,7 @@ void
 mesh_translations_update_async (MeshTranslationsModel *model, SoupSession *session, MeshHttpCache *cache, const gchar *base_uri, const gchar *key, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (model, cancellable, callback, data);
+  g_task_set_source_tag (task, mesh_translations_update_async);
   if (g_task_return_error_if_cancelled (task))
     return;
 #ifdef MESH_TRANSLATION_HTTP

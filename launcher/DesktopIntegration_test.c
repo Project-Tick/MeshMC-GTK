@@ -1,7 +1,7 @@
+#include <glib/gstdio.h>
+
 #include "DesktopIntegration.h"
 #include "FileSystem.h"
-
-#include <glib/gstdio.h>
 
 typedef struct
 {
@@ -186,8 +186,8 @@ quoting (Fixture *fixture, gconstpointer unused)
   assert_owner (fixture, root);
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add ("/desktop/writes-entry", Fixture, NULL, setup, writes_entry, teardown);

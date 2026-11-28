@@ -1,8 +1,9 @@
 #pragma once
 
-#include "DefaultVariable.h"
 #include <QRegularExpression>
 #include <QString>
+
+#include "DefaultVariable.h"
 
 struct GradleSpecifier
 {

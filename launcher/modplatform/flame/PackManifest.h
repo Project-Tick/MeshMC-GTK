@@ -69,7 +69,7 @@ struct Minecraft
 struct Manifest
 {
   QString manifestType;
-  int manifestVersion = 0;
+  gint manifestVersion = 0;
   Flame::Minecraft minecraft;
   QString name;
   QString version;

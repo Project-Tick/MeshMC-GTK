@@ -1,9 +1,8 @@
 #pragma once
-#include <QWidget>
-
 #include <BaseVersion.h>
 #include <QIcon>
 #include <QObjectPtr.h>
+#include <QWidget>
 #include <java/JavaChecker.h>
 
 class QLineEdit;

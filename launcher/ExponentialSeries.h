@@ -31,16 +31,16 @@ public:
   {
     m_current = m_min;
   }
-  unsigned
+  guint
   operator() ()
   {
-    unsigned retval = m_current;
+    guint retval = m_current;
     m_current *= m_exponent;
     clamp (m_current, m_min, m_max);
     return retval;
   }
-  unsigned m_current;
-  unsigned m_min;
-  unsigned m_max;
-  unsigned m_exponent;
+  guint m_current;
+  guint m_min;
+  guint m_max;
+  guint m_exponent;
 };

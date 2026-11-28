@@ -21,7 +21,7 @@
 #include <QStyledItemDelegate>
 
 class BasePage;
-const int pageIconSize = 24;
+const gint pageIconSize = 24;
 
 class PageViewDelegate : public QStyledItemDelegate
 {

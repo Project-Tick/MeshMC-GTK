@@ -458,6 +458,7 @@ static void
 load_async (MeshMetaEntity *entity, MeshNetMode mode, gboolean force, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (entity, cancel, callback, data);
+  g_task_set_source_tag (task, load_async);
   if (g_task_return_error_if_cancelled (task))
     return;
   g_autoptr (GError) local_error = NULL;

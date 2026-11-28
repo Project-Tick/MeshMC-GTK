@@ -1,6 +1,6 @@
-#include "Colors.h"
-
 #include <math.h>
+
+#include "Colors.h"
 
 static const MeshColor BLACK = { 0, 0, 0, 1 };
 static const MeshColor WHITE = { 1, 1, 1, 1 };
@@ -90,8 +90,8 @@ disabled_and_accent (void)
   g_assert_cmpfloat (mesh_color_luminance (accent.dark2), <, mesh_color_luminance (accent.color));
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/colors/luminance-and-contrast", luminance_and_contrast);

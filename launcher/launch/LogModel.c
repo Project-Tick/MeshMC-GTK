@@ -158,5 +158,5 @@ mesh_log_model_to_text (MeshLogModel *log)
       g_string_append (text, line->text);
       g_string_append_c (text, '\n');
     }
-  return g_string_free (text, FALSE);
+  return g_string_free_and_steal (text);
 }

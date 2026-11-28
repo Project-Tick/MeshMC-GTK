@@ -123,7 +123,7 @@ scan (MeshFileWatcher *watcher, GFile *directory, GPtrArray *files, GHashTable *
           GFileMonitor *monitor = g_file_monitor_directory (directory, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
           if (monitor)
             {
-              g_signal_connect_object (monitor, "changed", G_CALLBACK (on_changed), watcher, 0);
+              g_signal_connect_object (monitor, "changed", G_CALLBACK (on_changed), watcher, G_CONNECT_DEFAULT);
               g_hash_table_insert (watcher->monitors, g_object_ref (directory), monitor);
             }
         }

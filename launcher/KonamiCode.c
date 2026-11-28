@@ -58,7 +58,7 @@ mesh_konami_code_attach (GtkWidget *widget, MeshKonamiTriggered triggered, gpoin
   binding->destroy = destroy;
   GtkEventController *controller = gtk_event_controller_key_new ();
   gtk_event_controller_set_propagation_phase (controller, GTK_PHASE_CAPTURE);
-  g_signal_connect_data (controller, "key-pressed", G_CALLBACK (key_pressed), binding, binding_free, 0);
+  g_signal_connect_data (controller, "key-pressed", G_CALLBACK (key_pressed), binding, binding_free, G_CONNECT_DEFAULT);
   gtk_widget_add_controller (widget, controller);
   return controller;
 }

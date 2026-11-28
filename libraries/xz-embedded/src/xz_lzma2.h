@@ -8,8 +8,7 @@
  * You can do whatever you want with this file.
  */
 
-#ifndef XZ_LZMA2_H
-#define XZ_LZMA2_H
+#pragma once
 
 /* Range coder constants */
 #define RC_SHIFT_BITS 8
@@ -150,8 +149,8 @@ lzma_state_is_literal (enum lzma_state state)
  * Get the index of the appropriate probability array for decoding
  * the distance slot.
  */
-static inline uint32_t
-lzma_get_dist_state (uint32_t len)
+static inline guint32
+lzma_get_dist_state (guint32 len)
 {
   return len < DIST_STATES + MATCH_LEN_MIN ? len - MATCH_LEN_MIN : DIST_STATES - 1;
 }
@@ -206,5 +205,3 @@ lzma_get_dist_state (uint32_t len)
  * distance value.
  */
 #define REPS 4
-
-#endif

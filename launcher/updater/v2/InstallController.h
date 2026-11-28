@@ -6,10 +6,9 @@
 
 #pragma once
 
-#include <memory>
-
 #include <QList>
 #include <QString>
+#include <memory>
 
 #include "Install.h"
 
