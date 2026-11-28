@@ -4,34 +4,33 @@
 
 G_BEGIN_DECLS
 
-#define MESH_TYPE_FILE_IGNORE (mesh_file_ignore_get_type())
-G_DECLARE_FINAL_TYPE(MeshFileIgnore, mesh_file_ignore, MESH, FILE_IGNORE, GObject)
+#define MESH_TYPE_FILE_IGNORE (mesh_file_ignore_get_type ())
+G_DECLARE_FINAL_TYPE (MeshFileIgnore, mesh_file_ignore, MESH, FILE_IGNORE, GObject)
 
-#define MESH_TYPE_EXPORT_FILE (mesh_export_file_get_type())
-G_DECLARE_FINAL_TYPE(MeshExportFile, mesh_export_file, MESH, EXPORT_FILE, GObject)
+#define MESH_TYPE_EXPORT_FILE (mesh_export_file_get_type ())
+G_DECLARE_FINAL_TYPE (MeshExportFile, mesh_export_file, MESH, EXPORT_FILE, GObject)
 
 typedef enum
 {
-    MESH_EXPORT_EXCLUDED,
-    MESH_EXPORT_PARTIAL,
-    MESH_EXPORT_INCLUDED
+  MESH_EXPORT_EXCLUDED,
+  MESH_EXPORT_PARTIAL,
+  MESH_EXPORT_INCLUDED
 } MeshExportState;
 
-MeshFileIgnore *mesh_file_ignore_new(const gchar *root);
-void mesh_file_ignore_set_ignored(MeshFileIgnore *filter, const gchar *const *names,
-                                 const gchar *const *suffixes, const gchar *const *paths);
-void mesh_file_ignore_set_blocked(MeshFileIgnore *filter, const gchar *const *paths);
-GPtrArray *mesh_file_ignore_get_blocked(MeshFileIgnore *filter);
-gboolean mesh_file_ignore_path(const gchar *relative, gpointer filter);
-MeshExportState mesh_file_ignore_state(MeshFileIgnore *filter, const gchar *relative);
-gboolean mesh_file_ignore_set_state(MeshFileIgnore *filter, const gchar *relative, MeshExportState state, GError **error);
-gboolean mesh_file_ignore_should_expand(MeshFileIgnore *filter, const gchar *relative);
-gboolean mesh_file_ignore_load(MeshFileIgnore *filter, const gchar *path, GError **error);
-gboolean mesh_file_ignore_save(MeshFileIgnore *filter, const gchar *path, GError **error);
+MeshFileIgnore *mesh_file_ignore_new (const gchar *root);
+void mesh_file_ignore_set_ignored (MeshFileIgnore *filter, const gchar *const *names, const gchar *const *suffixes, const gchar *const *paths);
+void mesh_file_ignore_set_blocked (MeshFileIgnore *filter, const gchar *const *paths);
+GPtrArray *mesh_file_ignore_get_blocked (MeshFileIgnore *filter);
+gboolean mesh_file_ignore_path (const gchar *relative, gpointer filter);
+MeshExportState mesh_file_ignore_state (MeshFileIgnore *filter, const gchar *relative);
+gboolean mesh_file_ignore_set_state (MeshFileIgnore *filter, const gchar *relative, MeshExportState state, GError **error);
+gboolean mesh_file_ignore_should_expand (MeshFileIgnore *filter, const gchar *relative);
+gboolean mesh_file_ignore_load (MeshFileIgnore *filter, const gchar *path, GError **error);
+gboolean mesh_file_ignore_save (MeshFileIgnore *filter, const gchar *path, GError **error);
 
 /* A newly owned GTK tree. The filter emits "changed" after selection edits. */
-GtkTreeListModel *mesh_file_ignore_tree_model(MeshFileIgnore *filter, gboolean sort_by_size, gboolean ascending);
-const gchar *mesh_export_file_path(MeshExportFile *file);
-GFileInfo *mesh_export_file_info(MeshExportFile *file);
+GtkTreeListModel *mesh_file_ignore_tree_model (MeshFileIgnore *filter, gboolean sort_by_size, gboolean ascending);
+const gchar *mesh_export_file_path (MeshExportFile *file);
+GFileInfo *mesh_export_file_info (MeshExportFile *file);
 
 G_END_DECLS

@@ -24,32 +24,32 @@ class TierRow;
  */
 class UpdateTierWidget : public QWidget
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit UpdateTierWidget(QWidget *parent = nullptr);
-    virtual ~UpdateTierWidget() {};
+  explicit UpdateTierWidget (QWidget *parent = nullptr);
+  virtual ~UpdateTierWidget () {};
 
-    UpdaterV2::Tier tier() const;
-    // without emitting tierChanged
-    void setTier(UpdaterV2::Tier tier);
-    void setTags(const UpdaterV2::TagsDocument &tags);
+  UpdaterV2::Tier tier () const;
+  // without emitting tierChanged
+  void setTier (UpdaterV2::Tier tier);
+  void setTags (const UpdaterV2::TagsDocument &tags);
 
 signals:
-    void tierChanged(UpdaterV2::Tier tier);
+  void tierChanged (UpdaterV2::Tier tier);
 
 protected:
-    void changeEvent(QEvent *event) override;
+  void changeEvent (QEvent *event) override;
 
 private:
-    void select(int position, bool animated);
-    void retranslate();
-    void updateBuilds();
-    void updateDescription();
+  void select (int position, bool animated);
+  void retranslate ();
+  void updateBuilds ();
+  void updateDescription ();
 
 private: /* data */
-    TierLever *m_lever = nullptr;
-    QList<TierRow *> m_rows;
-    QLabel *m_description = nullptr;
-    UpdaterV2::TagsDocument m_tags;
-    bool m_haveTags = false;
+  TierLever *m_lever = nullptr;
+  QList<TierRow *> m_rows;
+  QLabel *m_description = nullptr;
+  UpdaterV2::TagsDocument m_tags;
+  bool m_haveTags = false;
 };

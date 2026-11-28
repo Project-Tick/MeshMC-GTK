@@ -15,27 +15,27 @@
 
 #pragma once
 
-#include <launch/LaunchStep.h>
-#include <memory>
 #include "minecraft/auth/AuthSession.h"
 #include "minecraft/launch/QuickPlayTarget.h"
+#include <launch/LaunchStep.h>
+#include <memory>
 
 // FIXME: temporary wrapper for existing task.
-class PrintInstanceInfo: public LaunchStep
+class PrintInstanceInfo : public LaunchStep
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit PrintInstanceInfo(LaunchTask *parent, AuthSessionPtr session, QuickPlayTargetPtr quickPlayTarget) :
-        LaunchStep(parent), m_session(session), m_quickPlayTarget(quickPlayTarget) {};
-    virtual ~PrintInstanceInfo(){};
+  explicit PrintInstanceInfo (LaunchTask *parent, AuthSessionPtr session, QuickPlayTargetPtr quickPlayTarget) : LaunchStep (parent), m_session (session), m_quickPlayTarget (quickPlayTarget) {};
+  virtual ~PrintInstanceInfo () {};
 
-    virtual void executeTask();
-    virtual bool canAbort() const
-    {
-        return false;
-    }
+  virtual void executeTask ();
+  virtual bool
+  canAbort () const
+  {
+    return false;
+  }
+
 private:
-    AuthSessionPtr m_session;
-    QuickPlayTargetPtr m_quickPlayTarget;
+  AuthSessionPtr m_session;
+  QuickPlayTargetPtr m_quickPlayTarget;
 };
-

@@ -19,31 +19,31 @@ class QListView;
  */
 class IconThemeSelectionWidget : public QWidget
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit IconThemeSelectionWidget(QWidget *parent = nullptr);
-    virtual ~IconThemeSelectionWidget() {};
+  explicit IconThemeSelectionWidget (QWidget *parent = nullptr);
+  virtual ~IconThemeSelectionWidget () {};
 
-    QString iconTheme() const;
-    // without emitting iconThemeChanged
-    void setIconTheme(const QString &id);
+  QString iconTheme () const;
+  // without emitting iconThemeChanged
+  void setIconTheme (const QString &id);
 
 signals:
-    // a right click on a row (any row, also those that can't be chosen), at globalPos
-    void rowMenuRequested(const QModelIndex &index, const QPoint &globalPos);
-    // the user chose another set
-    void iconThemeChanged(const QString &id);
+  // a right click on a row (any row, also those that can't be chosen), at globalPos
+  void rowMenuRequested (const QModelIndex &index, const QPoint &globalPos);
+  // the user chose another set
+  void iconThemeChanged (const QString &id);
 
 protected:
-    void changeEvent(QEvent *event) override;
-    bool eventFilter(QObject *watched, QEvent *event) override;
+  void changeEvent (QEvent *event) override;
+  bool eventFilter (QObject *watched, QEvent *event) override;
 
 private:
-    void showSelection();
+  void showSelection ();
 
 private: /* data */
-    IconThemeList *m_list = nullptr;
-    QListView *m_view = nullptr;
-    QString m_iconTheme;
-    bool m_updating = false;
+  IconThemeList *m_list = nullptr;
+  QListView *m_view = nullptr;
+  QString m_iconTheme;
+  bool m_updating = false;
 };

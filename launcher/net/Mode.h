@@ -2,6 +2,6 @@
 
 typedef enum
 {
-    MESH_NET_OFFLINE,
-    MESH_NET_ONLINE
+  MESH_NET_OFFLINE,
+  MESH_NET_ONLINE
 } MeshNetMode;

@@ -10,24 +10,24 @@
 #include "QObjectPtr.h"
 #include "minecraft/auth/AuthStep.h"
 
-
-class SetCapeStep : public AuthStep {
-    Q_OBJECT
+class SetCapeStep : public AuthStep
+{
+  Q_OBJECT
 
 public:
-    explicit SetCapeStep(AccountData *data, const QString& capeId);
-    virtual ~SetCapeStep() noexcept;
+  explicit SetCapeStep (AccountData *data, const QString &capeId);
+  virtual ~SetCapeStep () noexcept;
 
-    void perform() override;
+  void perform () override;
 
-    QString describe() override;
+  QString describe () override;
 
 signals:
-    void apiError(const MojangError& error);
+  void apiError (const MojangError &error);
 
 private slots:
-    void onRequestDone(QNetworkReply::NetworkError, QByteArray, QList<QNetworkReply::RawHeaderPair>);
+  void onRequestDone (QNetworkReply::NetworkError, QByteArray, QList<QNetworkReply::RawHeaderPair>);
 
 private:
-    QString m_capeId;
+  QString m_capeId;
 };

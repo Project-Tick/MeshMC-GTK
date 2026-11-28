@@ -12,72 +12,78 @@
 #include <QAbstractListModel>
 #include <QIcon>
 #include <QList>
+#include <QMetaType>
 #include <QString>
 #include <QStringList>
-#include <QMetaType>
 
 #include <functional>
 #include <nonstd/optional>
 
-namespace ImportFTB {
+namespace ImportFTB
+{
 
-enum class ModLoaderType {
-    Unresolved,
-    None,
-    Forge,
-    NeoForge,
-    Fabric,
-    Quilt
+enum class ModLoaderType
+{
+  Unresolved,
+  None,
+  Forge,
+  NeoForge,
+  Fabric,
+  Quilt
 };
 
-struct ModLoader {
-    QString id;
-    ModLoaderType type = ModLoaderType::Unresolved;
-    QString version;
+struct ModLoader
+{
+  QString id;
+  ModLoaderType type = ModLoaderType::Unresolved;
+  QString version;
 };
 
-struct Modpack {
-    int id = 0;
-    int versionId = 0;
+struct Modpack
+{
+  int id = 0;
+  int versionId = 0;
 
-    QString name;
-    QString version;
-    QString description;
-    QStringList authors;
+  QString name;
+  QString version;
+  QString description;
+  QStringList authors;
 
-    QString mcVersion;
-    ModLoader modLoader;
-    bool hasInstMods = false;
+  QString mcVersion;
+  ModLoader modLoader;
+  bool hasInstMods = false;
 
-    int minMemory = 1024;
-    int recMemory = 2048;
-    int memory = 2048;
+  int minMemory = 1024;
+  int recMemory = 2048;
+  int memory = 2048;
 
-    QString instanceDir;
-    QString iconPath;
-    QIcon icon;
+  QString instanceDir;
+  QString iconPath;
+  QIcon icon;
 
-    QString getLogoName() {
-        return QString("ftb_%1").arg(id);
-    }
+  QString
+  getLogoName ()
+  {
+    return QString ("ftb_%1").arg (id);
+  }
 };
 
 class Model : public QAbstractListModel
 {
-    Q_OBJECT
+  Q_OBJECT
 private:
-    QList<Modpack> modpacks;
+  QList<Modpack> modpacks;
 
 public:
-    Model(QObject *parent);
-    virtual ~Model() = default;
-    int rowCount(const QModelIndex &parent) const override;
-    int columnCount(const QModelIndex &parent) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
+  Model (QObject *parent);
+  virtual ~Model () = default;
+  int rowCount (const QModelIndex &parent) const override;
+  int columnCount (const QModelIndex &parent) const override;
+  QVariant data (const QModelIndex &index, int role) const override;
 
-    void reload();
+  void reload ();
 };
 
 }
 
-Q_DECLARE_METATYPE(ImportFTB::Modpack)
+Q_DECLARE_METATYPE (ImportFTB::Modpack)

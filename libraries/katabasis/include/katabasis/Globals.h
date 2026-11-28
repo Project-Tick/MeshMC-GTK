@@ -1,6 +1,7 @@
 #pragma once
 
-namespace Katabasis {
+namespace Katabasis
+{
 
 // Common constants
 const char ENCRYPTION_KEY[] = "12345678";

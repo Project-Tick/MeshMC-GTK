@@ -26,50 +26,50 @@ class QFileSystemWatcher;
  */
 class ThemeList : public QAbstractListModel
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    enum Roles
-    {
-        IdRole = Qt::UserRole + 1,
-        BuiltInRole,
-        ErrorRole,
-        DetailsRole // a line about it: who made it and its license, or why it can't be used
-    };
+  enum Roles
+  {
+    IdRole = Qt::UserRole + 1,
+    BuiltInRole,
+    ErrorRole,
+    DetailsRole // a line about it: who made it and its license, or why it can't be used
+  };
 
-    /// builtIn stay owned by the caller
-    ThemeList(const QList<ITheme *> &builtIn, const QString &folder, QObject *parent = nullptr);
-    virtual ~ThemeList();
+  /// builtIn stay owned by the caller
+  ThemeList (const QList<ITheme *> &builtIn, const QString &folder, QObject *parent = nullptr);
+  virtual ~ThemeList ();
 
-    /// The theme with this id, if it can be used
-    ITheme *theme(const QString &id) const;
-    QModelIndex indexOf(const QString &id) const;
-    QString folder() const;
-    /// Reads the folder again now, without waiting for the watcher (after an import)
-    void rescan();
+  /// The theme with this id, if it can be used
+  ITheme *theme (const QString &id) const;
+  QModelIndex indexOf (const QString &id) const;
+  QString folder () const;
+  /// Reads the folder again now, without waiting for the watcher (after an import)
+  void rescan ();
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
+  int rowCount (const QModelIndex &parent = QModelIndex ()) const override;
+  QVariant data (const QModelIndex &index, int role = Qt::DisplayRole) const override;
+  Qt::ItemFlags flags (const QModelIndex &index) const override;
 
 signals:
-    /// A theme was read again (its files changed)
-    void themeReloaded(const QString &id);
+  /// A theme was read again (its files changed)
+  void themeReloaded (const QString &id);
 
 private:
-    ITheme *themeAt(int row) const;
-    CustomTheme *userTheme(const QString &id) const;
-    void directoryChanged(const QString &path);
-    void fileChanged(const QString &path);
-    void processChanges();
-    void updateWatcher();
+  ITheme *themeAt (int row) const;
+  CustomTheme *userTheme (const QString &id) const;
+  void directoryChanged (const QString &path);
+  void fileChanged (const QString &path);
+  void processChanges ();
+  void updateWatcher ();
 
 private: /* data */
-    QList<ITheme *> m_builtIn;
-    std::vector<std::unique_ptr<CustomTheme>> m_user;
-    QString m_folder;
-    QFileSystemWatcher *m_watcher = nullptr;
-    // editors save in several steps: changes are collected for a moment, then handled once
-    QTimer m_changes;
-    bool m_rescanPending = false;
-    QSet<QString> m_reloadPending;
+  QList<ITheme *> m_builtIn;
+  std::vector<std::unique_ptr<CustomTheme>> m_user;
+  QString m_folder;
+  QFileSystemWatcher *m_watcher = nullptr;
+  // editors save in several steps: changes are collected for a moment, then handled once
+  QTimer m_changes;
+  bool m_rescanPending = false;
+  QSet<QString> m_reloadPending;
 };

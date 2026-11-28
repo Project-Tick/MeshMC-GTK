@@ -16,104 +16,114 @@
 #pragma once
 #include <functional>
 
-#include <QFileInfo>
 #include <QDateTime>
+#include <QFileInfo>
 #include <nonstd/optional>
 
-struct GameType {
-    GameType() = default;
-    GameType (nonstd::optional<int> original);
+struct GameType
+{
+  GameType () = default;
+  GameType (nonstd::optional<int> original);
 
-    QString toTranslatedString() const;
-    QString toLogString() const;
+  QString toTranslatedString () const;
+  QString toLogString () const;
 
-    enum
-    {
-        Unknown = -1,
-        Survival = 0,
-        Creative,
-        Adventure,
-        Spectator
-    } type = Unknown;
-    nonstd::optional<int> original;
+  enum
+  {
+    Unknown = -1,
+    Survival = 0,
+    Creative,
+    Adventure,
+    Spectator
+  } type = Unknown;
+  nonstd::optional<int> original;
 };
 
 class World
 {
 public:
-    World(const QFileInfo &file);
-    QString folderName() const
-    {
-        return m_folderName;
-    }
-    QString name() const
-    {
-        return m_actualName;
-    }
-    QString iconFile() const
-    {
-        return m_iconFile;
-    }
-    QDateTime lastPlayed() const
-    {
-        return m_lastPlayed;
-    }
-    GameType gameType() const
-    {
-        return m_gameType;
-    }
-    int64_t seed() const
-    {
-        return m_randomSeed.value_or(0);
-    }
-    nonstd::optional<int64_t> dayCount() const
-    {
-        return m_dayCount;
-    }
-    bool isValid() const
-    {
-        return is_valid;
-    }
-    bool isOnFS() const
-    {
-        return m_containerFile.isDir();
-    }
-    QFileInfo container() const
-    {
-        return m_containerFile;
-    }
-    // delete all the files of this world
-    bool destroy();
-    // replace this world with a copy of the other
-    bool replace(World &with);
-    // change the world's filesystem path (used by world lists for *MAGIC* purposes)
-    void repath(const QFileInfo &file);
-    // remove the icon file, if any
-    bool resetIcon();
+  World (const QFileInfo &file);
+  QString
+  folderName () const
+  {
+    return m_folderName;
+  }
+  QString
+  name () const
+  {
+    return m_actualName;
+  }
+  QString
+  iconFile () const
+  {
+    return m_iconFile;
+  }
+  QDateTime
+  lastPlayed () const
+  {
+    return m_lastPlayed;
+  }
+  GameType
+  gameType () const
+  {
+    return m_gameType;
+  }
+  int64_t
+  seed () const
+  {
+    return m_randomSeed.value_or (0);
+  }
+  nonstd::optional<int64_t>
+  dayCount () const
+  {
+    return m_dayCount;
+  }
+  bool
+  isValid () const
+  {
+    return is_valid;
+  }
+  bool
+  isOnFS () const
+  {
+    return m_containerFile.isDir ();
+  }
+  QFileInfo
+  container () const
+  {
+    return m_containerFile;
+  }
+  // delete all the files of this world
+  bool destroy ();
+  // replace this world with a copy of the other
+  bool replace (World &with);
+  // change the world's filesystem path (used by world lists for *MAGIC* purposes)
+  void repath (const QFileInfo &file);
+  // remove the icon file, if any
+  bool resetIcon ();
 
-    bool rename(const QString &to);
-    bool install(const QString &to, const QString &name= QString());
+  bool rename (const QString &to);
+  bool install (const QString &to, const QString &name = QString ());
 
-    // WEAK compare operator - used for replacing worlds
-    bool operator==(const World &other) const;
+  // WEAK compare operator - used for replacing worlds
+  bool operator== (const World &other) const;
 
 private:
-    void readFromZip(const QFileInfo &file);
-    void readFromFS(const QFileInfo &file);
-    void loadFromLevelDat(QByteArray data);
-    void loadSupplementalData(const std::function<QByteArray(const QString&)>& readFile);
+  void readFromZip (const QFileInfo &file);
+  void readFromFS (const QFileInfo &file);
+  void loadFromLevelDat (QByteArray data);
+  void loadSupplementalData (const std::function<QByteArray (const QString &)> &readFile);
 
 protected:
-
-    QFileInfo m_containerFile;
-    QString m_containerOffsetPath;
-    QString m_folderName;
-    QString m_actualName;
-    QString m_iconFile;
-    QDateTime levelDatTime;
-    QDateTime m_lastPlayed;
-    nonstd::optional<int64_t> m_randomSeed;
-    nonstd::optional<int64_t> m_dayCount;
-    GameType m_gameType;
-    bool is_valid = false;
+  QFileInfo m_containerFile;
+  QString m_containerOffsetPath;
+  QString m_folderName;
+  QString m_actualName;
+  QString m_iconFile;
+  QDateTime levelDatTime;
+  QDateTime m_lastPlayed;
+  nonstd::optional<int64_t> m_randomSeed;
+  nonstd::optional<int64_t> m_dayCount;
+  GameType m_gameType;
+  bool is_valid = false;
 };

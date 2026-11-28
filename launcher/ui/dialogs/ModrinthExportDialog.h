@@ -7,32 +7,32 @@
 
 #pragma once
 
-#include <QDialog>
 #include "ExportInstanceDialog.h"
+#include <QDialog>
 
 QT_BEGIN_NAMESPACE
 namespace Ui
 {
-    class ModrinthExportDialog;
+class ModrinthExportDialog;
 }
 QT_END_NAMESPACE
 
 class ModrinthExportDialog : public QDialog
 {
-Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit ModrinthExportDialog(InstancePtr instance, QWidget *parent = nullptr);
+  explicit ModrinthExportDialog (InstancePtr instance, QWidget *parent = nullptr);
 
-    ~ModrinthExportDialog() override;
+  ~ModrinthExportDialog () override;
 
 private slots:
-    void on_fileBrowseButton_clicked();
-    void on_datapackPathBrowse_clicked();
-    void accept() override;
-    void updateDialogState();
+  void on_fileBrowseButton_clicked ();
+  void on_datapackPathBrowse_clicked ();
+  void accept () override;
+  void updateDialogState ();
 
 private:
-    Ui::ModrinthExportDialog *ui;
-    InstancePtr m_instance;
+  Ui::ModrinthExportDialog *ui;
+  InstancePtr m_instance;
 };

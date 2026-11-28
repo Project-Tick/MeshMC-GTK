@@ -19,21 +19,21 @@ class QTextBrowser;
 
 class NewsViewerDialog : public QDialog
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    NewsViewerDialog(NewsChecker& checker, bool showArticleList, QWidget* parent);
+  NewsViewerDialog (NewsChecker &checker, bool showArticleList, QWidget *parent);
 
 private:
-    void reloadEntries();
-    void showArticle(int row);
-    void setArticleListVisible(bool visible);
+  void reloadEntries ();
+  void showArticle (int row);
+  void setArticleListVisible (bool visible);
 
-    NewsChecker& m_checker;
-    QList<NewsEntryPtr> m_entries;
-    QLabel* m_title;
-    QListWidget* m_articles;
-    QTextBrowser* m_body;
-    QPushButton* m_toggleList;
-    QPushButton* m_openArticle;
+  NewsChecker &m_checker;
+  QList<NewsEntryPtr> m_entries;
+  QLabel *m_title;
+  QListWidget *m_articles;
+  QTextBrowser *m_body;
+  QPushButton *m_toggleList;
+  QPushButton *m_openArticle;
 };

@@ -20,16 +20,16 @@ class QLabel;
  */
 class ThemeSampleWidget : public QWidget
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit ThemeSampleWidget(QWidget *parent = nullptr);
-    virtual ~ThemeSampleWidget() {};
+  explicit ThemeSampleWidget (QWidget *parent = nullptr);
+  virtual ~ThemeSampleWidget () {};
 
-    void setSamplePalette(const QPalette &palette);
+  void setSamplePalette (const QPalette &palette);
 
 private:
-    void setLinkText(const QPalette &palette);
+  void setLinkText (const QPalette &palette);
 
 private: /* data */
-    QLabel *m_link = nullptr;
+  QLabel *m_link = nullptr;
 };

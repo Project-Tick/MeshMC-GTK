@@ -18,12 +18,11 @@
 class FusionStyle : public QProxyStyle
 {
 public:
-    explicit FusionStyle(const QString &platformStyle);
-    virtual ~FusionStyle();
+  explicit FusionStyle (const QString &platformStyle);
+  virtual ~FusionStyle ();
 
-    QIcon standardIcon(StandardPixmap standardIcon, const QStyleOption *option = nullptr,
-                       const QWidget *widget = nullptr) const override;
+  QIcon standardIcon (StandardPixmap standardIcon, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override;
 
 private: /* data */
-    QStyle *m_platform = nullptr;
+  QStyle *m_platform = nullptr;
 };

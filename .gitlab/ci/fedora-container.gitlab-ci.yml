@@ -8,6 +8,8 @@
       clang
       clang-analyzer
       clang-tools-extra
+      clang22
+      clang22-tools-extra
       cmake
       compiler-rt
       dbus-daemon

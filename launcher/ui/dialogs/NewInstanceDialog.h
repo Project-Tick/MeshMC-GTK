@@ -18,8 +18,8 @@
 #include <QDialog>
 
 #include "BaseVersion.h"
-#include "ui/pages/BasePageProvider.h"
 #include "InstanceTask.h"
+#include "ui/pages/BasePageProvider.h"
 
 namespace Ui
 {
@@ -33,54 +33,54 @@ class FlamePage;
 
 class NewInstanceDialog : public QDialog, public BasePageProvider
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit NewInstanceDialog(const QString & initialGroup, const QString & url = QString(), QWidget *parent = 0);
-    ~NewInstanceDialog();
+  explicit NewInstanceDialog (const QString &initialGroup, const QString &url = QString (), QWidget *parent = 0);
+  ~NewInstanceDialog ();
 
-    void updateDialogState();
+  void updateDialogState ();
 
-    void setSuggestedPack(const QString & name = QString(), InstanceTask * task = nullptr);
-    void setSuggestedIconFromFile(const QString &path, const QString &name);
-    void setSuggestedIcon(const QString &key);
+  void setSuggestedPack (const QString &name = QString (), InstanceTask *task = nullptr);
+  void setSuggestedIconFromFile (const QString &path, const QString &name);
+  void setSuggestedIcon (const QString &key);
 
-    InstanceTask * extractTask();
+  InstanceTask *extractTask ();
 
-    QString dialogTitle() override;
-    QList<BasePage *> getPages() override;
+  QString dialogTitle () override;
+  QList<BasePage *> getPages () override;
 
-    QString instName() const;
-    QString instGroup() const;
-    QString iconKey() const;
+  QString instName () const;
+  QString instGroup () const;
+  QString iconKey () const;
 
 public slots:
-    void accept() override;
-    void reject() override;
-    void onFocusChanged(QWidget *, QWidget *newWidget);
+  void accept () override;
+  void reject () override;
+  void onFocusChanged (QWidget *, QWidget *newWidget);
 
 private slots:
-    void on_iconButton_clicked();
-    void on_resetNameButton_clicked();
-    void on_instNameTextBox_textChanged(const QString &arg1);
-    void on_instNameTextBox_textEdited(const QString &text);
+  void on_iconButton_clicked ();
+  void on_resetNameButton_clicked ();
+  void on_instNameTextBox_textChanged (const QString &arg1);
+  void on_instNameTextBox_textEdited (const QString &text);
 
 private:
-    Ui::NewInstanceDialog *ui = nullptr;
-    PageContainer * m_container = nullptr;
-    QDialogButtonBox * m_buttons = nullptr;
+  Ui::NewInstanceDialog *ui = nullptr;
+  PageContainer *m_container = nullptr;
+  QDialogButtonBox *m_buttons = nullptr;
 
-    QString InstIconKey;
-    ImportPage *importPage = nullptr;
-    FlamePage *flamePage = nullptr;
-    std::unique_ptr<InstanceTask> creationTask;
+  QString InstIconKey;
+  ImportPage *importPage = nullptr;
+  FlamePage *flamePage = nullptr;
+  std::unique_ptr<InstanceTask> creationTask;
 
-    bool importIcon = false;
-    QString importIconPath;
-    QString importIconName;
+  bool importIcon = false;
+  QString importIconPath;
+  QString importIconName;
 
-    void importIconNow();
+  void importIconNow ();
 
-    QString defaultInstName;
-    bool instNameChanged = false;
+  QString defaultInstName;
+  bool instNameChanged = false;
 };

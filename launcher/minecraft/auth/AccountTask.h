@@ -17,15 +17,14 @@
 
 #include <tasks/Task.h>
 
-#include <QString>
 #include <QJsonObject>
 #include <QNetworkReply>
+#include <QString>
 #include <QTimer>
 #include <qsslerror.h>
 
 #include "MinecraftAccount.h"
 #include <QJsonParseError>
-
 
 /**
  * Enum for describing the state of the current task.
@@ -33,63 +32,65 @@
  */
 enum class AccountTaskState
 {
-    STATE_CREATED,
-    STATE_WORKING,
-    STATE_SUCCEEDED,
-    STATE_FAILED_SOFT, //!< soft failure. authentication went through partially
-    STATE_FAILED_MUST_MIGRATE, //!< soft failure. main tokens are valid, but the account must be migrated
-    STATE_FAILED_HARD, //!< hard failure. main tokens are invalid
-    STATE_FAILED_GONE, //!< hard failure. main tokens are invalid, and the account no longer exists
-    STATE_OFFLINE //!< soft failure. authentication failed in the first step in a 'soft' way
+  STATE_CREATED,
+  STATE_WORKING,
+  STATE_SUCCEEDED,
+  STATE_FAILED_SOFT,         //!< soft failure. authentication went through partially
+  STATE_FAILED_MUST_MIGRATE, //!< soft failure. main tokens are valid, but the account must be migrated
+  STATE_FAILED_HARD,         //!< hard failure. main tokens are invalid
+  STATE_FAILED_GONE,         //!< hard failure. main tokens are invalid, and the account no longer exists
+  STATE_OFFLINE              //!< soft failure. authentication failed in the first step in a 'soft' way
 };
 
-struct MojangError{
-    static MojangError fromJSON(QByteArray data, QNetworkReply::NetworkError networkError);
-    QString toString() const;
+struct MojangError
+{
+  static MojangError fromJSON (QByteArray data, QNetworkReply::NetworkError networkError);
+  QString toString () const;
 
-    QNetworkReply::NetworkError networkError;
-    QString rawError;
+  QNetworkReply::NetworkError networkError;
+  QString rawError;
 
-    QJsonParseError parseError;
-    bool jsonParsed = false;
+  QJsonParseError parseError;
+  bool jsonParsed = false;
 
-    QString path;
-    QString error;
-    QString errorMessage;
-    QString detailsStatus;
+  QString path;
+  QString error;
+  QString errorMessage;
+  QString detailsStatus;
 };
 
 class AccountTask : public Task
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit AccountTask(AccountData * data, QObject *parent = 0);
-    virtual ~AccountTask() {};
+  explicit AccountTask (AccountData *data, QObject *parent = 0);
+  virtual ~AccountTask () {};
 
-    AccountTaskState m_taskState = AccountTaskState::STATE_CREATED;
+  AccountTaskState m_taskState = AccountTaskState::STATE_CREATED;
 
-    AccountTaskState taskState() {
-        return m_taskState;
-    }
+  AccountTaskState
+  taskState ()
+  {
+    return m_taskState;
+  }
 
 signals:
-    void showVerificationUriAndCode(const QUrl &uri, const QString &code, int expiresIn);
-    void hideVerificationUriAndCode();
-    void apiError(const MojangError& error);
+  void showVerificationUriAndCode (const QUrl &uri, const QString &code, int expiresIn);
+  void hideVerificationUriAndCode ();
+  void apiError (const MojangError &error);
 
 protected:
-
-    /**
-     * Returns the state message for the given state.
-     * Used to set the status message for the task.
-     * Should be overridden by subclasses that want to change messages for a given state.
-     */
-    virtual QString getStateMessage() const;
+  /**
+   * Returns the state message for the given state.
+   * Used to set the status message for the task.
+   * Should be overridden by subclasses that want to change messages for a given state.
+   */
+  virtual QString getStateMessage () const;
 
 protected slots:
-    // NOTE: true -> non-terminal state, false -> terminal state
-    bool changeState(AccountTaskState newState, QString reason = QString());
+  // NOTE: true -> non-terminal state, false -> terminal state
+  bool changeState (AccountTaskState newState, QString reason = QString ());
 
 protected:
-    AccountData *m_data = nullptr;
+  AccountData *m_data = nullptr;
 };

@@ -15,8 +15,8 @@
 
 #pragma once
 
-#include <memory>
 #include <QDialog>
+#include <memory>
 
 #include "ui/pages/BasePage.h"
 #include <Application.h>
@@ -28,39 +28,42 @@ class ProxyPage;
 
 class ProxyPage : public QWidget, public BasePage
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit ProxyPage(QWidget *parent = 0);
-    ~ProxyPage();
+  explicit ProxyPage (QWidget *parent = 0);
+  ~ProxyPage ();
 
-    QString displayName() const override
-    {
-        return tr("Proxy");
-    }
-    QIcon icon() const override
-    {
-        return APPLICATION->getThemedIcon("proxy");
-    }
-    QString id() const override
-    {
-        return "proxy-settings";
-    }
-    QString helpPage() const override
-    {
-        return "Proxy-settings";
-    }
-    bool apply() override;
-
-private:
-    void updateCheckboxStuff();
-    void applySettings();
-    void loadSettings();
-
-private
-slots:
-    void proxyChanged(int);
+  QString
+  displayName () const override
+  {
+    return tr ("Proxy");
+  }
+  QIcon
+  icon () const override
+  {
+    return APPLICATION->getThemedIcon ("proxy");
+  }
+  QString
+  id () const override
+  {
+    return "proxy-settings";
+  }
+  QString
+  helpPage () const override
+  {
+    return "Proxy-settings";
+  }
+  bool apply () override;
 
 private:
-    Ui::ProxyPage *ui;
+  void updateCheckboxStuff ();
+  void applySettings ();
+  void loadSettings ();
+
+private slots:
+  void proxyChanged (int);
+
+private:
+  Ui::ProxyPage *ui;
 };

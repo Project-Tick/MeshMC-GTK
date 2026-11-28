@@ -29,7 +29,8 @@
 #include <string>
 #include <vector>
 
-namespace qrcodegen {
+namespace qrcodegen
+{
 
 /*
  * A segment of character/binary/control data in a QR Code symbol.
@@ -42,7 +43,8 @@ namespace qrcodegen {
  * Even in the most favorable conditions, a QR Code can only hold 7089 characters of data.
  * Any segment longer than this is meaningless for the purpose of generating QR Codes.
  */
-class QrSegment final {
+class QrSegment final
+{
 
   /*---- Public helper enumeration ----*/
 
@@ -50,7 +52,8 @@ class QrSegment final {
    * Describes how a segment's data bits are interpreted. Immutable.
    */
 public:
-  class Mode final {
+  class Mode final
+  {
 
     /*-- Constants --*/
 
@@ -82,7 +85,7 @@ public:
     /*-- Constructor --*/
 
   private:
-    Mode(int mode, int cc0, int cc1, int cc2);
+    Mode (int mode, int cc0, int cc1, int cc2);
 
     /*-- Methods --*/
 
@@ -91,14 +94,14 @@ public:
      * to 15).
      */
   public:
-    int getModeBits() const;
+    int getModeBits () const;
 
     /*
      * (Package-private) Returns the bit width of the character count field for a segment in
      * this mode in a QR Code at the given version number. The result is in the range [0, 16].
      */
   public:
-    int numCharCountBits(int ver) const;
+    int numCharCountBits (int ver) const;
   };
 
   /*---- Static factory functions (mid level) ----*/
@@ -109,13 +112,13 @@ public:
    * can be converted to UTF-8 bytes and encoded as a byte mode segment.
    */
 public:
-  static QrSegment makeBytes(const std::vector<std::uint8_t> &data);
+  static QrSegment makeBytes (const std::vector<std::uint8_t> &data);
 
   /*
    * Returns a segment representing the given string of decimal digits encoded in numeric mode.
    */
 public:
-  static QrSegment makeNumeric(const char *digits);
+  static QrSegment makeNumeric (const char *digits);
 
   /*
    * Returns a segment representing the given text string encoded in alphanumeric mode.
@@ -123,21 +126,21 @@ public:
    * dollar, percent, asterisk, plus, hyphen, period, slash, colon.
    */
 public:
-  static QrSegment makeAlphanumeric(const char *text);
+  static QrSegment makeAlphanumeric (const char *text);
 
   /*
    * Returns a list of zero or more segments to represent the given text string. The result
    * may use various segment modes and switch modes to optimize the length of the bit stream.
    */
 public:
-  static std::vector<QrSegment> makeSegments(const char *text);
+  static std::vector<QrSegment> makeSegments (const char *text);
 
   /*
    * Returns a segment representing an Extended Channel Interpretation
    * (ECI) designator with the given assignment value.
    */
 public:
-  static QrSegment makeEci(long assignVal);
+  static QrSegment makeEci (long assignVal);
 
   /*---- Public static helper functions ----*/
 
@@ -146,7 +149,7 @@ public:
    * A string is encodable iff each character is in the range 0 to 9.
    */
 public:
-  static bool isNumeric(const char *text);
+  static bool isNumeric (const char *text);
 
   /*
    * Tests whether the given string can be encoded as a segment in alphanumeric mode.
@@ -154,7 +157,7 @@ public:
    * (uppercase only), space, dollar, percent, asterisk, plus, hyphen, period, slash, colon.
    */
 public:
-  static bool isAlphanumeric(const char *text);
+  static bool isAlphanumeric (const char *text);
 
   /*---- Instance fields ----*/
 
@@ -181,7 +184,7 @@ private:
    * but the constraint isn't checked. The given bit buffer is copied and stored.
    */
 public:
-  QrSegment(const Mode &md, int numCh, const std::vector<bool> &dt);
+  QrSegment (const Mode &md, int numCh, const std::vector<bool> &dt);
 
   /*
    * Creates a new QR Code segment with the given parameters and data.
@@ -189,7 +192,7 @@ public:
    * but the constraint isn't checked. The given bit buffer is moved and stored.
    */
 public:
-  QrSegment(const Mode &md, int numCh, std::vector<bool> &&dt);
+  QrSegment (const Mode &md, int numCh, std::vector<bool> &&dt);
 
   /*---- Methods ----*/
 
@@ -197,25 +200,25 @@ public:
    * Returns the mode field of this segment.
    */
 public:
-  const Mode &getMode() const;
+  const Mode &getMode () const;
 
   /*
    * Returns the character count field of this segment.
    */
 public:
-  int getNumChars() const;
+  int getNumChars () const;
 
   /*
    * Returns the data bits of this segment.
    */
 public:
-  const std::vector<bool> &getData() const;
+  const std::vector<bool> &getData () const;
 
   // (Package-private) Calculates the number of bits needed to encode the given segments at
   // the given version. Returns a non-negative number if successful. Otherwise returns -1 if a
   // segment has too many characters to fit its length field, or the total bits exceeds INT_MAX.
 public:
-  static int getTotalBits(const std::vector<QrSegment> &segs, int version);
+  static int getTotalBits (const std::vector<QrSegment> &segs, int version);
 
   /*---- Private constant ----*/
 
@@ -241,7 +244,8 @@ private:
  *   supply the appropriate version number, and call the QrCode() constructor.
  * (Note that all ways require supplying the desired error correction level.)
  */
-class QrCode final {
+class QrCode final
+{
 
   /*---- Public helper enumeration ----*/
 
@@ -249,16 +253,17 @@ class QrCode final {
    * The error correction level in a QR Code symbol.
    */
 public:
-  enum class Ecc {
-    LOW = 0,   // The QR Code can tolerate about  7% erroneous codewords
-    MEDIUM,    // The QR Code can tolerate about 15% erroneous codewords
-    QUARTILE,  // The QR Code can tolerate about 25% erroneous codewords
-    HIGH,      // The QR Code can tolerate about 30% erroneous codewords
+  enum class Ecc
+  {
+    LOW = 0,  // The QR Code can tolerate about  7% erroneous codewords
+    MEDIUM,   // The QR Code can tolerate about 15% erroneous codewords
+    QUARTILE, // The QR Code can tolerate about 25% erroneous codewords
+    HIGH,     // The QR Code can tolerate about 30% erroneous codewords
   };
 
   // Returns a value in the range 0 to 3 (unsigned 2-bit integer).
 private:
-  static int getFormatBits(Ecc ecl);
+  static int getFormatBits (Ecc ecl);
 
   /*---- Static factory functions (high level) ----*/
 
@@ -271,7 +276,7 @@ private:
    * the version.
    */
 public:
-  static QrCode encodeText(const char *text, Ecc ecl);
+  static QrCode encodeText (const char *text, Ecc ecl);
 
   /*
    * Returns a QR Code representing the given binary data at the given error correction level.
@@ -281,7 +286,7 @@ public:
    * done without increasing the version.
    */
 public:
-  static QrCode encodeBinary(const std::vector<std::uint8_t> &data, Ecc ecl);
+  static QrCode encodeBinary (const std::vector<std::uint8_t> &data, Ecc ecl);
 
   /*---- Static factory functions (mid level) ----*/
 
@@ -297,9 +302,8 @@ public:
    * This is a mid-level API; the high-level API is encodeText() and encodeBinary().
    */
 public:
-  static QrCode encodeSegments(const std::vector<QrSegment> &segs, Ecc ecl, int minVersion = 1,
-                               int maxVersion = 40, int mask = -1,
-                               bool boostEcl = true);  // All optional parameters
+  static QrCode encodeSegments (const std::vector<QrSegment> &segs, Ecc ecl, int minVersion = 1, int maxVersion = 40, int mask = -1,
+                                bool boostEcl = true); // All optional parameters
 
   /*---- Instance fields ----*/
 
@@ -346,7 +350,7 @@ private:
    * A mid-level API is the encodeSegments() function.
    */
 public:
-  QrCode(int ver, Ecc ecl, const std::vector<std::uint8_t> &dataCodewords, int msk);
+  QrCode (int ver, Ecc ecl, const std::vector<std::uint8_t> &dataCodewords, int msk);
 
   /*---- Public instance methods ----*/
 
@@ -354,25 +358,25 @@ public:
    * Returns this QR Code's version, in the range [1, 40].
    */
 public:
-  int getVersion() const;
+  int getVersion () const;
 
   /*
    * Returns this QR Code's size, in the range [21, 177].
    */
 public:
-  int getSize() const;
+  int getSize () const;
 
   /*
    * Returns this QR Code's error correction level.
    */
 public:
-  Ecc getErrorCorrectionLevel() const;
+  Ecc getErrorCorrectionLevel () const;
 
   /*
    * Returns this QR Code's mask, in the range [0, 7].
    */
 public:
-  int getMask() const;
+  int getMask () const;
 
   /*
    * Returns the color of the module (pixel) at the given coordinates, which is false
@@ -380,54 +384,54 @@ public:
    * If the given coordinates are out of bounds, then false (light) is returned.
    */
 public:
-  bool getModule(int x, int y) const;
+  bool getModule (int x, int y) const;
 
   /*---- Private helper methods for constructor: Drawing function modules ----*/
 
   // Reads this object's version field, and draws and marks all function modules.
 private:
-  void drawFunctionPatterns();
+  void drawFunctionPatterns ();
 
   // Draws two copies of the format bits (with its own error correction code)
   // based on the given mask and this object's error correction level field.
 private:
-  void drawFormatBits(int msk);
+  void drawFormatBits (int msk);
 
   // Draws two copies of the version bits (with its own error correction code),
   // based on this object's version field, iff 7 <= version <= 40.
 private:
-  void drawVersion();
+  void drawVersion ();
 
   // Draws a 9*9 finder pattern including the border separator,
   // with the center module at (x, y). Modules can be out of bounds.
 private:
-  void drawFinderPattern(int x, int y);
+  void drawFinderPattern (int x, int y);
 
   // Draws a 5*5 alignment pattern, with the center module
   // at (x, y). All modules must be in bounds.
 private:
-  void drawAlignmentPattern(int x, int y);
+  void drawAlignmentPattern (int x, int y);
 
   // Sets the color of a module and marks it as a function module.
   // Only used by the constructor. Coordinates must be in bounds.
 private:
-  void setFunctionModule(int x, int y, bool isDark);
+  void setFunctionModule (int x, int y, bool isDark);
 
   // Returns the color of the module at the given coordinates, which must be in range.
 private:
-  bool module(int x, int y) const;
+  bool module (int x, int y) const;
 
   /*---- Private helper methods for constructor: Codewords and masking ----*/
 
   // Returns a new byte string representing the given data with the appropriate error correction
   // codewords appended to it, based on this object's version and error correction level.
 private:
-  std::vector<std::uint8_t> addEccAndInterleave(const std::vector<std::uint8_t> &data) const;
+  std::vector<std::uint8_t> addEccAndInterleave (const std::vector<std::uint8_t> &data) const;
 
   // Draws the given sequence of 8-bit codewords (data and error correction) onto the entire
   // data area of this QR Code. Function modules need to be marked off before this is called.
 private:
-  void drawCodewords(const std::vector<std::uint8_t> &data);
+  void drawCodewords (const std::vector<std::uint8_t> &data);
 
   // XORs the codeword modules in this QR Code with the given mask pattern.
   // The function modules must be marked and the codeword bits must be drawn
@@ -435,13 +439,13 @@ private:
   // the same mask value a second time will undo the mask. A final well-formed
   // QR Code needs exactly one (not zero, two, etc.) mask applied.
 private:
-  void applyMask(int msk);
+  void applyMask (int msk);
 
   // Calculates and returns the penalty score based on state of this QR Code's current modules.
   // This is used by the automatic mask choice algorithm to find the mask pattern that yields the
   // lowest score.
 private:
-  long getPenaltyScore() const;
+  long getPenaltyScore () const;
 
   /*---- Private helper functions ----*/
 
@@ -449,56 +453,55 @@ private:
   // Each position is in the range [0,177), and are used on both the x and y axes.
   // This could be implemented as lookup table of 40 variable-length lists of unsigned bytes.
 private:
-  std::vector<int> getAlignmentPatternPositions() const;
+  std::vector<int> getAlignmentPatternPositions () const;
 
   // Returns the number of data bits that can be stored in a QR Code of the given version number,
   // after all function modules are excluded. This includes remainder bits, so it might not be a
   // multiple of 8. The result is in the range [208, 29648]. This could be implemented as a 40-entry
   // lookup table.
 private:
-  static int getNumRawDataModules(int ver);
+  static int getNumRawDataModules (int ver);
 
   // Returns the number of 8-bit data (i.e. not error correction) codewords contained in any
   // QR Code of the given version number and error correction level, with remainder bits discarded.
   // This stateless pure function could be implemented as a (40*4)-cell lookup table.
 private:
-  static int getNumDataCodewords(int ver, Ecc ecl);
+  static int getNumDataCodewords (int ver, Ecc ecl);
 
   // Returns a Reed-Solomon ECC generator polynomial for the given degree. This could be
   // implemented as a lookup table over all possible parameter values, instead of as an algorithm.
 private:
-  static std::vector<std::uint8_t> reedSolomonComputeDivisor(int degree);
+  static std::vector<std::uint8_t> reedSolomonComputeDivisor (int degree);
 
   // Returns the Reed-Solomon error correction codeword for the given data and divisor polynomials.
 private:
   static std::vector<std::uint8_t>
-  reedSolomonComputeRemainder(const std::vector<std::uint8_t> &data,
-                              const std::vector<std::uint8_t> &divisor);
+  reedSolomonComputeRemainder (const std::vector<std::uint8_t> &data,
+                               const std::vector<std::uint8_t> &divisor);
 
   // Returns the product of the two given field elements modulo GF(2^8/0x11D).
   // All inputs are valid. This could be implemented as a 256*256 lookup table.
 private:
-  static std::uint8_t reedSolomonMultiply(std::uint8_t x, std::uint8_t y);
+  static std::uint8_t reedSolomonMultiply (std::uint8_t x, std::uint8_t y);
 
   // Can only be called immediately after a light run is added, and
   // returns either 0, 1, or 2. A helper function for getPenaltyScore().
 private:
-  int finderPenaltyCountPatterns(const std::array<int, 7> &runHistory) const;
+  int finderPenaltyCountPatterns (const std::array<int, 7> &runHistory) const;
 
   // Must be called at the end of a line (row or column) of modules. A helper function for
   // getPenaltyScore().
 private:
-  int finderPenaltyTerminateAndCount(bool currentRunColor, int currentRunLength,
-                                     std::array<int, 7> &runHistory) const;
+  int finderPenaltyTerminateAndCount (bool currentRunColor, int currentRunLength, std::array<int, 7> &runHistory) const;
 
   // Pushes the given value to the front and drops the last value. A helper function for
   // getPenaltyScore().
 private:
-  void finderPenaltyAddHistory(int currentRunLength, std::array<int, 7> &runHistory) const;
+  void finderPenaltyAddHistory (int currentRunLength, std::array<int, 7> &runHistory) const;
 
   // Returns true iff the i'th bit of x is set to 1.
 private:
-  static bool getBit(long x, int i);
+  static bool getBit (long x, int i);
 
   /*---- Constants and tables ----*/
 
@@ -545,29 +548,31 @@ private:
  * - Change the text to fit the character set of a particular segment mode (e.g. alphanumeric).
  * - Propagate the error upward to the caller/user.
  */
-class data_too_long : public std::length_error {
+class data_too_long : public std::length_error
+{
 
 public:
-  explicit data_too_long(const std::string &msg);
+  explicit data_too_long (const std::string &msg);
 };
 
 /*
  * An appendable sequence of bits (0s and 1s). Mainly used by QrSegment.
  */
-class BitBuffer final : public std::vector<bool> {
+class BitBuffer final : public std::vector<bool>
+{
 
   /*---- Constructor ----*/
 
   // Creates an empty bit buffer (length 0).
 public:
-  BitBuffer();
+  BitBuffer ();
 
   /*---- Method ----*/
 
   // Appends the given number of low-order bits of the given value
   // to this buffer. Requires 0 <= len <= 31 and val < 2^len.
 public:
-  void appendBits(std::uint32_t val, int len);
+  void appendBits (std::uint32_t val, int len);
 };
 
-}  // namespace qrcodegen
+} // namespace qrcodegen

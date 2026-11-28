@@ -28,63 +28,62 @@ class ProfileSelectDialog;
 
 class ProfileSelectDialog : public QDialog
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    enum Flags
-    {
-        NoFlags = 0,
-
-        /*!
-         * Shows a check box on the dialog that allows the user to specify that the account
-         * they've selected should be used as the global default for all instances.
-         */
-        GlobalDefaultCheckbox,
-
-        /*!
-         * Shows a check box on the dialog that allows the user to specify that the account
-         * they've selected should be used as the default for the instance they are currently launching.
-         * This is not currently implemented.
-         */
-        InstanceDefaultCheckbox,
-    };
+  enum Flags
+  {
+    NoFlags = 0,
 
     /*!
-     * Constructs a new account select dialog with the given parent and message.
-     * The message will be shown at the top of the dialog. It is an empty string by default.
+     * Shows a check box on the dialog that allows the user to specify that the account
+     * they've selected should be used as the global default for all instances.
      */
-    explicit ProfileSelectDialog(const QString& message="", int flags=0, QWidget *parent = 0);
-    ~ProfileSelectDialog();
+    GlobalDefaultCheckbox,
 
     /*!
-     * Gets a pointer to the account that the user selected.
-     * This is null if the user clicked cancel or hasn't clicked OK yet.
+     * Shows a check box on the dialog that allows the user to specify that the account
+     * they've selected should be used as the default for the instance they are currently launching.
+     * This is not currently implemented.
      */
-    MinecraftAccountPtr selectedAccount() const;
+    InstanceDefaultCheckbox,
+  };
 
-    /*!
-     * Returns true if the user checked the "use as global default" checkbox.
-     * If the checkbox wasn't shown, this function returns false.
-     */
-    bool useAsGlobalDefault() const;
+  /*!
+   * Constructs a new account select dialog with the given parent and message.
+   * The message will be shown at the top of the dialog. It is an empty string by default.
+   */
+  explicit ProfileSelectDialog (const QString &message = "", int flags = 0, QWidget *parent = 0);
+  ~ProfileSelectDialog ();
 
-    /*!
-     * Returns true if the user checked the "use as instance default" checkbox.
-     * If the checkbox wasn't shown, this function returns false.
-     */
-    bool useAsInstDefaullt() const;
+  /*!
+   * Gets a pointer to the account that the user selected.
+   * This is null if the user clicked cancel or hasn't clicked OK yet.
+   */
+  MinecraftAccountPtr selectedAccount () const;
 
-public
-slots:
-    void on_buttonBox_accepted();
+  /*!
+   * Returns true if the user checked the "use as global default" checkbox.
+   * If the checkbox wasn't shown, this function returns false.
+   */
+  bool useAsGlobalDefault () const;
 
-    void on_buttonBox_rejected();
+  /*!
+   * Returns true if the user checked the "use as instance default" checkbox.
+   * If the checkbox wasn't shown, this function returns false.
+   */
+  bool useAsInstDefaullt () const;
+
+public slots:
+  void on_buttonBox_accepted ();
+
+  void on_buttonBox_rejected ();
 
 protected:
-    shared_qobject_ptr<AccountList> m_accounts;
+  shared_qobject_ptr<AccountList> m_accounts;
 
-    //! The account that was selected when the user clicked OK.
-    MinecraftAccountPtr m_selected;
+  //! The account that was selected when the user clicked OK.
+  MinecraftAccountPtr m_selected;
 
 private:
-    Ui::ProfileSelectDialog *ui;
+  Ui::ProfileSelectDialog *ui;
 };

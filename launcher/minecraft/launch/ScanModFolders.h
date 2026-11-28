@@ -18,25 +18,27 @@
 #include <launch/LaunchStep.h>
 #include <memory>
 
-class ScanModFolders: public LaunchStep
+class ScanModFolders : public LaunchStep
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit ScanModFolders(LaunchTask *parent) : LaunchStep(parent) {};
-    virtual ~ScanModFolders(){};
+  explicit ScanModFolders (LaunchTask *parent) : LaunchStep (parent) {};
+  virtual ~ScanModFolders () {};
 
-    virtual void executeTask() override;
-    virtual bool canAbort() const override
-    {
-        return false;
-    }
+  virtual void executeTask () override;
+  virtual bool
+  canAbort () const override
+  {
+    return false;
+  }
 private slots:
-    void coreModsDone();
-    void modsDone();
+  void coreModsDone ();
+  void modsDone ();
+
 private:
-    void checkDone();
+  void checkDone ();
 
 private: // DATA
-    bool m_modsDone = false;
-    bool m_coreModsDone = false;
+  bool m_modsDone = false;
+  bool m_coreModsDone = false;
 };

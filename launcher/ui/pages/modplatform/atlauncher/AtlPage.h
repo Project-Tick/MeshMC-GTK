@@ -23,66 +23,70 @@
 #include <modplatform/atlauncher/ATLPackInstallTask.h>
 
 #include "Application.h"
-#include "ui/pages/BasePage.h"
 #include "tasks/Task.h"
+#include "ui/pages/BasePage.h"
 
 namespace Ui
 {
-    class AtlPage;
+class AtlPage;
 }
 
 class NewInstanceDialog;
 
 class AtlPage : public QWidget, public BasePage, public ATLauncher::UserInteractionSupport
 {
-Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit AtlPage(NewInstanceDialog* dialog, QWidget *parent = 0);
-    virtual ~AtlPage();
-    virtual QString displayName() const override
-    {
-        return tr("ATLauncher");
-    }
-    virtual QIcon icon() const override
-    {
-        return APPLICATION->getThemedIcon("atlauncher");
-    }
-    virtual QString id() const override
-    {
-        return "atl";
-    }
-    virtual QString helpPage() const override
-    {
-        return "ATL-platform";
-    }
-    virtual bool shouldDisplay() const override;
+  explicit AtlPage (NewInstanceDialog *dialog, QWidget *parent = 0);
+  virtual ~AtlPage ();
+  virtual QString
+  displayName () const override
+  {
+    return tr ("ATLauncher");
+  }
+  virtual QIcon
+  icon () const override
+  {
+    return APPLICATION->getThemedIcon ("atlauncher");
+  }
+  virtual QString
+  id () const override
+  {
+    return "atl";
+  }
+  virtual QString
+  helpPage () const override
+  {
+    return "ATL-platform";
+  }
+  virtual bool shouldDisplay () const override;
 
-    void openedImpl() override;
+  void openedImpl () override;
 
 private:
-    void suggestCurrent();
+  void suggestCurrent ();
 
-    QString chooseVersion(Meta::VersionListPtr vlist, QString minecraftVersion) override;
-    QVector<QString> chooseOptionalMods(ATLauncher::PackVersion version, QVector<ATLauncher::VersionMod> mods) override;
-    void displayMessage(QString message) override;
+  QString chooseVersion (Meta::VersionListPtr vlist, QString minecraftVersion) override;
+  QVector<QString> chooseOptionalMods (ATLauncher::PackVersion version, QVector<ATLauncher::VersionMod> mods) override;
+  void displayMessage (QString message) override;
 
 private slots:
-    void triggerSearch();
+  void triggerSearch ();
 
-    void onSortingSelectionChanged(QString data);
+  void onSortingSelectionChanged (QString data);
 
-    void onSelectionChanged(QModelIndex first, QModelIndex second);
-    void onVersionSelectionChanged(QString data);
+  void onSelectionChanged (QModelIndex first, QModelIndex second);
+  void onVersionSelectionChanged (QString data);
 
 private:
-    Ui::AtlPage *ui = nullptr;
-    NewInstanceDialog* dialog = nullptr;
-    Atl::ListModel* listModel = nullptr;
-    Atl::FilterModel* filterModel = nullptr;
+  Ui::AtlPage *ui = nullptr;
+  NewInstanceDialog *dialog = nullptr;
+  Atl::ListModel *listModel = nullptr;
+  Atl::FilterModel *filterModel = nullptr;
 
-    ATLauncher::IndexedPack selected;
-    QString selectedVersion;
+  ATLauncher::IndexedPack selected;
+  QString selectedVersion;
 
-    bool initialized = false;
+  bool initialized = false;
 };

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <QString>
 #include <QSet>
+#include <QString>
 
 namespace QtCompat
 {
@@ -11,13 +11,14 @@ constexpr auto SkipEmptyParts = Qt::SkipEmptyParts;
 constexpr auto SkipEmptyParts = QString::SkipEmptyParts;
 #endif
 
-template<class T>
-QSet<T> toSet(const QList<T> &items)
+template <class T>
+QSet<T>
+toSet (const QList<T> &items)
 {
 #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
-    return QSet<T>(items.cbegin(), items.cend());
+  return QSet<T> (items.cbegin (), items.cend ());
 #else
-    return QSet<T>::fromList(items);
+  return QSet<T>::fromList (items);
 #endif
 }
 }

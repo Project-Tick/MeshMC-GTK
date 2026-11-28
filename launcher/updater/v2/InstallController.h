@@ -25,38 +25,39 @@ namespace UpdaterV2
 class InstallController
 {
 public:
-    /**
-     * Without `interactive` (the headless --update mode) nothing is asked or shown: a failure
-     * always rolls back, and the process isn't quit; succeeded() and error() say how it went.
-     */
-    InstallController(QWidget *parent, const QString &root, const QString &stagingDir, const QList<Change> &changes,
-                      bool interactive = true);
-    void installUpdates();
+  /**
+   * Without `interactive` (the headless --update mode) nothing is asked or shown: a failure
+   * always rolls back, and the process isn't quit; succeeded() and error() say how it went.
+   */
+  InstallController (QWidget *parent, const QString &root, const QString &stagingDir, const QList<Change> &changes, bool interactive = true);
+  void installUpdates ();
 
-    // the new build was installed and has started
-    bool succeeded() const
-    {
-        return m_succeeded;
-    }
-    QString error() const
-    {
-        return m_error;
-    }
+  // the new build was installed and has started
+  bool
+  succeeded () const
+  {
+    return m_succeeded;
+  }
+  QString
+  error () const
+  {
+    return m_error;
+  }
 
 private:
-    // tell the user what failed and, if they want or it is needed, roll back; quits when nothing works
-    void fail(const QString &message, bool ask);
+  // tell the user what failed and, if they want or it is needed, roll back; quits when nothing works
+  void fail (const QString &message, bool ask);
 
-    QWidget *m_parent;
-    QString m_root;
-    QString m_stagingDir;
-    QList<Change> m_changes;
-    bool m_interactive = true;
-    bool m_succeeded = false;
-    QString m_error;
-    QString m_backupDir;
-    // made once the backup directory is known
-    std::unique_ptr<Installer> m_installer;
+  QWidget *m_parent;
+  QString m_root;
+  QString m_stagingDir;
+  QList<Change> m_changes;
+  bool m_interactive = true;
+  bool m_succeeded = false;
+  QString m_error;
+  QString m_backupDir;
+  // made once the backup directory is known
+  std::unique_ptr<Installer> m_installer;
 };
 
 }

@@ -2,14 +2,14 @@
 
 #include "ITheme.h"
 
-class DarkTheme: public ITheme
+class DarkTheme : public ITheme
 {
 public:
-    virtual ~DarkTheme() {}
+  virtual ~DarkTheme () {}
 
-    QString id() override;
-    QString name() override;
-    QPalette palette() override;
+  QString id () override;
+  QString name () override;
+  QPalette palette () override;
 
-    static QPalette colors();
+  static QPalette colors ();
 };

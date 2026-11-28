@@ -5,8 +5,8 @@
  */
 
 #pragma once
-#include <QDate>
 #include <QByteArray>
+#include <QDate>
 #include <QDateTime>
 #include <QList>
 #include <QMap>
@@ -39,68 +39,68 @@ const int MaxSignatureFileSize = 8 * 194;
 
 struct KeysDocument
 {
-    qint64 version = 0;
-    QDateTime expires;
-    // hex, as in the document
-    QStringList rootKeys;
-    QStringList onlineKeys;
+  qint64 version = 0;
+  QDateTime expires;
+  // hex, as in the document
+  QStringList rootKeys;
+  QStringList onlineKeys;
 };
 
 struct TagsDocument
 {
-    qint64 serial = 0;
-    QDateTime issued;
-    qint64 latest = 0;
-    qint64 testing = 0;
-    qint64 stable = 0;
-    QList<qint64> withdrawn;
+  qint64 serial = 0;
+  QDateTime issued;
+  qint64 latest = 0;
+  qint64 testing = 0;
+  qint64 stable = 0;
+  QList<qint64> withdrawn;
 };
 
 struct MirrorsDocument
 {
-    QDateTime issued;
-    // groups of base URLs, in order of priority
-    QList<QStringList> groups;
+  QDateTime issued;
+  // groups of base URLs, in order of priority
+  QList<QStringList> groups;
 };
 
 struct FileEntry
 {
-    QString path;
-    QString sha256;
-    qint64 size = 0;
-    bool executable = false;
-    // Optional direct URL to a content-addressed GitHub Release asset
-    QUrl assetUrl;
+  QString path;
+  QString sha256;
+  qint64 size = 0;
+  bool executable = false;
+  // Optional direct URL to a content-addressed GitHub Release asset
+  QUrl assetUrl;
 };
 
 struct LinkEntry
 {
-    QString path;
-    QString target;
+  QString path;
+  QString target;
 };
 
 struct Variant
 {
-    QString id;
-    // shown to users
-    QString name;
-    QStringList supersedes;
-    // the last day builds of it are made, when it is deprecated (invalid otherwise)
-    QDate deprecated;
-    SystemRequirements::Requirements requirements;
-    QList<FileEntry> files;
-    QList<LinkEntry> links;
+  QString id;
+  // shown to users
+  QString name;
+  QStringList supersedes;
+  // the last day builds of it are made, when it is deprecated (invalid otherwise)
+  QDate deprecated;
+  SystemRequirements::Requirements requirements;
+  QList<FileEntry> files;
+  QList<LinkEntry> links;
 };
 
 struct BuildManifest
 {
-    qint64 build = 0;
-    QString commit;
-    QDateTime built;
-    QMap<QString, Variant> variants;
-    // variants this Launcher can't read (a newer format, a requirement described another way),
-    // with why: they never run here, but don't make the whole build unreadable
-    QMap<QString, QString> unreadable;
+  qint64 build = 0;
+  QString commit;
+  QDateTime built;
+  QMap<QString, Variant> variants;
+  // variants this Launcher can't read (a newer format, a requirement described another way),
+  // with why: they never run here, but don't make the whole build unreadable
+  QMap<QString, QString> unreadable;
 };
 
 /**
@@ -108,37 +108,37 @@ struct BuildManifest
  * version or the build number); the document must say the same.
  * Return false and set `error` when it isn't valid.
  */
-bool parseKeys(const QByteArray &data, qint64 expected, KeysDocument &out, QString &error);
-bool parseTags(const QByteArray &data, TagsDocument &out, QString &error);
-bool parseMirrors(const QByteArray &data, MirrorsDocument &out, QString &error);
-bool parseBuild(const QByteArray &data, qint64 expected, BuildManifest &out, QString &error);
+bool parseKeys (const QByteArray &data, qint64 expected, KeysDocument &out, QString &error);
+bool parseTags (const QByteArray &data, TagsDocument &out, QString &error);
+bool parseMirrors (const QByteArray &data, MirrorsDocument &out, QString &error);
+bool parseBuild (const QByteArray &data, qint64 expected, BuildManifest &out, QString &error);
 
 /**
  * Check a detached signature file against the exact bytes of its document: at least one line
  * by a key in `trustedKeys` (hex), and every such line must verify. Lines by other keys are
  * ignored.
  */
-bool checkSignatureFile(const QByteArray &document, const QByteArray &signatureFile, const QStringList &trustedKeys, QString &error);
+bool checkSignatureFile (const QByteArray &document, const QByteArray &signatureFile, const QStringList &trustedKeys, QString &error);
 
 /**
  * Whether a path from a manifest is safe to use relative to the installation root:
  * parts separated by /, no empty, . or .. parts (.. allowed when `dotdot`), printable ASCII
  * without \ : * ? " < > |, at most 512 characters.
  */
-bool isValidPath(const QString &path, bool dotdot = false);
+bool isValidPath (const QString &path, bool dotdot = false);
 
 /**
  * Where the content file with this SHA-256 is, relative to the tree root.
  */
-QString contentPath(const QString &sha256);
+QString contentPath (const QString &sha256);
 
 /**
  * A file in the updater tree. GitHub Releases sites use flattened asset names.
  */
-QUrl treeUrl(const QString &site, const QString &name);
+QUrl treeUrl (const QString &site, const QString &name);
 /// The detached signature URL for a document URL, with `.sig` appended to its path.
-QUrl signatureUrl(QUrl document);
+QUrl signatureUrl (QUrl document);
 /// A content-addressed release asset, or the legacy file-tree URL when the manifest has none.
-QUrl contentUrl(const QString &site, const FileEntry &file);
+QUrl contentUrl (const QString &site, const FileEntry &file);
 
 }

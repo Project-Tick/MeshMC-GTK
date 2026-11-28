@@ -34,80 +34,84 @@ class ThemeSelectionWidget;
  */
 class AppearancePage : public QWidget, public BasePage
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit AppearancePage(QWidget *parent = 0);
-    virtual ~AppearancePage() {};
+  explicit AppearancePage (QWidget *parent = 0);
+  virtual ~AppearancePage () {};
 
-    QString displayName() const override
-    {
-        return tr("Appearance");
-    }
-    QIcon icon() const override
-    {
-        return APPLICATION->getThemedIcon("resourcepacks");
-    }
-    QString id() const override
-    {
-        return "appearance-settings";
-    }
-    QString helpPage() const override
-    {
-        return "Launcher-settings";
-    }
-    void changeEvent(QEvent *) override;
+  QString
+  displayName () const override
+  {
+    return tr ("Appearance");
+  }
+  QIcon
+  icon () const override
+  {
+    return APPLICATION->getThemedIcon ("resourcepacks");
+  }
+  QString
+  id () const override
+  {
+    return "appearance-settings";
+  }
+  QString
+  helpPage () const override
+  {
+    return "Launcher-settings";
+  }
+  void changeEvent (QEvent *) override;
 
 protected:
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
+  void dragEnterEvent (QDragEnterEvent *event) override;
+  void dropEvent (QDropEvent *event) override;
 
 private:
-    using Kind = ThemeArchive::Kind;
-    // the buttons under a tab's list
-    struct FileButtons
-    {
-        QPushButton *importButton = nullptr;
-        QPushButton *openFolder = nullptr;
-        QPushButton *edit = nullptr; // colour themes only
-        QPushButton *exportButton = nullptr;
-        QPushButton *deleteButton = nullptr;
-    };
+  using Kind = ThemeArchive::Kind;
+  // the buttons under a tab's list
+  struct FileButtons
+  {
+    QPushButton *importButton = nullptr;
+    QPushButton *openFolder = nullptr;
+    QPushButton *edit = nullptr; // colour themes only
+    QPushButton *exportButton = nullptr;
+    QPushButton *deleteButton = nullptr;
+  };
 
-    QWidget *makeListTab(QWidget *list, FileButtons &buttons, Kind kind);
-    QWidget *makeConsoleTab();
-    void consoleFontChanged();
-    void updateConsolePreview();
-    void loadSettings();
-    void retranslate();
+  QWidget *makeListTab (QWidget *list, FileButtons &buttons, Kind kind);
+  QWidget *makeConsoleTab ();
+  void consoleFontChanged ();
+  void updateConsolePreview ();
+  void loadSettings ();
+  void retranslate ();
 
-    QAbstractItemModel *model(Kind kind) const;
-    QString folder(Kind kind) const;
-    QModelIndex indexOf(Kind kind, const QString &id) const;
-    QString currentId(Kind kind) const;
-    bool isUserTheme(const QModelIndex &index) const;
-    void select(Kind kind, const QString &id);
-    void updateFileButtons();
-    void showRowMenu(Kind kind, const QModelIndex &index, const QPoint &globalPos);
-    void importClicked();
-    void importZip(const QString &path);
-    void exportTheme(Kind kind, const QModelIndex &index);
-    void deleteTheme(Kind kind, const QModelIndex &index);
-    /// The colour theme in the editor: in place when edit, else a copy
-    void editTheme(const QModelIndex &index);
+  QAbstractItemModel *model (Kind kind) const;
+  QString folder (Kind kind) const;
+  QModelIndex indexOf (Kind kind, const QString &id) const;
+  QString currentId (Kind kind) const;
+  bool isUserTheme (const QModelIndex &index) const;
+  void select (Kind kind, const QString &id);
+  void updateFileButtons ();
+  void showRowMenu (Kind kind, const QModelIndex &index, const QPoint &globalPos);
+  void importClicked ();
+  void importZip (const QString &path);
+  void exportTheme (Kind kind, const QModelIndex &index);
+  void deleteTheme (Kind kind, const QModelIndex &index);
+  /// The colour theme in the editor: in place when edit, else a copy
+  void editTheme (const QModelIndex &index);
 
 private: /* data */
-    QTabWidget *m_tabs = nullptr;
-    ThemeSelectionWidget *m_themeWidget = nullptr;
-    QWidget *m_themeTab = nullptr;
-    FileButtons m_themeButtons;
-    IconThemeSelectionWidget *m_iconsWidget = nullptr;
-    QWidget *m_iconsTab = nullptr;
-    FileButtons m_iconsButtons;
-    QWidget *m_consoleTab = nullptr;
-    QLabel *m_fontLabel = nullptr;
-    QFontComboBox *m_consoleFont = nullptr;
-    QSpinBox *m_fontSize = nullptr;
-    ConsolePreview *m_consolePreview = nullptr;
-    bool m_loading = false;
+  QTabWidget *m_tabs = nullptr;
+  ThemeSelectionWidget *m_themeWidget = nullptr;
+  QWidget *m_themeTab = nullptr;
+  FileButtons m_themeButtons;
+  IconThemeSelectionWidget *m_iconsWidget = nullptr;
+  QWidget *m_iconsTab = nullptr;
+  FileButtons m_iconsButtons;
+  QWidget *m_consoleTab = nullptr;
+  QLabel *m_fontLabel = nullptr;
+  QFontComboBox *m_consoleFont = nullptr;
+  QSpinBox *m_fontSize = nullptr;
+  ConsolePreview *m_consolePreview = nullptr;
+  bool m_loading = false;
 };

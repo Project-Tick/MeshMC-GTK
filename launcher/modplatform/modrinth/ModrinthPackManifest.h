@@ -17,20 +17,21 @@
 
 #include <QByteArray>
 #include <QCryptographicHash>
+#include <QList>
 #include <QString>
 #include <QUrl>
-#include <QList>
 
-namespace Modrinth {
+namespace Modrinth
+{
 struct File
 {
-    QString path;
-    QCryptographicHash::Algorithm hashAlgorithm;
-    QByteArray hash;
-    /// -1 when the pack doesn't say
-    qint64 size = -1;
-    QUrl download;
-    QList<QUrl> mirrors;
-    QString sha1;
+  QString path;
+  QCryptographicHash::Algorithm hashAlgorithm;
+  QByteArray hash;
+  /// -1 when the pack doesn't say
+  qint64 size = -1;
+  QUrl download;
+  QList<QUrl> mirrors;
+  QString sha1;
 };
 }

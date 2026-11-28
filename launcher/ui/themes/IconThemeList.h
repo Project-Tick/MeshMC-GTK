@@ -20,46 +20,46 @@ class QFileSystemWatcher;
  */
 class IconThemeList : public QAbstractListModel
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    enum Roles
-    {
-        IdRole = Qt::UserRole + 1,
-        BuiltInRole,
-        ErrorRole,
-        DetailsRole // a line about it: its description, who made it, its license
-    };
+  enum Roles
+  {
+    IdRole = Qt::UserRole + 1,
+    BuiltInRole,
+    ErrorRole,
+    DetailsRole // a line about it: its description, who made it, its license
+  };
 
-    explicit IconThemeList(const QString &folder, QObject *parent = nullptr);
-    virtual ~IconThemeList();
+  explicit IconThemeList (const QString &folder, QObject *parent = nullptr);
+  virtual ~IconThemeList ();
 
-    QModelIndex indexOf(const QString &id) const;
-    QString folder() const;
-    /// Reads the folder again now, without waiting for the watcher (after an import)
-    void rescan();
-    /// A few of the theme's icons, as the selector shows them
-    QList<QPixmap> samples(const QModelIndex &index) const;
+  QModelIndex indexOf (const QString &id) const;
+  QString folder () const;
+  /// Reads the folder again now, without waiting for the watcher (after an import)
+  void rescan ();
+  /// A few of the theme's icons, as the selector shows them
+  QList<QPixmap> samples (const QModelIndex &index) const;
 
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
+  int rowCount (const QModelIndex &parent = QModelIndex ()) const override;
+  QVariant data (const QModelIndex &index, int role = Qt::DisplayRole) const override;
+  Qt::ItemFlags flags (const QModelIndex &index) const override;
 
 private:
-    struct Entry
-    {
-        QString id;
-        QString name; // empty for the built-in ones: data() translates theirs
-        QString error;
-        QList<QPixmap> samples;
-        QString details;
-    };
-    QList<QPixmap> renderSamples(const QString &id) const;
-    void updateWatcher();
+  struct Entry
+  {
+    QString id;
+    QString name; // empty for the built-in ones: data() translates theirs
+    QString error;
+    QList<QPixmap> samples;
+    QString details;
+  };
+  QList<QPixmap> renderSamples (const QString &id) const;
+  void updateWatcher ();
 
 private: /* data */
-    QString m_folder;
-    QList<Entry> m_entries;
-    QFileSystemWatcher *m_watcher = nullptr;
-    // folders are copied in several steps: changes are collected for a moment, then handled once
-    QTimer m_changes;
+  QString m_folder;
+  QList<Entry> m_entries;
+  QFileSystemWatcher *m_watcher = nullptr;
+  // folders are copied in several steps: changes are collected for a moment, then handled once
+  QTimer m_changes;
 };

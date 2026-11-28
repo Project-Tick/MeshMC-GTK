@@ -10,36 +10,39 @@
 #include <QTextDocument>
 #include <net/NetJob.h>
 
-namespace Modrinth {
+namespace Modrinth
+{
 
-using Callback = std::function<void(QString)>;
-struct ImageLoad {
-    QString key;
-    NetJob::Ptr job;
-    QByteArray output;
-    Callback handler;
+using Callback = std::function<void (QString)>;
+struct ImageLoad
+{
+  QString key;
+  NetJob::Ptr job;
+  QByteArray output;
+  Callback handler;
 };
 
-class ModrinthDocument: public QTextDocument {
-    Q_OBJECT
+class ModrinthDocument : public QTextDocument
+{
+  Q_OBJECT
 public:
-    ModrinthDocument(const QString &markdown, QObject * parent = nullptr);
+  ModrinthDocument (const QString &markdown, QObject *parent = nullptr);
 
 signals:
-    void layoutUpdateRequired();
+  void layoutUpdateRequired ();
 
 protected:
-    QVariant loadResource(int type, const QUrl & name) override;
+  QVariant loadResource (int type, const QUrl &name) override;
 
 private:
-    void downloadFailed(const QString &key);
-    void downloadFinished(const QString &key, const QPixmap &out);
+  void downloadFailed (const QString &key);
+  void downloadFinished (const QString &key, const QPixmap &out);
 
-    void requestResource(const QUrl &url);
+  void requestResource (const QUrl &url);
 
 private:
-    QMap<QString, ImageLoad *> m_loading;
-    QStringList m_failed;
+  QMap<QString, ImageLoad *> m_loading;
+  QStringList m_failed;
 };
 
 }

@@ -14,8 +14,9 @@
 
 #import <Foundation/Foundation.h>
 
-inline bool macOSAtLeast(int major, int minor)
+inline bool
+macOSAtLeast (int major, int minor)
 {
-    NSOperatingSystemVersion version = {major, minor, 0};
-    return [[NSProcessInfo processInfo] isOperatingSystemAtLeastVersion:version];
+  NSOperatingSystemVersion version = { major, minor, 0 };
+  return [[NSProcessInfo processInfo] isOperatingSystemAtLeastVersion:version];
 }

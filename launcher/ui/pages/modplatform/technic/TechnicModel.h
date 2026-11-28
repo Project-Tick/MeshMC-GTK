@@ -21,55 +21,58 @@
 #include "TechnicData.h"
 #include "net/NetJob.h"
 
-namespace Technic {
+namespace Technic
+{
 
-typedef std::function<void(QString)> LogoCallback;
+typedef std::function<void (QString)> LogoCallback;
 
 class ListModel : public QAbstractListModel
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    ListModel(QObject *parent);
-    virtual ~ListModel();
+  ListModel (QObject *parent);
+  virtual ~ListModel ();
 
-    virtual QVariant data(const QModelIndex& index, int role) const;
-    virtual int columnCount(const QModelIndex& parent) const;
-    virtual int rowCount(const QModelIndex& parent) const;
+  virtual QVariant data (const QModelIndex &index, int role) const;
+  virtual int columnCount (const QModelIndex &parent) const;
+  virtual int rowCount (const QModelIndex &parent) const;
 
-    void getLogo(const QString &logo, const QString &logoUrl, LogoCallback callback);
-    void searchWithTerm(const QString & term);
+  void getLogo (const QString &logo, const QString &logoUrl, LogoCallback callback);
+  void searchWithTerm (const QString &term);
 
 private slots:
-    void searchRequestFinished();
-    void searchRequestFailed();
+  void searchRequestFinished ();
+  void searchRequestFailed ();
 
-    void logoFailed(QString logo);
-    void logoLoaded(QString logo, QString out);
-
-private:
-    void performSearch();
-    void requestLogo(QString logo, QString url);
+  void logoFailed (QString logo);
+  void logoLoaded (QString logo, QString out);
 
 private:
-    QList<Modpack> modpacks;
-    QStringList m_failedLogos;
-    QStringList m_loadingLogos;
-    QMap<QString, QIcon> m_logoMap;
-    QMap<QString, LogoCallback> waitingCallbacks;
+  void performSearch ();
+  void requestLogo (QString logo, QString url);
 
-    QString currentSearchTerm;
-    enum SearchState {
-        None,
-        ResetRequested,
-        Finished
-    } searchState = None;
-    enum SearchMode {
-        List,
-        Single,
-    } searchMode = List;
-    NetJob::Ptr jobPtr;
-    QByteArray response;
+private:
+  QList<Modpack> modpacks;
+  QStringList m_failedLogos;
+  QStringList m_loadingLogos;
+  QMap<QString, QIcon> m_logoMap;
+  QMap<QString, LogoCallback> waitingCallbacks;
+
+  QString currentSearchTerm;
+  enum SearchState
+  {
+    None,
+    ResetRequested,
+    Finished
+  } searchState = None;
+  enum SearchMode
+  {
+    List,
+    Single,
+  } searchMode = List;
+  NetJob::Ptr jobPtr;
+  QByteArray response;
 };
 
 }

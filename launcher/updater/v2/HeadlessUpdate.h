@@ -32,40 +32,39 @@ namespace UpdaterV2
  */
 class HeadlessUpdate : public QObject
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    enum Status
-    {
-        // the new build is installed and started
-        Updated = 0,
-        Failed = 1,
-        // on the tier's build already, or the tier is behind this build
-        NothingToDo = 2,
-        // the tier's build has no variant this machine runs
-        NotForThisMachine = 3
-    };
+  enum Status
+  {
+    // the new build is installed and started
+    Updated = 0,
+    Failed = 1,
+    // on the tier's build already, or the tier is behind this build
+    NothingToDo = 2,
+    // the tier's build has no variant this machine runs
+    NotForThisMachine = 3
+  };
 
-    HeadlessUpdate(Checker *checker, shared_qobject_ptr<QNetworkAccessManager> network, const QString &site, const QString &root,
-                   Tier tier, QObject *parent = nullptr);
+  HeadlessUpdate (Checker *checker, shared_qobject_ptr<QNetworkAccessManager> network, const QString &site, const QString &root, Tier tier, QObject *parent = nullptr);
 
-    // start; the application exits with a Status when it's done
-    void start();
+  // start; the application exits with a Status when it's done
+  void start ();
 
 private slots:
-    void checked(const UpdaterV2::CheckResult &result);
-    void downloaded();
-    void downloadFailed(const QString &reason);
+  void checked (const UpdaterV2::CheckResult &result);
+  void downloaded ();
+  void downloadFailed (const QString &reason);
 
 private:
-    void finish(Status status, const QString &message);
+  void finish (Status status, const QString &message);
 
-    Checker *m_checker;
-    shared_qobject_ptr<QNetworkAccessManager> m_network;
-    QString m_site;
-    QString m_root;
-    Tier m_tier;
-    CheckResult m_result;
-    std::unique_ptr<DownloadTask> m_download;
+  Checker *m_checker;
+  shared_qobject_ptr<QNetworkAccessManager> m_network;
+  QString m_site;
+  QString m_root;
+  Tier m_tier;
+  CheckResult m_result;
+  std::unique_ptr<DownloadTask> m_download;
 };
 
 }

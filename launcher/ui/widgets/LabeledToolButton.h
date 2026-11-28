@@ -22,21 +22,22 @@ class QLabel;
 
 class LabeledToolButton : public QToolButton
 {
-    Q_OBJECT
+  Q_OBJECT
 
-    QLabel * m_label;
-    QIcon m_icon;
+  QLabel *m_label;
+  QIcon m_icon;
 
 public:
-    LabeledToolButton(QWidget * parent = 0);
+  LabeledToolButton (QWidget *parent = 0);
 
-    QString text() const;
-    void setText(const QString & text);
-    void setIcon(QIcon icon);
-    virtual QSize sizeHint() const;
+  QString text () const;
+  void setText (const QString &text);
+  void setIcon (QIcon icon);
+  virtual QSize sizeHint () const;
+
 protected:
-    void resizeEvent(QResizeEvent * event);
-    bool event(QEvent * event) override;
-    void resetIcon();
-    void keepWholeContent();
+  void resizeEvent (QResizeEvent *event);
+  bool event (QEvent *event) override;
+  void resetIcon ();
+  void keepWholeContent ();
 };

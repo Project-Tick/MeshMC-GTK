@@ -18,28 +18,28 @@
 /// the Launcher gets there.
 class SystemAppearance : public QObject
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    using Accent = Colors::Accent;
+  using Accent = Colors::Accent;
 
-    explicit SystemAppearance(QObject *parent = nullptr);
-    ~SystemAppearance();
+  explicit SystemAppearance (QObject *parent = nullptr);
+  ~SystemAppearance ();
 
-    /// Whether the system has a bright/dark setting this can read
-    bool canFollow() const;
-    bool isDark() const;
-    Accent accent() const;
+  /// Whether the system has a bright/dark setting this can read
+  bool canFollow () const;
+  bool isDark () const;
+  Accent accent () const;
 
-    /// The system's own colours in its current mode, for the System theme on Fusion, so
-    /// windows look like the system's (and match its title bars). Every role set (accent and
-    /// disabled colours are added by the theme). Without any: a palette with no roles set
-    /// (resolve() == 0), and the System theme uses our Bright or Dark.
-    QPalette palette() const;
+  /// The system's own colours in its current mode, for the System theme on Fusion, so
+  /// windows look like the system's (and match its title bars). Every role set (accent and
+  /// disabled colours are added by the theme). Without any: a palette with no roles set
+  /// (resolve() == 0), and the System theme uses our Bright or Dark.
+  QPalette palette () const;
 
 signals:
-    void changed();
+  void changed ();
 
 private:
-    class Private;
-    Private *d;
+  class Private;
+  Private *d;
 };

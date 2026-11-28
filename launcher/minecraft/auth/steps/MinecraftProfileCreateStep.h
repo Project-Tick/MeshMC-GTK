@@ -10,25 +10,24 @@
 #include "QObjectPtr.h"
 #include "minecraft/auth/AuthStep.h"
 
-
-class MinecraftProfileCreateStep : public AuthStep {
-    Q_OBJECT
+class MinecraftProfileCreateStep : public AuthStep
+{
+  Q_OBJECT
 
 public:
-    explicit MinecraftProfileCreateStep(AccountData *data, const QString& profileName);
-    virtual ~MinecraftProfileCreateStep() noexcept;
+  explicit MinecraftProfileCreateStep (AccountData *data, const QString &profileName);
+  virtual ~MinecraftProfileCreateStep () noexcept;
 
-    void perform() override;
+  void perform () override;
 
-    QString describe() override;
+  QString describe () override;
 
 signals:
-    void apiError(const MojangError& error);
+  void apiError (const MojangError &error);
 
 private slots:
-    void onRequestDone(QNetworkReply::NetworkError, QByteArray, QList<QNetworkReply::RawHeaderPair>);
+  void onRequestDone (QNetworkReply::NetworkError, QByteArray, QList<QNetworkReply::RawHeaderPair>);
 
 private:
-    QString m_profileName;
+  QString m_profileName;
 };
-

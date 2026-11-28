@@ -15,46 +15,49 @@
 
 #pragma once
 
-#include <launch/LaunchStep.h>
 #include <LoggedProcess.h>
+#include <launch/LaunchStep.h>
 #include <minecraft/auth/AuthSession.h>
 
 #include "QuickPlayTarget.h"
 
-class LauncherPartLaunch: public LaunchStep
+class LauncherPartLaunch : public LaunchStep
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit LauncherPartLaunch(LaunchTask *parent);
-    virtual ~LauncherPartLaunch() {};
+  explicit LauncherPartLaunch (LaunchTask *parent);
+  virtual ~LauncherPartLaunch () {};
 
-    virtual void executeTask();
-    virtual bool abort();
-    virtual void proceed();
-    virtual bool canAbort() const
-    {
-        return true;
-    }
-    void setWorkingDirectory(const QString &wd);
-    void setAuthSession(AuthSessionPtr session)
-    {
-        m_session = session;
-    }
+  virtual void executeTask ();
+  virtual bool abort ();
+  virtual void proceed ();
+  virtual bool
+  canAbort () const
+  {
+    return true;
+  }
+  void setWorkingDirectory (const QString &wd);
+  void
+  setAuthSession (AuthSessionPtr session)
+  {
+    m_session = session;
+  }
 
-    void setQuickPlayTarget(QuickPlayTargetPtr quickPlayTarget)
-    {
-        m_quickPlayTarget = std::move(quickPlayTarget);
-    }
+  void
+  setQuickPlayTarget (QuickPlayTargetPtr quickPlayTarget)
+  {
+    m_quickPlayTarget = std::move (quickPlayTarget);
+  }
 
 private slots:
-    void on_state(LoggedProcess::State state);
+  void on_state (LoggedProcess::State state);
 
 private:
-    LoggedProcess m_process;
-    QString m_command;
-    AuthSessionPtr m_session;
-    QString m_launchScript;
-    QuickPlayTargetPtr m_quickPlayTarget;
+  LoggedProcess m_process;
+  QString m_command;
+  AuthSessionPtr m_session;
+  QString m_launchScript;
+  QuickPlayTargetPtr m_quickPlayTarget;
 
-    bool mayProceed = false;
+  bool mayProceed = false;
 };

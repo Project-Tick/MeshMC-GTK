@@ -17,22 +17,22 @@
  */
 class ConsolePreview : public QTextEdit
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit ConsolePreview(QWidget *parent = nullptr);
-    virtual ~ConsolePreview() {};
+  explicit ConsolePreview (QWidget *parent = nullptr);
+  virtual ~ConsolePreview () {};
 
-    void setConsoleFont(const QString &family, int size);
-    /// by level name; the missing ones are the log's own
-    void setLogColors(const QMap<QString, QColor> &colors);
-    /// The lines again: after the palette changed
-    void refresh();
+  void setConsoleFont (const QString &family, int size);
+  /// by level name; the missing ones are the log's own
+  void setLogColors (const QMap<QString, QColor> &colors);
+  /// The lines again: after the palette changed
+  void refresh ();
 
 protected:
-    void changeEvent(QEvent *event) override;
+  void changeEvent (QEvent *event) override;
 
 private: /* data */
-    QString m_family;
-    int m_size = 11;
-    QMap<QString, QColor> m_logColors;
+  QString m_family;
+  int m_size = 11;
+  QMap<QString, QColor> m_logColors;
 };

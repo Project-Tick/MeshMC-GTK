@@ -15,16 +15,16 @@ class UpdateTierWidget;
  */
 class UpdatesWizardPage : public BaseWizardPage
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit UpdatesWizardPage(QWidget *parent = Q_NULLPTR);
-    virtual ~UpdatesWizardPage() {};
+  explicit UpdatesWizardPage (QWidget *parent = Q_NULLPTR);
+  virtual ~UpdatesWizardPage () {};
 
-    bool validatePage() override;
+  bool validatePage () override;
 
 protected:
-    void retranslate() override;
+  void retranslate () override;
 
 private: /* data */
-    UpdateTierWidget *m_tierWidget = nullptr;
+  UpdateTierWidget *m_tierWidget = nullptr;
 };

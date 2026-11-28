@@ -18,22 +18,24 @@
 #include <launch/LaunchStep.h>
 #include <minecraft/auth/MinecraftAccount.h>
 
-class ClaimAccount: public LaunchStep
+class ClaimAccount : public LaunchStep
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit ClaimAccount(LaunchTask *parent, AuthSessionPtr session);
-    virtual ~ClaimAccount() {};
+  explicit ClaimAccount (LaunchTask *parent, AuthSessionPtr session);
+  virtual ~ClaimAccount () {};
 
-    void executeTask() override;
-    void finalize() override;
-    bool canAbort() const override
-    {
-        return false;
-    }
+  void executeTask () override;
+  void finalize () override;
+  bool
+  canAbort () const override
+  {
+    return false;
+  }
+
 private:
-    std::unique_ptr<UseLock> m_lock;
-    QString m_playerName;
-    MinecraftAccountPtr m_account;
-    bool online = false;
+  std::unique_ptr<UseLock> m_lock;
+  QString m_playerName;
+  MinecraftAccountPtr m_account;
+  bool online = false;
 };

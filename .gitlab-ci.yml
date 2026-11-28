@@ -1,12 +1,13 @@
 include:
   - local: '.gitlab/ci/cache-paths.gitlab-ci.yml'
   - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-distribution.gitlab-ci.yml'
   - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
   - local: '.gitlab/ci/mingw-defaults.gitlab-ci.yml'
 
 stages:
   - prepare
-  # - check
+  - check
   - build
   # - analysis
   # - docs
@@ -53,6 +54,15 @@ container:fedora:
     max: 2
     exit_codes: 137
   stage: prepare
+
+style-check-diff:
+  extends:
+    - .distribution.fedora
+  stage: check
+  when: manual
+  script:
+    - find . -type f \( -name "*.h" -o -name "*.c" \) -print0 | xargs -0 -r clang-format-22 -i && git diff --exit-code
+  needs: ['container:fedora']
 
 gnomeos-x86_64:
   extends:

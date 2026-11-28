@@ -1,32 +1,33 @@
 #pragma once
-#include <QObject>
 #include <QList>
 #include <QNetworkReply>
+#include <QObject>
 
+#include "AccountTask.h"
 #include "QObjectPtr.h"
 #include "minecraft/auth/AccountData.h"
-#include "AccountTask.h"
 
-class AuthStep : public QObject {
-    Q_OBJECT
-
-public:
-    using Ptr = shared_qobject_ptr<AuthStep>;
+class AuthStep : public QObject
+{
+  Q_OBJECT
 
 public:
-    explicit AuthStep(AccountData *data);
-    virtual ~AuthStep() noexcept;
+  using Ptr = shared_qobject_ptr<AuthStep>;
 
-    virtual QString describe() = 0;
+public:
+  explicit AuthStep (AccountData *data);
+  virtual ~AuthStep () noexcept;
+
+  virtual QString describe () = 0;
 
 public slots:
-    virtual void perform() = 0;
+  virtual void perform () = 0;
 
 signals:
-    void finished(AccountTaskState resultingState, QString message);
-    void showVerificationUriAndCode(const QUrl &uri, const QString &code, int expiresIn);
-    void hideVerificationUriAndCode();
+  void finished (AccountTaskState resultingState, QString message);
+  void showVerificationUriAndCode (const QUrl &uri, const QString &code, int expiresIn);
+  void hideVerificationUriAndCode ();
 
 protected:
-    AccountData *m_data;
+  AccountData *m_data;
 };

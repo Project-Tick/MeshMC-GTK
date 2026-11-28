@@ -15,12 +15,12 @@
  */
 class ElidedLabel : public QLabel
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    using QLabel::QLabel;
+  using QLabel::QLabel;
 
-    QSize minimumSizeHint() const override;
+  QSize minimumSizeHint () const override;
 
 protected:
-    void paintEvent(QPaintEvent *event) override;
+  void paintEvent (QPaintEvent *event) override;
 };

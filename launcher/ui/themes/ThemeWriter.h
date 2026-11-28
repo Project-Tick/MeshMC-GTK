@@ -23,9 +23,9 @@ namespace ThemeWriter
 {
 struct Theme
 {
-    QString name;
-    QMap<QPalette::ColorRole, QColor> colors;
-    QMap<QString, QColor> logColors; // by level name; the missing ones are the log's own
+  QString name;
+  QMap<QPalette::ColorRole, QColor> colors;
+  QMap<QString, QColor> logColors; // by level name; the missing ones are the log's own
 };
 
 /**
@@ -35,15 +35,15 @@ struct Theme
  * and errors are kept readable on what they are drawn on; selected text is white or black,
  * whichever reads on the accent.
  */
-QMap<QPalette::ColorRole, QColor> quickColors(const QColor &background, const QColor &text, const QColor &accent);
+QMap<QPalette::ColorRole, QColor> quickColors (const QColor &background, const QColor &text, const QColor &accent);
 
 /// A folder name in themesFolder for a theme of this name, not in use and not one of reserved
-QString freeId(const QString &themesFolder, const QString &name, const QStringList &reserved);
+QString freeId (const QString &themesFolder, const QString &name, const QStringList &reserved);
 
 /**
  * Writes the theme into themesFolder/id. If that folder exists, its theme.json is updated in
  * place. Otherwise the folder is made, as a copy of copyFrom (a theme's folder: its stylesheet
  * and resources) when given. False, with the reason in error, when it can't.
  */
-bool save(const QString &themesFolder, const QString &id, const Theme &theme, const QString &copyFrom, QString &error);
+bool save (const QString &themesFolder, const QString &id, const Theme &theme, const QString &copyFrom, QString &error);
 }

@@ -15,13 +15,13 @@
 
 #pragma once
 
-#include <QObject>
 #include <QList>
+#include <QObject>
 #include <QUrl>
 
+#include "minecraft/VersionFilterData.h"
 #include "net/NetJob.h"
 #include "tasks/Task.h"
-#include "minecraft/VersionFilterData.h"
 #include <quazip.h>
 
 class MinecraftVersion;
@@ -29,29 +29,28 @@ class MinecraftInstance;
 
 class MinecraftUpdate : public Task
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit MinecraftUpdate(MinecraftInstance *inst, QObject *parent = 0);
-    virtual ~MinecraftUpdate() {};
+  explicit MinecraftUpdate (MinecraftInstance *inst, QObject *parent = 0);
+  virtual ~MinecraftUpdate () {};
 
-    void executeTask() override;
-    bool canAbort() const override;
+  void executeTask () override;
+  bool canAbort () const override;
 
-private
-slots:
-    bool abort() override;
-    void subtaskSucceeded();
-    void subtaskFailed(QString error);
-
-private:
-    void next();
+private slots:
+  bool abort () override;
+  void subtaskSucceeded ();
+  void subtaskFailed (QString error);
 
 private:
-    MinecraftInstance *m_inst = nullptr;
-    QList<std::shared_ptr<Task>> m_tasks;
-    QString m_preFailure;
-    int m_currentTask = -1;
-    bool m_abort = false;
-    bool m_failed_out_of_order = false;
-    QString m_fail_reason;
+  void next ();
+
+private:
+  MinecraftInstance *m_inst = nullptr;
+  QList<std::shared_ptr<Task>> m_tasks;
+  QString m_preFailure;
+  int m_currentTask = -1;
+  bool m_abort = false;
+  bool m_failed_out_of_order = false;
+  QString m_fail_reason;
 };

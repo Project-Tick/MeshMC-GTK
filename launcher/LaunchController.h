@@ -1,88 +1,107 @@
 #pragma once
-#include <QObject>
 #include <BaseInstance.h>
+#include <QObject>
 #include <tools/BaseProfiler.h>
 
-#include "minecraft/launch/QuickPlayTarget.h"
 #include "minecraft/auth/MinecraftAccount.h"
+#include "minecraft/launch/QuickPlayTarget.h"
 
 class InstanceWindow;
-class LaunchController: public Task
+class LaunchController : public Task
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    void executeTask() override;
+  void executeTask () override;
 
-    LaunchController(QObject * parent = nullptr);
-    virtual ~LaunchController(){};
+  LaunchController (QObject *parent = nullptr);
+  virtual ~LaunchController () {};
 
-    void setInstance(InstancePtr instance) {
-        m_instance = instance;
-    }
+  void
+  setInstance (InstancePtr instance)
+  {
+    m_instance = instance;
+  }
 
-    InstancePtr instance() {
-        return m_instance;
-    }
+  InstancePtr
+  instance ()
+  {
+    return m_instance;
+  }
 
-    void setOnline(bool online) {
-        m_userWantsOnline = online;
-    }
+  void
+  setOnline (bool online)
+  {
+    m_userWantsOnline = online;
+  }
 
-    void setOfflineName(const QString &offlineName) {
-        m_offlineName = offlineName;
-    }
+  void
+  setOfflineName (const QString &offlineName)
+  {
+    m_offlineName = offlineName;
+  }
 
-    void setDemo(bool demo) {
-        m_demoRequested = demo;
-    }
+  void
+  setDemo (bool demo)
+  {
+    m_demoRequested = demo;
+  }
 
-    void setProfiler(BaseProfilerFactory *profiler) {
-        m_profiler = profiler;
-    }
+  void
+  setProfiler (BaseProfilerFactory *profiler)
+  {
+    m_profiler = profiler;
+  }
 
-    void setParentWidget(QWidget * widget) {
-        m_parentWidget = widget;
-    }
+  void
+  setParentWidget (QWidget *widget)
+  {
+    m_parentWidget = widget;
+  }
 
-    void setQuickPlayTarget(QuickPlayTargetPtr quickPlayTarget) {
-        m_quickPlayTarget = std::move(quickPlayTarget);
-    }
+  void
+  setQuickPlayTarget (QuickPlayTargetPtr quickPlayTarget)
+  {
+    m_quickPlayTarget = std::move (quickPlayTarget);
+  }
 
-    void setAccountToUse(MinecraftAccountPtr accountToUse) {
-        m_accountToUse = std::move(accountToUse);
-    }
+  void
+  setAccountToUse (MinecraftAccountPtr accountToUse)
+  {
+    m_accountToUse = std::move (accountToUse);
+  }
 
-    QString id()
-    {
-        return m_instance->id();
-    }
+  QString
+  id ()
+  {
+    return m_instance->id ();
+  }
 
-    bool abort() override;
+  bool abort () override;
 
 private:
-    void login();
-    bool supportsDemo() const;
-    void launchDemo();
-    void launchInstance();
-    void decideAccount();
+  void login ();
+  bool supportsDemo () const;
+  void launchDemo ();
+  void launchInstance ();
+  void decideAccount ();
 
 private slots:
-    void readyForLaunch();
+  void readyForLaunch ();
 
-    void onSucceeded();
-    void onFailed(QString reason);
-    void onProgressRequested(Task *task);
+  void onSucceeded ();
+  void onFailed (QString reason);
+  void onProgressRequested (Task *task);
 
 private:
-    BaseProfilerFactory *m_profiler = nullptr;
-    bool m_userWantsOnline = true;
-    bool m_demoRequested = false;
-    QString m_offlineName;
-    InstancePtr m_instance;
-    QWidget * m_parentWidget = nullptr;
-    InstanceWindow *m_console = nullptr;
-    MinecraftAccountPtr m_accountToUse = nullptr;
-    AuthSessionPtr m_session;
-    shared_qobject_ptr<LaunchTask> m_launcher;
-    QuickPlayTargetPtr m_quickPlayTarget;
+  BaseProfilerFactory *m_profiler = nullptr;
+  bool m_userWantsOnline = true;
+  bool m_demoRequested = false;
+  QString m_offlineName;
+  InstancePtr m_instance;
+  QWidget *m_parentWidget = nullptr;
+  InstanceWindow *m_console = nullptr;
+  MinecraftAccountPtr m_accountToUse = nullptr;
+  AuthSessionPtr m_session;
+  shared_qobject_ptr<LaunchTask> m_launcher;
+  QuickPlayTargetPtr m_quickPlayTarget;
 };

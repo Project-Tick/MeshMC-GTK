@@ -4,18 +4,18 @@
 #include "QObjectPtr.h"
 #include "minecraft/auth/AuthStep.h"
 
-
-class XboxUserStep : public AuthStep {
-    Q_OBJECT
+class XboxUserStep : public AuthStep
+{
+  Q_OBJECT
 
 public:
-    explicit XboxUserStep(AccountData *data);
-    virtual ~XboxUserStep() noexcept;
+  explicit XboxUserStep (AccountData *data);
+  virtual ~XboxUserStep () noexcept;
 
-    void perform() override;
+  void perform () override;
 
-    QString describe() override;
+  QString describe () override;
 
 private slots:
-    void onRequestDone(QNetworkReply::NetworkError, QByteArray, QList<QNetworkReply::RawHeaderPair>);
+  void onRequestDone (QNetworkReply::NetworkError, QByteArray, QList<QNetworkReply::RawHeaderPair>);
 };

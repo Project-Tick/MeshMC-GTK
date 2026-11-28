@@ -1,27 +1,27 @@
 #pragma once
 
-#include <QToolBar>
 #include <QAction>
 #include <QMap>
+#include <QToolBar>
 
 class QMenu;
 
 class WideBar : public QToolBar
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit WideBar(const QString &title, QWidget * parent = nullptr);
-    explicit WideBar(QWidget * parent = nullptr);
-    virtual ~WideBar();
+  explicit WideBar (const QString &title, QWidget *parent = nullptr);
+  explicit WideBar (QWidget *parent = nullptr);
+  virtual ~WideBar ();
 
-    void addAction(QAction *action);
-    void addSeparator();
-    void insertSpacer(QAction *action);
-    void refreshActions();
-    QMenu *createContextMenu(QWidget *parent = nullptr, const QString & title = QString());
+  void addAction (QAction *action);
+  void addSeparator ();
+  void insertSpacer (QAction *action);
+  void refreshActions ();
+  QMenu *createContextMenu (QWidget *parent = nullptr, const QString &title = QString ());
 
 private:
-    struct BarEntry;
-    QList<BarEntry *> m_entries;
+  struct BarEntry;
+  QList<BarEntry *> m_entries;
 };

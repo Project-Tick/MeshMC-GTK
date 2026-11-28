@@ -6,49 +6,49 @@ G_BEGIN_DECLS
 
 typedef enum
 {
-    MESH_FLAGS_GNU,
-    MESH_FLAGS_UNIX,
-    MESH_FLAGS_WINDOWS
+  MESH_FLAGS_GNU,
+  MESH_FLAGS_UNIX,
+  MESH_FLAGS_WINDOWS
 } MeshFlagStyle;
 
 typedef enum
 {
-    MESH_ARGUMENT_SPACE,
-    MESH_ARGUMENT_EQUALS,
-    MESH_ARGUMENT_SPACE_OR_EQUALS
+  MESH_ARGUMENT_SPACE,
+  MESH_ARGUMENT_EQUALS,
+  MESH_ARGUMENT_SPACE_OR_EQUALS
 } MeshArgumentStyle;
 
 typedef enum
 {
-    MESH_OPTION_SWITCH,
-    MESH_OPTION_VALUE,
-    MESH_OPTION_POSITIONAL
+  MESH_OPTION_SWITCH,
+  MESH_OPTION_VALUE,
+  MESH_OPTION_POSITIONAL
 } MeshOptionKind;
 
 typedef struct
 {
-    const gchar *name;
-    MeshOptionKind kind;
-    gunichar flag;
-    gboolean required;
-    const gchar *metavar;
-    const gchar *documentation;
-    GVariant *default_value;
+  const gchar *name;
+  MeshOptionKind kind;
+  gunichar flag;
+  gboolean required;
+  const gchar *metavar;
+  const gchar *documentation;
+  GVariant *default_value;
 } MeshCommandOption;
 
 typedef struct
 {
-    const MeshCommandOption *options;
-    guint length;
-    MeshFlagStyle flag_style;
-    MeshArgumentStyle argument_style;
+  const MeshCommandOption *options;
+  guint length;
+  MeshFlagStyle flag_style;
+  MeshArgumentStyle argument_style;
 } MeshCommand;
 
-gchar **mesh_command_split(const gchar *text);
-gchar *mesh_command_usage(const MeshCommand *command, const gchar *program, gboolean use_flags);
-gchar *mesh_command_help(const MeshCommand *command, const gchar *program, gint indent, gboolean use_flags);
+gchar **mesh_command_split (const gchar *text);
+gchar *mesh_command_usage (const MeshCommand *command, const gchar *program, gboolean use_flags);
+gchar *mesh_command_help (const MeshCommand *command, const gchar *program, gint indent, gboolean use_flags);
 
 /* Return a newly owned string-to-GVariant table. Unset value options have a NULL value. */
-GHashTable *mesh_command_parse(const MeshCommand *command, const gchar *const *argv, GError **error);
+GHashTable *mesh_command_parse (const MeshCommand *command, const gchar *const *argv, GError **error);
 
 G_END_DECLS

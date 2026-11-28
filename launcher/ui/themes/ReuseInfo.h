@@ -14,10 +14,10 @@
  */
 struct ReuseInfo
 {
-    QString copyright; // SPDX-FileCopyrightText, e.g. "2022 Catppuccin"
-    QString license;   // SPDX-License-Identifier, e.g. "MIT"
+  QString copyright; // SPDX-FileCopyrightText, e.g. "2022 Catppuccin"
+  QString license;   // SPDX-License-Identifier, e.g. "MIT"
 
-    static ReuseInfo read(const QString &file);
-    /// "2022 Catppuccin · MIT", or what there is of it
-    QString summary() const;
+  static ReuseInfo read (const QString &file);
+  /// "2022 Catppuccin · MIT", or what there is of it
+  QString summary () const;
 };

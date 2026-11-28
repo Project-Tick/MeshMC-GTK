@@ -13,34 +13,35 @@
 #include <QFuture>
 #include <QFutureWatcher>
 
-namespace ImportFTB {
+namespace ImportFTB
+{
 
 class PackInstallTask : public InstanceTask
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit PackInstallTask(Modpack pack);
-    virtual ~PackInstallTask() = default;
+  explicit PackInstallTask (Modpack pack);
+  virtual ~PackInstallTask () = default;
 
-    bool canAbort() const override;
-    bool abort() override;
+  bool canAbort () const override;
+  bool abort () override;
 
 protected:
-    virtual void executeTask() override;
+  virtual void executeTask () override;
 
 private:
-    void install();
+  void install ();
 
 private slots:
-    void copyFinished();
-    void copyAborted();
+  void copyFinished ();
+  void copyAborted ();
 
 private:
-    bool abortable = false;
-    Modpack m_pack;
-    QFuture<bool> m_copyFuture;
-    QFutureWatcher<bool> m_copyFutureWatcher;
+  bool abortable = false;
+  Modpack m_pack;
+  QFuture<bool> m_copyFuture;
+  QFutureWatcher<bool> m_copyFutureWatcher;
 };
 
 }

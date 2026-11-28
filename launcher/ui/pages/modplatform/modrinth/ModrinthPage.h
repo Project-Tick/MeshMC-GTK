@@ -18,61 +18,65 @@
 #pragma once
 
 #include "Application.h"
-#include "ui/pages/BasePage.h"
 #include "ModrinthData.h"
+#include "ui/pages/BasePage.h"
 
 #include <QWidget>
 
 namespace Ui
 {
-    class ModrinthPage;
+class ModrinthPage;
 }
 
 class NewInstanceDialog;
 
-namespace Modrinth {
-    class ListModel;
+namespace Modrinth
+{
+class ListModel;
 }
 
 class ModrinthPage : public QWidget, public BasePage
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit ModrinthPage(NewInstanceDialog *dialog, QWidget *parent = nullptr);
-    ~ModrinthPage() override;
+  explicit ModrinthPage (NewInstanceDialog *dialog, QWidget *parent = nullptr);
+  ~ModrinthPage () override;
 
-    QString displayName() const override
-    {
-        return tr("Modrinth");
-    }
-    QIcon icon() const override
-    {
-        return APPLICATION->getThemedIcon("modrinth");
-    }
-    QString id() const override
-    {
-        return "modrinth";
-    }
+  QString
+  displayName () const override
+  {
+    return tr ("Modrinth");
+  }
+  QIcon
+  icon () const override
+  {
+    return APPLICATION->getThemedIcon ("modrinth");
+  }
+  QString
+  id () const override
+  {
+    return "modrinth";
+  }
 
-    void openedImpl() override;
+  void openedImpl () override;
 
-    bool eventFilter(QObject *watched, QEvent *event) override;
+  bool eventFilter (QObject *watched, QEvent *event) override;
 
 private slots:
-    void triggerSearch();
-    void onSelectionChanged(QModelIndex first, QModelIndex second);
-    void onVersionSelectionChanged(const QString & version);
-    void onPackDataChanged(const QString &id);
-    void forceDocumentLayout();
+  void triggerSearch ();
+  void onSelectionChanged (QModelIndex first, QModelIndex second);
+  void onVersionSelectionChanged (const QString &version);
+  void onPackDataChanged (const QString &id);
+  void forceDocumentLayout ();
 
 private:
-    void updateCurrentPackUI();
-    void suggestCurrent();
+  void updateCurrentPackUI ();
+  void suggestCurrent ();
 
-    Ui::ModrinthPage *ui;
-    NewInstanceDialog *dialog;
-    Modrinth::ListModel *model = nullptr;
-    Modrinth::Modpack current;
-    Modrinth::Version currentVersion;
+  Ui::ModrinthPage *ui;
+  NewInstanceDialog *dialog;
+  Modrinth::ListModel *model = nullptr;
+  Modrinth::Modpack current;
+  Modrinth::Version currentVersion;
 };

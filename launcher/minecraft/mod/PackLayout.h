@@ -10,6 +10,6 @@
 
 namespace PackLayout
 {
-	bool isShaderPack(const QFileInfo& file);
-	bool isDataPack(const QFileInfo& file);
+bool isShaderPack (const QFileInfo &file);
+bool isDataPack (const QFileInfo &file);
 } // namespace PackLayout

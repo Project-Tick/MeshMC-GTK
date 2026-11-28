@@ -18,18 +18,18 @@ class ThemeSelectionWidget;
  */
 class ThemeWizardPage : public BaseWizardPage
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit ThemeWizardPage(QWidget *parent = Q_NULLPTR);
-    virtual ~ThemeWizardPage() {};
+  explicit ThemeWizardPage (QWidget *parent = Q_NULLPTR);
+  virtual ~ThemeWizardPage () {};
 
-    bool validatePage() override;
+  bool validatePage () override;
 
 protected:
-    void retranslate() override;
+  void retranslate () override;
 
 private: /* data */
-    QTabWidget *m_tabs = nullptr;
-    ThemeSelectionWidget *m_themeWidget = nullptr;
-    IconThemeSelectionWidget *m_iconsWidget = nullptr;
+  QTabWidget *m_tabs = nullptr;
+  ThemeSelectionWidget *m_themeWidget = nullptr;
+  IconThemeSelectionWidget *m_iconsWidget = nullptr;
 };

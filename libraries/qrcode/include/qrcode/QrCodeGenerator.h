@@ -26,13 +26,15 @@
 #include <QObject>
 #include <QString>
 
-namespace qrcode {
+namespace qrcode
+{
 
-enum class ErrorCorrection {
-    LOW = 0,  // The QR Code can tolerate about  7% erroneous codewords
-    MEDIUM,   // The QR Code can tolerate about 15% erroneous codewords
-    QUARTILE, // The QR Code can tolerate about 25% erroneous codewords
-    HIGH,     // The QR Code can tolerate about 30% erroneous codewords
+enum class ErrorCorrection
+{
+  LOW = 0,  // The QR Code can tolerate about  7% erroneous codewords
+  MEDIUM,   // The QR Code can tolerate about 15% erroneous codewords
+  QUARTILE, // The QR Code can tolerate about 25% erroneous codewords
+  HIGH,     // The QR Code can tolerate about 30% erroneous codewords
 };
 
 /**
@@ -46,12 +48,11 @@ enum class ErrorCorrection {
  *
  * @return QImage containing the generated QR code.
  */
-QImage generateQr(
+QImage generateQr (
     const QString &data,
     const quint16 size = 1000,
     const quint16 borderSize = 1,
-    ErrorCorrection errorCorrection = ErrorCorrection::MEDIUM
-);
+    ErrorCorrection errorCorrection = ErrorCorrection::MEDIUM);
 
 /**
  * @brief Generates a QR code from the given data and error correction level.
@@ -63,9 +64,8 @@ QImage generateQr(
  *
  * @return QString string containing the generated QR code in SVG format.
  */
-QString generateSvgQr(
+QString generateSvgQr (
     const QString &data,
     const quint16 borderSize = 1,
-    ErrorCorrection errorCorrection = ErrorCorrection::MEDIUM
-);
+    ErrorCorrection errorCorrection = ErrorCorrection::MEDIUM);
 }

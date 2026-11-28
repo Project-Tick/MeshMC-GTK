@@ -14,10 +14,10 @@
  */
 
 #pragma once
-#include <hoedown/html.h>
-#include <hoedown/document.h>
-#include <QString>
 #include <QByteArray>
+#include <QString>
+#include <hoedown/document.h>
+#include <hoedown/html.h>
 
 /**
  * hoedown wrapper, because dealing with resource lifetime in C is stupid
@@ -25,52 +25,58 @@
 class HoeDown
 {
 public:
-    class buffer
+  class buffer
+  {
+  public:
+    buffer (size_t unit = 4096)
     {
-    public:
-        buffer(size_t unit = 4096)
-        {
-            buf = hoedown_buffer_new(unit);
-        }
-        ~buffer()
-        {
-            hoedown_buffer_free(buf);
-        }
-        const char * cstr()
-        {
-            return hoedown_buffer_cstr(buf);
-        }
-        void put(QByteArray input)
-        {
-            hoedown_buffer_put(buf, (uint8_t *) input.data(), input.size());
-        }
-        const uint8_t * data() const
-        {
-            return buf->data;
-        }
-        size_t size() const
-        {
-            return buf->size;
-        }
-        hoedown_buffer * buf;
-    } ib, ob;
-    HoeDown()
-    {
-        renderer = hoedown_html_renderer_new((hoedown_html_flags) 0,0);
-        document = hoedown_document_new(renderer, (hoedown_extensions) HOEDOWN_EXT_TABLES, 8);
+      buf = hoedown_buffer_new (unit);
     }
-    ~HoeDown()
+    ~buffer ()
     {
-        hoedown_document_free(document);
-        hoedown_html_renderer_free(renderer);
+      hoedown_buffer_free (buf);
     }
-    QString process(QByteArray input)
+    const char *
+    cstr ()
     {
-        ib.put(input);
-        hoedown_document_render(document, ob.buf, ib.data(), ib.size());
-        return ob.cstr();
+      return hoedown_buffer_cstr (buf);
     }
+    void
+    put (QByteArray input)
+    {
+      hoedown_buffer_put (buf, (uint8_t *) input.data (), input.size ());
+    }
+    const uint8_t *
+    data () const
+    {
+      return buf->data;
+    }
+    size_t
+    size () const
+    {
+      return buf->size;
+    }
+    hoedown_buffer *buf;
+  } ib, ob;
+  HoeDown ()
+  {
+    renderer = hoedown_html_renderer_new ((hoedown_html_flags) 0, 0);
+    document = hoedown_document_new (renderer, (hoedown_extensions) HOEDOWN_EXT_TABLES, 8);
+  }
+  ~HoeDown ()
+  {
+    hoedown_document_free (document);
+    hoedown_html_renderer_free (renderer);
+  }
+  QString
+  process (QByteArray input)
+  {
+    ib.put (input);
+    hoedown_document_render (document, ob.buf, ib.data (), ib.size ());
+    return ob.cstr ();
+  }
+
 private:
-    hoedown_document * document;
-    hoedown_renderer * renderer;
+  hoedown_document *document;
+  hoedown_renderer *renderer;
 };

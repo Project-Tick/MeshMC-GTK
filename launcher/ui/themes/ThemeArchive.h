@@ -23,23 +23,23 @@ const qint64 MAX_SIZE = 50 * 1024 * 1024;
 
 enum class Kind
 {
-    Colors, // goes to themes/
-    Icons   // goes to iconthemes/
+  Colors, // goes to themes/
+  Icons   // goes to iconthemes/
 };
 
 struct Contents
 {
-    Kind kind;
-    QString subdir; // where the theme is in the zip: empty, or the one folder with a slash
-    QString id;     // the folder it becomes: that folder's name, or the zip's
+  Kind kind;
+  QString subdir; // where the theme is in the zip: empty, or the one folder with a slash
+  QString id;     // the folder it becomes: that folder's name, or the zip's
 };
 
 /// What the zip holds; nothing, with the reason in error, when it isn't a theme
-nonstd::optional<Contents> inspect(const QString &zipPath, QString &error);
+nonstd::optional<Contents> inspect (const QString &zipPath, QString &error);
 
 /// Unpacks the theme into folder/<id>, replacing what is there; false, with the reason in error, when it can't
-bool install(const QString &zipPath, const Contents &contents, const QString &folder, QString &error);
+bool install (const QString &zipPath, const Contents &contents, const QString &folder, QString &error);
 
 /// The theme's folder as a zip, in a folder of its name: the layout install takes
-bool exportTo(const QString &themeFolder, const QString &zipPath, QString &error);
+bool exportTo (const QString &themeFolder, const QString &zipPath, QString &error);
 }

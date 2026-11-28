@@ -18,16 +18,16 @@ class IconList;
 class IconPickerModel : public QIdentityProxyModel
 {
 public:
-    /// Renames an icon; false when it didn't (the owner says why)
-    using RenameFunction = std::function<bool(const QString &key, const QString &newKey)>;
+  /// Renames an icon; false when it didn't (the owner says why)
+  using RenameFunction = std::function<bool (const QString &key, const QString &newKey)>;
 
-    IconPickerModel(IconList *icons, RenameFunction rename, QObject *parent = nullptr);
+  IconPickerModel (IconList *icons, RenameFunction rename, QObject *parent = nullptr);
 
-    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
-    bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
+  QVariant data (const QModelIndex &index, int role = Qt::DisplayRole) const override;
+  Qt::ItemFlags flags (const QModelIndex &index) const override;
+  bool setData (const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
 
 private: /* data */
-    IconList *m_icons = nullptr;
-    RenameFunction m_rename;
+  IconList *m_icons = nullptr;
+  RenameFunction m_rename;
 };

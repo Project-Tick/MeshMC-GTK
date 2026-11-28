@@ -27,24 +27,24 @@
 
 #pragma once
 
-#include <QtGui/QIcon>
 #include <QString>
 #include <QStringList>
+#include <QtGui/QIcon>
 
 #include "launcher_iconfix_export.h"
 
 class LAUNCHER_ICONFIX_EXPORT XdgIcon
 {
 public:
-    static QIcon fromTheme(const QString &iconName, const QIcon &fallback = QIcon());
-    static QIcon fromTheme(const QStringList &iconNames, const QIcon &fallback = QIcon());
+  static QIcon fromTheme (const QString &iconName, const QIcon &fallback = QIcon ());
+  static QIcon fromTheme (const QStringList &iconNames, const QIcon &fallback = QIcon ());
 
-    static QString themeName();
-    static void setThemeName(const QString &themeName);
-    /// Where icons the current theme doesn't have come from, whatever it inherits from
-    static void setFallbackThemeName(const QString &themeName);
+  static QString themeName ();
+  static void setThemeName (const QString &themeName);
+  /// Where icons the current theme doesn't have come from, whatever it inherits from
+  static void setFallbackThemeName (const QString &themeName);
 
 protected:
-    explicit XdgIcon();
-    virtual ~XdgIcon();
+  explicit XdgIcon ();
+  virtual ~XdgIcon ();
 };

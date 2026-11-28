@@ -15,165 +15,169 @@
 
 #pragma once
 
-#include <QListView>
-#include <QLineEdit>
-#include <QScrollBar>
-#include <QCache>
 #include "VisualGroup.h"
+#include <QCache>
+#include <QLineEdit>
+#include <QListView>
+#include <QScrollBar>
 #include <functional>
 
 struct InstanceViewRoles
 {
-    enum
-    {
-        GroupRole = Qt::UserRole,
-        ProgressValueRole,
-        ProgressMaximumRole,
-        // theme icon names to draw on an item's icon as badges, for items that aren't
-        // instances (QStringList)
-        BadgesRole
-    };
+  enum
+  {
+    GroupRole = Qt::UserRole,
+    ProgressValueRole,
+    ProgressMaximumRole,
+    // theme icon names to draw on an item's icon as badges, for items that aren't
+    // instances (QStringList)
+    BadgesRole
+  };
 };
 
 class InstanceView : public QAbstractItemView
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    InstanceView(QWidget *parent = 0);
-    ~InstanceView();
+  InstanceView (QWidget *parent = 0);
+  ~InstanceView ();
 
-    void setModel(QAbstractItemModel *model) override;
+  void setModel (QAbstractItemModel *model) override;
 
-    using visibilityFunction = std::function<bool(const QString &)>;
-    void setSourceOfGroupCollapseStatus(visibilityFunction f) {
-        fVisibility = f;
-    }
+  using visibilityFunction = std::function<bool (const QString &)>;
+  void
+  setSourceOfGroupCollapseStatus (visibilityFunction f)
+  {
+    fVisibility = f;
+  }
 
-    /// return geometry rectangle occupied by the specified model item
-    QRect geometryRect(const QModelIndex &index) const;
+  /// return geometry rectangle occupied by the specified model item
+  QRect geometryRect (const QModelIndex &index) const;
 
-    /**
-     * A picture behind the instances, staying put as they scroll (the cat); a null pixmap for
-     * none. Placed by alignment (an edge or a corner, or centred) margin pixels from the edges
-     * it is aligned to; smaller, keeping its proportions, where the view is too small for it,
-     * never larger. Painted by the view, not a stylesheet: one on the view would keep the
-     * palette of the theme it was set in, and draw the labels differently.
-     */
-    void setBackground(const QPixmap &pixmap, Qt::Alignment alignment = Qt::AlignRight | Qt::AlignBottom, int margin = 0);
-    /// return visual rectangle occupied by the specified model item
-    virtual QRect visualRect(const QModelIndex &index) const override;
-    /// get the model index at the specified visual point
-    virtual QModelIndex indexAt(const QPoint &point) const override;
-    QString groupNameAt(const QPoint &point);
-    void setSelection(const QRect &rect, const QItemSelectionModel::SelectionFlags commands) override;
+  /**
+   * A picture behind the instances, staying put as they scroll (the cat); a null pixmap for
+   * none. Placed by alignment (an edge or a corner, or centred) margin pixels from the edges
+   * it is aligned to; smaller, keeping its proportions, where the view is too small for it,
+   * never larger. Painted by the view, not a stylesheet: one on the view would keep the
+   * palette of the theme it was set in, and draw the labels differently.
+   */
+  void setBackground (const QPixmap &pixmap, Qt::Alignment alignment = Qt::AlignRight | Qt::AlignBottom, int margin = 0);
+  /// return visual rectangle occupied by the specified model item
+  virtual QRect visualRect (const QModelIndex &index) const override;
+  /// get the model index at the specified visual point
+  virtual QModelIndex indexAt (const QPoint &point) const override;
+  QString groupNameAt (const QPoint &point);
+  void setSelection (const QRect &rect, const QItemSelectionModel::SelectionFlags commands) override;
 
-    virtual int horizontalOffset() const override;
-    virtual int verticalOffset() const override;
-    virtual void scrollContentsBy(int dx, int dy) override;
-    virtual void scrollTo(const QModelIndex &index, ScrollHint hint = EnsureVisible) override;
+  virtual int horizontalOffset () const override;
+  virtual int verticalOffset () const override;
+  virtual void scrollContentsBy (int dx, int dy) override;
+  virtual void scrollTo (const QModelIndex &index, ScrollHint hint = EnsureVisible) override;
 
-    virtual QModelIndex moveCursor(CursorAction cursorAction, Qt::KeyboardModifiers modifiers) override;
+  virtual QModelIndex moveCursor (CursorAction cursorAction, Qt::KeyboardModifiers modifiers) override;
 
-    virtual QRegion visualRegionForSelection(const QItemSelection &selection) const override;
+  virtual QRegion visualRegionForSelection (const QItemSelection &selection) const override;
 
-    int spacing() const
-    {
-        return m_spacing;
-    };
-    /// How wide an item is, for icons of this size: at least room for a short name
-    static int itemWidthFor(int iconSize);
+  int
+  spacing () const
+  {
+    return m_spacing;
+  };
+  /// How wide an item is, for icons of this size: at least room for a short name
+  static int itemWidthFor (int iconSize);
 
 public slots:
-    virtual void updateGeometries() override;
+  virtual void updateGeometries () override;
 
 protected slots:
-    virtual void dataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles) override;
-    virtual void rowsInserted(const QModelIndex &parent, int start, int end) override;
-    virtual void rowsAboutToBeRemoved(const QModelIndex &parent, int start, int end) override;
-    void modelReset();
-    void rowsRemoved();
-    void currentChanged(const QModelIndex &current, const QModelIndex &previous) override;
+  virtual void dataChanged (const QModelIndex &topLeft, const QModelIndex &bottomRight, const QVector<int> &roles) override;
+  virtual void rowsInserted (const QModelIndex &parent, int start, int end) override;
+  virtual void rowsAboutToBeRemoved (const QModelIndex &parent, int start, int end) override;
+  void modelReset ();
+  void rowsRemoved ();
+  void currentChanged (const QModelIndex &current, const QModelIndex &previous) override;
 
 signals:
-    void droppedURLs(QList<QUrl> urls);
-    /// Ctrl and the mouse wheel: bigger (positive) or smaller icons, by steps
-    void zoomRequested(int steps);
-    void groupStateChanged(QString group, bool collapsed);
+  void droppedURLs (QList<QUrl> urls);
+  /// Ctrl and the mouse wheel: bigger (positive) or smaller icons, by steps
+  void zoomRequested (int steps);
+  void groupStateChanged (QString group, bool collapsed);
 
 protected:
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-    QStyleOptionViewItem viewOptions() const;
+  QStyleOptionViewItem viewOptions () const;
 #endif
-    bool isIndexHidden(const QModelIndex &index) const override;
-    void mousePressEvent(QMouseEvent *event) override;
-    void mouseMoveEvent(QMouseEvent *event) override;
-    void mouseReleaseEvent(QMouseEvent *event) override;
-    void mouseDoubleClickEvent(QMouseEvent *event) override;
-    void leaveEvent(QEvent *event) override;
-    void wheelEvent(QWheelEvent *event) override;
-    void paintEvent(QPaintEvent *event) override;
-    void resizeEvent(QResizeEvent *event) override;
+  bool isIndexHidden (const QModelIndex &index) const override;
+  void mousePressEvent (QMouseEvent *event) override;
+  void mouseMoveEvent (QMouseEvent *event) override;
+  void mouseReleaseEvent (QMouseEvent *event) override;
+  void mouseDoubleClickEvent (QMouseEvent *event) override;
+  void leaveEvent (QEvent *event) override;
+  void wheelEvent (QWheelEvent *event) override;
+  void paintEvent (QPaintEvent *event) override;
+  void resizeEvent (QResizeEvent *event) override;
 
-    void dragEnterEvent(QDragEnterEvent *event) override;
-    void dragMoveEvent(QDragMoveEvent *event) override;
-    void dragLeaveEvent(QDragLeaveEvent *event) override;
-    void dropEvent(QDropEvent *event) override;
+  void dragEnterEvent (QDragEnterEvent *event) override;
+  void dragMoveEvent (QDragMoveEvent *event) override;
+  void dragLeaveEvent (QDragLeaveEvent *event) override;
+  void dropEvent (QDropEvent *event) override;
 
-    void startDrag(Qt::DropActions supportedActions) override;
+  void startDrag (Qt::DropActions supportedActions) override;
 
-    void updateScrollbar();
+  void updateScrollbar ();
 
 private:
-    friend struct VisualGroup;
-    QList<VisualGroup *> m_groups;
+  friend struct VisualGroup;
+  QList<VisualGroup *> m_groups;
 
-    visibilityFunction fVisibility;
+  visibilityFunction fVisibility;
 
-    // geometry
-    int m_leftMargin = 5;
-    int m_rightMargin = 5;
-    int m_bottomMargin = 5;
-    int m_categoryMargin = 5;
-    int m_spacing = 5;
-    int m_currentItemsPerRow = -1;
-    int m_currentCursorColumn= -1;
-    mutable QCache<int, QRect> geometryCache;
+  // geometry
+  int m_leftMargin = 5;
+  int m_rightMargin = 5;
+  int m_bottomMargin = 5;
+  int m_categoryMargin = 5;
+  int m_spacing = 5;
+  int m_currentItemsPerRow = -1;
+  int m_currentCursorColumn = -1;
+  mutable QCache<int, QRect> geometryCache;
 
-    // point where the currently active mouse action started in geometry coordinates
-    QPoint m_pressedPosition;
-    QPersistentModelIndex m_pressedIndex;
-    bool m_pressedAlreadySelected;
-    VisualGroup *m_pressedCategory;
-    QItemSelectionModel::SelectionFlag m_ctrlDragSelectionFlag;
-    QPoint m_lastDragPosition;
-    QPixmap m_background;
-    Qt::Alignment m_backgroundAlignment = Qt::AlignRight | Qt::AlignBottom;
-    int m_backgroundMargin = 0;
-    // the item under the mouse, drawn hovered
-    QPersistentModelIndex m_hovered;
+  // point where the currently active mouse action started in geometry coordinates
+  QPoint m_pressedPosition;
+  QPersistentModelIndex m_pressedIndex;
+  bool m_pressedAlreadySelected;
+  VisualGroup *m_pressedCategory;
+  QItemSelectionModel::SelectionFlag m_ctrlDragSelectionFlag;
+  QPoint m_lastDragPosition;
+  QPixmap m_background;
+  Qt::Alignment m_backgroundAlignment = Qt::AlignRight | Qt::AlignBottom;
+  int m_backgroundMargin = 0;
+  // the item under the mouse, drawn hovered
+  QPersistentModelIndex m_hovered;
 
-    VisualGroup *category(const QModelIndex &index) const;
-    VisualGroup *category(const QString &cat) const;
-    VisualGroup *categoryAt(const QPoint &pos, VisualGroup::HitResults & result) const;
+  VisualGroup *category (const QModelIndex &index) const;
+  VisualGroup *category (const QString &cat) const;
+  VisualGroup *categoryAt (const QPoint &pos, VisualGroup::HitResults &result) const;
 
-    int itemsPerRow() const
-    {
-        return m_currentItemsPerRow;
-    };
-    int contentWidth() const;
+  int
+  itemsPerRow () const
+  {
+    return m_currentItemsPerRow;
+  };
+  int contentWidth () const;
 
 private: /* methods */
-    int itemWidth() const;
-    void setHovered(const QModelIndex &index);
-    int calculateItemsPerRow() const;
-    int verticalScrollToValue(const QModelIndex &index, const QRect &rect, QListView::ScrollHint hint) const;
-    QPixmap renderToPixmap(const QModelIndexList &indices, QRect *r) const;
-    QList<QPair<QRect, QModelIndex>> draggablePaintPairs(const QModelIndexList &indices, QRect *r) const;
+  int itemWidth () const;
+  void setHovered (const QModelIndex &index);
+  int calculateItemsPerRow () const;
+  int verticalScrollToValue (const QModelIndex &index, const QRect &rect, QListView::ScrollHint hint) const;
+  QPixmap renderToPixmap (const QModelIndexList &indices, QRect *r) const;
+  QList<QPair<QRect, QModelIndex>> draggablePaintPairs (const QModelIndexList &indices, QRect *r) const;
 
-    bool isDragEventAccepted(QDropEvent *event);
+  bool isDragEventAccepted (QDropEvent *event);
 
-    QPair<VisualGroup *, VisualGroup::HitResults> rowDropPos(const QPoint &pos);
+  QPair<VisualGroup *, VisualGroup::HitResults> rowDropPos (const QPoint &pos);
 
-    QPoint offset() const;
+  QPoint offset () const;
 };

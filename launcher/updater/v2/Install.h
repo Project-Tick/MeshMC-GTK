@@ -26,8 +26,8 @@ namespace UpdaterV2
  */
 struct Download
 {
-    FileEntry file;
-    QString target;
+  FileEntry file;
+  QString target;
 };
 
 /**
@@ -35,21 +35,21 @@ struct Download
  */
 struct Change
 {
-    enum Kind
-    {
-        // put the downloaded file `source` there
-        Place,
-        // make a symbolic link to `target` there
-        Link,
-        // take away what is there
-        Remove,
-        // the file there is right, only its executable bit isn't
-        SetExecutable
-    } kind = Place;
-    QString path;
-    QString source;
-    QString target;
-    bool executable = false;
+  enum Kind
+  {
+    // put the downloaded file `source` there
+    Place,
+    // make a symbolic link to `target` there
+    Link,
+    // take away what is there
+    Remove,
+    // the file there is right, only its executable bit isn't
+    SetExecutable
+  } kind = Place;
+  QString path;
+  QString source;
+  QString target;
+  bool executable = false;
 };
 
 /**
@@ -64,8 +64,7 @@ struct Change
  * A file or link of `next` whose path differs only in case from one being removed is always
  * placed again: on a file system that ignores case, the removal takes away what is there.
  */
-void planInstall(const Variant &next, const Variant *current, const QString &root, const QString &stagingDir,
-                 QList<Download> &downloads, QList<Change> &changes);
+void planInstall (const Variant &next, const Variant *current, const QString &root, const QString &stagingDir, QList<Download> &downloads, QList<Change> &changes);
 
 /**
  * Get a backup directory in `updateDir` for the Installer: `backup`, after deleting the
@@ -74,7 +73,7 @@ void planInstall(const Variant &next, const Variant *current, const QString &roo
  * stop every update after it; removeOldStaging() tries again later. Return an empty string
  * when there is no usable directory either way.
  */
-QString prepareBackupDir(const QString &updateDir);
+QString prepareBackupDir (const QString &updateDir);
 
 /**
  * Delete what earlier updates left in `updateDir`: every directory in it but `backup` and
@@ -82,13 +81,13 @@ QString prepareBackupDir(const QString &updateDir);
  * the changed files each time; the old updater's staging directories, from before updater v2,
  * are deleted the same way.
  */
-void removeOldStaging(const QString &updateDir, const QString &keep);
+void removeOldStaging (const QString &updateDir, const QString &keep);
 
 /**
  * Where a symbolic link points, exactly as it was made (Qt only gives absolute paths).
  * Return false when `path` isn't a link.
  */
-bool readLink(const QString &path, QString &target);
+bool readLink (const QString &path, QString &target);
 
 /**
  * Makes planned changes under `root`. Everything it replaces or removes is moved to the same
@@ -99,51 +98,53 @@ bool readLink(const QString &path, QString &target);
 class Installer
 {
 public:
-    Installer(const QString &root, const QString &backupDir);
+  Installer (const QString &root, const QString &backupDir);
 
-    /**
-     * Make the changes in order. Stop at the first one that fails, and return false; the ones
-     * made until then stay made, for rollback().
-     */
-    bool apply(const QList<Change> &changes);
+  /**
+   * Make the changes in order. Stop at the first one that fails, and return false; the ones
+   * made until then stay made, for rollback().
+   */
+  bool apply (const QList<Change> &changes);
 
-    /**
-     * Undo what apply() did, the last change first: placed files go back to where they came
-     * from, links are removed, and what was there is moved back. Return false when something
-     * couldn't be put back.
-     */
-    bool rollback();
+  /**
+   * Undo what apply() did, the last change first: placed files go back to where they came
+   * from, links are removed, and what was there is moved back. Return false when something
+   * couldn't be put back.
+   */
+  bool rollback ();
 
-    QString error() const
-    {
-        return m_error;
-    }
-    // the path of the change that failed
-    QString failedPath() const
-    {
-        return m_failedPath;
-    }
+  QString
+  error () const
+  {
+    return m_error;
+  }
+  // the path of the change that failed
+  QString
+  failedPath () const
+  {
+    return m_failedPath;
+  }
 
 private:
-    bool applyOne(const Change &change);
-    bool backUp(const QString &path, QString &backup, QStringList &emptied);
-    bool fail(const Change &change, const QString &error);
+  bool applyOne (const Change &change);
+  bool backUp (const QString &path, QString &backup, QStringList &emptied);
+  bool fail (const Change &change, const QString &error);
 
-    struct Done
-    {
-        Change change;
-        // where what was there went, empty when nothing was there
-        QString backup;
-        // the empty directories deleted instead, deepest first
-        QStringList emptied;
-        QFile::Permissions permissions;
-    };
+  struct Done
+  {
+    Change change;
+    // where what was there went, empty when nothing was there
+    QString backup;
+    // the empty directories deleted instead, deepest first
+    QStringList emptied;
+    QFile::Permissions permissions;
+  };
 
-    QString m_root;
-    QString m_backupDir;
-    QList<Done> m_done;
-    QString m_error;
-    QString m_failedPath;
+  QString m_root;
+  QString m_backupDir;
+  QList<Done> m_done;
+  QString m_error;
+  QString m_failedPath;
 };
 
 }

@@ -3,58 +3,58 @@
 #include <gio/gio.h>
 
 G_BEGIN_DECLS
-#define MESH_TYPE_TASK (mesh_task_get_type())
-G_DECLARE_DERIVABLE_TYPE(MeshTask, mesh_task, MESH, TASK, GObject)
+#define MESH_TYPE_TASK (mesh_task_get_type ())
+G_DECLARE_DERIVABLE_TYPE (MeshTask, mesh_task, MESH, TASK, GObject)
 
 typedef enum
 {
-    MESH_TASK_IDLE,
-    MESH_TASK_RUNNING,
-    MESH_TASK_SUCCEEDED,
-    MESH_TASK_FAILED,
-    MESH_TASK_ABORTED
+  MESH_TASK_IDLE,
+  MESH_TASK_RUNNING,
+  MESH_TASK_SUCCEEDED,
+  MESH_TASK_FAILED,
+  MESH_TASK_ABORTED
 } MeshTaskState;
 
 typedef struct
 {
-    gchar *id;
-    gchar *status;
-    gchar *details;
-    MeshTaskState state;
-    gint64 current;
-    gint64 total;
+  gchar *id;
+  gchar *status;
+  gchar *details;
+  MeshTaskState state;
+  gint64 current;
+  gint64 total;
 } MeshTaskStepProgress;
 
 struct _MeshTaskClass
 {
-    GObjectClass parent;
-    void (*execute)(MeshTask *task);
-    gboolean (*can_abort)(MeshTask *task);
-    gboolean (*abort)(MeshTask *task);
+  GObjectClass parent;
+  void (*execute) (MeshTask *task);
+  gboolean (*can_abort) (MeshTask *task);
+  gboolean (*abort) (MeshTask *task);
 };
 
 /* Signals: started, finished, succeeded, failed (GError), progress (int64, int64),
  * status (string), details (string), step-progress (task). */
-gboolean mesh_task_start(MeshTask *task);
-gboolean mesh_task_can_abort(MeshTask *task);
-gboolean mesh_task_abort(MeshTask *task);
-MeshTaskState mesh_task_state(MeshTask *task);
-const GError *mesh_task_error(MeshTask *task);
-GCancellable *mesh_task_cancellable(MeshTask *task);
-const gchar *mesh_task_status(MeshTask *task);
-const gchar *mesh_task_details(MeshTask *task);
-void mesh_task_progress(MeshTask *task, gint64 *current, gint64 *total);
-const gchar *mesh_task_id(MeshTask *task);
-void mesh_task_set_status(MeshTask *task, const gchar *status);
-void mesh_task_set_details(MeshTask *task, const gchar *details);
-void mesh_task_set_progress(MeshTask *task, gint64 current, gint64 total);
-void mesh_task_report_step(MeshTask *task, MeshTask *child);
+gboolean mesh_task_start (MeshTask *task);
+gboolean mesh_task_can_abort (MeshTask *task);
+gboolean mesh_task_abort (MeshTask *task);
+MeshTaskState mesh_task_state (MeshTask *task);
+const GError *mesh_task_error (MeshTask *task);
+GCancellable *mesh_task_cancellable (MeshTask *task);
+const gchar *mesh_task_status (MeshTask *task);
+const gchar *mesh_task_details (MeshTask *task);
+void mesh_task_progress (MeshTask *task, gint64 *current, gint64 *total);
+const gchar *mesh_task_id (MeshTask *task);
+void mesh_task_set_status (MeshTask *task, const gchar *status);
+void mesh_task_set_details (MeshTask *task, const gchar *details);
+void mesh_task_set_progress (MeshTask *task, gint64 current, gint64 total);
+void mesh_task_report_step (MeshTask *task, MeshTask *child);
 /* Returns copies in reporting order. Each snapshot has a stable task ID. */
-GPtrArray *mesh_task_steps(MeshTask *task);
-void mesh_task_add_warning(MeshTask *task, const gchar *message);
-gchar **mesh_task_warnings(MeshTask *task);
-void mesh_task_succeed(MeshTask *task);
-void mesh_task_fail(MeshTask *task, const GError *error);
-void mesh_task_fail_message(MeshTask *task, const gchar *message);
-void mesh_task_aborted(MeshTask *task);
+GPtrArray *mesh_task_steps (MeshTask *task);
+void mesh_task_add_warning (MeshTask *task, const gchar *message);
+gchar **mesh_task_warnings (MeshTask *task);
+void mesh_task_succeed (MeshTask *task);
+void mesh_task_fail (MeshTask *task, const GError *error);
+void mesh_task_fail_message (MeshTask *task, const gchar *message);
+void mesh_task_aborted (MeshTask *task);
 G_END_DECLS

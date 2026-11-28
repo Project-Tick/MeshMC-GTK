@@ -26,39 +26,38 @@ class IconPickerDialog;
 
 class IconPickerDialog : public QDialog
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit IconPickerDialog(QWidget *parent = 0);
-    ~IconPickerDialog();
-    int execWithSelection(QString selection);
-    QString selectedIconKey;
+  explicit IconPickerDialog (QWidget *parent = 0);
+  ~IconPickerDialog ();
+  int execWithSelection (QString selection);
+  QString selectedIconKey;
 
 public slots:
-    void accept() override;
+  void accept () override;
 
 protected:
-    virtual bool eventFilter(QObject *, QEvent *);
+  virtual bool eventFilter (QObject *, QEvent *);
 
 private:
-    Ui::IconPickerDialog *ui;
-    QPushButton *buttonRemove;
-    QPushButton *buttonRename;
-    QPushButton *buttonDefault;
-    // the key it opened with: "default" stays that when the default icon is picked
-    QString initialKey;
+  Ui::IconPickerDialog *ui;
+  QPushButton *buttonRemove;
+  QPushButton *buttonRename;
+  QPushButton *buttonDefault;
+  // the key it opened with: "default" stays that when the default icon is picked
+  QString initialKey;
 
-    void updateButtons();
-    void selectIcon(const QString &key);
+  void updateButtons ();
+  void selectIcon (const QString &key);
 
-private
-slots:
-    void selectionChanged(QItemSelection, QItemSelection);
-    void activated(QModelIndex);
-    void delayed_scroll(QModelIndex);
-    void addNewIcon();
-    void removeSelectedIcon();
-    void renameSelectedIcon();
-    void setSelectedAsDefault();
-    void openFolder();
+private slots:
+  void selectionChanged (QItemSelection, QItemSelection);
+  void activated (QModelIndex);
+  void delayed_scroll (QModelIndex);
+  void addNewIcon ();
+  void removeSelectedIcon ();
+  void renameSelectedIcon ();
+  void setSelectedAsDefault ();
+  void openFolder ();
 };

@@ -16,32 +16,36 @@
 
 #pragma once
 
+#include <QJsonObject>
 #include <QString>
 #include <QVector>
-#include <QJsonObject>
 
-namespace TechnicSolder {
+namespace TechnicSolder
+{
 
-struct Pack {
-    QString recommended;
-    QString latest;
-    QVector<QString> builds;
+struct Pack
+{
+  QString recommended;
+  QString latest;
+  QVector<QString> builds;
 };
 
-void loadPack(Pack& v, QJsonObject& obj);
+void loadPack (Pack &v, QJsonObject &obj);
 
-struct PackBuildMod {
-    QString name;
-    QString version;
-    QString md5;
-    QString url;
+struct PackBuildMod
+{
+  QString name;
+  QString version;
+  QString md5;
+  QString url;
 };
 
-struct PackBuild {
-    QString minecraft;
-    QVector<PackBuildMod> mods;
+struct PackBuild
+{
+  QString minecraft;
+  QVector<PackBuildMod> mods;
 };
 
-void loadPackBuild(PackBuild& v, QJsonObject& obj);
+void loadPackBuild (PackBuild &v, QJsonObject &obj);
 
 }

@@ -18,24 +18,24 @@
 #include <sys.h>
 enum OpSys
 {
-    Os_Windows,
-    Os_FreeBSD,
-    Os_Linux,
-    Os_OSX,
-    Os_Other,
-    Os_OSX_ARM64
+  Os_Windows,
+  Os_FreeBSD,
+  Os_Linux,
+  Os_OSX,
+  Os_Other,
+  Os_OSX_ARM64
 };
 
-OpSys OpSys_fromString(QString);
-QString OpSys_toString(OpSys);
-OpSys libraryRuleSystem(Sys::Architecture javaArchitecture);
+OpSys OpSys_fromString (QString);
+QString OpSys_toString (OpSys);
+OpSys libraryRuleSystem (Sys::Architecture javaArchitecture);
 
 #ifdef Q_OS_WIN32
-    #define currentSystem Os_Windows
+#define currentSystem Os_Windows
 #elif defined Q_OS_MAC
-    #define currentSystem Os_OSX
+#define currentSystem Os_OSX
 #elif defined Q_OS_FREEBSD
-    #define currentSystem Os_FreeBSD
+#define currentSystem Os_FreeBSD
 #else
-    #define currentSystem Os_Linux
+#define currentSystem Os_Linux
 #endif

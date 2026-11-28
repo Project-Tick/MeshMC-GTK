@@ -9,32 +9,32 @@
 #include <QDialog>
 #include <QString>
 
-
 class OfflineNameDialog : public QDialog
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    enum OfflineNameDialogCode {
-        Rejected = QDialog::Rejected,
-        Accepted = QDialog::Accepted,
-        OnlineRequested,
-    };
+  enum OfflineNameDialogCode
+  {
+    Rejected = QDialog::Rejected,
+    Accepted = QDialog::Accepted,
+    OnlineRequested,
+  };
 
-    OfflineNameDialog(QString current_name, QWidget * parent = nullptr);
-    virtual ~OfflineNameDialog() = default;
+  OfflineNameDialog (QString current_name, QWidget *parent = nullptr);
+  virtual ~OfflineNameDialog () = default;
 
-    QString textValue() const;
+  QString textValue () const;
 
 public slots:
-    void accept() override;
+  void accept () override;
 
 private slots:
-    void textChanged(const QString& text);
-    void retryOnline();
+  void textChanged (const QString &text);
+  void retryOnline ();
 
 private:
-    class QDialogButtonBox * m_buttonBox;
-    class QLineEdit* m_lineEdit;
-    bool m_acceptEnabled = false;
+  class QDialogButtonBox *m_buttonBox;
+  class QLineEdit *m_lineEdit;
+  bool m_acceptEnabled = false;
 };

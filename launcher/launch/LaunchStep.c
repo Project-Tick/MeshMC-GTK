@@ -3,108 +3,129 @@
 
 struct _MeshLaunchStep
 {
-    MeshTask parent;
-    MeshLaunchTask *owner;
-    MeshLaunchStepOps ops;
-    gpointer data;
-    GDestroyNotify destroy;
+  MeshTask parent;
+  MeshLaunchTask *owner;
+  MeshLaunchStepOps ops;
+  gpointer data;
+  GDestroyNotify destroy;
 };
 
-G_DEFINE_TYPE(MeshLaunchStep, mesh_launch_step, MESH_TYPE_TASK)
+G_DEFINE_TYPE (MeshLaunchStep, mesh_launch_step, MESH_TYPE_TASK)
 
-static void execute(MeshTask *task)
+static void
+execute (MeshTask *task)
 {
-    MeshLaunchStep *step = MESH_LAUNCH_STEP(task);
-    if (step->owner && step->ops.execute)
-        step->ops.execute(step, step->data);
-    else
-        mesh_task_fail_message(task, "Launch step is missing its owner or implementation");
-}
-
-static gboolean can_abort(MeshTask *task)
-{
-    MeshLaunchStep *step = MESH_LAUNCH_STEP(task);
-    return !step->ops.can_abort || step->ops.can_abort(step, step->data);
+  MeshLaunchStep *step = MESH_LAUNCH_STEP (task);
+  if (step->owner && step->ops.execute)
+    step->ops.execute (step, step->data);
+  else
+    mesh_task_fail_message (task, "Launch step is missing its owner or implementation");
 }
 
-static gboolean abort_step(MeshTask *task)
+static gboolean
+can_abort (MeshTask *task)
 {
-    MeshLaunchStep *step = MESH_LAUNCH_STEP(task);
-    if (step->ops.abort)
-        return step->ops.abort(step, step->data);
-    g_cancellable_cancel(mesh_task_cancellable(task));
-    if (!step->ops.can_abort)
-        mesh_task_aborted(task);
-    return TRUE;
+  MeshLaunchStep *step = MESH_LAUNCH_STEP (task);
+  return !step->ops.can_abort || step->ops.can_abort (step, step->data);
 }
 
-static void mesh_launch_step_finalize(GObject *object)
+static gboolean
+abort_step (MeshTask *task)
 {
-    MeshLaunchStep *step = MESH_LAUNCH_STEP(object);
-    if (step->owner)
-        g_object_remove_weak_pointer(G_OBJECT(step->owner), (gpointer *)&step->owner);
-    if (step->destroy)
-        step->destroy(step->data);
-    G_OBJECT_CLASS(mesh_launch_step_parent_class)->finalize(object);
+  MeshLaunchStep *step = MESH_LAUNCH_STEP (task);
+  if (step->ops.abort)
+    return step->ops.abort (step, step->data);
+  g_cancellable_cancel (mesh_task_cancellable (task));
+  if (!step->ops.can_abort)
+    mesh_task_aborted (task);
+  return TRUE;
 }
 
-static void mesh_launch_step_class_init(MeshLaunchStepClass *klass)
+static void
+mesh_launch_step_finalize (GObject *object)
 {
-    G_OBJECT_CLASS(klass)->finalize = mesh_launch_step_finalize;
-    MeshTaskClass *task = MESH_TASK_CLASS(klass);
-    task->execute = execute;
-    task->can_abort = can_abort;
-    task->abort = abort_step;
+  MeshLaunchStep *step = MESH_LAUNCH_STEP (object);
+  if (step->owner)
+    g_object_remove_weak_pointer (G_OBJECT (step->owner), (gpointer *) &step->owner);
+  if (step->destroy)
+    step->destroy (step->data);
+  G_OBJECT_CLASS (mesh_launch_step_parent_class)->finalize (object);
 }
 
-static void mesh_launch_step_init(MeshLaunchStep *step) { (void)step; }
-MeshLaunchStep *mesh_launch_step_new(const MeshLaunchStepOps *ops, gpointer data, GDestroyNotify destroy)
+static void
+mesh_launch_step_class_init (MeshLaunchStepClass *klass)
 {
-    MeshLaunchStep *step = g_object_new(MESH_TYPE_LAUNCH_STEP, NULL);
-    step->ops = *ops;
-    step->data = data;
-    step->destroy = destroy;
-    return step;
+  G_OBJECT_CLASS (klass)->finalize = mesh_launch_step_finalize;
+  MeshTaskClass *task = MESH_TASK_CLASS (klass);
+  task->execute = execute;
+  task->can_abort = can_abort;
+  task->abort = abort_step;
 }
 
-MeshLaunchTask *mesh_launch_step_owner(MeshLaunchStep *step) { return step->owner; }
-
-gboolean mesh_launch_step_bind(MeshLaunchStep *step, MeshLaunchTask *owner)
+static void
+mesh_launch_step_init (MeshLaunchStep *step)
 {
-    if (step->owner)
-        return FALSE;
-    step->owner = owner;
-    g_object_add_weak_pointer(G_OBJECT(owner), (gpointer *)&step->owner);
-    return TRUE;
+  (void) step;
+}
+MeshLaunchStep *
+mesh_launch_step_new (const MeshLaunchStepOps *ops, gpointer data, GDestroyNotify destroy)
+{
+  MeshLaunchStep *step = g_object_new (MESH_TYPE_LAUNCH_STEP, NULL);
+  step->ops = *ops;
+  step->data = data;
+  step->destroy = destroy;
+  return step;
 }
 
-void mesh_launch_step_proceed(MeshLaunchStep *step)
+MeshLaunchTask *
+mesh_launch_step_owner (MeshLaunchStep *step)
 {
-    if (step->ops.proceed)
-        step->ops.proceed(step, step->data);
+  return step->owner;
 }
-void mesh_launch_step_cleanup(MeshLaunchStep *step)
+
+gboolean
+mesh_launch_step_bind (MeshLaunchStep *step, MeshLaunchTask *owner)
 {
-    if (step->ops.cleanup)
-        step->ops.cleanup(step, step->data);
+  if (step->owner)
+    return FALSE;
+  step->owner = owner;
+  g_object_add_weak_pointer (G_OBJECT (owner), (gpointer *) &step->owner);
+  return TRUE;
 }
-void mesh_launch_step_log(MeshLaunchStep *step, MeshLogLevel level, const gchar *text)
+
+void
+mesh_launch_step_proceed (MeshLaunchStep *step)
 {
-    if (step->owner)
-        mesh_launch_task_log(step->owner, level, text);
+  if (step->ops.proceed)
+    step->ops.proceed (step, step->data);
 }
-void mesh_launch_step_log_lines(MeshLaunchStep *step, MeshLogLevel level, const gchar *const *lines)
+void
+mesh_launch_step_cleanup (MeshLaunchStep *step)
 {
-    for (; lines && *lines; ++lines)
-        mesh_launch_step_log(step, level, *lines);
+  if (step->ops.cleanup)
+    step->ops.cleanup (step, step->data);
 }
-void mesh_launch_step_ready(MeshLaunchStep *step)
+void
+mesh_launch_step_log (MeshLaunchStep *step, MeshLogLevel level, const gchar *text)
 {
-    if (step->owner)
-        mesh_launch_task_wait(step->owner, step, NULL);
+  if (step->owner)
+    mesh_launch_task_log (step->owner, level, text);
 }
-void mesh_launch_step_request_progress(MeshLaunchStep *step, MeshTask *child)
+void
+mesh_launch_step_log_lines (MeshLaunchStep *step, MeshLogLevel level, const gchar *const *lines)
 {
-    if (step->owner)
-        mesh_launch_task_wait(step->owner, step, child);
+  for (; lines && *lines; ++lines)
+    mesh_launch_step_log (step, level, *lines);
+}
+void
+mesh_launch_step_ready (MeshLaunchStep *step)
+{
+  if (step->owner)
+    mesh_launch_task_wait (step->owner, step, NULL);
+}
+void
+mesh_launch_step_request_progress (MeshLaunchStep *step, MeshTask *child)
+{
+  if (step->owner)
+    mesh_launch_task_wait (step->owner, step, child);
 }

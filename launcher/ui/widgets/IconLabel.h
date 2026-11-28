@@ -1,6 +1,6 @@
 #pragma once
-#include <QWidget>
 #include <QIcon>
+#include <QWidget>
 
 class QStyleOption;
 
@@ -9,34 +9,34 @@ class QStyleOption;
  */
 class IconLabel : public QWidget
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit IconLabel(QWidget *parent, QIcon icon, QSize size);
-    virtual ~IconLabel() = default;
+  explicit IconLabel (QWidget *parent, QIcon icon, QSize size);
+  virtual ~IconLabel () = default;
 
-    virtual QSize sizeHint() const;
-    virtual void paintEvent(QPaintEvent *);
+  virtual QSize sizeHint () const;
+  virtual void paintEvent (QPaintEvent *);
 
-    void setIcon(QIcon icon);
+  void setIcon (QIcon icon);
 
 private:
-    QSize m_size;
-    QIcon m_icon;
+  QSize m_size;
+  QIcon m_icon;
 };
 
 class IconLabel24 : public IconLabel
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit IconLabel24(QWidget *parent) : IconLabel(parent, QIcon(), QSize(24, 24)) {}
-    virtual ~IconLabel24() = default;
+  explicit IconLabel24 (QWidget *parent) : IconLabel (parent, QIcon (), QSize (24, 24)) {}
+  virtual ~IconLabel24 () = default;
 };
 
 class IconLabel32 : public IconLabel
 {
-    Q_OBJECT
+  Q_OBJECT
 public:
-    explicit IconLabel32(QWidget *parent) : IconLabel(parent, QIcon(), QSize(32, 32)) {}
-    virtual ~IconLabel32() = default;
+  explicit IconLabel32 (QWidget *parent) : IconLabel (parent, QIcon (), QSize (32, 32)) {}
+  virtual ~IconLabel32 () = default;
 };

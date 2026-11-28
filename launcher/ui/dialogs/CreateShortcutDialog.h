@@ -8,36 +8,35 @@
 
 #pragma once
 
-#include <QDialog>
 #include "BaseInstance.h"
+#include <QDialog>
 
 namespace Ui
 {
-    class CreateShortcutDialog;
+class CreateShortcutDialog;
 }
 
 class CreateShortcutDialog : public QDialog
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    explicit CreateShortcutDialog(QWidget *parent = nullptr, InstancePtr instance = nullptr);
-    ~CreateShortcutDialog() override;
+  explicit CreateShortcutDialog (QWidget *parent = nullptr, InstancePtr instance = nullptr);
+  ~CreateShortcutDialog () override;
 
-private
-slots:
-    void on_shortcutPathBrowse_clicked();
-    void updateDialogState();
-    void accept() override;
+private slots:
+  void on_shortcutPathBrowse_clicked ();
+  void updateDialogState ();
+  void accept () override;
 
 private:
-    Ui::CreateShortcutDialog *ui;
-    InstancePtr m_instance;
+  Ui::CreateShortcutDialog *ui;
+  InstancePtr m_instance;
 
-    QString m_iconKey;
+  QString m_iconKey;
 
-    QString shortcutSuffix() const;
-    void browseShortcutPath(const QString& directory);
-    QStringList launchArguments(const QString& dataDir) const;
-    bool createShortcut(const QString& path, const QString& suffix);
+  QString shortcutSuffix () const;
+  void browseShortcutPath (const QString &directory);
+  QStringList launchArguments (const QString &dataDir) const;
+  bool createShortcut (const QString &path, const QString &suffix);
 };

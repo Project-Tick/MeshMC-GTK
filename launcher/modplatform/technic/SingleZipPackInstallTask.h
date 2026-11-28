@@ -26,39 +26,43 @@
 
 #include <nonstd/optional>
 
-namespace Technic {
+namespace Technic
+{
 
 class SingleZipPackInstallTask : public InstanceTask
 {
-    Q_OBJECT
+  Q_OBJECT
 
 public:
-    SingleZipPackInstallTask(const QUrl &sourceUrl, const QString &minecraftVersion);
+  SingleZipPackInstallTask (const QUrl &sourceUrl, const QString &minecraftVersion);
 
-    bool canAbort() const override { return true; }
-    bool abort() override;
+  bool
+  canAbort () const override
+  {
+    return true;
+  }
+  bool abort () override;
 
 protected:
-    void executeTask() override;
-
+  void executeTask () override;
 
 private slots:
-    void downloadSucceeded();
-    void downloadFailed(QString reason);
-    void downloadProgressChanged(qint64 current, qint64 total);
-    void extractFinished();
-    void extractAborted();
+  void downloadSucceeded ();
+  void downloadFailed (QString reason);
+  void downloadProgressChanged (qint64 current, qint64 total);
+  void extractFinished ();
+  void extractAborted ();
 
 private:
-    bool m_abortable = false;
+  bool m_abortable = false;
 
-    QUrl m_sourceUrl;
-    QString m_minecraftVersion;
-    QString m_archivePath;
-    NetJob::Ptr m_filesNetJob;
-    std::unique_ptr<QuaZip> m_packZip;
-    QFuture<nonstd::optional<QStringList>> m_extractFuture;
-    QFutureWatcher<nonstd::optional<QStringList>> m_extractFutureWatcher;
+  QUrl m_sourceUrl;
+  QString m_minecraftVersion;
+  QString m_archivePath;
+  NetJob::Ptr m_filesNetJob;
+  std::unique_ptr<QuaZip> m_packZip;
+  QFuture<nonstd::optional<QStringList>> m_extractFuture;
+  QFutureWatcher<nonstd::optional<QStringList>> m_extractFutureWatcher;
 };
 
 } // namespace Technic

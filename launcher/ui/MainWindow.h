@@ -26,9 +26,10 @@
 #include "net/NetJob.h"
 
 class LaunchController;
-namespace UpdaterV2 {
-    struct CheckResult;
-    enum class Tier;
+namespace UpdaterV2
+{
+struct CheckResult;
+enum class Tier;
 }
 class NewsChecker;
 class NotificationChecker;
@@ -45,197 +46,199 @@ class InstanceTask;
 
 class MainWindow : public QMainWindow
 {
-    Q_OBJECT
+  Q_OBJECT
 
-    class Ui;
+  class Ui;
 
 public:
-    explicit MainWindow(QWidget *parent = 0);
-    ~MainWindow();
+  explicit MainWindow (QWidget *parent = 0);
+  ~MainWindow ();
 
-    bool eventFilter(QObject *obj, QEvent *ev) override;
-    void closeEvent(QCloseEvent *event) override;
-    void changeEvent(QEvent * event) override;
+  bool eventFilter (QObject *obj, QEvent *ev) override;
+  void closeEvent (QCloseEvent *event) override;
+  void changeEvent (QEvent *event) override;
 
-    // The warnings about the instance folder, then the automatic update check. Run from the
-    // main event loop: an update ends with qApp->quit(), which does nothing before it runs.
-    void startupChecks();
+  // The warnings about the instance folder, then the automatic update check. Run from the
+  // main event loop: an update ends with qApp->quit(), which does nothing before it runs.
+  void startupChecks ();
 
-    void updatesAllowedChanged(bool allowed);
+  void updatesAllowedChanged (bool allowed);
 
-    void droppedURLs(QList<QUrl> urls);
+  void droppedURLs (QList<QUrl> urls);
 signals:
-    void isClosing();
+  void isClosing ();
 
 protected:
-    QMenu * createPopupMenu() override;
+  QMenu *createPopupMenu () override;
 
 private slots:
-    void onCatToggled(bool);
+  void onCatToggled (bool);
 
-    void on_actionAbout_triggered();
+  void on_actionAbout_triggered ();
 
-    void on_actionAddInstance_triggered();
+  void on_actionAddInstance_triggered ();
 
-    void on_actionREDDIT_triggered();
+  void on_actionREDDIT_triggered ();
 
-    void on_actionDISCORD_triggered();
+  void on_actionDISCORD_triggered ();
 
-    void on_actionCopyInstance_triggered();
+  void on_actionCopyInstance_triggered ();
 
-    void on_actionChangeInstGroup_triggered();
+  void on_actionChangeInstGroup_triggered ();
 
-    void on_actionChangeInstIcon_triggered();
-    void on_changeIconButton_clicked(bool)
-    {
-        on_actionChangeInstIcon_triggered();
-    }
+  void on_actionChangeInstIcon_triggered ();
+  void
+  on_changeIconButton_clicked (bool)
+  {
+    on_actionChangeInstIcon_triggered ();
+  }
 
-    void on_actionViewInstanceFolder_triggered();
+  void on_actionViewInstanceFolder_triggered ();
 
-    void on_actionConfig_Folder_triggered();
+  void on_actionConfig_Folder_triggered ();
 
-    void on_actionViewSelectedInstFolder_triggered();
+  void on_actionViewSelectedInstFolder_triggered ();
 
-    void on_actionViewSelectedMCFolder_triggered();
+  void on_actionViewSelectedMCFolder_triggered ();
 
-    void on_actionViewSelectedModsFolder_triggered();
+  void on_actionViewSelectedModsFolder_triggered ();
 
-    void refreshInstances();
+  void refreshInstances ();
 
-    void on_actionViewCentralModsFolder_triggered();
+  void on_actionViewCentralModsFolder_triggered ();
 
-    void checkForUpdates();
+  void checkForUpdates ();
 
-    void on_actionSettings_triggered();
+  void on_actionSettings_triggered ();
 
-    void on_actionInstanceSettings_triggered();
+  void on_actionInstanceSettings_triggered ();
 
-    void on_actionManageAccounts_triggered();
+  void on_actionManageAccounts_triggered ();
 
-    void on_actionReportBug_triggered();
+  void on_actionReportBug_triggered ();
 
-    void on_actionPatreon_triggered();
+  void on_actionPatreon_triggered ();
 
-    void on_actionMoreNews_triggered();
+  void on_actionMoreNews_triggered ();
 
-    void newsButtonClicked();
+  void newsButtonClicked ();
 
-    void on_actionLaunchInstance_triggered();
+  void on_actionLaunchInstance_triggered ();
 
-    void on_actionLaunchInstanceOffline_triggered();
+  void on_actionLaunchInstanceOffline_triggered ();
 
-    void on_actionDeleteInstance_triggered();
+  void on_actionDeleteInstance_triggered ();
 
-    void deleteGroup();
+  void deleteGroup ();
 
-    void on_actionExportInstance_triggered();
+  void on_actionExportInstance_triggered ();
 
-    void on_actionRenameInstance_triggered();
-    void on_renameButton_clicked(bool)
-    {
-        on_actionRenameInstance_triggered();
-    }
+  void on_actionRenameInstance_triggered ();
+  void
+  on_renameButton_clicked (bool)
+  {
+    on_actionRenameInstance_triggered ();
+  }
 
-    void on_actionEditInstance_triggered();
+  void on_actionEditInstance_triggered ();
 
-    void on_actionEditInstNotes_triggered();
+  void on_actionEditInstNotes_triggered ();
 
-    void on_actionMods_triggered();
+  void on_actionMods_triggered ();
 
-    void on_actionWorlds_triggered();
+  void on_actionWorlds_triggered ();
 
-    void on_actionScreenshots_triggered();
+  void on_actionScreenshots_triggered ();
 
-    void on_actionCreateShortcut_triggered();
+  void on_actionCreateShortcut_triggered ();
 
-    void taskEnd();
+  void taskEnd ();
 
-    /**
-     * called when an icon is changed in the icon model.
-     */
-    void iconUpdated(QString);
+  /**
+   * called when an icon is changed in the icon model.
+   */
+  void iconUpdated (QString);
 
-    void showInstanceContextMenu(const QPoint &);
+  void showInstanceContextMenu (const QPoint &);
 
-    void updateToolsMenu();
+  void updateToolsMenu ();
 
-    void instanceActivated(QModelIndex);
+  void instanceActivated (QModelIndex);
 
-    void instanceChanged(const QModelIndex &current, const QModelIndex &previous);
+  void instanceChanged (const QModelIndex &current, const QModelIndex &previous);
 
-    void instanceSelectRequest(QString id);
+  void instanceSelectRequest (QString id);
 
-    void instanceDataChanged(const QModelIndex &topLeft, const QModelIndex &bottomRight);
+  void instanceDataChanged (const QModelIndex &topLeft, const QModelIndex &bottomRight);
 
-    void selectionBad();
+  void selectionBad ();
 
-    void startTask(Task *task);
+  void startTask (Task *task);
 
-    void updateNotAvailable();
+  void updateNotAvailable ();
 
-    void notificationsChanged();
+  void notificationsChanged ();
 
-    void defaultAccountChanged();
+  void defaultAccountChanged ();
 
-    void changeActiveAccount();
+  void changeActiveAccount ();
 
-    void repopulateAccountsMenu();
+  void repopulateAccountsMenu ();
 
-    void updateNewsLabel();
+  void updateNewsLabel ();
 
-    // updater v2: what a check found, and downloading and installing it
+  // updater v2: what a check found, and downloading and installing it
 
-    void updateCheckedV2(const UpdaterV2::CheckResult &result);
-    void downloadUpdateV2(const UpdaterV2::CheckResult &result);
+  void updateCheckedV2 (const UpdaterV2::CheckResult &result);
+  void downloadUpdateV2 (const UpdaterV2::CheckResult &result);
 
-    void konamiTriggered();
+  void konamiTriggered ();
 
-    void globalSettingsClosed();
-
-private:
-    void retranslateUi();
-
-    void addInstance(QString url = QString());
-    void activateInstance(InstancePtr instance);
-    void setCatBackground(bool enabled);
-    /// The instance icons' size, one of ICON_SIZES by its place there; saved
-    void setIconSizeStep(int step);
-    void updateInstanceToolIcon(QString new_icon);
-    void setSelectedInstanceById(const QString &id);
-    void updateStatusCenter();
-    void checkInstancePathForProblems();
-    void autoCheckForUpdates();
-    // updater v2's tier, from the settings
-    UpdaterV2::Tier updateTier();
-
-    void runModalTask(Task *task);
-    void instanceFromInstanceTask(InstanceTask *task);
-    void finalizeInstance(InstancePtr inst);
+  void globalSettingsClosed ();
 
 private:
-    std::unique_ptr<Ui> ui;
+  void retranslateUi ();
 
-    // these are managed by Qt's memory management model!
-    InstanceView *view = nullptr;
-    InstanceProxyModel *proxymodel = nullptr;
-    QToolButton *newsLabel = nullptr;
-    QLabel *m_statusLeft = nullptr;
-    QLabel *m_statusCenter = nullptr;
-    // the version and platform, so they show in users' screenshots
-    QLabel *m_statusVersion = nullptr;
-    QLabel *m_zoomLabel = nullptr;
-    QSlider *m_zoom = nullptr;
-    QMenu *accountMenu = nullptr;
-    QToolButton *accountMenuButton = nullptr;
-    KonamiCode * secretEventFilter = nullptr;
+  void addInstance (QString url = QString ());
+  void activateInstance (InstancePtr instance);
+  void setCatBackground (bool enabled);
+  /// The instance icons' size, one of ICON_SIZES by its place there; saved
+  void setIconSizeStep (int step);
+  void updateInstanceToolIcon (QString new_icon);
+  void setSelectedInstanceById (const QString &id);
+  void updateStatusCenter ();
+  void checkInstancePathForProblems ();
+  void autoCheckForUpdates ();
+  // updater v2's tier, from the settings
+  UpdaterV2::Tier updateTier ();
 
-    unique_qobject_ptr<NewsChecker> m_newsChecker;
-    unique_qobject_ptr<NotificationChecker> m_notificationChecker;
+  void runModalTask (Task *task);
+  void instanceFromInstanceTask (InstanceTask *task);
+  void finalizeInstance (InstancePtr inst);
 
-    InstancePtr m_selectedInstance;
-    QString m_currentInstIcon;
+private:
+  std::unique_ptr<Ui> ui;
 
-    // managed by the application object
-    Task *m_versionLoadTask = nullptr;
+  // these are managed by Qt's memory management model!
+  InstanceView *view = nullptr;
+  InstanceProxyModel *proxymodel = nullptr;
+  QToolButton *newsLabel = nullptr;
+  QLabel *m_statusLeft = nullptr;
+  QLabel *m_statusCenter = nullptr;
+  // the version and platform, so they show in users' screenshots
+  QLabel *m_statusVersion = nullptr;
+  QLabel *m_zoomLabel = nullptr;
+  QSlider *m_zoom = nullptr;
+  QMenu *accountMenu = nullptr;
+  QToolButton *accountMenuButton = nullptr;
+  KonamiCode *secretEventFilter = nullptr;
+
+  unique_qobject_ptr<NewsChecker> m_newsChecker;
+  unique_qobject_ptr<NotificationChecker> m_notificationChecker;
+
+  InstancePtr m_selectedInstance;
+  QString m_currentInstIcon;
+
+  // managed by the application object
+  Task *m_versionLoadTask = nullptr;
 };

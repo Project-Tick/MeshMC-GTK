@@ -2,8 +2,8 @@
 
 #include <gtk/gtk.h>
 
-gchar *mesh_icon_find_best(const gchar *folder, const gchar *key);
-gint mesh_icon_extension_rank(const gchar *filename);
-GtkFileFilter *mesh_icon_file_filter(void);
-GdkPaintable *mesh_icon_from_file(const gchar *path);
-gboolean mesh_icon_save_square(GdkPaintable *icon, const gchar *path, const gchar *format, GError **error);
+gchar *mesh_icon_find_best (const gchar *folder, const gchar *key);
+gint mesh_icon_extension_rank (const gchar *filename);
+GtkFileFilter *mesh_icon_file_filter (void);
+GdkPaintable *mesh_icon_from_file (const gchar *path);
+gboolean mesh_icon_save_square (GdkPaintable *icon, const gchar *path, const gchar *format, GError **error);
