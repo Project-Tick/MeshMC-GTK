@@ -1,0 +1,81 @@
+
+stages:
+  - build
+
+variables:
+  GIT_SUBMODULE_STRATEGY: recursive
+  MESON_BUILD_DIR: "_build"
+
+default:
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - _build/meson-logs/
+    reports:
+      junit: _build/meson-logs/testlog.junit.xml
+
+linux:
+  stage: build
+  image: fedora:latest
+
+  before_script:
+    - >
+      dnf install -y
+      gcc
+      gcc-c++
+      git
+      meson
+      ninja-build
+      pkgconf-pkg-config
+      gtk4-devel
+      libadwaita-devel
+      dbus-daemon
+      xorg-x11-server-Xvfb
+      xorg-x11-xauth
+
+  script:
+    - meson setup "$MESON_BUILD_DIR" --buildtype=debugoptimized
+    - meson compile -C "$MESON_BUILD_DIR"
+    - xvfb-run -a dbus-run-session -- meson test -C "$MESON_BUILD_DIR" --print-errorlogs
+
+windows:
+  stage: build
+
+  tags:
+    - win32-ps
+
+  variables:
+    MSYSTEM: UCRT64
+    CHERE_INVOKING: "yes"
+
+  before_script:
+    - C:\msys64\usr\bin\pacman.exe -Syu --noconfirm
+    - >
+      C:\msys64\usr\bin\bash.exe -lc
+      "pacman -S --needed --noconfirm
+      mingw-w64-ucrt-x86_64-gcc
+      mingw-w64-ucrt-x86_64-meson
+      mingw-w64-ucrt-x86_64-ninja
+      mingw-w64-ucrt-x86_64-pkgconf
+      mingw-w64-ucrt-x86_64-gtk4
+      mingw-w64-ucrt-x86_64-libadwaita"
+
+  script:
+    - C:\msys64\usr\bin\bash.exe -lc "meson setup _build --buildtype=debugoptimized"
+    - C:\msys64\usr\bin\bash.exe -lc "meson compile -C _build"
+    - C:\msys64\usr\bin\bash.exe -lc "meson test -C _build --print-errorlogs"
+
+macos:
+  stage: build
+
+  tags:
+    - macos
+
+  before_script:
+    - brew install gtk4 libadwaita meson ninja pkgconf
+
+  script:
+    - meson setup "$MESON_BUILD_DIR" --buildtype=debugoptimized
+    - meson compile -C "$MESON_BUILD_DIR"
+    - meson test -C "$MESON_BUILD_DIR" --print-errorlogs

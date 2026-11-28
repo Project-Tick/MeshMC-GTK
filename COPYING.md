@@ -1,5 +1,7 @@
 # MeshMC
 
+The port is not yet complete; Qt code still remains within it. Therefore, for files that contain a header, the license specified therein applies. For those without a header, the license has yet to be determined, though I guarantee it will be an OSI-approved license. Should anyone claim otherwise, they are welcome to knock on my door with a court order.
+
 Portions are licensed under Apache 2.0 License:
 
     Copyright 2012-2026 MultiMC Contributors

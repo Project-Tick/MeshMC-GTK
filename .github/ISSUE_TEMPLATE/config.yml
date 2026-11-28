@@ -1,5 +1,5 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-  - name: MeshMC Discord
-    url: https://discord.gg/PMxPTqwEwj
-    about: Please ask for support here before opening an issue.
+  - name: GNOME GitLab
+    url: https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items
+    about: The GTK port of MeshMC is developed on GNOME GitLab. Please report all GTK-related issues there.
