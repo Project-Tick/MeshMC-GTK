@@ -1,29 +1,22 @@
 #pragma once
-#include "QObjectPtr.h"
 #include "net/NetAction.h"
 #include "Screenshot.h"
 
-class ImgurUpload : public NetAction {
-public:
-    using Ptr = shared_qobject_ptr<ImgurUpload>;
+typedef struct _SoupSession SoupSession;
 
-    explicit ImgurUpload(ScreenShot::Ptr shot);
-    static Ptr make(ScreenShot::Ptr shot) {
-        return Ptr(new ImgurUpload(shot));
-    }
+#define MESH_TYPE_IMGUR_ACTION (mesh_imgur_action_get_type())
+G_DECLARE_FINAL_TYPE(MeshImgurAction, mesh_imgur_action, MESH, IMGUR_ACTION, MeshNetAction)
 
-protected
-slots:
-    void downloadProgress(qint64 bytesReceived, qint64 bytesTotal) override;
-    void downloadError(QNetworkReply::NetworkError error) override;
-    void downloadFinished() override;
-    void downloadReadyRead() override {}
+typedef struct
+{
+    const gchar *base_uri; /* NULL uses the Imgur v3 API. */
+    const gchar *client_id; /* NULL uses MeshMC's public Imgur client ID. */
+    const gchar *user_agent;
+} MeshImgurOptions;
 
-public
-slots:
-    void startImpl() override;
+MeshImgurAction *mesh_imgur_upload_new(SoupSession *session, const MeshImgurOptions *options, MeshScreenshot *shot);
+const gchar *mesh_imgur_action_id(MeshImgurAction *action);
+const gchar *mesh_imgur_action_delete_hash(MeshImgurAction *action);
 
-private:
-    ScreenShot::Ptr m_shot;
-    bool finished = true;
-};
+/* Shared by the upload and album actions. The array holds MeshScreenshot objects. */
+MeshImgurAction *mesh_imgur_action_new_album(SoupSession *session, const MeshImgurOptions *options, GPtrArray *shots);

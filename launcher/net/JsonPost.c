@@ -45,7 +45,8 @@ static void post_done(GObject *source, GAsyncResult *result, gpointer data)
     g_task_return_pointer(task, g_steal_pointer(&response), (GDestroyNotify)g_bytes_unref);
 }
 
-void mesh_json_post_async(SoupSession *session, const MeshJsonPostOptions *options, GBytes *body,
+void mesh_http_post_async(SoupSession *session, const MeshJsonPostOptions *options,
+                           const gchar *content_type, const gchar *authorization, GBytes *body,
                            GCancellable *cancellable, MeshNetProgress progress, gpointer progress_data,
                            GAsyncReadyCallback callback, gpointer data)
 {
@@ -56,13 +57,13 @@ void mesh_json_post_async(SoupSession *session, const MeshJsonPostOptions *optio
     g_autoptr(SoupMessage) message = soup_message_new(SOUP_METHOD_POST, options->uri);
     if (!message)
     {
-        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Invalid JSON POST URI");
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Invalid POST URI");
         return;
     }
 
     SoupMessageHeaders *headers = soup_message_get_request_headers(message);
     soup_message_add_flags(message, SOUP_MESSAGE_NO_REDIRECT);
-    soup_message_set_request_body_from_bytes(message, "application/json", body);
+    soup_message_set_request_body_from_bytes(message, content_type, body);
     soup_message_headers_replace(headers, "Accept", "application/json");
     soup_message_headers_replace(headers, "Cache-Control", "no-store");
     if (options->user_agent)
@@ -74,6 +75,8 @@ void mesh_json_post_async(SoupSession *session, const MeshJsonPostOptions *optio
     const gchar *host = g_uri_get_host(uri);
     if (host && g_strcmp0(g_uri_get_scheme(uri), "https") == 0)
     {
+        if (authorization)
+            soup_message_headers_replace(headers, "Authorization", authorization);
         if (options->curseforge_key && *options->curseforge_key && g_ascii_strcasecmp(host, "api.curseforge.com") == 0)
             soup_message_headers_replace(headers, "x-api-key", options->curseforge_key);
         if (options->paste_token && *options->paste_token && g_ascii_strcasecmp(host, "api.paste.ee") == 0)
@@ -92,8 +95,26 @@ void mesh_json_post_async(SoupSession *session, const MeshJsonPostOptions *optio
                                      post_done, g_object_ref(task));
 }
 
-GBytes *mesh_json_post_finish(SoupSession *session, GAsyncResult *result, GError **error)
+void mesh_json_post_async(SoupSession *session, const MeshJsonPostOptions *options, GBytes *body,
+                           GCancellable *cancellable, MeshNetProgress progress, gpointer progress_data,
+                           GAsyncReadyCallback callback, gpointer data)
+{
+    mesh_http_post_async(session, options, "application/json", NULL, body, cancellable,
+                         progress, progress_data, callback, data);
+}
+
+GBytes *mesh_http_post_finish(SoupSession *session, GAsyncResult *result, guint *status, GError **error)
 {
     g_return_val_if_fail(g_task_is_valid(result, session), NULL);
+    if (status)
+    {
+        const PostRequest *request = g_task_get_task_data(G_TASK(result));
+        *status = request ? soup_message_get_status(request->message) : 0;
+    }
     return g_task_propagate_pointer(G_TASK(result), error);
+}
+
+GBytes *mesh_json_post_finish(SoupSession *session, GAsyncResult *result, GError **error)
+{
+    return mesh_http_post_finish(session, result, NULL, error);
 }

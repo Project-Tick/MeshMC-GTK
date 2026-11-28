@@ -1,3 +1,0 @@
-files:
-  - source: /launcher/locale/template.pot
-    translation: /launcher/locale/%two_letters_code%.po

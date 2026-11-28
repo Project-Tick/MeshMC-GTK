@@ -7,6 +7,7 @@ G_BEGIN_DECLS
 typedef gboolean (*MeshPathFilter)(const gchar *relative_path, gpointer user_data);
 
 GBytes *mesh_fs_read(const gchar *path, GError **error);
+GBytes *mesh_fs_read_limited(GFile *file, gsize limit, GCancellable *cancel, GError **error);
 gboolean mesh_fs_write(const gchar *path, GBytes *data, GError **error);
 gboolean mesh_fs_touch(const gchar *path, GError **error);
 gboolean mesh_fs_ensure_directory(const gchar *path, GError **error);

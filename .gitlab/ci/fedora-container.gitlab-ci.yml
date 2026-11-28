@@ -22,6 +22,7 @@
       libadwaita-devel
       libarchive-devel
       gdk-pixbuf2-devel
+      libepoxy-devel
       meson
       mold
       mingw64-filesystem
@@ -45,5 +46,6 @@
       python3-pygments
       python3-typogrify
       xorg-x11-server-Xvfb
+      adoptium-temurin-java-repository 
     FDO_DISTRIBUTION_EXEC: |
-      dnf builddep -y gtk4
+      dnf builddep -y gtk4 && dnf install temurin-17-jdk

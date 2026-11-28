@@ -13,6 +13,38 @@ GBytes *mesh_fs_read(const gchar *path, GError **error)
     return g_bytes_new_take(data, size);
 }
 
+GBytes *mesh_fs_read_limited(GFile *file, gsize limit, GCancellable *cancel, GError **error)
+{
+    g_autoptr(GFileInfo) info = g_file_query_info(file, G_FILE_ATTRIBUTE_STANDARD_TYPE,
+                                                 G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancel, error);
+    if (!info)
+        return NULL;
+    if (g_file_info_get_file_type(info) != G_FILE_TYPE_REGULAR)
+    {
+        g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_FILENAME, "Expected a regular file");
+        return NULL;
+    }
+    g_autoptr(GFileInputStream) stream = g_file_read(file, cancel, error);
+    if (!stream)
+        return NULL;
+    g_autoptr(GByteArray) buffer = g_byte_array_new();
+    guint8 chunk[16 * 1024];
+    for (;;)
+    {
+        const gssize count = g_input_stream_read(G_INPUT_STREAM(stream), chunk, sizeof(chunk), cancel, error);
+        if (count < 0)
+            return NULL;
+        if (!count)
+            return g_byte_array_free_to_bytes(g_steal_pointer(&buffer));
+        if ((gsize)count > limit - buffer->len)
+        {
+            g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_NO_SPACE, "File exceeds the size limit");
+            return NULL;
+        }
+        g_byte_array_append(buffer, chunk, count);
+    }
+}
+
 gboolean mesh_fs_ensure_directory(const gchar *path, GError **error)
 {
     if (g_mkdir_with_parents(path, 0777) == 0)

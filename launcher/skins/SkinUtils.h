@@ -1,18 +1,11 @@
-/* Copyright 2025 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
+#include "SkinTypes.h"
 
-#include <QString>
-#include <QByteArray>
-#include <QImage>
+#define MESH_SKIN_MAX_BYTES (64 * 64 * 4)
+#define MESH_CAPE_MAX_BYTES (256 * 128 * 4)
 
-namespace Skins {
-bool readSkinFromFile(const QString& path, QByteArray& dataOut, QImage& imageOut, QString& keyOut, QString& textureIDOut);
-bool readSkinFromData(const QByteArray& data, QImage& imageOut, QString& textureIDOut);
-
-QString hashSkin(const QImage& image);
-}
+GdkPixbuf *mesh_skin_decode(GBytes *bytes, GError **error);
+GdkPixbuf *mesh_cape_decode(GBytes *bytes, GError **error);
+gchar *mesh_skin_hash(GdkPixbuf *pixels);
+GBytes *mesh_skin_resource(const gchar *group, const gchar *file, GError **error);
+GdkPixbuf *mesh_skin_placeholder(const gchar *filename);

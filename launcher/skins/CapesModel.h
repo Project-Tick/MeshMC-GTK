@@ -1,42 +1,16 @@
-/* Copyright 2025 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
+#include "CapeCache.h"
+#include <json-glib/json-glib.h>
 
-#include <QMutex>
-#include <QMap>
-#include <QVector>
-#include <QAbstractListModel>
+#define MESH_TYPE_CAPE_ENTRY (mesh_cape_entry_get_type())
+G_DECLARE_FINAL_TYPE(MeshCapeEntry, mesh_cape_entry, MESH, CAPE_ENTRY, GObject)
+#define MESH_TYPE_CAPES_MODEL (mesh_capes_model_get_type())
+G_DECLARE_FINAL_TYPE(MeshCapesModel, mesh_capes_model, MESH, CAPES_MODEL, GObject)
 
-#include "minecraft/auth/MinecraftAccount.h"
-
-#include "SkinTypes.h"
-
-class CapesModel : public QAbstractListModel
-{
-    Q_OBJECT
-public:
-    explicit CapesModel(QObject *parent = 0);
-    virtual ~CapesModel() noexcept = default;
-
-    virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    virtual int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-
-    void setAccount(MinecraftAccountPtr account);
-    MinecraftAccountPtr account() const {
-        return m_account;
-    }
-
-    QString at(int row) const;
-
-private slots:
-    void capeImageUpdated(const QString& uuid);
-
-private:
-    MinecraftAccountPtr m_account;
-    QMap<QString, int> m_uuidIndex;
-    QVector<Skins::CapeEntry> m_capes;
-};
+MeshCapesModel *mesh_capes_model_new(MeshCapeCache *cache);
+GListModel *mesh_capes_model_items(MeshCapesModel *model);
+const gchar *mesh_cape_entry_id(MeshCapeEntry *entry);
+const gchar *mesh_cape_entry_name(MeshCapeEntry *entry);
+GdkTexture *mesh_cape_entry_preview(MeshCapeEntry *entry);
+/* Reads the profile's existing capes array (id, alias, URL and optional base64 PNG). */
+void mesh_capes_model_set_profile(MeshCapesModel *model, JsonArray *capes);

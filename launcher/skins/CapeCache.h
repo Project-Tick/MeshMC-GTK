@@ -1,60 +1,14 @@
-/* Copyright 2025 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
+#include "SkinTypes.h"
 
-#include <QObject>
-#include <QMap>
-#include <QImage>
-#include <QQueue>
-#include <QTimer>
+typedef struct _SoupSession SoupSession;
 
-#include "net/NetJob.h"
+#define MESH_TYPE_CAPE_CACHE (mesh_cape_cache_get_type())
+G_DECLARE_FINAL_TYPE(MeshCapeCache, mesh_cape_cache, MESH, CAPE_CACHE, GObject)
 
-class CapeCache: public QObject
-{
-    struct CapeRequest
-    {
-        QString uuid;
-        QString url;
-    };
-    struct IndexEntry
-    {
-        QImage image;
-        QByteArray rawData;
-    };
-    Q_OBJECT
-public:
-    explicit CapeCache(QObject* parent = nullptr);
-    virtual ~CapeCache() noexcept;
-
-    void load();
-
-    const QImage& getCapeImage(const QString& uuid) const;
-    void addCapeImage(const QString& uuid, const QString& url);
-
-signals:
-    void capeReady(QString uuid);
-
-private:
-    void saveLater();
-    void getNext();
-    void disposeDownloadJob();
-
-private slots:
-    void requestFinished();
-    void requestFailed(QString reason);
-    void saveNow();
-
-private:
-    QMap<QString, IndexEntry> m_index;
-    QImage m_placeholder;
-
-    NetJob::Ptr m_downloadJob;
-    QByteArray m_response;
-    QQueue<CapeRequest> m_requests;
-    QTimer m_saveTimer;
-};
+/* Reads and writes the existing capes.dat wire format. Signal: cape-ready (id). */
+MeshCapeCache *mesh_cape_cache_new(const gchar *path, SoupSession *session);
+GdkPixbuf *mesh_cape_cache_get(MeshCapeCache *cache, const gchar *id);
+gboolean mesh_cape_cache_put(MeshCapeCache *cache, const gchar *id, GBytes *png, GError **error);
+gboolean mesh_cape_cache_save(MeshCapeCache *cache, GError **error);
+void mesh_cape_cache_request(MeshCapeCache *cache, const gchar *id, const gchar *url);

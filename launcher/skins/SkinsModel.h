@@ -1,86 +1,19 @@
-/* Copyright 2025 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
-
-#include <QMutex>
-#include <QAbstractListModel>
-#include <QFile>
-#include <QDir>
-#include <QSet>
-#include <QTimer>
-#include <QtGui/QIcon>
-#include <memory>
-
-#include "settings/Setting.h"
-
-#include "QObjectPtr.h"
-#include <nonstd/optional>
-
 #include "SkinTypes.h"
+#include "settings/SettingsObject.h"
 
-class QFileSystemWatcher;
+#define MESH_TYPE_SKINS_MODEL (mesh_skins_model_get_type())
+G_DECLARE_FINAL_TYPE(MeshSkinsModel, mesh_skins_model, MESH, SKINS_MODEL, GObject)
 
-class SkinsModel : public QAbstractListModel
-{
-    Q_OBJECT
-public:
-    explicit SkinsModel(QString path, QObject *parent = 0);
-    virtual ~SkinsModel() noexcept {};
-
-    virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    virtual int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-
-    virtual QStringList mimeTypes() const override;
-    virtual Qt::DropActions supportedDropActions() const override;
-    virtual bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
-    virtual Qt::ItemFlags flags(const QModelIndex &index) const override;
-
-    void installSkins(const QStringList &paths);
-    bool installSkin(const QString &path);
-    QModelIndex installSkin(const QByteArray& data, const QString &playerName);
-
-    bool deleteSkin(const QString &key);
-    bool skinFileExists(const QString &key) const;
-
-    const Skins::SkinEntry& at(int row) const;
-    const Skins::SkinEntry& skinEntry(const QString& key) const;
-    const Skins::SkinEntry& skinEntryByTextureID(const QString& textureID) const;
-
-    QString path() const;
-
-signals:
-    void skinUpdated(const QString &key);
-    void listUpdated();
-
-private:
-    void startWatching();
-    void stopWatching();
-
-    int getSkinIndex(const QString &key) const;
-    void scheduleRemoval(const QString &key);
-    bool cancelRemoval(const QString &key);
-    void reindex();
-    void addDefaultSkin(const QString& name, const QString& slimPath, const QString& classicPath);
-
-public slots:
-    void directoryChanged(const QString &path);
-
-private slots:
-    void fileChanged(const QString &path);
-    void SettingChanged(const Setting & setting, QVariant value);
-    void removalTimerTriggered();
-
-private:
-    shared_qobject_ptr<QFileSystemWatcher> m_watcher;
-    bool m_isWatching = false;
-    QMap<QString, int> m_nameIndex;
-    QVector<Skins::SkinEntry> m_skins;
-    QDir m_dir;
-    QTimer m_removalTimer;
-    QSet<QString> m_toRemove;
-    QSet<QString> m_reservedNames;
-};
+MeshSkinsModel *mesh_skins_model_new(const gchar *directory, MeshSettings *settings, GError **error);
+GListModel *mesh_skins_model_items(MeshSkinsModel *model);
+const gchar *mesh_skins_model_directory(MeshSkinsModel *model);
+gboolean mesh_skins_model_set_directory(MeshSkinsModel *model, const gchar *directory, GError **error);
+gboolean mesh_skins_model_reload(MeshSkinsModel *model, GError **error);
+gboolean mesh_skins_model_watch(MeshSkinsModel *model, GError **error);
+void mesh_skins_model_stop_watching(MeshSkinsModel *model);
+MeshSkinEntry *mesh_skins_model_find(MeshSkinsModel *model, const gchar *name);
+MeshSkinEntry *mesh_skins_model_find_texture(MeshSkinsModel *model, const gchar *id);
+MeshSkinEntry *mesh_skins_model_install_file(MeshSkinsModel *model, const gchar *file, GError **error);
+MeshSkinEntry *mesh_skins_model_install(MeshSkinsModel *model, GBytes *bytes, const gchar *name, GError **error);
+gboolean mesh_skins_model_delete(MeshSkinsModel *model, const gchar *name, GError **error);

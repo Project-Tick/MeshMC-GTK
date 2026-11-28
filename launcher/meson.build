@@ -1,22 +1,24 @@
 cc = meson.get_compiler('c')
 math = cc.find_library('m', required: false)
 gtk4 = dependency('gtk4')
+epoxy = dependency('epoxy')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0')
 glib = dependency('glib-2.0')
 gio = dependency('gio-2.0')
 libarchive = dependency('libarchive')
 json_glib = dependency('json-glib-1.0', version: '>=1.10')
 libsoup = dependency('libsoup-3.0', version: '>=3.4', required: false)
-launcher_dependencies = [glib, gio, gtk4, gdk_pixbuf, json_glib, libarchive, math]
+launcher_dependencies = [glib, gio, gtk4, epoxy, gdk_pixbuf, json_glib, libarchive, math]
 if host_machine.system() == 'windows'
   launcher_dependencies += [cc.find_library('advapi32')]
 endif
 http_sources = []
-translation_http = []
+http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup]
-  translation_http = ['-DMESH_TRANSLATION_HTTP']
-  http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c')
+  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP']
+  http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
+    'news/NewsChecker.c', 'screenshots/ImgurUpload.c', 'screenshots/ImgurAlbumCreation.c')
 endif
 summary('HTTP transport (libsoup 3)', libsoup.found(), bool_yn: true)
 
@@ -32,6 +34,10 @@ instance_icon_data = static_library('meshmc-instance-icons', instance_icons,
   dependencies: gio,
   override_options: ['warning_level=2'],
 )
+skin_assets = gnome.compile_resources('mesh-skin-assets', 'skins/SkinAssets.gresource.xml',
+  source_dir: meson.current_source_dir(), c_name: 'mesh_skin_assets', extra_args: ['--manual-register'])
+skin_asset_data = static_library('meshmc-skin-assets', skin_assets, dependencies: gio,
+  override_options: ['warning_level=2'])
 
 locale_install_dir = get_option('datadir') / 'meshmc' / 'locale'
 install_subdir('locale', install_dir: locale_install_dir, strip_directory: true, exclude_files: ['template.pot'])
@@ -105,14 +111,25 @@ launcher_support = static_library(
   'settings/PassthroughSetting.c',
   'settings/Setting.c',
   'settings/SettingsObject.c',
+  'news/NewsEntry.c',
+  'screenshots/Screenshot.c',
+  'skins/CapeCache.c',
+  'skins/CapesModel.c',
+  'skins/SkinsModel.c',
+  'skins/SkinRenderer.c',
+  'skins/SkinWidget.c',
+  'skins/SkinTypes.c',
+  'skins/SkinUtils.c',
+  'skins/TextureMappings.c',
   'ui/widgets/ThemePreview.c',
   instance_icons[1],
+  skin_assets[1],
   http_sources,
-  c_args: translation_http + [
+  c_args: http_defines + [
     '-DMESH_JAVA_INSTALL_JARS="' + (get_option('prefix') / java_install_dir).replace('\\', '/') + '"',
     '-DMESH_LOCALE_DIR="' + (get_option('prefix') / locale_install_dir).replace('\\', '/') + '"',
   ],
-  link_with: instance_icon_data,
+  link_with: [instance_icon_data, skin_asset_data],
   dependencies: launcher_dependencies,
 )
 
@@ -154,6 +171,17 @@ test('launch', launch_test)
 
 translations_test = executable('translations-test', 'translations/TranslationsModel_test.c', dependencies: launcher_support_dep)
 test('translations', translations_test, env: ['MESH_TEST_LOCALE_DIR=' + meson.current_source_dir() / 'locale'])
+
+news_test = executable('news-test', 'news/NewsEntry_test.c', dependencies: launcher_support_dep)
+test('news', news_test)
+
+skins_test = executable('skins-test', 'skins/SkinTypes_test.c', dependencies: launcher_support_dep)
+test('skins', skins_test)
+
+if libsoup.found()
+  imgur_test = executable('imgur-test', 'screenshots/ImgurUpload_test.c', dependencies: launcher_support_dep)
+  test('imgur', imgur_test)
+endif
 
 settings_test = executable('settings-test', 'settings/INIFile_test.c', dependencies: launcher_support_dep)
 test('settings', settings_test)
