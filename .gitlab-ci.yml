@@ -189,6 +189,8 @@ macos-arm64:
       fi
     - eval "$(/opt/homebrew/bin/brew shellenv)"
     - brew install meson ninja pkgconf gtk4 glib libarchive json-glib libsoup openjdk@17 libepoxy
+    - export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
+    - export PATH="$JAVA_HOME/bin:$PATH"
     - export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
   script:
     - meson setup ${EXTRA_MESON_FLAGS} _build
