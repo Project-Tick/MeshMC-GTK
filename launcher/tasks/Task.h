@@ -1,171 +1,60 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QUuid>
-#include <QPointer>
-#include <memory>
+#include <gio/gio.h>
 
-#include <QObject>
-#include <QString>
-#include <QStringList>
+G_BEGIN_DECLS
+#define MESH_TYPE_TASK (mesh_task_get_type())
+G_DECLARE_DERIVABLE_TYPE(MeshTask, mesh_task, MESH, TASK, GObject)
 
-#include "QObjectPtr.h"
-
-/**
- * The lifecycle of a single step of a multi step task, as seen by the UI.
- */
-enum class TaskStepState { Waiting, Running, Failed, Succeeded };
-
-Q_DECLARE_METATYPE(TaskStepState)
-
-/**
- * A snapshot of one step of a multi step task.
- *
- * Multi step tasks (see Task::isMultiStep) report every step they are made of
- * through Task::stepProgress, so the UI can show one line per step instead of
- * a single opaque progress bar. A step keeps the same uid for its whole
- * lifetime, which lets the UI update the line it already has instead of piling
- * up new ones.
- */
-struct TaskStepProgress {
-	QUuid uid;
-	qint64 current = 0;
-	qint64 total = -1;
-
-	QString status;
-	QString details;
-	TaskStepState state = TaskStepState::Waiting;
-
-	TaskStepProgress() : uid(QUuid::createUuid()) {}
-	explicit TaskStepProgress(QUuid step_uid) : uid(step_uid) {}
-
-	bool isDone() const
-	{
-		return state == TaskStepState::Failed ||
-			   state == TaskStepState::Succeeded;
-	}
-
-	void update(qint64 new_current, qint64 new_total)
-	{
-		current = new_current;
-		total = new_total;
-		state = TaskStepState::Running;
-	}
-};
-
-Q_DECLARE_METATYPE(TaskStepProgress)
-
-using TaskStepProgressList = QList<std::shared_ptr<TaskStepProgress>>;
-
-class Task : public QObject
+typedef enum
 {
-    Q_OBJECT
-public:
-    using Ptr = shared_qobject_ptr<Task>;
+    MESH_TASK_IDLE,
+    MESH_TASK_RUNNING,
+    MESH_TASK_SUCCEEDED,
+    MESH_TASK_FAILED,
+    MESH_TASK_ABORTED
+} MeshTaskState;
 
-    enum class State
-    {
-        Inactive,
-        Running,
-        Succeeded,
-        Failed,
-        AbortedByUser
-    };
+typedef struct
+{
+    gchar *id;
+    gchar *status;
+    gchar *details;
+    MeshTaskState state;
+    gint64 current;
+    gint64 total;
+} MeshTaskStepProgress;
 
-public:
-    explicit Task(QObject *parent = 0);
-    virtual ~Task() {};
-
-    bool isRunning() const;
-    bool isFinished() const;
-    bool wasSuccessful() const;
-    bool wasAborted() const { return m_state == State::AbortedByUser; }
-
-    /*!
-     * Returns the string that was passed to emitFailed as the error message when the task failed.
-     * If the task hasn't failed, returns an empty string.
-     */
-    QString failReason() const;
-
-    virtual QStringList warnings() const;
-
-    virtual bool isMultiStep() const { return !m_stepSources.isEmpty(); }
-    virtual TaskStepProgressList getStepProgress() const;
-    QString getDetails() const { return m_details; }
-
-    virtual bool canAbort() const { return false; }
-
-    QString getStatus()
-    {
-        return m_status;
-    }
-
-    qint64 getProgress()
-    {
-        return m_progress;
-    }
-
-    qint64 getTotalProgress()
-    {
-        return m_progressTotal;
-    }
-
-protected:
-    void propagateStepsFrom(Task* task);
-    void setDetails(const QString& details);
-    void logWarning(const QString & line);
-
-private:
-    QString describe();
-
-signals:
-    void started();
-    void progress(qint64 current, qint64 total);
-    void finished();
-    void succeeded();
-    void failed(QString reason);
-    void status(QString status);
-    void details(const QString& details);
-    void stepProgress(const TaskStepProgress& step);
-
-public slots:
-    virtual void start();
-    virtual bool abort() { return false; };
-
-protected:
-    virtual void executeTask() = 0;
-
-protected slots:
-    virtual void emitSucceeded();
-    virtual void emitAborted();
-    virtual void emitFailed(QString reason);
-
-public slots:
-    void setStatus(const QString &status);
-    void setProgress(qint64 current, qint64 total);
-
-private:
-    State m_state = State::Inactive;
-    QStringList m_Warnings;
-    QString m_failReason = "";
-    QString m_status;
-    QString m_details;
-    QList<QPointer<Task>> m_stepSources;
-    qint64 m_progress = 0;
-    qint64 m_progressTotal = 100;
+struct _MeshTaskClass
+{
+    GObjectClass parent;
+    void (*execute)(MeshTask *task);
+    gboolean (*can_abort)(MeshTask *task);
+    gboolean (*abort)(MeshTask *task);
 };
 
+/* Signals: started, finished, succeeded, failed (GError), progress (int64, int64),
+ * status (string), details (string), step-progress (task). */
+gboolean mesh_task_start(MeshTask *task);
+gboolean mesh_task_can_abort(MeshTask *task);
+gboolean mesh_task_abort(MeshTask *task);
+MeshTaskState mesh_task_state(MeshTask *task);
+const GError *mesh_task_error(MeshTask *task);
+GCancellable *mesh_task_cancellable(MeshTask *task);
+const gchar *mesh_task_status(MeshTask *task);
+const gchar *mesh_task_details(MeshTask *task);
+void mesh_task_progress(MeshTask *task, gint64 *current, gint64 *total);
+const gchar *mesh_task_id(MeshTask *task);
+void mesh_task_set_status(MeshTask *task, const gchar *status);
+void mesh_task_set_details(MeshTask *task, const gchar *details);
+void mesh_task_set_progress(MeshTask *task, gint64 current, gint64 total);
+void mesh_task_report_step(MeshTask *task, MeshTask *child);
+/* Returns copies in reporting order. Each snapshot has a stable task ID. */
+GPtrArray *mesh_task_steps(MeshTask *task);
+void mesh_task_add_warning(MeshTask *task, const gchar *message);
+gchar **mesh_task_warnings(MeshTask *task);
+void mesh_task_succeed(MeshTask *task);
+void mesh_task_fail(MeshTask *task, const GError *error);
+void mesh_task_fail_message(MeshTask *task, const gchar *message);
+void mesh_task_aborted(MeshTask *task);
+G_END_DECLS

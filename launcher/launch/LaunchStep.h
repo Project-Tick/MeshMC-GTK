@@ -1,50 +1,28 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-
 #include "tasks/Task.h"
 #include "MessageLevel.h"
 
-#include <QStringList>
+typedef struct _MeshLaunchTask MeshLaunchTask;
 
-class LaunchTask;
-class LaunchStep: public Task
+#define MESH_TYPE_LAUNCH_STEP (mesh_launch_step_get_type())
+G_DECLARE_FINAL_TYPE(MeshLaunchStep, mesh_launch_step, MESH, LAUNCH_STEP, MeshTask)
+
+typedef struct
 {
-    Q_OBJECT
-public: /* methods */
-    explicit LaunchStep(LaunchTask *parent):Task(nullptr), m_parent(parent)
-    {
-        bind(parent);
-    };
-    virtual ~LaunchStep() {};
+    void (*execute)(MeshLaunchStep *step, gpointer data);
+    void (*proceed)(MeshLaunchStep *step, gpointer data);
+    gboolean (*can_abort)(MeshLaunchStep *step, gpointer data);
+    gboolean (*abort)(MeshLaunchStep *step, gpointer data);
+    void (*cleanup)(MeshLaunchStep *step, gpointer data);
+} MeshLaunchStepOps;
 
-private: /* methods */
-    void bind(LaunchTask *parent);
-
-signals:
-    void logLines(QStringList lines, MessageLevel::Enum level);
-    void logLine(QString line, MessageLevel::Enum level);
-    void readyForLaunch();
-    void progressReportingRequest();
-
-public slots:
-    virtual void proceed() {};
-    // called in the opposite order than the Task launch(), used to clean up or otherwise undo things after the launch ends
-    virtual void finalize() {};
-
-protected: /* data */
-    LaunchTask *m_parent;
-};
+MeshLaunchStep *mesh_launch_step_new(const MeshLaunchStepOps *ops, gpointer data, GDestroyNotify destroy);
+MeshLaunchTask *mesh_launch_step_owner(MeshLaunchStep *step);
+gboolean mesh_launch_step_bind(MeshLaunchStep *step, MeshLaunchTask *owner);
+void mesh_launch_step_proceed(MeshLaunchStep *step);
+void mesh_launch_step_cleanup(MeshLaunchStep *step);
+void mesh_launch_step_log(MeshLaunchStep *step, MeshLogLevel level, const gchar *text);
+void mesh_launch_step_log_lines(MeshLaunchStep *step, MeshLogLevel level, const gchar *const *lines);
+/* The owner transitions to waiting until mesh_launch_task_proceed() or abort. */
+void mesh_launch_step_ready(MeshLaunchStep *step);
+void mesh_launch_step_request_progress(MeshLaunchStep *step, MeshTask *child);

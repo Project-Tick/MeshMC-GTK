@@ -1,7 +1,7 @@
 #include "DesktopIntegration.h"
 #include "FileSystem.h"
 
-#include <glib/gi18n.h>
+#include "translations/POTranslator.h"
 #include <glib/gstdio.h>
 
 static const gchar desktop_id[] = "org.projecttick.MeshMC";
@@ -70,11 +70,11 @@ static gchar *unavailable(const gchar *root, const MeshMenuLocations *locations)
     g_autofree gchar *folded = g_ascii_strdown(root, -1);
     if (g_file_equal(root_file, temp_file) || g_file_has_prefix(root_file, temp_file) ||
         strstr(root, "/TempState/") || strstr(folded, "rar$"))
-        return g_strdup(_("This copy of MeshMC is in a temporary folder."));
+        return g_strdup(mesh_tr("This copy of MeshMC is in a temporary folder."));
 
     g_autofree gchar *script = start_script(root);
     if (!(g_file_test(script, G_FILE_TEST_IS_REGULAR) && g_file_test(script, G_FILE_TEST_IS_EXECUTABLE)))
-        return g_strdup_printf(_("This copy of MeshMC has no start script (%s)."), script);
+        return mesh_tr_format("QObject|", "This copy of MeshMC has no start script (%1).", (const gchar *const[]){script, NULL});
     return NULL;
 }
 

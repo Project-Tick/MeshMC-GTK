@@ -6,6 +6,10 @@
 
 G_BEGIN_DECLS
 
+typedef struct _MeshTask MeshTask;
+typedef struct _MeshLaunchTask MeshLaunchTask;
+typedef struct _MeshQuickPlayTarget MeshQuickPlayTarget;
+
 #define MESH_TYPE_INSTANCE (mesh_instance_get_type())
 G_DECLARE_DERIVABLE_TYPE(MeshInstance, mesh_instance, MESH, INSTANCE, GObject)
 
@@ -43,11 +47,11 @@ struct _MeshInstanceClass
     gboolean (*can_launch)(MeshInstance *instance);
     gboolean (*can_edit)(MeshInstance *instance);
     gboolean (*can_export)(MeshInstance *instance);
-    GObject *(*create_update_task)(MeshInstance *instance, gboolean online);
-    GObject *(*create_launch_task)(MeshInstance *instance, GObject *session, GObject *quick_play);
+    MeshTask *(*create_update_task)(MeshInstance *instance, gboolean online);
+    MeshLaunchTask *(*create_launch_task)(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play);
     gchar **(*environment)(MeshInstance *instance);
     gchar **(*traits)(MeshInstance *instance);
-    gchar **(*verbose_description)(MeshInstance *instance, GObject *session, GObject *quick_play);
+    gchar **(*verbose_description)(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play);
     GHashTable *(*variables)(MeshInstance *instance);
     gboolean (*matches_log_path)(MeshInstance *instance, const gchar *relative);
     const gchar *(*description)(MeshInstance *instance);
@@ -59,6 +63,9 @@ const gchar *mesh_instance_root(MeshInstance *instance);
 const gchar *mesh_instance_id(MeshInstance *instance);
 const gchar *mesh_instance_path(MeshInstance *instance, MeshInstancePath path);
 GVariant *mesh_instance_get_setting(MeshInstance *instance, const gchar *key);
+gchar *mesh_instance_setting_string(MeshInstance *instance, const gchar *key, const gchar *fallback);
+gint64 mesh_instance_setting_integer(MeshInstance *instance, const gchar *key);
+gboolean mesh_instance_setting_boolean(MeshInstance *instance, const gchar *key);
 gboolean mesh_instance_set_setting(MeshInstance *instance, const gchar *key, GVariant *value, GError **error);
 gboolean mesh_instance_reload(MeshInstance *instance, GError **error);
 void mesh_instance_save(MeshInstance *instance);
@@ -68,13 +75,13 @@ MeshLogLevel mesh_instance_guess_level(MeshInstance *instance, const gchar *line
 gboolean mesh_instance_can_launch(MeshInstance *instance);
 gboolean mesh_instance_can_edit(MeshInstance *instance);
 gboolean mesh_instance_can_export(MeshInstance *instance);
-GObject *mesh_instance_create_update_task(MeshInstance *instance, gboolean online);
-GObject *mesh_instance_create_launch_task(MeshInstance *instance, GObject *session, GObject *quick_play);
-GObject *mesh_instance_launch_task(MeshInstance *instance);
-void mesh_instance_set_launch_task(MeshInstance *instance, GObject *launch_task);
+MeshTask *mesh_instance_create_update_task(MeshInstance *instance, gboolean online);
+MeshLaunchTask *mesh_instance_create_launch_task(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play);
+MeshLaunchTask *mesh_instance_launch_task(MeshInstance *instance);
+void mesh_instance_set_launch_task(MeshInstance *instance, MeshLaunchTask *launch_task);
 gchar **mesh_instance_environment(MeshInstance *instance);
 gchar **mesh_instance_traits(MeshInstance *instance);
-gchar **mesh_instance_verbose_description(MeshInstance *instance, GObject *session, GObject *quick_play);
+gchar **mesh_instance_verbose_description(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play);
 GHashTable *mesh_instance_variables(MeshInstance *instance);
 gboolean mesh_instance_matches_log_path(MeshInstance *instance, const gchar *relative);
 

@@ -1,5 +1,6 @@
 #include "java/JavaChecker.h"
 #include "Commandline.h"
+#include "java/JavaUtils.h"
 
 typedef struct
 {
@@ -37,74 +38,6 @@ static void check_free(gpointer data)
     g_clear_object(&check->process);
     mesh_java_check_result_free(check->result);
     g_free(check);
-}
-
-#if defined(__linux__) || defined(__FreeBSD__)
-static gchar *clean_library_path(const gchar *value, const gchar *binary_directory)
-{
-    if (!binary_directory)
-        return g_strdup(value);
-    g_auto(GStrv) entries = g_strsplit(value, ":", -1);
-    g_autoptr(GFile) bin = g_file_new_for_path(binary_directory);
-    g_autoptr(GPtrArray) kept = g_ptr_array_new();
-    for (gchar **entry = entries; *entry; ++entry)
-    {
-        g_autoptr(GFile) path = g_file_new_for_path(**entry ? *entry : ".");
-        if (!g_file_equal(bin, path))
-            g_ptr_array_add(kept, *entry);
-    }
-    g_ptr_array_add(kept, NULL);
-    return g_strjoinv(":", (gchar **)kept->pdata);
-}
-#endif
-
-static gchar **clean_environment(const gchar *binary_directory)
-{
-    static const gchar *const ignored[] = {
-        "JAVA_ARGS", "CLASSPATH", "CONFIGPATH", "JAVA_HOME", "JRE_HOME",
-        "_JAVA_OPTIONS", "JAVA_OPTIONS", "JAVA_TOOL_OPTIONS", NULL,
-    };
-    g_auto(GStrv) names = g_listenv();
-    gchar **environment = g_get_environ();
-    for (gchar **name = names; *name; ++name)
-    {
-        if (g_strv_contains(ignored, *name) || g_str_has_prefix(*name, "QT_")
-#if defined(__linux__) || defined(__FreeBSD__)
-            || g_str_has_prefix(*name, "LD_")
-#endif
-        )
-            environment = g_environ_unsetenv(environment, *name);
-    }
-#if defined(__linux__) || defined(__FreeBSD__)
-    const gchar *modifiers = g_environ_getenv(environment, "XMODIFIERS");
-    if (modifiers && strstr(modifiers, "@im=ibus"))
-    {
-        g_auto(GStrv) parts = g_strsplit(modifiers, "@im=ibus", -1);
-        g_autofree gchar *updated = g_strjoinv("", parts);
-        environment = g_environ_setenv(environment, "XMODIFIERS", updated, TRUE);
-    }
-    const gchar *game_preload = g_environ_getenv(environment, "GAME_PRELOAD");
-    if (game_preload)
-    {
-        g_autofree gchar *value = g_strdup(game_preload);
-        environment = g_environ_unsetenv(environment, "GAME_PRELOAD");
-        environment = g_environ_setenv(environment, "LD_PRELOAD", value, TRUE);
-    }
-    const gchar *game_library_path = g_environ_getenv(environment, "GAME_LIBRARY_PATH");
-    if (game_library_path)
-    {
-        g_autofree gchar *value = clean_library_path(game_library_path, binary_directory);
-        environment = g_environ_unsetenv(environment, "GAME_LIBRARY_PATH");
-        environment = g_environ_setenv(environment, "LD_LIBRARY_PATH", value, TRUE);
-    }
-#ifdef __linux__
-    else
-        environment = g_environ_setenv(environment, "LD_LIBRARY_PATH", "", TRUE);
-#endif
-#else
-    (void)binary_directory;
-#endif
-    return environment;
 }
 
 static gchar *format_architecture(const gchar *arch)
@@ -205,9 +138,18 @@ void mesh_java_check_async(const MeshJavaCheckOptions *options, GCancellable *ca
     g_autoptr(GTask) task = g_task_new(NULL, cancellable, callback, data);
     if (g_task_return_error_if_cancelled(task))
         return;
-    if (!options || !options->path || !options->checker_jar)
+    if (!options || !options->path || !*options->path)
     {
-        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Java executable or checker JAR is missing");
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Java executable is missing");
+        return;
+    }
+    g_autofree gchar *detected_jar = NULL;
+    const gchar *checker_jar = options->checker_jar;
+    if (!checker_jar || !*checker_jar)
+        checker_jar = detected_jar = mesh_java_find_checker_jar(options->launcher_binary_directory);
+    if (!checker_jar)
+    {
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Java checker JAR is missing");
         return;
     }
     g_autoptr(GPtrArray) args = g_ptr_array_new_with_free_func(g_free);
@@ -225,12 +167,12 @@ void mesh_java_check_async(const MeshJavaCheckOptions *options, GCancellable *ca
     if (options->permgen && options->permgen != 64)
         g_ptr_array_add(args, g_strdup_printf("-XX:PermSize=%dm", options->permgen));
     g_ptr_array_add(args, g_strdup("-jar"));
-    g_ptr_array_add(args, g_strdup(options->checker_jar));
+    g_ptr_array_add(args, g_strdup(checker_jar));
     g_ptr_array_add(args, NULL);
 
     g_autoptr(GSubprocessLauncher) launcher = g_subprocess_launcher_new(
         G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE);
-    g_auto(GStrv) environment = clean_environment(options->launcher_binary_directory);
+    g_auto(GStrv) environment = mesh_java_clean_environment(options->launcher_binary_directory);
     g_subprocess_launcher_set_environ(launcher, environment);
     g_autoptr(GError) error = NULL;
     GSubprocess *process = g_subprocess_launcher_spawnv(launcher, (const gchar *const *)args->pdata, &error);

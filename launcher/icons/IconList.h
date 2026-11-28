@@ -1,104 +1,30 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QMutex>
-#include <QAbstractListModel>
-#include <QFile>
-#include <QDir>
-#include <QtGui/QIcon>
-#include <memory>
-
 #include "MMCIcon.h"
-#include "settings/Setting.h"
+#include "settings/SettingsObject.h"
 
-#include "QObjectPtr.h"
+#define MESH_TYPE_ICON_LIST (mesh_icon_list_get_type())
+G_DECLARE_FINAL_TYPE(MeshIconList, mesh_icon_list, MESH, ICON_LIST, GObject)
 
-class QFileSystemWatcher;
-
-class IconList : public QAbstractListModel
-{
-    Q_OBJECT
-public:
-    explicit IconList(const QStringList &builtinPaths, QString path, QObject *parent = 0);
-    virtual ~IconList() {};
-
-    QIcon getIcon(const QString &key) const;
-    int getIconIndex(const QString &key) const;
-    QString getDirectory() const;
-
-    /// What the key "default" shows, for instances without an icon of their own: the icon set
-    /// as the default (setting DefaultInstanceIcon) while it's there, else MultiMC's logo
-    QString defaultIconKey() const;
-    /// Empty, "default" or "logo": MultiMC's logo
-    void setDefaultIcon(const QString &key);
-
-    /// Renames an icon from the icons folder: its file, extension kept. Empty when it worked,
-    /// else why not, for the user. Instances follow through iconRenamed.
-    QString renameIcon(const QString &key, const QString &newKey);
-
-    virtual QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
-    virtual int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-
-    virtual QStringList mimeTypes() const override;
-    virtual Qt::DropActions supportedDropActions() const override;
-    virtual bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
-    virtual Qt::ItemFlags flags(const QModelIndex &index) const override;
-
-    bool addThemeIcon(const QString &key);
-    bool addIcon(const QString &key, const QString &name, const QString &path, const IconType type);
-    void saveIcon(const QString &key, const QString &path, const char * format) const;
-    bool deleteIcon(const QString &key);
-    bool iconFileExists(const QString &key) const;
-
-    void installIcons(const QStringList &iconFiles);
-    void installIcon(const QString &file, const QString &name);
-
-    const MMCIcon * icon(const QString &key) const;
-
-    void startWatching();
-    void stopWatching();
-
-signals:
-    void iconUpdated(QString key);
-    /// An icon has a new name: whatever used the old one should use the new one
-    void iconRenamed(QString oldKey, QString newKey);
-
-private:
-    // hide copy constructor
-    IconList(const IconList &) = delete;
-    // hide assign op
-    IconList &operator=(const IconList &) = delete;
-    void reindex();
-    /// iconUpdated for the key, and for "default" when it's the default icon
-    void notifyUpdated(const QString &key);
-
-public slots:
-    void directoryChanged(const QString &path);
-
-protected slots:
-    void fileChanged(const QString &path);
-    void SettingChanged(const Setting & setting, QVariant value);
-private:
-    shared_qobject_ptr<QFileSystemWatcher> m_watcher;
-    bool is_watching;
-    QMap<QString, int> name_index;
-    QVector<MMCIcon> icons;
-    QDir m_dir;
-    QIcon m_logoIcon;
-    // the icon set as the default, as set: empty for the logo
-    QString m_defaultKey;
-};
+/* Signals: icon-updated (key), icon-renamed (old key, new key).
+ * NULL builtin_paths uses MeshMC's embedded instance icons. Otherwise paths are
+ * flat image directories. Theme lookup takes priority over their fallback files. */
+MeshIconList *mesh_icon_list_new(const gchar *const *builtin_paths, const gchar *directory,
+                                 GdkPaintable *logo, GtkIconTheme *theme, MeshSettings *settings, GError **error);
+GListModel *mesh_icon_list_model(MeshIconList *list);
+MeshIcon *mesh_icon_list_find(MeshIconList *list, const gchar *key);
+GdkPaintable *mesh_icon_list_lookup(MeshIconList *list, const gchar *key, gint size, gint scale);
+const gchar *mesh_icon_list_directory(MeshIconList *list);
+gboolean mesh_icon_list_set_directory(MeshIconList *list, const gchar *path, GError **error);
+gboolean mesh_icon_list_reload(MeshIconList *list, GError **error);
+gboolean mesh_icon_list_start_watching(MeshIconList *list, GError **error);
+void mesh_icon_list_stop_watching(MeshIconList *list);
+void mesh_icon_list_add_theme(MeshIconList *list, const gchar *key);
+const gchar *mesh_icon_list_default_key(MeshIconList *list);
+void mesh_icon_list_set_default(MeshIconList *list, const gchar *key);
+gboolean mesh_icon_list_has_file(MeshIconList *list, const gchar *key);
+gboolean mesh_icon_list_rename(MeshIconList *list, const gchar *key, const gchar *new_key, GError **error);
+gboolean mesh_icon_list_delete(MeshIconList *list, const gchar *key, GError **error);
+/* NULL key preserves the source basename. A named import uses the detected image extension. */
+gboolean mesh_icon_list_install(MeshIconList *list, const gchar *source, const gchar *key, GError **error);
+gboolean mesh_icon_list_save(MeshIconList *list, const gchar *key, const gchar *path, const gchar *format, GError **error);

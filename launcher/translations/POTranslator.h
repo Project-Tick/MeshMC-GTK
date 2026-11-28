@@ -1,16 +1,25 @@
 #pragma once
 
-#include <QTranslator>
+#include <gio/gio.h>
 
-struct POTranslatorPrivate;
+typedef struct _MeshPoCatalog MeshPoCatalog;
 
-class POTranslator : public QTranslator
-{
-    Q_OBJECT
-public:
-    explicit POTranslator(const QString& filename, QObject * parent = nullptr);
-    QString translate(const char * context, const char * sourceText, const char * disambiguation, int n) const override;
-    bool isEmpty() const override;
-private:
-    POTranslatorPrivate * d;
-};
+MeshPoCatalog *mesh_po_catalog_parse(GBytes *bytes, GError **error);
+MeshPoCatalog *mesh_po_catalog_read(const gchar *path, GError **error);
+MeshPoCatalog *mesh_po_catalog_ref(MeshPoCatalog *catalog);
+void mesh_po_catalog_unref(MeshPoCatalog *catalog);
+guint mesh_po_catalog_size(MeshPoCatalog *catalog);
+/* Strings are borrowed from the catalog or from the fallback arguments. */
+const gchar *mesh_po_catalog_get(MeshPoCatalog *catalog, const gchar *context, const gchar *id);
+const gchar *mesh_po_catalog_get_plural(MeshPoCatalog *catalog, const gchar *context,
+                                        const gchar *id, const gchar *plural, guint64 count);
+
+void mesh_translation_set_active(MeshPoCatalog *catalog);
+/* Active translations stay valid on the calling thread until its first lookup after a language change. */
+const gchar *mesh_tr(const gchar *id);
+const gchar *mesh_tr_context(const gchar *context, const gchar *id);
+const gchar *mesh_tr_plural(const gchar *context, const gchar *id, const gchar *plural, guint64 count);
+/* Expands gettext catalog text with the existing positional %1, %2, ... placeholders. */
+gchar *mesh_tr_format(const gchar *context, const gchar *id, const gchar *const *arguments);
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshPoCatalog, mesh_po_catalog_unref)

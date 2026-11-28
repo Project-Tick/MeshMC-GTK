@@ -1,7 +1,7 @@
 #include "VersionProxyModel.h"
 #include "Version.h"
 
-#include <glib/gi18n.h>
+#include "translations/POTranslator.h"
 
 struct _MeshVersionProxy
 {
@@ -227,13 +227,13 @@ const gchar *mesh_version_proxy_title(MeshVersionField column)
 {
     switch (column)
     {
-    case MESH_VERSION_NAME: return _("Version");
-    case MESH_VERSION_PARENT: return _("Minecraft");
-    case MESH_VERSION_BRANCH: return _("Branch");
-    case MESH_VERSION_TYPE: return _("Type");
-    case MESH_VERSION_ARCHITECTURE: return _("Architecture");
-    case MESH_VERSION_PATH: return _("Path");
-    case MESH_VERSION_TIME: return _("Released");
+    case MESH_VERSION_NAME: return mesh_tr("Version");
+    case MESH_VERSION_PARENT: return mesh_tr("Minecraft");
+    case MESH_VERSION_BRANCH: return mesh_tr("Branch");
+    case MESH_VERSION_TYPE: return mesh_tr("Type");
+    case MESH_VERSION_ARCHITECTURE: return mesh_tr("Architecture");
+    case MESH_VERSION_PATH: return mesh_tr("Path");
+    case MESH_VERSION_TIME: return mesh_tr("Released");
     default: return "";
     }
 }
@@ -242,13 +242,13 @@ const gchar *mesh_version_proxy_column_tooltip(MeshVersionField column)
 {
     switch (column)
     {
-    case MESH_VERSION_NAME: return _("The name of the version.");
-    case MESH_VERSION_PARENT: return _("Minecraft version");
-    case MESH_VERSION_BRANCH: return _("The version's branch");
-    case MESH_VERSION_TYPE: return _("The version's type");
-    case MESH_VERSION_ARCHITECTURE: return _("CPU Architecture");
-    case MESH_VERSION_PATH: return _("Filesystem path to this version");
-    case MESH_VERSION_TIME: return _("Release date of this version");
+    case MESH_VERSION_NAME: return mesh_tr("The name of the version.");
+    case MESH_VERSION_PARENT: return mesh_tr("Minecraft version");
+    case MESH_VERSION_BRANCH: return mesh_tr("The version's branch");
+    case MESH_VERSION_TYPE: return mesh_tr("The version's type");
+    case MESH_VERSION_ARCHITECTURE: return mesh_tr("CPU Architecture");
+    case MESH_VERSION_PATH: return mesh_tr("Filesystem path to this version");
+    case MESH_VERSION_TIME: return mesh_tr("Release date of this version");
     default: return "";
     }
 }
@@ -257,7 +257,7 @@ gchar *mesh_version_proxy_text(MeshVersionProxy *proxy, MeshBaseVersion *version
 {
     g_autofree gchar *text = format_field(proxy, version, column);
     if (column == MESH_VERSION_NAME && g_strcmp0(text, proxy->current) == 0)
-        return g_strdup_printf(_("%s (installed)"), text);
+        return mesh_tr_format("VersionProxyModel|", "%1 (installed)", (const gchar *const[]){text, NULL});
     return g_steal_pointer(&text);
 }
 
@@ -276,8 +276,8 @@ gchar *mesh_version_proxy_tooltip(MeshVersionProxy *proxy, MeshBaseVersion *vers
 {
     const gchar *icon = mesh_version_proxy_indicator(proxy, version, position);
     if (!g_strcmp0(icon, "star"))
-        return g_strdup(_("Recommended"));
+        return g_strdup(mesh_tr("Recommended"));
     if (!g_strcmp0(icon, "bug"))
-        return g_strdup(_("Latest"));
+        return g_strdup(mesh_tr("Latest"));
     return format_field(proxy, version, MESH_VERSION_ID);
 }

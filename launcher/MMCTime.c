@@ -1,23 +1,6 @@
 #include "MMCTime.h"
 
-#include <glib/gi18n.h>
-
-static gchar *format_parts(const gchar *pattern, const gint64 *parts, guint count)
-{
-    GString *result = g_string_new(NULL);
-    const gchar *translated = g_dpgettext2(NULL, "QObject|", pattern);
-    for (const gchar *p = translated; *p; ++p)
-    {
-        if (*p == '%' && p[1] >= '1' && p[1] <= '0' + (gint)count)
-        {
-            ++p;
-            g_string_append_printf(result, "%" G_GINT64_FORMAT, parts[*p - '1']);
-        }
-        else
-            g_string_append_c(result, *p);
-    }
-    return g_string_free(result, FALSE);
-}
+#include "translations/POTranslator.h"
 
 gchar *mesh_time_format_duration(gint64 duration)
 {
@@ -26,11 +9,19 @@ gchar *mesh_time_format_duration(gint64 duration)
     const gint64 hours = duration / 3600 % 24;
     const gint64 days = duration / 86400;
 
-    if (days)
-        return format_parts("%1d %2h %3m", (gint64[]){days, hours, minutes}, 3);
-    if (hours)
-        return format_parts("%1h %2m", (gint64[]){hours, minutes}, 2);
-    return format_parts("%1m %2s", (gint64[]){minutes, seconds}, 2);
+    g_autofree gchar *m = g_strdup_printf("%" G_GINT64_FORMAT, minutes);
+    if (days || hours)
+    {
+        g_autofree gchar *h = g_strdup_printf("%" G_GINT64_FORMAT, hours);
+        if (days)
+        {
+            g_autofree gchar *d = g_strdup_printf("%" G_GINT64_FORMAT, days);
+            return mesh_tr_format("QObject|", "%1d %2h %3m", (const gchar *const[]){d, h, m, NULL});
+        }
+        return mesh_tr_format("QObject|", "%1h %2m", (const gchar *const[]){h, m, NULL});
+    }
+    g_autofree gchar *s = g_strdup_printf("%" G_GINT64_FORMAT, seconds);
+    return mesh_tr_format("QObject|", "%1m %2s", (const gchar *const[]){m, s, NULL});
 }
 
 gchar *mesh_time_format_hours(gint64 duration)

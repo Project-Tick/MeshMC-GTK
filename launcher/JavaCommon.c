@@ -1,6 +1,6 @@
 #include "JavaCommon.h"
 
-#include <glib/gi18n.h>
+#include "translations/POTranslator.h"
 
 static void show_text(GtkWindow *parent, const gchar *title, const gchar *message, const gchar *log)
 {
@@ -39,7 +39,7 @@ static void show_text(GtkWindow *parent, const gchar *title, const gchar *messag
         gtk_box_append(GTK_BOX(body), scroll);
     }
 
-    GtkWidget *close = gtk_button_new_with_label(_("Close"));
+    GtkWidget *close = gtk_button_new_with_label(mesh_tr("Close"));
     gtk_widget_set_halign(close, GTK_ALIGN_END);
     gtk_box_append(GTK_BOX(body), close);
     g_signal_connect_swapped(close, "clicked", G_CALLBACK(gtk_window_destroy), dialog);
@@ -52,12 +52,12 @@ static const gchar *args_warning(const gchar *args)
         return NULL;
     if (strstr(args, "-XX:PermSize=") || strstr(args, "-Xms") || strstr(args, "-Xmx") ||
         strstr(args, "-XX-MaxHeapSize") || strstr(args, "-XX:InitialHeapSize"))
-        return _("You tried to manually set a JVM memory option (using \"-XX:PermSize\", \"-XX-MaxHeapSize\", "
+        return mesh_tr("You tried to manually set a JVM memory option (using \"-XX:PermSize\", \"-XX-MaxHeapSize\", "
                  "\"-XX:InitialHeapSize\", \"-Xmx\" or \"-Xms\").\n"
                  "There are dedicated boxes for these in the settings (Java tab, in the Memory group at the top).\n"
                  "This message will be displayed until you remove them from the JVM arguments.");
     if (strstr(args, "-version:") || strstr(args, "-version="))
-        return _("You tried to pass a required Java version argument to the JVM. "
+        return mesh_tr("You tried to pass a required Java version argument to the JVM. "
                  "This is not safe and will not be allowed.\n"
                  "Remove the argument to run the Java test.");
     return NULL;
@@ -67,7 +67,7 @@ gboolean mesh_java_check_jvm_args(const gchar *args, GtkWindow *parent)
 {
     const gchar *warning = args_warning(args);
     if (warning)
-        show_text(parent, _("JVM arguments warning"), warning, NULL);
+        show_text(parent, mesh_tr("JVM arguments warning"), warning, NULL);
     return warning == NULL;
 }
 
@@ -75,17 +75,17 @@ void mesh_java_show_check_result(GtkWindow *parent, const MeshJavaCheckResult *r
 {
     if (result->validity == MESH_JAVA_CHECK_VALID)
     {
-        g_autofree gchar *message = g_strdup_printf(
-            _("Java test succeeded!\nPlatform reported: %s\nJava version reported: %s\nJava vendor reported: %s"),
-            result->architecture, result->version.text, result->vendor);
-        show_text(parent, _("Java test success"), message, result->stderr_log);
+        g_autofree gchar *message = mesh_tr_format("JavaCommon",
+            "Java test succeeded!\nPlatform reported: %1\nJava version reported: %2\nJava vendor reported: %3",
+            (const gchar *const[]){result->architecture, result->version.text, result->vendor, NULL});
+        show_text(parent, mesh_tr("Java test success"), message, result->stderr_log);
     }
     else if (with_arguments)
-        show_text(parent, _("Java test failure"),
-                  _("The specified Java binary didn't work with the arguments you provided:"), result->stderr_log);
+        show_text(parent, mesh_tr("Java test failure"),
+                  mesh_tr("The specified Java binary didn't work with the arguments you provided:"), result->stderr_log);
     else
-        show_text(parent, _("Java test failure"),
-                  _("The specified Java binary didn't work. Use auto-detect or set the path to the Java executable."), NULL);
+        show_text(parent, mesh_tr("Java test failure"),
+                  mesh_tr("The specified Java binary didn't work. Use auto-detect or set the path to the Java executable."), NULL);
 }
 
 typedef struct
@@ -114,7 +114,7 @@ static void return_check(GTask *task, GAsyncResult *result, gboolean with_argume
     if (!checked)
     {
         if (!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-            show_text(parent, _("Java test failure"), error->message, NULL);
+            show_text(parent, mesh_tr("Java test failure"), error->message, NULL);
         g_task_return_error(task, g_steal_pointer(&error));
         return;
     }
@@ -140,7 +140,7 @@ static void checked_binary(GObject *source, GAsyncResult *result, gpointer data)
     if (!checked)
     {
         if (!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-            show_text(parent, _("Java test failure"), error->message, NULL);
+            show_text(parent, mesh_tr("Java test failure"), error->message, NULL);
         g_task_return_error(task, g_steal_pointer(&error));
         return;
     }

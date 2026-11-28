@@ -1,43 +1,17 @@
 #pragma once
 
 #include "BaseVersion.h"
-#include "JavaVersion.h"
-#include <sys.h>
+#include "VersionProxyModel.h"
+#include "java/JavaVersion.h"
 
-struct JavaInstall : public BaseVersion
-{
-    JavaInstall(){}
-    JavaInstall(const QString& id, const Sys::Architecture& arch, const QString& path)
-    : id(id), arch(arch), path(path)
-    {
-    }
-    virtual QString descriptor() const
-    {
-        return id.toString();
-    }
+#define MESH_TYPE_JAVA_INSTALL (mesh_java_install_get_type())
+G_DECLARE_FINAL_TYPE(MeshJavaInstall, mesh_java_install, MESH, JAVA_INSTALL, MeshBaseVersion)
 
-    virtual QString name() const
-    {
-        return id.toString();
-    }
-
-    virtual QString typeString() const
-    {
-        return arch.serialize();
-    }
-
-    bool operator<(const JavaInstall & rhs) const;
-    bool operator==(const JavaInstall & rhs) const;
-    bool operator>(const JavaInstall & rhs) const;
-
-    JavaVersion id;
-    Sys::Architecture arch;
-    QString path;
-    bool recommended = false;
-
-private:
-    using BaseVersion::operator<;
-    using BaseVersion::operator>;
-};
-
-typedef std::shared_ptr<JavaInstall> JavaInstallPtr;
+MeshJavaInstall *mesh_java_install_new(const gchar *path, const gchar *version,
+                                       const gchar *architecture, const gchar *vendor);
+const gchar *mesh_java_install_path(MeshJavaInstall *install);
+const gchar *mesh_java_install_vendor(MeshJavaInstall *install);
+const MeshJavaVersion *mesh_java_install_version(MeshJavaInstall *install);
+void mesh_java_install_set_recommended(MeshJavaInstall *install, gboolean recommended);
+GVariant *mesh_java_install_read_field(MeshBaseVersion *version, MeshVersionField field, gpointer data);
+gint mesh_java_install_compare(MeshBaseVersion *left, MeshBaseVersion *right, gpointer data);

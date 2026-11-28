@@ -1,61 +1,22 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include "tasks/Task.h"
-#include "net/NetJob.h"
+#include <libsoup/soup.h>
 #include "java/download/JavaRuntime.h"
+#include "net/NetJob.h"
 
-#include <QUrl>
-#include <QTemporaryDir>
-#include <QFutureWatcher>
-
-class JavaDownloadTask : public Task
+typedef enum
 {
-	Q_OBJECT
+    MESH_JAVA_DOWNLOAD_MANIFEST,
+    MESH_JAVA_DOWNLOAD_ARCHIVE,
+    MESH_JAVA_DOWNLOAD_FILES,
+    MESH_JAVA_DOWNLOAD_INSTALLING
+} MeshJavaDownloadStage;
 
-  public:
-	explicit JavaDownloadTask(const JavaDownload::RuntimeEntry& runtime,
-							  const QString& targetDir,
-							  QObject* parent = nullptr);
-	~JavaDownloadTask() override;
-    bool canAbort() const override { return m_downloadJob && m_downloadJob->isRunning(); }
-    bool abort() override { return canAbort() && m_downloadJob->abort(); }
+typedef void (*MeshJavaDownloadProgress)(MeshJavaDownloadStage stage, guint index, MeshNetPartState state,
+                                          guint64 received, gint64 total, gpointer data);
 
-	QString installedJavaPath() const
-	{
-		return m_installedJavaPath;
-	}
-
-  protected:
-	void executeTask() override;
-
-  private slots:
-	void downloadFinished();
-	void downloadFailed(QString reason);
-	void extractArchive();
-	void manifestDownloaded();
-	void manifestFilesDownloaded();
-
-  private:
-	void installStagedRuntime();
-	void downloadArchive();
-	void downloadManifest();
-	QString findJavaBinary(const QString& dir) const;
-
-	JavaDownload::RuntimeEntry m_runtime;
-    QString m_destination;
-    QString m_targetDir;
-    std::unique_ptr<QTemporaryDir> m_staging;
-    QFutureWatcher<QString> m_extraction;
-	QString m_archivePath;
-	QString m_installedJavaPath;
-	NetJob::Ptr m_downloadJob;
-	QByteArray m_manifestData;
-	QStringList m_executableFiles;
-	QList<QPair<QString, QString>> m_linkEntries;
-};
+void mesh_java_download_async(SoupSession *session, const MeshJavaRuntime *runtime, const gchar *destination,
+                              GCancellable *cancellable, MeshJavaDownloadProgress progress, gpointer progress_data,
+                              GAsyncReadyCallback callback, gpointer data);
+/* Returns the installed Java path. A failure preserves an existing installation. */
+gchar *mesh_java_download_finish(GAsyncResult *result, GError **error);

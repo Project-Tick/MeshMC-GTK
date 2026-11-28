@@ -1,57 +1,15 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-#include <QString>
-#include <QDateTime>
-#include <QIcon>
 
-enum IconType : unsigned
-{
-    Builtin,
-    FileBased,
-    ICONS_TOTAL,
-    ToBeDeleted
-};
+#include <gtk/gtk.h>
 
-struct MMCImage
-{
-    QIcon icon;
-    QString key;
-    QString filename;
-    bool present() const
-    {
-        return !icon.isNull() || !key.isEmpty();
-    }
-};
+#define MESH_TYPE_ICON (mesh_icon_get_type())
+G_DECLARE_FINAL_TYPE(MeshIcon, mesh_icon, MESH, ICON, GObject)
 
-struct MMCIcon
-{
-    QIcon m_logoIcon;
-    QString m_key;
-    QString m_name;
-    MMCImage m_images[ICONS_TOTAL];
-    IconType m_current_type = ToBeDeleted;
-
-    IconType type() const;
-    QString name() const;
-    bool has(IconType _type) const;
-    QIcon icon() const;
-    void remove(IconType rm_type);
-    void replace(IconType new_type, QIcon icon, QString path = QString());
-    void replace(IconType new_type, const QString &key);
-    bool isBuiltIn() const;
-    QString getFilePath() const;
-};
+MeshIcon *mesh_icon_new(const gchar *key, const gchar *name, GdkPaintable *builtin, const gchar *theme_key,
+                        GdkPaintable *custom, const gchar *path, const gchar *fingerprint);
+const gchar *mesh_icon_key(MeshIcon *icon);
+const gchar *mesh_icon_name(MeshIcon *icon);
+const gchar *mesh_icon_path(MeshIcon *icon);
+const gchar *mesh_icon_fingerprint(MeshIcon *icon);
+gboolean mesh_icon_is_builtin(MeshIcon *icon);
+GdkPaintable *mesh_icon_paintable(MeshIcon *icon, GtkIconTheme *theme, gint size, gint scale);

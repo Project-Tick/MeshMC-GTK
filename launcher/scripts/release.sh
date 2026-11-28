@@ -1,107 +1,62 @@
 #!/bin/sh
 
-set -e
-set -x
+# Publish UTF-8 PO catalogs and their content-addressed download index.
+set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 REPO=$(git -C "$ROOT" rev-parse --show-toplevel)
+OUTPUT_DIR=${OUTPUT_DIR:-"$REPO/build-translations"}
 
-OUTPUT="$REPO/build-translations"
-LOCALE_DIR="$REPO/launcher/locale"
+exec python3 - "$REPO/launcher/locale" "$OUTPUT_DIR" <<'PY'
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
 
-LCONVERT_BIN=${LCONVERT_BIN:-lconvert}
-LRELEASE_BIN=${LRELEASE_BIN:-lrelease}
-LUPDATE_BIN=${LUPDATE_BIN:-lupdate}
-
-
-if [ ! -d $OUTPUT ]
-then
-    mkdir $OUTPUT
-fi
-
-echo "Cleaning old .qm files..."
-rm -f "$OUTPUT"/*.qm
-rm -f "$OUTPUT"/*.class
-rm -f "$OUTPUT/index"
-rm -f "$OUTPUT/index_v2.json"
-
-grep_count()
-{
-    local PIECE=`echo "$1" | grep -o "$2"`
-    if [ -n "$PIECE" ]; then
-        RETVAL=`echo $PIECE | sed 's/[a-z ]//g'`
-        echo $RETVAL
-        return
-    fi
-    echo 0
-}
-
-echo "{" >> $OUTPUT/index_v2.json
-echo "    \"file_type\" : \"MMC-TRANSLATION-INDEX\"," >> $OUTPUT/index_v2.json
-echo "    \"version\" : 2," >> $OUTPUT/index_v2.json
-echo "    \"languages\" : {" >> $OUTPUT/index_v2.json
-
-echo "Creating .qm files..."
-
-FIRST=true
+source, output = map(Path, sys.argv[1:])
+output.mkdir(parents=True, exist_ok=True)
+env = dict(os.environ, LC_ALL="C")
+languages = {}
 
 
-for po_file in "$LOCALE_DIR"/*.po
-do
-    echo "Considering ${po_file}"
-    if grep '\"X-Qt-Contexts: true\\n\"' "$po_file" > /dev/null; then
-        echo "Translation ${po_file} is OK"
-    else
-        echo "Translation ${po_file} is bad (missing X-Qt-Contexts)"
-        exit 1
-    fi
+def publish(path, contents):
+    with tempfile.NamedTemporaryFile(dir=output, delete=False) as temp:
+        pending = Path(temp.name)
+        try:
+            temp.write(contents)
+            temp.close()
+            pending.chmod(0o644)
+            pending.replace(path)
+        finally:
+            pending.unlink(missing_ok=True)
 
-    # gets everything up to the first dot
-    lang=$(basename "$po_file" .po)
-    if [ "$lang" = "en" ]; then
-        lang="en_GB"
-    fi
-    if [ "$lang" = "pt" ]; then
-        lang="pt_PT"
-    fi
-    echo "    Converting $po_file to $lang.ts"
-    "$LCONVERT_BIN" -locations relative "$po_file" -o "$lang.ts"
-    echo "    Create $lang.qm"
-    "$LRELEASE_BIN" "$lang.ts" -qm "$OUTPUT/$lang.qm"
 
-    SHA1=$(sha1sum "$OUTPUT/$lang.qm" | awk '{ print $1 }')
-    FILENAME="${SHA1}.class"
-    cp "$OUTPUT/$lang.qm" "$OUTPUT/$FILENAME"
+for catalog in sorted(source.glob("*.po")):
+    report = subprocess.run(
+        ["msgfmt", "--statistics", "--output-file", os.devnull, str(catalog)],
+        check=True, text=True, stderr=subprocess.PIPE, env=env,
+    ).stderr
+    contents = catalog.read_bytes()
+    contents.decode("utf-8")
+    digest = hashlib.sha1(contents).hexdigest()
+    name = f"{digest}.po"
+    if not (output / name).exists():
+        publish(output / name, contents)
+    key = {"en": "en_GB", "pt": "pt_PT"}.get(catalog.stem, catalog.stem)
+    stats = {group: int(count) for count, group in re.findall(r"(\d+) (translated|fuzzy|untranslated) ", report)}
+    languages[key] = {
+        "file": name,
+        "sha1": digest,
+        "size": len(contents),
+        **{group: stats.get(group, 0) for group in ("translated", "fuzzy", "untranslated")},
+    }
 
-    # Create an index file with info about the amount of strings translated and expected hashes of the files (for local caching purposes)
-    PO_STATS=$(msgfmt --statistics --output=/dev/null "$po_file" 2>&1)
-    UNTRANSLATED=$(grep_count "$PO_STATS" '[0-9]\+ untranslated messages\?')
-    FUZZY=$(grep_count "$PO_STATS" '[0-9]\+ fuzzy translations\?')
-    TRANSLATED=$(grep_count "$PO_STATS" '[0-9]\+ translated messages\?')
-
-    FILESIZE=$(stat -c%s "$OUTPUT/$lang.qm")
-
-    if [ "$FIRST" = true ]; then
-        FIRST=false
-    else
-        # close previous scope
-        echo "        }," >> "$OUTPUT/index_v2.json"
-    fi
-    echo "        \"$lang\" : {" >> "$OUTPUT/index_v2.json"
-    echo "            \"file\" : \"$FILENAME\"," >> "$OUTPUT/index_v2.json"
-    echo "            \"sha1\" : \"$SHA1\"," >> "$OUTPUT/index_v2.json"
-    echo "            \"size\" : $FILESIZE," >> "$OUTPUT/index_v2.json"
-    echo "            \"translated\" : $TRANSLATED," >> "$OUTPUT/index_v2.json"
-    echo "            \"fuzzy\" : $FUZZY," >> "$OUTPUT/index_v2.json"
-    echo "            \"untranslated\" : $UNTRANSLATED" >> "$OUTPUT/index_v2.json"
-    # Create an index file with just the files (legacy)
-    echo "$lang.qm" >> "$OUTPUT/index"
-done
-echo "        }" >> $OUTPUT/index_v2.json
-echo "    }" >> $OUTPUT/index_v2.json
-echo "}" >> $OUTPUT/index_v2.json
-
-echo "Removing intermediate files..."
-rm *.ts
-
-echo "All done!"
+if not languages:
+    sys.exit("No PO catalogs found")
+index = {"file_type": "MMC-TRANSLATION-INDEX", "version": 3, "languages": languages}
+publish(output / "index_v3.json", (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+PY

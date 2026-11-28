@@ -1,6 +1,6 @@
 #include "LoggedProcess.h"
 
-#include <glib/gi18n.h>
+#include "translations/POTranslator.h"
 
 typedef struct
 {
@@ -112,26 +112,29 @@ static void finish_if_ready(ProcessRun *run)
 
     process->exit_code = run->exit_code;
     if (run->result == MESH_PROCESS_ABORTED)
-        emit_log(process, _("Process was killed by user."), MESH_LOG_ERROR);
+        emit_log(process, mesh_tr("Process was killed by user."), MESH_LOG_ERROR);
     else
     {
         g_autofree gchar *line = NULL;
+        g_autofree gchar *decimal = g_strdup_printf("%d", run->exit_code);
+        g_autofree gchar *hexadecimal = g_strdup_printf("%x", (guint)run->exit_code);
+        const gchar *arguments[] = {decimal, hexadecimal, NULL};
         if (run->result == MESH_PROCESS_FINISHED)
-            line = g_strdup_printf(_("Process exited with exit code %d (0x%x)."), run->exit_code, (guint)run->exit_code);
+            line = mesh_tr_format("LoggedProcess|", "Process exited with exit code %1 (0x%2).", arguments);
         else if (run->exit_code == -1)
-            line = g_strdup(_("Process crashed."));
+            line = g_strdup(mesh_tr("Process crashed."));
         else
-            line = g_strdup_printf(_("Process crashed with exit code %d (0x%x)."), run->exit_code, (guint)run->exit_code);
+            line = mesh_tr_format("LoggedProcess|", "Process crashed with exit code %1 (0x%2).", arguments);
         emit_log(process, line, MESH_LOG_LAUNCHER);
         if (g_subprocess_get_if_signaled(run->child))
         {
-            g_autofree gchar *signal = g_strdup_printf(_("System exit code description: %s"),
-                                                         g_strsignal(g_subprocess_get_term_sig(run->child)));
+            g_autofree gchar *signal = mesh_tr_format("LoggedProcess|", "System exit code description: %1",
+                (const gchar *const[]){g_strsignal(g_subprocess_get_term_sig(run->child)), NULL});
             emit_log(process, signal, MESH_LOG_LAUNCHER);
         }
-        emit_log(process, _("Please note that usually neither the exit code, nor its description are enough to diagnose issues!"),
+        emit_log(process, mesh_tr("Please note that usually neither the exit code, nor its description are enough to diagnose issues!"),
                  MESH_LOG_LAUNCHER);
-        emit_log(process, _("Always upload the entire log and not just the exit code."), MESH_LOG_LAUNCHER);
+        emit_log(process, mesh_tr("Always upload the entire log and not just the exit code."), MESH_LOG_LAUNCHER);
     }
     g_clear_pointer(&process->run, run_unref);
     change_state(process, run->result);
@@ -214,7 +217,7 @@ gboolean mesh_logged_process_start(MeshLoggedProcess *process, const gchar *cons
     GSubprocess *child = g_subprocess_launcher_spawnv(launcher, argv, error);
     if (!child)
     {
-        emit_log(process, _("The process failed to start."), MESH_LOG_FATAL);
+        emit_log(process, mesh_tr("The process failed to start."), MESH_LOG_FATAL);
         change_state(process, MESH_PROCESS_FAILED_TO_START);
         return FALSE;
     }

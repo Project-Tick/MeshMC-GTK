@@ -132,7 +132,6 @@ fedora-mingw64:
   script:
     - .gitlab/ci/scripts/show-info-linux.sh
     - export PATH="$HOME/.local/bin:$PATH"
-    - pip3 install --user meson==1.11.1
     - meson _build
     - meson compile -C _build
 

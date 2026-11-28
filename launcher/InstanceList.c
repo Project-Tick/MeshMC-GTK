@@ -459,7 +459,7 @@ gboolean mesh_instance_list_reload(MeshInstanceList *list, GError **error)
             g_hash_table_add(kept, g_strdup(id));
         else
         {
-            g_signal_handlers_disconnect_by_func(current, G_CALLBACK(instance_changed), list);
+            g_signal_handlers_disconnect_by_data(current, list);
             mesh_instance_invalidate(current);
             g_list_store_remove(list->model, i - 1);
         }

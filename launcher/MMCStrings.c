@@ -1,5 +1,15 @@
 #include "MMCStrings.h"
 
+gboolean mesh_strings_set(gchar **target, const gchar *text)
+{
+    if (g_strcmp0(*target, text) == 0)
+        return FALSE;
+    gchar *copy = g_strdup(text);
+    g_free(*target);
+    *target = copy;
+    return TRUE;
+}
+
 static const gchar *skip_spaces(const gchar *value)
 {
     while (*value && g_unichar_isspace(g_utf8_get_char(value)))

@@ -1,15 +1,16 @@
 #include "BaseInstance.h"
+#include "launch/LaunchTask.h"
 #include "Commandline.h"
 #include "NullInstance.h"
 
-#include <glib/gi18n.h>
+#include "translations/POTranslator.h"
 
 typedef struct
 {
     gchar *root;
     gchar *id;
     MeshInstanceSettings settings;
-    GObject *launch_task;
+    MeshLaunchTask *launch_task;
     MeshInstanceStatus status;
     gint64 started;
     gboolean counting;
@@ -71,7 +72,7 @@ static void mesh_instance_class_init(MeshInstanceClass *klass)
     signals[PROPERTIES_CHANGED] = g_signal_new("properties-changed", type, G_SIGNAL_RUN_LAST,
                                                0, NULL, NULL, NULL, G_TYPE_NONE, 0);
     signals[LAUNCH_TASK_CHANGED] = g_signal_new("launch-task-changed", type, G_SIGNAL_RUN_LAST,
-                                                0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_OBJECT);
+                                                0, NULL, NULL, NULL, G_TYPE_NONE, 1, MESH_TYPE_LAUNCH_TASK);
     signals[RUNNING_STATUS_CHANGED] = g_signal_new("running-status-changed", type, G_SIGNAL_RUN_LAST,
                                                     0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_BOOLEAN);
     signals[STATUS_CHANGED] = g_signal_new("status-changed", type, G_SIGNAL_RUN_LAST,
@@ -148,7 +149,7 @@ void mesh_instance_save(MeshInstance *instance)
         klass->save_now(instance);
 }
 
-static gchar *get_string(MeshInstance *instance, const gchar *key, const gchar *fallback)
+gchar *mesh_instance_setting_string(MeshInstance *instance, const gchar *key, const gchar *fallback)
 {
     g_autoptr(GVariant) value = mesh_instance_get_setting(instance, key);
     return g_strdup(value && g_variant_is_of_type(value, G_VARIANT_TYPE_STRING) ?
@@ -168,14 +169,14 @@ static gboolean parse_integer(GVariant *value, gint64 *number)
     return TRUE;
 }
 
-static gint64 get_integer(MeshInstance *instance, const gchar *key)
+gint64 mesh_instance_setting_integer(MeshInstance *instance, const gchar *key)
 {
     g_autoptr(GVariant) value = mesh_instance_get_setting(instance, key);
     gint64 number;
     return parse_integer(value, &number) ? number : 0;
 }
 
-static gboolean get_boolean(MeshInstance *instance, const gchar *key)
+gboolean mesh_instance_setting_boolean(MeshInstance *instance, const gchar *key)
 {
     g_autoptr(GVariant) value = mesh_instance_get_setting(instance, key);
     if (value && g_variant_is_of_type(value, G_VARIANT_TYPE_BOOLEAN))
@@ -217,7 +218,7 @@ static gint64 elapsed_seconds(const MeshInstancePrivate *data)
 gint64 mesh_instance_total_playtime(MeshInstance *instance)
 {
     const MeshInstancePrivate *data = instance_data(instance);
-    const gint64 total = MAX(0, get_integer(instance, "totalTimePlayed"));
+    const gint64 total = MAX(0, mesh_instance_setting_integer(instance, "totalTimePlayed"));
     const gint64 current = data->counting ? elapsed_seconds(data) : 0;
     return total > G_MAXINT64 - current ? G_MAXINT64 : total + current;
 }
@@ -225,7 +226,7 @@ gint64 mesh_instance_total_playtime(MeshInstance *instance)
 gint64 mesh_instance_last_playtime(MeshInstance *instance)
 {
     const MeshInstancePrivate *data = instance_data(instance);
-    return data->counting ? elapsed_seconds(data) : get_integer(instance, "lastTimePlayed");
+    return data->counting ? elapsed_seconds(data) : mesh_instance_setting_integer(instance, "lastTimePlayed");
 }
 
 void mesh_instance_record_playtime(MeshInstance *instance)
@@ -248,7 +249,7 @@ void mesh_instance_set_running(MeshInstance *instance, gboolean running)
     if (data->running == running)
         return;
     data->running = running;
-    if (running && get_boolean(instance, "RecordGameTime"))
+    if (running && mesh_instance_setting_boolean(instance, "RecordGameTime"))
     {
         data->started = g_get_monotonic_time();
         data->counting = TRUE;
@@ -266,7 +267,7 @@ void mesh_instance_reset_playtime(MeshInstance *instance)
 
 gint64 mesh_instance_last_launch(MeshInstance *instance)
 {
-    return get_integer(instance, "lastLaunchTime");
+    return mesh_instance_setting_integer(instance, "lastLaunchTime");
 }
 
 gboolean mesh_instance_set_last_launch(MeshInstance *instance, gint64 milliseconds, GError **error)
@@ -325,7 +326,7 @@ gboolean mesh_instance_has_crashed(MeshInstance *instance)
 
 gchar *mesh_instance_name(MeshInstance *instance)
 {
-    return get_string(instance, "name", "Unnamed Instance");
+    return mesh_instance_setting_string(instance, "name", "Unnamed Instance");
 }
 
 gchar *mesh_instance_display_title(MeshInstance *instance)
@@ -343,7 +344,7 @@ gchar *mesh_instance_window_title(MeshInstance *instance, const gchar *launcher_
 
 gchar *mesh_instance_icon(MeshInstance *instance)
 {
-    return get_string(instance, "iconKey", "default");
+    return mesh_instance_setting_string(instance, "iconKey", "default");
 }
 
 void mesh_instance_icon_updated(MeshInstance *instance, const gchar *key)
@@ -355,7 +356,7 @@ void mesh_instance_icon_updated(MeshInstance *instance, const gchar *key)
 
 gchar **mesh_instance_extra_arguments(MeshInstance *instance)
 {
-    g_autofree gchar *arguments = get_string(instance, "JvmArgs", "");
+    g_autofree gchar *arguments = mesh_instance_setting_string(instance, "JvmArgs", "");
     return mesh_command_split(arguments);
 }
 
@@ -376,12 +377,12 @@ guint mesh_instance_console_limit(MeshInstance *instance)
 
 gboolean mesh_instance_stops_on_console_overflow(MeshInstance *instance)
 {
-    return get_boolean(instance, "ConsoleOverflowStop");
+    return mesh_instance_setting_boolean(instance, "ConsoleOverflowStop");
 }
 
 gchar *mesh_instance_pack_field(MeshInstance *instance, const gchar *key)
 {
-    return g_strstrip(get_string(instance, key, ""));
+    return g_strstrip(mesh_instance_setting_string(instance, key, ""));
 }
 
 gchar *mesh_instance_pack_name(MeshInstance *instance)
@@ -442,24 +443,24 @@ gboolean mesh_instance_can_export(MeshInstance *instance)
     return klass->can_export && klass->can_export(instance);
 }
 
-GObject *mesh_instance_create_update_task(MeshInstance *instance, gboolean online)
+MeshTask *mesh_instance_create_update_task(MeshInstance *instance, gboolean online)
 {
     MeshInstanceClass *klass = MESH_INSTANCE_GET_CLASS(instance);
     return klass->create_update_task ? klass->create_update_task(instance, online) : NULL;
 }
 
-GObject *mesh_instance_create_launch_task(MeshInstance *instance, GObject *session, GObject *quick_play)
+MeshLaunchTask *mesh_instance_create_launch_task(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play)
 {
     MeshInstanceClass *klass = MESH_INSTANCE_GET_CLASS(instance);
     return klass->create_launch_task ? klass->create_launch_task(instance, session, quick_play) : NULL;
 }
 
-GObject *mesh_instance_launch_task(MeshInstance *instance)
+MeshLaunchTask *mesh_instance_launch_task(MeshInstance *instance)
 {
     return instance_data(instance)->launch_task;
 }
 
-void mesh_instance_set_launch_task(MeshInstance *instance, GObject *launch_task)
+void mesh_instance_set_launch_task(MeshInstance *instance, MeshLaunchTask *launch_task)
 {
     if (g_set_object(&instance_data(instance)->launch_task, launch_task))
         g_signal_emit(instance, signals[LAUNCH_TASK_CHANGED], 0, launch_task);
@@ -477,7 +478,7 @@ gchar **mesh_instance_traits(MeshInstance *instance)
     return klass->traits ? klass->traits(instance) : g_new0(gchar *, 1);
 }
 
-gchar **mesh_instance_verbose_description(MeshInstance *instance, GObject *session, GObject *quick_play)
+gchar **mesh_instance_verbose_description(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play)
 {
     MeshInstanceClass *klass = MESH_INSTANCE_GET_CLASS(instance);
     return klass->verbose_description ? klass->verbose_description(instance, session, quick_play) : g_new0(gchar *, 1);
@@ -506,7 +507,7 @@ G_DEFINE_TYPE(MeshNullInstance, mesh_null_instance, MESH_TYPE_INSTANCE)
 static const gchar *null_description(MeshInstance *instance)
 {
     (void)instance;
-    return _("Unknown instance type");
+    return mesh_tr("Unknown instance type");
 }
 
 static gboolean null_can_launch(MeshInstance *instance)
@@ -515,7 +516,7 @@ static gboolean null_can_launch(MeshInstance *instance)
     return FALSE;
 }
 
-static gchar **null_verbose_description(MeshInstance *instance, GObject *session, GObject *quick_play)
+static gchar **null_verbose_description(MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play)
 {
     (void)instance;
     (void)session;

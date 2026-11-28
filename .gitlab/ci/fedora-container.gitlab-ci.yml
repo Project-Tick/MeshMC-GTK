@@ -21,6 +21,7 @@
       gtk4-devel
       libadwaita-devel
       libarchive-devel
+      gdk-pixbuf2-devel
       meson
       mold
       mingw64-filesystem
@@ -35,6 +36,7 @@
       mingw64-libepoxy
       mingw64-pango
       mingw64-libarchive
+      mingw64-gdk-pixbuf
       python-devel
       python3-jinja2
       python3-markdown

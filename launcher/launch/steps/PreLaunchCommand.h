@@ -1,41 +1,19 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-
 #include "launch/LaunchStep.h"
-#include "LoggedProcess.h"
 
-class PreLaunchCommand: public LaunchStep
+MeshLaunchStep *mesh_launch_pre_command_new(const gchar *working_directory);
+
+typedef struct
 {
-    Q_OBJECT
-public:
-    explicit PreLaunchCommand(LaunchTask *parent);
-    virtual ~PreLaunchCommand() {};
+    const gchar *const *argv;
+    const gchar *working_directory;
+    GBytes *initial_input;
+    GBytes *activation_input;
+} MeshLaunchProcessOptions;
 
-    virtual void executeTask();
-    virtual bool abort();
-    virtual bool canAbort() const
-    {
-        return true;
-    }
-    void setWorkingDirectory(const QString &wd);
-private slots:
-    void on_state(LoggedProcess::State state);
+/* Runs the game's argv with the instance environment. A non-NULL activation payload
+ * pauses after the initial payload and sends activation on proceed. */
+MeshLaunchStep *mesh_launch_game_process_new(const MeshLaunchProcessOptions *options);
 
-private:
-    LoggedProcess m_process;
-    QString m_command;
-};
+/* Shared implementation used by the two configured command steps. */
+MeshLaunchStep *mesh_launch_command_new(const gchar *working_directory, gboolean post_exit);

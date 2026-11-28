@@ -1,21 +1,40 @@
 cc = meson.get_compiler('c')
 math = cc.find_library('m', required: false)
 gtk4 = dependency('gtk4')
+gdk_pixbuf = dependency('gdk-pixbuf-2.0')
 glib = dependency('glib-2.0')
 gio = dependency('gio-2.0')
 libarchive = dependency('libarchive')
 json_glib = dependency('json-glib-1.0', version: '>=1.10')
 libsoup = dependency('libsoup-3.0', version: '>=3.4', required: false)
-launcher_dependencies = [glib, gio, gtk4, json_glib, libarchive, math]
+launcher_dependencies = [glib, gio, gtk4, gdk_pixbuf, json_glib, libarchive, math]
+if host_machine.system() == 'windows'
+  launcher_dependencies += [cc.find_library('advapi32')]
+endif
 http_sources = []
+translation_http = []
 if libsoup.found()
   launcher_dependencies += [libsoup]
-  http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c')
+  translation_http = ['-DMESH_TRANSLATION_HTTP']
+  http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c')
 endif
 summary('HTTP transport (libsoup 3)', libsoup.found(), bool_yn: true)
 
 desktop_menu_supported = host_machine.system() not in ['windows', 'darwin']
 desktop_integration = desktop_menu_supported ? 'DesktopIntegration_linux.c' : 'DesktopIntegration_other.c'
+gnome = import('gnome')
+instance_icons = gnome.compile_resources('mesh-instance-icons', 'icons/InstanceIcons.gresource.xml',
+  source_dir: meson.project_source_root(),
+  c_name: 'mesh_instance_icons',
+  extra_args: ['--manual-register'],
+)
+instance_icon_data = static_library('meshmc-instance-icons', instance_icons,
+  dependencies: gio,
+  override_options: ['warning_level=2'],
+)
+
+locale_install_dir = get_option('datadir') / 'meshmc' / 'locale'
+install_subdir('locale', install_dir: locale_install_dir, strip_directory: true, exclude_files: ['template.pot'])
 
 launcher_support = static_library(
   'meshmc-launcher-support',
@@ -48,8 +67,32 @@ launcher_support = static_library(
   'Version.c',
   'VersionProxyModel.c',
   'archive/ExportToZipTask.c',
+  'icons/CappedIconEngine.c',
+  'icons/FittedIconEngine.c',
+  'icons/IconList.c',
+  'icons/IconUtils.c',
+  'icons/MMCIcon.c',
   'java/JavaChecker.c',
+  'java/JavaCheckerJob.c',
+  'java/JavaInstall.c',
+  'java/JavaInstallList.c',
+  'java/JavaUtils.c',
   'java/JavaVersion.c',
+  'launch/LaunchStep.c',
+  'launch/LaunchTask.c',
+  'launch/LogModel.c',
+  'launch/steps/CheckJava.c',
+  'launch/steps/LookupServerAddress.c',
+  'launch/steps/PostLaunchCommand.c',
+  'launch/steps/PreLaunchCommand.c',
+  'launch/steps/TextPrint.c',
+  'launch/steps/Update.c',
+  'minecraft/launch/QuickPlayTarget.c',
+  'tasks/SequentialTask.c',
+  'tasks/Task.c',
+  'translations/POTranslator.c',
+  'translations/TranslationsModel.c',
+  'java/download/JavaRuntime.c',
   'modplatform/PackContents.c',
   'net/FileSink.c',
   'net/HttpMetaCache.c',
@@ -63,7 +106,13 @@ launcher_support = static_library(
   'settings/Setting.c',
   'settings/SettingsObject.c',
   'ui/widgets/ThemePreview.c',
+  instance_icons[1],
   http_sources,
+  c_args: translation_http + [
+    '-DMESH_JAVA_INSTALL_JARS="' + (get_option('prefix') / java_install_dir).replace('\\', '/') + '"',
+    '-DMESH_LOCALE_DIR="' + (get_option('prefix') / locale_install_dir).replace('\\', '/') + '"',
+  ],
+  link_with: instance_icon_data,
   dependencies: launcher_dependencies,
 )
 
@@ -96,6 +145,15 @@ test('pack-contents', pack_contents_test)
 
 colors_test = executable('colors-test', 'Colors_test.c', dependencies: launcher_support_dep)
 test('colors', colors_test)
+
+icon_list_test = executable('icon-list-test', 'icons/IconList_test.c', dependencies: launcher_support_dep)
+test('icon-list', icon_list_test)
+
+launch_test = executable('launch-test', 'launch/LaunchTask_test.c', dependencies: launcher_support_dep)
+test('launch', launch_test)
+
+translations_test = executable('translations-test', 'translations/TranslationsModel_test.c', dependencies: launcher_support_dep)
+test('translations', translations_test, env: ['MESH_TEST_LOCALE_DIR=' + meson.current_source_dir() / 'locale'])
 
 settings_test = executable('settings-test', 'settings/INIFile_test.c', dependencies: launcher_support_dep)
 test('settings', settings_test)

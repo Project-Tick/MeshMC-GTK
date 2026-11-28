@@ -1,43 +1,12 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QStringList>
+#include "settings/SettingsObject.h"
 
-#include "JavaChecker.h"
-#include "JavaInstallList.h"
-
-#ifdef Q_OS_WIN
-#include <windows.h>
-#endif
-
-QProcessEnvironment CleanEnviroment();
-
-class JavaUtils : public QObject
-{
-    Q_OBJECT
-public:
-    static QString managedJavaRoot();
-    JavaUtils();
-
-    JavaInstallPtr MakeJavaPtr(QString path, QString id = "unknown", Sys::Architecture arch = Sys::Architecture());
-    QList<QString> FindJavaPaths();
-    JavaInstallPtr GetDefaultJava();
-
-#ifdef Q_OS_WIN
-    QList<JavaInstallPtr> FindJavaFromRegistryKey(DWORD keyType, QString keyName, QString keyJavaDir, QString subkeySuffix = "");
-#endif
-};
+const gchar *mesh_java_binary_name(void);
+gchar *mesh_java_managed_root(MeshSettings *settings);
+gchar *mesh_java_find_checker_jar(const gchar *launcher_binary_directory);
+gchar **mesh_java_find_paths(const gchar *managed_root);
+/* Returns a native path to a regular Java launcher. The tree is not traversed through symlinks. */
+gchar *mesh_java_find_binary(const gchar *directory);
+/* The caller owns the environment, suitable for g_subprocess_launcher_set_environ(). */
+gchar **mesh_java_clean_environment(const gchar *launcher_binary_directory);

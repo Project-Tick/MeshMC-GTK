@@ -1,30 +1,8 @@
 #pragma once
-
 #include "Task.h"
-#include "QObjectPtr.h"
 
-#include <QQueue>
+#define MESH_TYPE_SEQUENTIAL_TASK (mesh_sequential_task_get_type())
+G_DECLARE_FINAL_TYPE(MeshSequentialTask, mesh_sequential_task, MESH, SEQUENTIAL_TASK, MeshTask)
 
-class SequentialTask : public Task
-{
-    Q_OBJECT
-public:
-    explicit SequentialTask(QObject *parent = 0);
-    virtual ~SequentialTask() {};
-
-    void addTask(Task::Ptr task);
-
-protected:
-    void executeTask();
-
-private
-slots:
-    void startNext();
-    void subTaskFailed(const QString &msg);
-    void subTaskStatus(const QString &msg);
-    void subTaskProgress(qint64 current, qint64 total);
-
-private:
-    QQueue<Task::Ptr > m_queue;
-    int m_currentIndex;
-};
+MeshSequentialTask *mesh_sequential_task_new(void);
+gboolean mesh_sequential_task_add(MeshSequentialTask *sequence, MeshTask *child);
