@@ -1,0 +1,9 @@
+.test-runner:
+  artifacts:
+    name: "meshmc-${CI_COMMIT_REF_NAME}"
+    when: always
+    reports:
+      junit:
+        - "${CI_PROJECT_DIR}/_build/meson-logs/testlog.junit.xml"
+    paths:
+      - "${CI_PROJECT_DIR}/_build/meson-logs"

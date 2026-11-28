@@ -1,0 +1,10 @@
+include:
+  - local: '.gitlab/ci/fedora-distribution.gitlab-ci.yml'
+
+.build-fedora-default:
+  extends:
+    - .distribution.fedora
+  cache:
+    key: "$CI_JOB_NAME"
+    paths:
+      - _ccache/

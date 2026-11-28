@@ -1,81 +1,200 @@
+include:
+  - local: '.gitlab/ci/cache-paths.gitlab-ci.yml'
+  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
+  - local: '.gitlab/ci/mingw-defaults.gitlab-ci.yml'
 
 stages:
+  - prepare
+  # - check
   - build
+  # - analysis
+  # - docs
+  # - android
+  # - flatpak
+  # - publish
+  # - deploy
+  # - release
 
 variables:
+  FDO_UPSTREAM_REPO: YongDo-Hyun/MeshMC
   GIT_SUBMODULE_STRATEGY: recursive
   MESON_BUILD_DIR: "_build"
 
+workflow:
+  rules:
+    # run merge request pipelines
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    # do not run branch pipelines if corresponding merge requests exist...
+    # (this avoids duplicate pipelines)
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    # ...but otherwise run branch pipelines
+    - if: $CI_COMMIT_BRANCH
+    # run tag pipelines
+    - if: $CI_COMMIT_TAG
+
 default:
+  retry:
+    max: 2
+    when:
+      - 'runner_system_failure'
+      - 'stuck_or_timeout_failure'
+      - 'scheduler_failure'
+      - 'api_failure'
+  interruptible: true
+
+container:fedora:
+  extends:
+    - .container.fedora
+    - .fdo.container-build@fedora@x86_64
+  # DNS issues can cause this to fail
+  retry:
+    max: 2
+    exit_codes: 137
+  stage: prepare
+
+gnomeos-x86_64:
+  extends:
+    - .test-runner
+  needs: []
+  stage: build
+  image: "quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly"
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=debug"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - meson setup
+            --prefix=/usr
+            --libdir=lib/$(gcc -print-multiarch)
+            ${EXTRA_MESON_FLAGS}
+            _build
+    - meson compile -C _build
+    - meson test -C _build --quiet --print-errorlogs
+
+fedora-x86_64:
+  extends:
+    - .test-runner
+    - .build-fedora-default
+  stage: build
+  needs: ["container:fedora"]
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=debug"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - export CC_LD=mold
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson test -C _build --quiet --print-errorlogs
+
+release-build:
+  extends:
+    - .test-runner
+    - .build-fedora-default
+  stage: build
+  needs: ['container:fedora']
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=release"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - mkdir _install
+    - git config --global --add safe.directory $CI_PROJECT_DIR
+    - meson setup --prefix=${CI_PROJECT_DIR}/_install ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson install -C _build
+    - meson test -C _build --quiet --print-errorlogs
+    - meson dist -C _build --include-subprojects --no-tests
+
+fedora-clang:
+  extends:
+    - .test-runner
+    - .build-fedora-default
+  stage: build
+  needs: ["container:fedora"]
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=release"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - export CC=clang
+    - export CC_LD=mold
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson test -C _build --quiet --print-errorlogs
+
+fedora-mingw64:
+  extends:
+    - .build-fedora-default
+  stage: build
+  needs: ["container:fedora"]
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - pip3 install --user meson==1.11.1
+    - meson _build
+    - meson compile -C _build
+
+msys2-ucrt64:
+  extends: .mingw-defaults
+  when: manual
+  needs: []
+  variables:
+    MSYSTEM: "UCRT64"
+    CHERE_INVOKING: "yes"
   artifacts:
     when: always
-    expire_in: 7 days
+    expose_as: 'Windows_DLL_MSYS2_UCRT64_toolchain'
     paths:
-      - _build/meson-logs/
-    reports:
-      junit: _build/meson-logs/testlog.junit.xml
+      - "${CI_PROJECT_DIR}/_build/meson-logs"
 
-linux:
-  stage: build
-  image: fedora:latest
-
-  before_script:
-    - >
-      dnf install -y
-      gcc
-      gcc-c++
-      git
-      meson
-      ninja-build
-      pkgconf-pkg-config
-      gtk4-devel
-      libadwaita-devel
-      dbus-daemon
-      xorg-x11-server-Xvfb
-      xorg-x11-xauth
-
-  script:
-    - meson setup "$MESON_BUILD_DIR" --buildtype=debugoptimized
-    - meson compile -C "$MESON_BUILD_DIR"
-    - xvfb-run -a dbus-run-session -- meson test -C "$MESON_BUILD_DIR" --print-errorlogs
-
-windows:
-  stage: build
-
-  tags:
-    - win32-ps
-
+msys2-clang64:
+  extends: .mingw-defaults
+  needs: []
   variables:
-    MSYSTEM: UCRT64
+    MSYSTEM: "CLANG64"
     CHERE_INVOKING: "yes"
+  artifacts:
+    when: always
+    expose_as: 'Windows_DLL_MSYS2_CLANG64_toolchain'
+    paths:
+      - "${CI_PROJECT_DIR}/_build/meson-logs"
 
-  before_script:
-    - C:\msys64\usr\bin\pacman.exe -Syu --noconfirm
-    - >
-      C:\msys64\usr\bin\bash.exe -lc
-      "pacman -S --needed --noconfirm
-      mingw-w64-ucrt-x86_64-gcc
-      mingw-w64-ucrt-x86_64-meson
-      mingw-w64-ucrt-x86_64-ninja
-      mingw-w64-ucrt-x86_64-pkgconf
-      mingw-w64-ucrt-x86_64-gtk4
-      mingw-w64-ucrt-x86_64-libadwaita"
-
-  script:
-    - C:\msys64\usr\bin\bash.exe -lc "meson setup _build --buildtype=debugoptimized"
-    - C:\msys64\usr\bin\bash.exe -lc "meson compile -C _build"
-    - C:\msys64\usr\bin\bash.exe -lc "meson test -C _build --print-errorlogs"
-
-macos:
+macos-arm64:
   stage: build
-
   tags:
     - macos
-
+    - arm64
+  needs: []
+  cache:
+    - key: $CI_JOB_NAME_SLUG
+      paths:
+        - ccache
+  variables:
+    BACKEND_FLAGS: ""
+    EXTRA_MESON_FLAGS: ""
+    # additional settings
+    CCACHE_MAXSIZE: "250Mi"
+    CCACHE_DIR: $CI_PROJECT_DIR/ccache
+    ORKA_RUNNER: sequoia-8
+    PKG_CONFIG_PATH: $CI_PROJECT_DIR/.venv/lib/pkgconfig
+    SDKROOT: /opt/sdks/MacOSX11.3.sdk
   before_script:
-    - brew install gtk4 libadwaita meson ninja pkgconf
-
+    - .gitlab/ci/scripts/show-info-macos.sh
+    # Setup the virtual environment with meson and ninja. Add ccache to speed
+    # up the build.
+    - |
+      if [ ! -x /opt/homebrew/bin/brew ]; then
+        NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+      fi
+    - eval "$(/opt/homebrew/bin/brew shellenv)"
+    - brew install meson ninja pkgconf gtk4 glib libarchive json-glib libsoup
+    - export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
   script:
-    - meson setup "$MESON_BUILD_DIR" --buildtype=debugoptimized
-    - meson compile -C "$MESON_BUILD_DIR"
-    - meson test -C "$MESON_BUILD_DIR" --print-errorlogs
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+  artifacts:
+    when: always
+    paths:
+      - "${CI_PROJECT_DIR}/_build/meson-logs"

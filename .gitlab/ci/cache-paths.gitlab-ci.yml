@@ -1,0 +1,3 @@
+.cache-paths:
+  paths:
+    - _ccache/

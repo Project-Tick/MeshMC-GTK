@@ -1,0 +1,12 @@
+include:
+  - project: 'Infrastructure/freedesktop-ci-templates'
+    ref: '707b49ef'
+    file:
+      - 'templates/fedora.yml'
+      - 'templates/debian.yml'
+  - local: '.gitlab/ci/fedora-container.gitlab-ci.yml'
+
+.distribution.fedora:
+  extends:
+    - .fdo.distribution-image@fedora
+    - .container.fedora

@@ -1,0 +1,47 @@
+.container.fedora:
+  variables:
+    BASE_TAG: '2026-11-11.0'
+    FDO_DISTRIBUTION_VERSION: 45
+    FDO_DISTRIBUTION_TAG: "x86_64-${BASE_TAG}"
+    FDO_DISTRIBUTION_PACKAGES:
+      ccache
+      clang
+      clang-analyzer
+      clang-tools-extra
+      cmake
+      compiler-rt
+      dbus-daemon
+      dejavu-sans-mono-fonts
+      diffutils
+      git
+      glibc-langpack-en
+      libasan
+      ninja-build
+      pkgconf-pkg-config
+      gtk4-devel
+      libadwaita-devel
+      libarchive-devel
+      meson
+      mold
+      mingw64-filesystem
+      mingw64-gcc
+      mingw64-binutils
+      mingw64-cairo
+      mingw64-gdk-pixbuf
+      mingw64-gstreamer1-plugins-bad-free
+      mingw64-glib2
+      mingw64-json-glib
+      mingw64-libsoup3
+      mingw64-libepoxy
+      mingw64-pango
+      mingw64-libarchive
+      python-devel
+      python3-jinja2
+      python3-markdown
+      python3-markupsafe
+      python3-pip
+      python3-pygments
+      python3-typogrify
+      xorg-x11-server-Xvfb
+    FDO_DISTRIBUTION_EXEC: |
+      dnf builddep -y gtk4
