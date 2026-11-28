@@ -1,0 +1,202 @@
+#include "net/NetJob.h"
+
+G_DEFINE_ABSTRACT_TYPE(MeshNetAction, mesh_net_action, G_TYPE_OBJECT)
+
+static void mesh_net_action_class_init(MeshNetActionClass *klass)
+{
+    (void)klass;
+}
+
+static void mesh_net_action_init(MeshNetAction *action)
+{
+    (void)action;
+}
+
+const gchar *mesh_net_action_name(MeshNetAction *action)
+{
+    MeshNetActionClass *klass = MESH_NET_ACTION_GET_CLASS(action);
+    return klass->name ? klass->name(action) : NULL;
+}
+
+void mesh_net_action_run_async(MeshNetAction *action, GCancellable *cancellable, MeshNetProgress progress,
+                                gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
+{
+    MESH_NET_ACTION_GET_CLASS(action)->run_async(action, cancellable, progress, progress_data, callback, data);
+}
+
+MeshNetResponse *mesh_net_action_run_finish(MeshNetAction *action, GAsyncResult *result, GError **error)
+{
+    return MESH_NET_ACTION_GET_CLASS(action)->run_finish(action, result, error);
+}
+
+void mesh_net_response_free(MeshNetResponse *response)
+{
+    if (!response)
+        return;
+    g_clear_pointer(&response->body, g_bytes_unref);
+    g_free(response->uri);
+    g_free(response);
+}
+
+enum { MAX_ACTIVE = 6, MAX_ATTEMPTS = 4 };
+
+typedef struct
+{
+    MeshNetAction *action;
+    guint index;
+    guint attempt;
+    GTask *inflight;
+} JobPart;
+
+typedef struct
+{
+    gchar *name;
+    GPtrArray *parts;
+    GPtrArray *successes;
+    GPtrArray *failures;
+    GQueue queue;
+    guint active;
+    MeshNetJobProgress progress;
+    gpointer progress_data;
+} NetJob;
+
+static void part_free(gpointer data)
+{
+    JobPart *part = data;
+    g_object_unref(part->action);
+    g_free(part);
+}
+
+static void job_free(gpointer data)
+{
+    NetJob *job = data;
+    g_queue_clear(&job->queue);
+    g_ptr_array_unref(job->parts);
+    g_clear_pointer(&job->successes, g_ptr_array_unref);
+    g_ptr_array_unref(job->failures);
+    g_free(job->name);
+    g_free(job);
+}
+
+static void publish(NetJob *job, JobPart *part, MeshNetPartState state, guint64 received, gint64 total)
+{
+    if (job->progress)
+        job->progress(part->index, state, part->attempt, received, total, job->progress_data);
+}
+
+static void part_progress(guint64 received, gint64 total, gpointer data)
+{
+    JobPart *part = data;
+    publish(g_task_get_task_data(part->inflight), part, MESH_NET_PART_RUNNING, received, total);
+}
+
+static void start_more(GTask *task);
+
+static void part_done(GObject *source, GAsyncResult *result, gpointer data)
+{
+    JobPart *part = data;
+    g_autoptr(GTask) task = g_steal_pointer(&part->inflight);
+    NetJob *job = g_task_get_task_data(task);
+    g_autoptr(GError) error = NULL;
+    MeshNetResponse *response = mesh_net_action_run_finish(MESH_NET_ACTION(source), result, &error);
+    --job->active;
+    if (response)
+    {
+        job->successes->pdata[part->index] = response;
+        publish(job, part, MESH_NET_PART_SUCCEEDED, 1, 1);
+    }
+    else if (!g_task_get_cancellable(task) || !g_cancellable_is_cancelled(g_task_get_cancellable(task)))
+    {
+        if (!g_error_matches(error, G_IO_ERROR, G_IO_ERROR_CANCELLED) && part->attempt < MAX_ATTEMPTS)
+        {
+            g_queue_push_tail(&job->queue, part);
+            publish(job, part, MESH_NET_PART_WAITING, 0, -1);
+        }
+        else
+        {
+            g_ptr_array_add(job->failures, g_strdup(mesh_net_action_name(part->action)));
+            publish(job, part, MESH_NET_PART_FAILED, 0, -1);
+        }
+    }
+    else
+        publish(job, part, MESH_NET_PART_FAILED, 0, -1);
+
+    start_more(task);
+}
+
+static void start_more(GTask *task)
+{
+    NetJob *job = g_task_get_task_data(task);
+    GCancellable *cancellable = g_task_get_cancellable(task);
+    while (job->active < MAX_ACTIVE && !g_queue_is_empty(&job->queue) &&
+           (!cancellable || !g_cancellable_is_cancelled(cancellable)))
+    {
+        JobPart *part = g_queue_pop_head(&job->queue);
+        ++job->active;
+        ++part->attempt;
+        part->inflight = g_object_ref(task);
+        publish(job, part, MESH_NET_PART_RUNNING, 0, -1);
+        mesh_net_action_run_async(part->action, cancellable, part_progress, part, part_done, part);
+    }
+    if (job->active)
+        return;
+    if (g_task_return_error_if_cancelled(task))
+        return;
+    if (job->failures->len)
+    {
+        g_autoptr(GString) description = g_string_new(NULL);
+        for (guint i = 0; i < job->failures->len; ++i)
+            g_string_append_printf(description, "\n%s", (const gchar *)job->failures->pdata[i]);
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "Job '%s' failed to process:%s",
+                                job->name, description->str);
+    }
+    else
+        g_task_return_pointer(task, g_steal_pointer(&job->successes), (GDestroyNotify)g_ptr_array_unref);
+}
+
+static gboolean begin_job(gpointer data)
+{
+    start_more(data);
+    return G_SOURCE_REMOVE;
+}
+
+void mesh_net_job_run_async(const gchar *name, GPtrArray *actions, GCancellable *cancellable,
+                            MeshNetJobProgress progress, gpointer progress_data,
+                            GAsyncReadyCallback callback, gpointer data)
+{
+    g_autoptr(GTask) task = g_task_new(NULL, cancellable, callback, data);
+    g_task_set_check_cancellable(task, FALSE);
+    NetJob *job = g_new0(NetJob, 1);
+    job->name = g_strdup(name);
+    job->parts = g_ptr_array_new_with_free_func(part_free);
+    job->successes = g_ptr_array_new_with_free_func((GDestroyNotify)mesh_net_response_free);
+    job->failures = g_ptr_array_new_with_free_func(g_free);
+    job->progress = progress;
+    job->progress_data = progress_data;
+    g_ptr_array_set_size(job->successes, actions->len);
+    for (guint i = 0; i < actions->len; ++i)
+    {
+        JobPart *part = g_new0(JobPart, 1);
+        part->action = g_object_ref(actions->pdata[i]);
+        part->index = i;
+        g_ptr_array_add(job->parts, part);
+        g_queue_push_tail(&job->queue, part);
+    }
+    g_task_set_task_data(task, job, job_free);
+    g_autoptr(GSource) source = g_idle_source_new();
+    g_source_set_callback(source, begin_job, g_object_ref(task), g_object_unref);
+    g_source_attach(source, g_task_get_context(task));
+}
+
+GPtrArray *mesh_net_job_run_finish(GAsyncResult *result, GStrv *failed, GError **error)
+{
+    GTask *task = G_TASK(result);
+    if (failed)
+    {
+        const NetJob *job = g_task_get_task_data(task);
+        *failed = g_new0(gchar *, job->failures->len + 1);
+        for (guint i = 0; i < job->failures->len; ++i)
+            (*failed)[i] = g_strdup(job->failures->pdata[i]);
+    }
+    return g_task_propagate_pointer(task, error);
+}

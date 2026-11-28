@@ -1,79 +1,33 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QProcess>
+#include <gio/gio.h>
 #include "MessageLevel.h"
 
-/*
- * This is a basic process.
- * It has line-based logging support and hides some of the nasty bits.
- */
-class LoggedProcess : public QProcess
+G_BEGIN_DECLS
+
+#define MESH_TYPE_LOGGED_PROCESS (mesh_logged_process_get_type())
+G_DECLARE_FINAL_TYPE(MeshLoggedProcess, mesh_logged_process, MESH, LOGGED_PROCESS, GObject)
+
+typedef enum
 {
-Q_OBJECT
-public:
-    enum State
-    {
-        NotRunning,
-        Starting,
-        FailedToStart,
-        Running,
-        Finished,
-        Crashed,
-        Aborted
-    };
+    MESH_PROCESS_IDLE,
+    MESH_PROCESS_STARTING,
+    MESH_PROCESS_FAILED_TO_START,
+    MESH_PROCESS_RUNNING,
+    MESH_PROCESS_FINISHED,
+    MESH_PROCESS_CRASHED,
+    MESH_PROCESS_ABORTED
+} MeshProcessState;
 
-public:
-    explicit LoggedProcess(QObject* parent = 0);
-    virtual ~LoggedProcess();
+/* Signals: log (string, integer message level) and state-changed (integer state). */
+MeshLoggedProcess *mesh_logged_process_new(void);
+gboolean mesh_logged_process_start(MeshLoggedProcess *process, const gchar *const *argv,
+                                    const gchar *directory, const gchar *const *environment, GError **error);
+void mesh_logged_process_kill(MeshLoggedProcess *process);
+void mesh_logged_process_set_detachable(MeshLoggedProcess *process, gboolean detachable);
+MeshProcessState mesh_logged_process_state(MeshLoggedProcess *process);
+gint mesh_logged_process_exit_code(MeshLoggedProcess *process);
+gint64 mesh_logged_process_id(MeshLoggedProcess *process);
+GOutputStream *mesh_logged_process_stdin(MeshLoggedProcess *process);
 
-    State state() const;
-    int exitCode() const;
-    qint64 processId() const;
-
-    void setDetachable(bool detachable);
-
-signals:
-    void log(QStringList lines, MessageLevel::Enum level);
-    void stateChanged(LoggedProcess::State state);
-
-public slots:
-    /**
-     * @brief kill the process - equivalent to kill -9
-     */
-    void kill();
-
-
-private slots:
-    void on_stdErr();
-    void on_stdOut();
-    void on_exit(int exit_code, QProcess::ExitStatus status);
-    void on_error(QProcess::ProcessError error);
-    void on_stateChange(QProcess::ProcessState);
-
-private:
-    void changeState(LoggedProcess::State state);
-
-private:
-    QString m_err_leftover;
-    QString m_out_leftover;
-    bool m_killed = false;
-    State m_state = NotRunning;
-    int m_exit_code = 0;
-    bool m_is_aborting = false;
-    bool m_is_detachable = false;
-};
+G_END_DECLS

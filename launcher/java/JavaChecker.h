@@ -1,60 +1,46 @@
 #pragma once
-#include <QProcess>
-#include <QTimer>
-#include <memory>
 
-#include "QObjectPtr.h"
+#include <gio/gio.h>
+#include "java/JavaVersion.h"
 
-#include "JavaVersion.h"
-#include <sys.h>
+G_BEGIN_DECLS
 
-class JavaChecker;
-
-struct JavaCheckResult
+typedef enum
 {
-    QString path;
-    Sys::Architecture architecture;
-    JavaVersion javaVersion;
-    QString javaVendor;
-    QString outLog;
-    QString errorLog;
-    int id;
-    enum class Validity
-    {
-        Errored,
-        ReturnedInvalidData,
-        Valid
-    } validity = Validity::Errored;
-};
+    MESH_JAVA_CHECK_ERROR,
+    MESH_JAVA_CHECK_INVALID_DATA,
+    MESH_JAVA_CHECK_VALID
+} MeshJavaCheckValidity;
 
-typedef shared_qobject_ptr<QProcess> QProcessPtr;
-typedef shared_qobject_ptr<JavaChecker> JavaCheckerPtr;
-class JavaChecker : public QObject
+typedef struct
 {
-    Q_OBJECT
-public:
-    explicit JavaChecker(QObject *parent = 0);
-    void performCheck();
+    gchar *path;
+    gchar *architecture;
+    MeshJavaVersion version;
+    gchar *vendor;
+    gchar *stdout_log;
+    gchar *stderr_log;
+    gint id;
+    MeshJavaCheckValidity validity;
+} MeshJavaCheckResult;
 
-    QString m_path;
-    QString m_args;
-    int m_id = 0;
-    int m_minMem = 0;
-    int m_maxMem = 0;
-    int m_permGen = 64;
+typedef struct
+{
+    const gchar *path;
+    const gchar *checker_jar;
+    const gchar *launcher_binary_directory;
+    const gchar *args;
+    gint id;
+    gint minimum_memory;
+    gint maximum_memory;
+    gint permgen;
+} MeshJavaCheckOptions;
 
-signals:
-    void checkFinished(JavaCheckResult result);
-private:
-    QProcessPtr process;
-    QTimer killTimer;
-    QString m_stdout;
-    QString m_stderr;
-public
-slots:
-    void timeout();
-    void finished(int exitcode, QProcess::ExitStatus);
-    void error(QProcess::ProcessError);
-    void stdoutReady();
-    void stderrReady();
-};
+void mesh_java_check_async(const MeshJavaCheckOptions *options, GCancellable *cancellable,
+                           GAsyncReadyCallback callback, gpointer data);
+MeshJavaCheckResult *mesh_java_check_finish(GAsyncResult *result, GError **error);
+void mesh_java_check_result_free(MeshJavaCheckResult *result);
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshJavaCheckResult, mesh_java_check_result_free)
+
+G_END_DECLS

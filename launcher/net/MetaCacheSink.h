@@ -1,22 +1,12 @@
 #pragma once
-#include "FileSink.h"
-#include "ChecksumValidator.h"
+
+#include "net/FileSink.h"
 #include "net/HttpMetaCache.h"
 
-namespace Net {
-class MetaCacheSink : public FileSink
-{
-public: /* con/des */
-    MetaCacheSink(MetaEntryPtr entry, ChecksumValidator * md5sum);
-    virtual ~MetaCacheSink();
-    bool hasLocalData() override;
+G_BEGIN_DECLS
 
-protected: /* methods */
-    JobStatus initCache(QNetworkRequest & request) override;
-    JobStatus finalizeCache(QNetworkReply & reply) override;
+gboolean mesh_net_cache_can_revalidate(MeshCacheEntry *entry);
+void mesh_net_cache_complete(MeshHttpCache *cache, MeshCacheEntry *entry, const gchar *md5,
+                              const gchar *etag, const gchar *last_modified);
 
-private: /* data */
-    MetaEntryPtr m_entry;
-    ChecksumValidator * m_md5Node;
-};
-}
+G_END_DECLS

@@ -1,61 +1,18 @@
 #pragma once
 
-#include <QFileSystemWatcher>
-#include <QDir>
-#include "pathmatcher/IPathMatcher.h"
+#include "FileSystem.h"
 
-class RecursiveFileSystemWatcher : public QObject
-{
-    Q_OBJECT
-public:
-    RecursiveFileSystemWatcher(QObject *parent);
+G_BEGIN_DECLS
 
-    void setRootDir(const QDir &root);
-    QDir rootDir() const
-    {
-        return m_root;
-    }
+#define MESH_TYPE_FILE_WATCHER (mesh_file_watcher_get_type())
+G_DECLARE_FINAL_TYPE(MeshFileWatcher, mesh_file_watcher, MESH, FILE_WATCHER, GObject)
 
-    // WARNING: setting this to true may be bad for performance
-    void setWatchFiles(const bool watchFiles);
-    bool watchFiles() const
-    {
-        return m_watchFiles;
-    }
+MeshFileWatcher *mesh_file_watcher_new(void);
+void mesh_file_watcher_set_root(MeshFileWatcher *watcher, GFile *root);
+GFile *mesh_file_watcher_get_root(MeshFileWatcher *watcher);
+void mesh_file_watcher_set_watch_files(MeshFileWatcher *watcher, gboolean watch_files);
+void mesh_file_watcher_set_filter(MeshFileWatcher *watcher, MeshPathFilter match, gpointer data, GDestroyNotify destroy);
+GPtrArray *mesh_file_watcher_get_files(MeshFileWatcher *watcher);
+void mesh_file_watcher_set_enabled(MeshFileWatcher *watcher, gboolean enabled);
 
-    void setMatcher(IPathMatcher::Ptr matcher)
-    {
-        m_matcher = matcher;
-    }
-
-    QStringList files() const
-    {
-        return m_files;
-    }
-
-signals:
-    void filesChanged();
-    void fileChanged(const QString &path);
-
-public slots:
-    void enable();
-    void disable();
-
-private:
-    QDir m_root;
-    bool m_watchFiles = false;
-    bool m_isEnabled = false;
-    IPathMatcher::Ptr m_matcher;
-
-    QFileSystemWatcher *m_watcher;
-
-    QStringList m_files;
-    void setFiles(const QStringList &files);
-
-    void addFilesToWatcherRecursive(const QDir &dir);
-    QStringList scanRecursive(const QDir &dir);
-
-private slots:
-    void fileChange(const QString &path);
-    void directoryChange(const QString &path);
-};
+G_END_DECLS

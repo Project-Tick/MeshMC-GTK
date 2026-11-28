@@ -1,55 +1,11 @@
 #pragma once
 
-#include "Validator.h"
-#include <QCryptographicHash>
-#include <memory>
-#include <QFile>
+#include "net/Validator.h"
 
-namespace Net {
-class ChecksumValidator: public Validator
+static inline gboolean mesh_net_validate_digest(GChecksum *sum, const gchar *expected, GError **error)
 {
-public: /* con/des */
-    ChecksumValidator(QCryptographicHash::Algorithm algorithm, QByteArray expected = QByteArray())
-        :m_checksum(algorithm), m_expected(expected)
-    {
-    };
-    virtual ~ChecksumValidator() {};
-
-public: /* methods */
-    bool init(QNetworkRequest &) override
-    {
-        m_checksum.reset();
-        return true;
-    }
-    bool write(QByteArray & data) override
-    {
-        m_checksum.addData(data);
-        return true;
-    }
-    bool abort() override
-    {
-        return true;
-    }
-    bool validate(QNetworkReply &) override
-    {
-        if(m_expected.size() && m_expected != hash())
-        {
-            qWarning() << "Checksum mismatch, download is bad.";
-            return false;
-        }
-        return true;
-    }
-    QByteArray hash()
-    {
-        return m_checksum.result();
-    }
-    void setExpected(QByteArray expected)
-    {
-        m_expected = expected;
-    }
-
-private: /* data */
-    QCryptographicHash m_checksum;
-    QByteArray m_expected;
-};
+    if (!expected || g_ascii_strcasecmp(g_checksum_get_string(sum), expected) == 0)
+        return TRUE;
+    g_set_error_literal(error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Downloaded file checksum does not match");
+    return FALSE;
 }

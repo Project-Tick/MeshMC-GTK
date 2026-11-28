@@ -1,48 +1,14 @@
 #pragma once
-#include <java/JavaChecker.h>
 
-class QWidget;
+#include <gtk/gtk.h>
+#include "java/JavaChecker.h"
 
-/**
- * Common UI bits for the java pages to use.
- */
-namespace JavaCommon
-{
-    bool checkJVMArgs(QString args, QWidget *parent);
+G_BEGIN_DECLS
 
-    // Show a dialog saying that the Java binary was not usable
-    void javaBinaryWasBad(QWidget *parent, JavaCheckResult result);
-    // Show a dialog saying that the Java binary was not usable because of bad options
-    void javaArgsWereBad(QWidget *parent, JavaCheckResult result);
-    // Show a dialog saying that the Java binary was usable
-    void javaWasOk(QWidget *parent, JavaCheckResult result);
+gboolean mesh_java_check_jvm_args(const gchar *args, GtkWindow *parent);
+void mesh_java_show_check_result(GtkWindow *parent, const MeshJavaCheckResult *result, gboolean with_arguments);
+void mesh_java_test_async(GtkWindow *parent, const MeshJavaCheckOptions *options, GCancellable *cancellable,
+                           GAsyncReadyCallback callback, gpointer data);
+MeshJavaCheckResult *mesh_java_test_finish(GAsyncResult *result, GError **error);
 
-    class TestCheck : public QObject
-    {
-        Q_OBJECT
-    public:
-        TestCheck(QWidget *parent, QString path, QString args, int minMem, int maxMem, int permGen)
-            :m_parent(parent), m_path(path), m_args(args), m_minMem(minMem), m_maxMem(maxMem), m_permGen(permGen)
-        {
-        }
-        virtual ~TestCheck() {};
-
-        void run();
-
-    signals:
-        void finished();
-
-    private slots:
-        void checkFinished(JavaCheckResult result);
-        void checkFinishedWithArgs(JavaCheckResult result);
-
-    private:
-        std::shared_ptr<JavaChecker> checker;
-        QWidget *m_parent = nullptr;
-        QString m_path;
-        QString m_args;
-        int m_minMem = 0;
-        int m_maxMem = 0;
-        int m_permGen = 64;
-    };
-}
+G_END_DECLS

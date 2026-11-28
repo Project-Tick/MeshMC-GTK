@@ -1,28 +1,26 @@
 #pragma once
 
-#include <QString>
+#include <glib.h>
 
-/**
- * @brief the MessageLevel Enum
- * defines what level a log message is
- */
-namespace MessageLevel
-{
-enum Enum
-{
-    Unknown, /**< No idea what this is or where it came from */
-    StdOut,  /**< Undetermined stderr messages */
-    StdErr,  /**< Undetermined stdout messages */
-    Launcher, /**< Launcher Messages */
-    Debug,   /**< Debug Messages */
-    Info,    /**< Info Messages */
-    Message, /**< Standard Messages */
-    Warning, /**< Warnings */
-    Error,   /**< Errors */
-    Fatal,   /**< Fatal Errors */
-};
-MessageLevel::Enum getLevel(const QString &levelName);
+G_BEGIN_DECLS
 
-/* Get message level from a line. Line is modified if it was successful. */
-MessageLevel::Enum fromLine(QString &line);
-}
+typedef enum
+{
+    MESH_LOG_UNKNOWN,
+    MESH_LOG_STDOUT,
+    MESH_LOG_STDERR,
+    MESH_LOG_LAUNCHER,
+    MESH_LOG_DEBUG,
+    MESH_LOG_INFO,
+    MESH_LOG_MESSAGE,
+    MESH_LOG_WARNING,
+    MESH_LOG_ERROR,
+    MESH_LOG_FATAL
+} MeshLogLevel;
+
+MeshLogLevel mesh_log_level(const char *name, gsize length);
+
+/* Report the byte length of a complete marker, including unknown levels. */
+MeshLogLevel mesh_log_level_from_line(const char *line, gsize length, gsize *prefix_length);
+
+G_END_DECLS

@@ -1,111 +1,51 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QString>
-#include <QFileInfo>
-#include <QSet>
-#include "minecraft/mod/Mod.h"
-#include <functional>
+#include "FileSystem.h"
 
-class QuaZip;
-#include <nonstd/optional>
+G_BEGIN_DECLS
 
-namespace MMCZip
+typedef struct
 {
-    using ArchiveFilter = std::function<bool(const QString &)>;
-    bool compressDir(const QString &output, const QString &directory,
-                     const QString &prefix = {}, const ArchiveFilter &exclude = {});
+    const gchar *name;
+    const gchar *source;
+    GBytes *contents;
+    gboolean directory;
+    gboolean skip;
+} MeshZipEntry;
 
-    using FilterFileFunction = std::function<bool(const QFileInfo&)>;
-    bool collectFileListRecursively(const QString& rootDir, const QString& subDir,
-                                    QFileInfoList* files, FilterFileFunction excludeFilter);
+typedef void (*MeshZipProgress)(const gchar *name, guint done, guint total, gpointer user_data);
 
+typedef enum
+{
+    MESH_JAR_MOD_ZIP,
+    MESH_JAR_MOD_FILE,
+    MESH_JAR_MOD_DIRECTORY
+} MeshJarModKind;
 
-    /**
-     * Merge two zip files, using a filter function
-     */
-    bool mergeZipFiles(QuaZip *into, QFileInfo from, QSet<QString> &contained,
-                                            const ArchiveFilter &filter = {});
+typedef struct
+{
+    const gchar *path;
+    MeshJarModKind kind;
+    gboolean enabled;
+} MeshJarMod;
 
-    /**
-     * take a source jar, add mods to it, resulting in target jar
-     */
-    bool createModdedJar(QString sourceJarPath, QString targetJarPath, const QList<Mod>& mods);
+/* Entries and their sources remain owned by the caller. Names use ZIP's '/' separator. */
+gboolean mesh_zip_write(const gchar *output, const MeshZipEntry *entries, guint length,
+                        GCancellable *cancellable, MeshZipProgress progress, gpointer user_data, GError **error);
+gboolean mesh_zip_compress_directory(const gchar *output, const gchar *directory, const gchar *prefix,
+                                     MeshPathFilter exclude, gpointer user_data, GError **error);
 
-    /**
-     * Find a single file in archive by file name (not path)
-     *
-     * \return the path prefix where the file is
-     */
-    QString findFolderOfFileInZip(QuaZip * zip, const QString & what, const QString &root = QString(""));
+/* Paths are relative to the collection root and sorted with directories visited first. */
+GPtrArray *mesh_zip_collect_files(const gchar *directory, MeshPathFilter exclude, gpointer user_data, GError **error);
 
-    /**
-     * Find a multiple files of the same name in archive by file name
-     * If a file is found in a path, no deeper paths are searched
-     *
-     * \return true if anything was found
-     */
-    bool findFilesInZip(QuaZip * zip, const QString & what, QStringList & result, const QString &root = QString());
+/* A negative limit is unlimited. With a limit, the returned list contains files only. */
+GPtrArray *mesh_zip_extract(const gchar *archive_path, const gchar *prefix, const gchar *directory, gint64 limit,
+                            GCancellable *cancellable, MeshZipProgress progress, gpointer user_data, GError **error);
+gboolean mesh_zip_extract_file(const gchar *archive_path, const gchar *name, const gchar *output, GError **error);
+GPtrArray *mesh_zip_find_files(const gchar *archive_path, const gchar *name, const gchar *root, GError **error);
+gchar *mesh_zip_find_folder(const gchar *archive_path, const gchar *name, const gchar *root, GError **error);
 
-    /**
-     * Extract a subdirectory from an archive
-     */
-    nonstd::optional<QStringList> extractSubDir(QuaZip *zip, const QString & subdir, const QString &target);
+gboolean mesh_zip_create_modded_jar(const gchar *source, const gchar *output, const MeshJarMod *mods,
+                                   guint length, GError **error);
 
-    /**
-     * Extract a subdirectory from an archive, at most maxBytes of it. For archives people bring
-     * in themselves (themes): the sizes in an archive can lie, so the limit counts what is
-     * actually written. Fails, removing what was extracted, when there is more.
-     */
-    nonstd::optional<QStringList> extractSubDirWithProgress(
-        QuaZip* zip, const QString& subdir, const QString& target,
-        const std::function<bool(int, int, const QString&)>& progress);
-
-    nonstd::optional<QStringList> extractSubDirLimited(QuaZip *zip, const QString & subdir, const QString &target, qint64 maxBytes);
-
-    bool extractRelFile(QuaZip *zip, const QString & file, const QString &target);
-
-    /**
-     * Extract a whole archive.
-     *
-     * \param fileCompressed The name of the archive.
-     * \param dir The directory to extract to, the current directory if left empty.
-     * \return The list of the full paths of the files extracted, empty on failure.
-     */
-    nonstd::optional<QStringList> extractDir(QString fileCompressed, QString dir);
-
-    /**
-     * Extract a subdirectory from an archive
-     *
-     * \param fileCompressed The name of the archive.
-     * \param subdir The directory within the archive to extract
-     * \param dir The directory to extract to, the current directory if left empty.
-     * \return The list of the full paths of the files extracted, empty on failure.
-     */
-    nonstd::optional<QStringList> extractDir(QString fileCompressed, QString subdir, QString dir);
-
-    /**
-     * Extract a single file from an archive into a directory
-     *
-     * \param fileCompressed The name of the archive.
-     * \param file The file within the archive to extract
-     * \param dir The directory to extract to, the current directory if left empty.
-     * \return true for success or false for failure
-     */
-    bool extractFile(QString fileCompressed, QString file, QString dir);
-
-}
+G_END_DECLS

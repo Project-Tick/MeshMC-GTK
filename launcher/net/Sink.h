@@ -1,70 +1,16 @@
 #pragma once
 
-#include "net/NetAction.h"
+#include <gio/gio.h>
 
-#include "Validator.h"
+G_BEGIN_DECLS
 
-namespace Net {
-class Sink
-{
-public: /* con/des */
-    Sink() {};
-    virtual ~Sink() {};
+typedef struct _MeshNetSink MeshNetSink;
 
-public: /* methods */
-    virtual JobStatus init(QNetworkRequest & request) = 0;
-    virtual JobStatus write(QByteArray & data) = 0;
-    virtual JobStatus abort() = 0;
-    virtual JobStatus finalize(QNetworkReply & reply) = 0;
-    virtual bool hasLocalData() = 0;
+MeshNetSink *mesh_net_sink_for_bytes(void);
+gboolean mesh_net_sink_write(MeshNetSink *sink, GBytes *chunk, GCancellable *cancellable, GError **error);
+gboolean mesh_net_sink_commit(MeshNetSink *sink, GCancellable *cancellable, GBytes **body, GError **error);
+void mesh_net_sink_free(MeshNetSink *sink);
 
-    void addValidator(Validator * validator)
-    {
-        if(validator)
-        {
-            validators.push_back(std::shared_ptr<Validator>(validator));
-        }
-    }
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshNetSink, mesh_net_sink_free)
 
-protected: /* methods */
-    bool finalizeAllValidators(QNetworkReply & reply)
-    {
-        for(auto & validator: validators)
-        {
-            if(!validator->validate(reply))
-                return false;
-        }
-        return true;
-    }
-    bool failAllValidators()
-    {
-        bool success = true;
-        for(auto & validator: validators)
-        {
-            success &= validator->abort();
-        }
-        return success;
-    }
-    bool initAllValidators(QNetworkRequest & request)
-    {
-        for(auto & validator: validators)
-        {
-            if(!validator->init(request))
-                return false;
-        }
-        return true;
-    }
-    bool writeAllValidators(QByteArray & data)
-    {
-        for(auto & validator: validators)
-        {
-            if(!validator->write(data))
-                return false;
-        }
-        return true;
-    }
-
-protected: /* data */
-    std::vector<std::shared_ptr<Validator>> validators;
-};
-}
+G_END_DECLS

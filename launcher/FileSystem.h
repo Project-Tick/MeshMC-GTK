@@ -1,135 +1,30 @@
-// Licensed under the Apache-2.0 license. See README.md for details.
-
 #pragma once
 
-#include "Exception.h"
-#include <nonstd/optional>
-#include "pathmatcher/IPathMatcher.h"
+#include <gio/gio.h>
 
-#include <QDir>
-#include <QFlags>
+G_BEGIN_DECLS
 
-namespace FS
-{
+typedef gboolean (*MeshPathFilter)(const gchar *relative_path, gpointer user_data);
 
-class FileSystemException : public ::Exception
-{
-public:
-    FileSystemException(const QString &message) : Exception(message) {}
-};
+GBytes *mesh_fs_read(const gchar *path, GError **error);
+gboolean mesh_fs_write(const gchar *path, GBytes *data, GError **error);
+gboolean mesh_fs_touch(const gchar *path, GError **error);
+gboolean mesh_fs_ensure_directory(const gchar *path, GError **error);
+gboolean mesh_fs_ensure_parent(const gchar *path, GError **error);
+gboolean mesh_fs_copy(const gchar *source, const gchar *destination, gboolean follow_links,
+                      MeshPathFilter exclude, gpointer user_data, GError **error);
+gboolean mesh_fs_remove(const gchar *path, GError **error);
 
-/**
- * write data to a file safely
- */
-void write(const QString &filename, const QByteArray &data);
+gchar *mesh_fs_combine(const gchar *left, const gchar *right);
+gchar *mesh_fs_absolute(const gchar *path);
+gchar *mesh_fs_path_inside(const gchar *directory, const gchar *relative);
+gchar *mesh_fs_resolve_executable(const gchar *path);
+gchar *mesh_fs_normalize(const gchar *path);
+gchar *mesh_fs_clean_filename(const gchar *name, gunichar replacement);
+gchar *mesh_fs_unique_directory_name(const gchar *name, const gchar *directory);
+gboolean mesh_fs_java_path_problem(const gchar *path);
+const gchar *mesh_fs_desktop_directory(void);
+gboolean mesh_fs_create_shortcut(const gchar *directory, const gchar *target, const gchar *const *args,
+                                 const gchar *name, const gchar *icon, GError **error);
 
-/**
- * read data from a file safely\
- */
-QByteArray read(const QString &filename);
-
-/**
- * Update the last changed timestamp of an existing file
- */
-bool updateTimestamp(const QString & filename);
-
-/**
- * Creates all the folders in a path for the specified path
- * last segment of the path is treated as a file name and is ignored!
- */
-bool ensureFilePathExists(QString filenamepath);
-
-/**
- * Creates all the folders in a path for the specified path
- * last segment of the path is treated as a folder name and is created!
- */
-bool ensureFolderPathExists(QString filenamepath);
-
-class copy
-{
-public:
-    copy(const QString & src, const QString & dst)
-    {
-        m_src = src;
-        m_dst = dst;
-    }
-    copy & followSymlinks(const bool follow)
-    {
-        m_followSymlinks = follow;
-        return *this;
-    }
-    copy & blacklist(const IPathMatcher * filter)
-    {
-        m_blacklist = filter;
-        return *this;
-    }
-    bool operator()()
-    {
-        return operator()(QString());
-    }
-
-private:
-    bool operator()(const QString &offset);
-
-private:
-    bool m_followSymlinks = true;
-    const IPathMatcher * m_blacklist = nullptr;
-    QDir m_src;
-    QDir m_dst;
-};
-
-/**
- * Delete a folder recursively
- */
-bool deletePath(QString path);
-
-QString PathCombine(const QString &path1, const QString &path2);
-QString PathCombine(const QString &path1, const QString &path2, const QString &path3);
-QString PathCombine(const QString &path1, const QString &path2, const QString &path3, const QString &path4);
-
-QString AbsolutePath(QString path);
-
-/**
- * Where a relative path from outside (an archive entry, a name from metadata) ends up inside a
- * folder: the full path, clean. Nothing when it would end up outside the folder: '..' going
- * above it, an absolute path, a drive on Windows.
- */
-nonstd::optional<QString> PathInside(const QString &folder, const QString &relative);
-
-/**
- * Resolve an executable
- *
- * Will resolve:
- *   single executable (by name)
- *   relative path
- *   absolute path
- *
- * @return absolute path to executable or null string
- */
-QString ResolveExecutable(QString path);
-
-/**
- * Normalize path
- *
- * Any paths inside the current directory will be normalized to relative paths (to current)
- * Other paths will be made absolute
- *
- * Returns false if the path logic somehow filed (and normalizedPath in invalid)
- */
-QString NormalizePath(QString path);
-
-QString RemoveInvalidFilenameChars(QString string, QChar replaceWith = '-');
-
-QString DirNameFromString(QString string, QString inDir = ".");
-
-/// Checks if the a given Path contains "!"
-bool checkProblemticPathJava(QDir folder);
-
-// Get the Directory representing the User's Desktop
-QString getDesktopDir();
-
-// Create a shortcut at *location*, pointing to *dest* called with the arguments *args*
-// call it *name* and assign it the icon *icon*
-// return true if operation succeeded
-bool createShortCut(QString location, QString dest, QStringList args, QString name, QString iconLocation);
-}
+G_END_DECLS

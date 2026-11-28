@@ -1,35 +1,49 @@
 #pragma once
 
-template <typename T>
-class DefaultVariable
+#include <glib.h>
+
+G_BEGIN_DECLS
+
+typedef struct
 {
-public:
-    DefaultVariable(const T & value)
-    {
-        defaultValue = value;
-    }
-    DefaultVariable<T> & operator =(const T & value)
-    {
-        currentValue = value;
-        is_default = currentValue == defaultValue;
-        is_explicit = true;
-        return *this;
-    }
-    operator const T &() const
-    {
-        return is_default ? defaultValue : currentValue;
-    }
-    bool isDefault() const
-    {
-        return is_default;
-    }
-    bool isExplicit() const
-    {
-        return is_explicit;
-    }
-private:
-    T currentValue;
-    T defaultValue;
-    bool is_default = true;
-    bool is_explicit = false;
-};
+    GVariant *default_value;
+    GVariant *current;
+} MeshDefaultVariable;
+
+static inline void mesh_default_variable_init(MeshDefaultVariable *variable, GVariant *default_value)
+{
+    variable->default_value = g_variant_ref_sink(default_value);
+    variable->current = NULL;
+}
+
+static inline GVariant *mesh_default_variable_get(const MeshDefaultVariable *variable)
+{
+    return variable->current ? variable->current : variable->default_value;
+}
+
+static inline void mesh_default_variable_set(MeshDefaultVariable *variable, GVariant *value)
+{
+    GVariant *owned = g_variant_ref_sink(value);
+    g_clear_pointer(&variable->current, g_variant_unref);
+    variable->current = owned;
+}
+
+static inline gboolean mesh_default_variable_is_default(const MeshDefaultVariable *variable)
+{
+    return !variable->current || g_variant_equal(variable->current, variable->default_value);
+}
+
+static inline gboolean mesh_default_variable_is_explicit(const MeshDefaultVariable *variable)
+{
+    return variable->current != NULL;
+}
+
+static inline void mesh_default_variable_clear(MeshDefaultVariable *variable)
+{
+    g_clear_pointer(&variable->current, g_variant_unref);
+    g_clear_pointer(&variable->default_value, g_variant_unref);
+}
+
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC(MeshDefaultVariable, mesh_default_variable_clear)
+
+G_END_DECLS

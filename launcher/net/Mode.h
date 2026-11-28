@@ -1,10 +1,7 @@
 #pragma once
 
-namespace Net
+typedef enum
 {
-enum class Mode
-{
-    Offline,
-    Online
-};
-}
+    MESH_NET_OFFLINE,
+    MESH_NET_ONLINE
+} MeshNetMode;

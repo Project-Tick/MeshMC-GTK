@@ -1,36 +1,15 @@
 #pragma once
 
-#include <QUrl>
-#include <QString>
+#include <gio/gio.h>
 
-/**
- * This wraps around QDesktopServices and adds workarounds where needed
- * Use this instead of QDesktopServices!
- */
-namespace DesktopServices
-{
-    /**
-     * Open a file in whatever application is applicable
-     */
-    bool openFile(const QString &path);
+G_BEGIN_DECLS
 
-    /**
-     * Open a file in the specified application
-     */
-    bool openFile(const QString &application, const QString &path, const QString & workingDirectory = QString(), qint64 *pid = 0);
+/* Launch an argv vector in the background. pid and working_directory are optional. */
+gboolean mesh_desktop_run(const gchar *const *argv, const gchar *working_directory, gint64 *pid, GError **error);
+gboolean mesh_desktop_open_with(const gchar *application, const gchar *path, const gchar *working_directory,
+                               gint64 *pid, GError **error);
+gboolean mesh_desktop_open_file(const gchar *path, GError **error);
+gboolean mesh_desktop_open_directory(const gchar *path, GError **error);
+gboolean mesh_desktop_open_uri(const gchar *uri, GError **error);
 
-    /**
-     * Run an application
-     */
-    bool run(const QString &application,const QStringList &args, const QString & workingDirectory = QString(), qint64 *pid = 0);
-
-    /**
-     * Open a directory
-     */
-    bool openDirectory(const QString &path);
-
-    /**
-     * Open the URL, most likely in a browser. Maybe.
-     */
-    bool openUrl(const QUrl &url);
-}
+G_END_DECLS

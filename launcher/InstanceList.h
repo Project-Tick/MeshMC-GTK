@@ -1,190 +1,56 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QObject>
-#include <QAbstractListModel>
-#include <QSet>
-#include <QList>
-
 #include "BaseInstance.h"
+#include "InstanceTask.h"
+#include "settings/SettingsObject.h"
 
-#include "QObjectPtr.h"
+G_BEGIN_DECLS
 
-class QFileSystemWatcher;
-class InstanceTask;
-using InstanceId = QString;
-using GroupId = QString;
-using InstanceLocator = std::pair<InstancePtr, int>;
+#define MESH_TYPE_INSTANCE_LIST (mesh_instance_list_get_type())
+G_DECLARE_FINAL_TYPE(MeshInstanceList, mesh_instance_list, MESH, INSTANCE_LIST, GObject)
 
-enum class InstCreateError
+typedef struct
 {
-    NoCreateError = 0,
-    NoSuchVersion,
-    UnknownCreateError,
-    InstExists,
-    CantCreateDir
-};
+    MeshInstance *(*load)(const gchar *type, const gchar *root, MeshSettings *global,
+                           MeshSettings *local, gpointer data, GError **error);
+    gboolean (*can_update)(MeshInstance *instance, gpointer data);
+    void (*reload_profile)(MeshInstance *instance, gpointer data);
+    /* Runs on the update worker. Returns an owned native path. */
+    gchar *(*find_sidecar)(const gchar *file, gpointer data);
+    gpointer data;
+    GDestroyNotify destroy;
+} MeshInstanceProvider;
 
-enum class GroupsState
-{
-    NotLoaded,
-    Steady,
-    Dirty
-};
+/* Signals: instances-changed, groups-changed, instance-changed (MeshInstance), instance-selected (id). */
+MeshInstanceList *mesh_instance_list_new(MeshSettings *settings, const gchar *primary,
+                                         const gchar *group_file, const MeshInstanceProvider *provider, GError **error);
+gboolean mesh_instance_list_set_roots(MeshInstanceList *list, const gchar *primary,
+                                       const gchar *const *additional, GError **error);
+const gchar *mesh_instance_list_primary(MeshInstanceList *list);
+GPtrArray *mesh_instance_list_roots(MeshInstanceList *list);
+gchar **mesh_instance_list_decode_roots(const gchar *text);
+gchar *mesh_instance_list_encode_roots(const gchar *const *roots);
+GListModel *mesh_instance_list_model(MeshInstanceList *list);
+MeshInstance *mesh_instance_list_find(MeshInstanceList *list, const gchar *id);
+gboolean mesh_instance_list_reload(MeshInstanceList *list, GError **error);
+gboolean mesh_instance_list_save(MeshInstanceList *list, GError **error);
+gint64 mesh_instance_list_total_playtime(MeshInstanceList *list);
 
+gchar **mesh_instance_list_groups(MeshInstanceList *list);
+const gchar *mesh_instance_list_group(MeshInstanceList *list, const gchar *id);
+gboolean mesh_instance_list_set_group(MeshInstanceList *list, const gchar *id, const gchar *group, GError **error);
+gboolean mesh_instance_list_remove_group(MeshInstanceList *list, const gchar *group, GError **error);
+gboolean mesh_instance_list_is_group_collapsed(MeshInstanceList *list, const gchar *group);
+gboolean mesh_instance_list_set_group_collapsed(MeshInstanceList *list, const gchar *group,
+                                                 gboolean collapsed, GError **error);
+gboolean mesh_instance_list_delete(MeshInstanceList *list, const gchar *id, GError **error);
 
-class InstanceList : public QAbstractListModel
-{
-    Q_OBJECT
+gchar *mesh_instance_list_prepare(MeshInstanceList *list, const gchar *target_root, GError **error);
+gchar *mesh_instance_list_commit(MeshInstanceList *list, const gchar *staging, const gchar *name,
+                                  const gchar *group, GError **error);
+gboolean mesh_instance_list_discard(MeshInstanceList *list, const gchar *staging, GError **error);
+void mesh_instance_list_run_async(MeshInstanceList *list, MeshInstanceTask *task,
+                                  GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+gchar *mesh_instance_list_run_finish(MeshInstanceList *list, GAsyncResult *result, GError **error);
 
-public:
-    explicit InstanceList(SettingsObjectPtr settings, const QString & instDir, QObject *parent = 0);
-    virtual ~InstanceList();
-
-public:
-    QModelIndex index(int row, int column = 0, const QModelIndex &parent = QModelIndex()) const override;
-    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
-
-    bool setData(const QModelIndex & index, const QVariant & value, int role) override;
-
-    enum AdditionalRoles
-    {
-        GroupRole = Qt::UserRole,
-        InstancePointerRole = 0x34B1CB48, ///< Return pointer to real instance
-        InstanceIDRole = 0x34B1CB49 ///< Return id if the instance
-    };
-    /*!
-     * \brief Error codes returned by functions in the InstanceList class.
-     * NoError Indicates that no error occurred.
-     * UnknownError indicates that an unspecified error occurred.
-     */
-    enum InstListError
-    {
-        NoError = 0,
-        UnknownError
-    };
-
-    InstancePtr at(int i) const
-    {
-        return m_instances.at(i);
-    }
-
-    int count() const
-    {
-        return m_instances.count();
-    }
-
-    InstListError loadList();
-    void saveNow();
-
-    InstancePtr getInstanceById(QString id) const;
-    QModelIndex getInstanceIndexById(const QString &id) const;
-    QStringList getGroups();
-    bool isGroupCollapsed(const QString &groupName);
-
-    GroupId getInstanceGroup(const InstanceId & id) const;
-    void setInstanceGroup(const InstanceId & id, const GroupId& name);
-
-    void deleteGroup(const GroupId & name);
-    void deleteInstance(const InstanceId & id);
-
-    // Wrap an instance creation task in some more task machinery and make it ready to be used
-    Task * wrapInstanceTask(InstanceTask * task);
-
-    /**
-     * Create a new empty staging area for instance creation and @return a path/key top commit it later.
-     * Used by instance manipulation tasks.
-     */
-    QString getStagedInstancePath(const QString& targetDir = QString());
-
-    QString primaryDir() const { return m_instDir; }
-    QStringList instanceDirs() const { return m_instDirs; }
-    static QStringList decodeInstanceDirList(const QVariant& value);
-    static QString encodeInstanceDirList(const QStringList& dirs);
-
-    /**
-     * Commit the staging area given by @keyPath to the provider - used when creation succeeds.
-     * Used by instance manipulation tasks.
-     */
-    bool commitStagedInstance(const QString & keyPath, const QString& instanceName, const QString & groupName);
-
-    /**
-     * Destroy a previously created staging area given by @keyPath - used when creation fails.
-     * Used by instance manipulation tasks.
-     */
-    bool destroyStagingPath(const QString & keyPath);
-
-    int getTotalPlayTime();
-
-    Qt::DropActions supportedDragActions() const override;
-
-    Qt::DropActions supportedDropActions() const override;
-
-    bool canDropMimeData(const QMimeData * data, Qt::DropAction action, int row, int column, const QModelIndex & parent) const override;
-
-    bool dropMimeData(const QMimeData * data, Qt::DropAction action, int row, int column, const QModelIndex & parent) override;
-
-    QStringList mimeTypes() const override;
-    QMimeData *mimeData(const QModelIndexList &indexes) const override;
-
-signals:
-    void dataIsInvalid();
-    void instancesChanged();
-    void instanceSelectRequest(QString instanceId);
-    void groupsChanged(QSet<QString> groups);
-
-public slots:
-    void on_InstFolderChanged(const Setting &setting, QVariant value);
-    void on_GroupStateChanged(const QString &group, bool collapsed);
-
-private slots:
-    void propertiesChanged(BaseInstance *inst);
-    void providerUpdated();
-    void instanceDirContentsChanged(const QString &path);
-
-private:
-    int getInstIndex(BaseInstance *inst) const;
-    void updateTotalPlayTime();
-    void suspendWatch();
-    void resumeWatch();
-    void add(const QList<InstancePtr> &list);
-    void loadGroupList();
-    void saveGroupList();
-    QList<InstanceId> discoverInstances();
-    InstancePtr loadInstance(const InstanceId& id);
-    void refreshInstanceDirs(const QString& primary);
-    QString stagingRoot(const QString& path) const;
-
-private:
-    int m_watchLevel = 0;
-    int totalPlayTime = 0;
-    bool m_dirty = false;
-    QList<InstancePtr> m_instances;
-    QSet<QString> m_groupNameCache;
-
-    SettingsObjectPtr m_globalSettings;
-    QString m_instDir;
-    QStringList m_instDirs;
-    QMap<InstanceId, QString> m_instancePaths;
-    QFileSystemWatcher * m_watcher;
-    // FIXME: this is so inefficient that looking at it is almost painful.
-    QSet<QString> m_collapsedGroups;
-    QMap<InstanceId, GroupId> m_instanceGroupIndex;
-    bool m_groupsLoaded = false;
-};
+G_END_DECLS

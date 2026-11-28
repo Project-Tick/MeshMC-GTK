@@ -1,49 +1,24 @@
 #pragma once
 
-#include <QString>
+#include <glib.h>
 
-// NOTE: apparently the GNU C library pollutes the global namespace with these... undef them.
-#ifdef major
-    #undef major
-#endif
-#ifdef minor
-    #undef minor
-#endif
+G_BEGIN_DECLS
 
-class JavaVersion
+typedef struct
 {
-    friend class JavaVersionTest;
-public:
-    JavaVersion() {};
-    JavaVersion(const QString & rhs);
+    gchar *text;
+    gchar *prerelease;
+    gint major;
+    gint minor;
+    gint security;
+    gboolean parseable;
+} MeshJavaVersion;
 
-    JavaVersion & operator=(const QString & rhs);
+MeshJavaVersion mesh_java_version_parse(const gchar *text);
+void mesh_java_version_clear(MeshJavaVersion *version);
+gboolean mesh_java_version_requires_permgen(const MeshJavaVersion *version);
+gint mesh_java_version_compare(const MeshJavaVersion *left, const MeshJavaVersion *right);
 
-    bool operator<(const JavaVersion & rhs) const;
-    bool operator==(const JavaVersion & rhs) const;
-    bool operator>(const JavaVersion & rhs) const;
+G_DEFINE_AUTO_CLEANUP_CLEAR_FUNC(MeshJavaVersion, mesh_java_version_clear)
 
-    bool requiresPermGen();
-
-    QString toString() const;
-
-    int major() const
-    {
-        return m_major;
-    }
-    int minor() const
-    {
-        return m_minor;
-    }
-    int security() const
-    {
-        return m_security;
-    }
-private:
-    QString m_string;
-    int m_major = 0;
-    int m_minor = 0;
-    int m_security = 0;
-    bool m_parseable = false;
-    QString m_prerelease;
-};
+G_END_DECLS

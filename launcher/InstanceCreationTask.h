@@ -1,22 +1,10 @@
 #pragma once
 
-#include "tasks/Task.h"
-#include "net/NetJob.h"
-#include <QUrl>
-#include "settings/SettingsObject.h"
 #include "BaseVersion.h"
 #include "InstanceTask.h"
 
-class InstanceCreationTask : public InstanceTask
-{
-    Q_OBJECT
-public:
-    explicit InstanceCreationTask(BaseVersionPtr version);
+G_BEGIN_DECLS
 
-protected:
-    //! Entry point for tasks.
-    virtual void executeTask() override;
+MeshInstanceTask *mesh_instance_creation_task_new(MeshBaseVersion *version);
 
-private: /* data */
-    BaseVersionPtr m_version;
-};
+G_END_DECLS

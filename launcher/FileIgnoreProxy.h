@@ -1,118 +1,37 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QFileInfo>
-#include <QSortFilterProxyModel>
-#include <QStringList>
+#include <gtk/gtk.h>
 
-#include "SeparatorPrefixTree.h"
+G_BEGIN_DECLS
 
-/*
- * A checkable view of a directory tree, for the export dialogs.
- *
- * Wraps a QFileSystemModel and gives every row a tri-state checkbox.
- * Unchecking an entry records it as *blocked*, meaning "do not put this
- * in the archive"; a blocked folder covers everything under it, so the
- * list stays as short as the user's intent rather than growing one line
- * per file. That list is what `.packignore` holds, and what
- * filterFile() answers from.
- *
- * There are two separate notions of "leave this out", and they are not
- * interchangeable:
- *
- *   - *blocked* paths are the user's choice. They are shown unchecked,
- *     can be checked again, and are remembered between runs.
- *
- *   - *ignored* names, suffixes and paths are ours. They are things no
- *     export should ever carry - logs, caches, `.DS_Store`, the sidecar
- *     index of a pack export - and they are hidden from the tree
- *     entirely instead of being offered as a choice the user could get
- *     wrong.
- *
- * This used to live inside ExportInstanceDialog as PackIgnoreProxy,
- * where the pack export dialog could not reach it. Nothing about it was
- * ever specific to the zip export.
- */
-class FileIgnoreProxy : public QSortFilterProxyModel
+#define MESH_TYPE_FILE_IGNORE (mesh_file_ignore_get_type())
+G_DECLARE_FINAL_TYPE(MeshFileIgnore, mesh_file_ignore, MESH, FILE_IGNORE, GObject)
+
+#define MESH_TYPE_EXPORT_FILE (mesh_export_file_get_type())
+G_DECLARE_FINAL_TYPE(MeshExportFile, mesh_export_file, MESH, EXPORT_FILE, GObject)
+
+typedef enum
 {
-	Q_OBJECT
+    MESH_EXPORT_EXCLUDED,
+    MESH_EXPORT_PARTIAL,
+    MESH_EXPORT_INCLUDED
+} MeshExportState;
 
-  public:
-	FileIgnoreProxy(QString root, QObject* parent);
+MeshFileIgnore *mesh_file_ignore_new(const gchar *root);
+void mesh_file_ignore_set_ignored(MeshFileIgnore *filter, const gchar *const *names,
+                                 const gchar *const *suffixes, const gchar *const *paths);
+void mesh_file_ignore_set_blocked(MeshFileIgnore *filter, const gchar *const *paths);
+GPtrArray *mesh_file_ignore_get_blocked(MeshFileIgnore *filter);
+gboolean mesh_file_ignore_path(const gchar *relative, gpointer filter);
+MeshExportState mesh_file_ignore_state(MeshFileIgnore *filter, const gchar *relative);
+gboolean mesh_file_ignore_set_state(MeshFileIgnore *filter, const gchar *relative, MeshExportState state, GError **error);
+gboolean mesh_file_ignore_should_expand(MeshFileIgnore *filter, const gchar *relative);
+gboolean mesh_file_ignore_load(MeshFileIgnore *filter, const gchar *path, GError **error);
+gboolean mesh_file_ignore_save(MeshFileIgnore *filter, const gchar *path, GError **error);
 
-	// NOTE: Sadly, we have to do sorting ourselves.
-	bool lessThan(const QModelIndex& left,
-				  const QModelIndex& right) const override;
+/* A newly owned GTK tree. The filter emits "changed" after selection edits. */
+GtkTreeListModel *mesh_file_ignore_tree_model(MeshFileIgnore *filter, gboolean sort_by_size, gboolean ascending);
+const gchar *mesh_export_file_path(MeshExportFile *file);
+GFileInfo *mesh_export_file_info(MeshExportFile *file);
 
-	Qt::ItemFlags flags(const QModelIndex& index) const override;
-
-	QVariant data(const QModelIndex& index,
-				  int role = Qt::DisplayRole) const override;
-	bool setData(const QModelIndex& index, const QVariant& value,
-				 int role = Qt::EditRole) override;
-
-	/* `path` relative to the root this proxy was built for. */
-	QString relPath(const QString& path) const;
-
-	bool setFilterState(QModelIndex index, Qt::CheckState state);
-
-	/* Whether the tree should open this node to reveal a blocked path
-	 * somewhere below it - otherwise the only sign of it would be a
-	 * partially checked box several levels up. */
-	bool shouldExpand(QModelIndex index);
-
-	void setBlockedPaths(QStringList paths);
-
-	const SeparatorPrefixTree<'/'>& blockedPaths() const
-	{
-		return m_blocked;
-	}
-	SeparatorPrefixTree<'/'>& blockedPaths()
-	{
-		return m_blocked;
-	}
-
-	/* File names removed from the model outright, wherever they sit. */
-	QStringList& ignoreFilesWithName()
-	{
-		return m_ignoreFiles;
-	}
-	/* Same, by suffix. */
-	QStringList& ignoreFilesWithSuffix()
-	{
-		return m_ignoreFilesSuffixes;
-	}
-	/* Same, by relative path - a folder here takes its contents with
-	 * it. */
-	SeparatorPrefixTree<'/'>& ignoreFilesWithPath()
-	{
-		return m_ignoreFilePaths;
-	}
-
-	/* True when `file` must be left out of the archive, for either
-	 * reason. This is the function the export tasks are handed. */
-	bool filterFile(const QFileInfo& file) const;
-
-	void loadBlockedPathsFromFile(const QString& fileName);
-	void saveBlockedPathsToFile(const QString& fileName);
-
-  protected:
-	bool filterAcceptsColumn(int source_column,
-							 const QModelIndex& source_parent) const override;
-	bool filterAcceptsRow(int source_row,
-						  const QModelIndex& source_parent) const override;
-
-	bool ignoreFile(const QFileInfo& file) const;
-
-  private:
-	const QString m_root;
-	SeparatorPrefixTree<'/'> m_blocked;
-	QStringList m_ignoreFiles;
-	QStringList m_ignoreFilesSuffixes;
-	SeparatorPrefixTree<'/'> m_ignoreFilePaths;
-};
+G_END_DECLS

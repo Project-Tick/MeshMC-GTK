@@ -1,301 +1,115 @@
-/* Copyright 2013-2023 MultiMC Contributors
- * Copyright 2022 Jamie Mansfield <jmansfield@cadixdev.org>
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-#include <cassert>
 
-#include <QObject>
-#include "QObjectPtr.h"
-#include <QDateTime>
-#include <QElapsedTimer>
-#include <QSet>
-#include <QProcess>
-
-#include "settings/SettingsObject.h"
-
-#include "settings/INIFile.h"
-#include "BaseVersionList.h"
-#include "minecraft/auth/MinecraftAccount.h"
+#include <gio/gio.h>
+#include "FileSystem.h"
 #include "MessageLevel.h"
-#include "pathmatcher/IPathMatcher.h"
 
-#include "net/Mode.h"
+G_BEGIN_DECLS
 
-#include "minecraft/launch/QuickPlayTarget.h"
+#define MESH_TYPE_INSTANCE (mesh_instance_get_type())
+G_DECLARE_DERIVABLE_TYPE(MeshInstance, mesh_instance, MESH, INSTANCE, GObject)
 
-class QDir;
-class Task;
-class LaunchTask;
-class BaseInstance;
-
-// pointer for lazy people
-typedef std::shared_ptr<BaseInstance> InstancePtr;
-
-/*!
- * \brief Base class for instances.
- * This class implements many functions that are common between instances and
- * provides a standard interface for all instances.
- *
- * To create a new instance type, create a new class inheriting from this class
- * and implement the pure virtual functions.
- */
-class BaseInstance : public QObject, public std::enable_shared_from_this<BaseInstance>
+typedef struct
 {
-    Q_OBJECT
-protected:
-    /// no-touchy!
-    BaseInstance(SettingsObjectPtr globalSettings, SettingsObjectPtr settings, const QString &rootDir);
+    gpointer data;
+    GDestroyNotify destroy;
+    GVariant *(*get)(gpointer data, const gchar *key);
+    GVariant *(*get_default)(gpointer data, const gchar *key);
+    gboolean (*set)(gpointer data, const gchar *key, GVariant *value, GError **error);
+    gboolean (*reload)(gpointer data, GError **error);
+} MeshInstanceSettings;
 
-public: /* types */
-    enum class Status
-    {
-        Present,
-        Gone // either nuked or invalidated
-    };
+typedef enum
+{
+    MESH_INSTANCE_PRESENT,
+    MESH_INSTANCE_GONE
+} MeshInstanceStatus;
 
-public:
-    /// virtual destructor to make sure the destruction is COMPLETE
-    virtual ~BaseInstance() {};
+typedef enum
+{
+    MESH_INSTANCE_GAME_ROOT,
+    MESH_INSTANCE_MODS_ROOT,
+    MESH_INSTANCE_CONFIG_ROOT,
+    MESH_INSTANCE_LOG_ROOT
+} MeshInstancePath;
 
-    virtual void saveNow() = 0;
-
-    /***
-     * the instance has been invalidated - it is no longer tracked by the launcher for some reason,
-     * but it has not necessarily been deleted.
-     *
-     * Happens when the instance folder changes to some other location, or the instance is removed by external means.
-     */
-    void invalidate();
-
-    /// The instance's ID. The ID SHALL be determined by LAUNCHER internally. The ID IS guaranteed to
-    /// be unique.
-    virtual QString id() const;
-
-    void setRunning(bool running);
-    bool isRunning() const;
-    bool isApplyingPackUpdate() const { return m_applyingPackUpdate; }
-    void setApplyingPackUpdate(bool applying);
-    /// Stop counting play time and save it. The instance can still be running (post-exit command).
-    void recordTimePlayed();
-    int64_t totalTimePlayed() const;
-    int64_t lastTimePlayed() const;
-    void resetTimePlayed();
-
-    /// get the type of this instance
-    QString instanceType() const;
-
-    /// Path to the instance's root directory.
-    QString instanceRoot() const;
-
-    /// Path to the instance's game root directory.
-    virtual QString gameRoot() const
-    {
-        return instanceRoot();
-    }
-
-    /// Path to the instance's mods directory.
-    virtual QString modsRoot() const = 0;
-
-    QString name() const;
-    void setName(QString val);
-
-    /// Value used for instance window titles
-    QString windowTitle() const;
-
-    QString instanceTitle() const;
-
-    QString iconKey() const;
-    void setIconKey(QString val);
-
-    QString notes() const;
-    void setNotes(QString val);
-
-    QString getPreLaunchCommand();
-    QString getPostExitCommand();
-    QString getWrapperCommand();
-
-    bool isManagedPack();
-    QString getManagedPackType();
-    QString getManagedPackID();
-    QString getManagedPackName();
-    QString getManagedPackVersionID();
-    QString getManagedPackVersionName();
-    void setManagedPack(const QString& type, const QString& id, const QString& name, const QString& versionId, const QString& version);
-
-    /// guess log level from a line of game log
-    virtual MessageLevel::Enum guessLevel(const QString &line, MessageLevel::Enum level)
-    {
-        return level;
-    };
-
-    virtual QStringList extraArguments() const;
-
-    /// Traits. Normally inside the version, depends on instance implementation.
-    virtual QSet <QString> traits() const = 0;
-
-    /**
-     * Gets the time that the instance was last launched.
-     * Stored in milliseconds since epoch.
-     */
-    qint64 lastLaunch() const;
-    /// Sets the last launched time to 'val' milliseconds since epoch
-    void setLastLaunch(qint64 val = QDateTime::currentMSecsSinceEpoch());
-
-    /*!
-     * \brief Gets this instance's settings object.
-     * This settings object stores instance-specific settings.
-     * \return A pointer to this instance's settings object.
-     */
-    virtual SettingsObjectPtr settings() const;
-
-    /// returns a valid update task
-    virtual Task::Ptr createUpdateTask(Net::Mode mode) = 0;
-
-    /// returns a valid launcher (task container)
-    virtual shared_qobject_ptr<LaunchTask> createLaunchTask(
-            AuthSessionPtr account, QuickPlayTargetPtr quickPlayTarget) = 0;
-
-    /// returns the current launch task (if any)
-    shared_qobject_ptr<LaunchTask> getLaunchTask();
-
-    /*!
-     * Create envrironment variables for running the instance
-     */
-    virtual QProcessEnvironment createEnvironment() = 0;
-
-    /*!
-     * Returns a matcher that can maps relative paths within the instance to whether they are 'log files'
-     */
-    virtual IPathMatcher::Ptr getLogFileMatcher() = 0;
-
-    /*!
-     * Returns the root folder to use for looking up log files
-     */
-    virtual QString getLogFileRoot() = 0;
-
-    virtual QString getStatusbarDescription() = 0;
-
-    /// FIXME: this really should be elsewhere...
-    virtual QString instanceConfigFolder() const = 0;
-
-    /// get variables this instance exports
-    virtual QMap<QString, QString> getVariables() const = 0;
-
-    bool hasVersionBroken() const
-    {
-        return m_hasBrokenVersion;
-    }
-    void setVersionBroken(bool value)
-    {
-        if(m_hasBrokenVersion != value)
-        {
-            m_hasBrokenVersion = value;
-            emit propertiesChanged(this);
-        }
-    }
-
-    bool hasUpdateAvailable() const
-    {
-        return m_hasUpdate;
-    }
-    void setUpdateAvailable(bool value)
-    {
-        if(m_hasUpdate != value)
-        {
-            m_hasUpdate = value;
-            emit propertiesChanged(this);
-        }
-    }
-
-    bool hasCrashed() const
-    {
-        return m_crashed;
-    }
-    void setCrashed(bool value)
-    {
-        if(m_crashed != value)
-        {
-            m_crashed = value;
-            emit propertiesChanged(this);
-        }
-    }
-
-    virtual bool canLaunch() const;
-    virtual bool canEdit() const = 0;
-    virtual bool canExport() const = 0;
-
-    QString managedPackProvider() const;
-    QString managedPackId() const;
-    QString managedPackSlug() const;
-    QString managedPackName() const;
-    QString managedPackVersionId() const;
-    QString managedPackVersionName() const;
-    QString managedPackSourceUrl() const;
-    bool isManagedPack() const;
-    bool hasManagedPackId() const;
-    QString managedPackUpdateUrl() const;
-    void setManagedPackUpdateUrl(const QString& url);
-
-    bool reloadSettings();
-
-    /**
-     * 'print' a verbose description of the instance into a QStringList
-     */
-    virtual QStringList verboseDescription(AuthSessionPtr session, QuickPlayTargetPtr quickPlayTarget) = 0;
-
-    Status currentStatus() const;
-
-    int getConsoleMaxLines() const;
-    bool shouldStopOnConsoleOverflow() const;
-
-protected:
-    void changeStatus(Status newStatus);
-
-signals:
-    /*!
-     * \brief Signal emitted when properties relevant to the instance view change
-     */
-    void propertiesChanged(BaseInstance *inst);
-
-    void launchTaskChanged(shared_qobject_ptr<LaunchTask>);
-
-    void runningStatusChanged(bool running);
-
-    void statusChanged(Status from, Status to);
-
-protected slots:
-    void iconUpdated(QString key);
-
-protected: /* data */
-    QString m_rootDir;
-    SettingsObjectPtr m_settings;
-    // InstanceFlags m_flags;
-    bool m_isRunning = false;
-    bool m_applyingPackUpdate = false;
-    shared_qobject_ptr<LaunchTask> m_launchProcess;
-    QElapsedTimer m_timeStarted; // monotonic: changing the system clock or timezone doesn't affect it
-    bool m_countingTime = false;
-
-private: /* data */
-    Status m_status = Status::Present;
-    bool m_crashed = false;
-    bool m_hasUpdate = false;
-    bool m_hasBrokenVersion = false;
+struct _MeshInstanceClass
+{
+    GObjectClass parent_class;
+    void (*save_now)(MeshInstance *instance);
+    const gchar *(*id)(MeshInstance *instance);
+    const gchar *(*path)(MeshInstance *instance, MeshInstancePath path);
+    MeshLogLevel (*guess_level)(MeshInstance *instance, const gchar *line, MeshLogLevel fallback);
+    gboolean (*can_launch)(MeshInstance *instance);
+    gboolean (*can_edit)(MeshInstance *instance);
+    gboolean (*can_export)(MeshInstance *instance);
+    GObject *(*create_update_task)(MeshInstance *instance, gboolean online);
+    GObject *(*create_launch_task)(MeshInstance *instance, GObject *session, GObject *quick_play);
+    gchar **(*environment)(MeshInstance *instance);
+    gchar **(*traits)(MeshInstance *instance);
+    gchar **(*verbose_description)(MeshInstance *instance, GObject *session, GObject *quick_play);
+    GHashTable *(*variables)(MeshInstance *instance);
+    gboolean (*matches_log_path)(MeshInstance *instance, const gchar *relative);
+    const gchar *(*description)(MeshInstance *instance);
 };
 
-Q_DECLARE_METATYPE(shared_qobject_ptr<BaseInstance>)
-//Q_DECLARE_METATYPE(BaseInstance::InstanceFlag)
-//Q_DECLARE_OPERATORS_FOR_FLAGS(BaseInstance::InstanceFlags)
+/* get callbacks return owned variants. set receives a borrowed variant or NULL to reset a key. */
+void mesh_instance_initialize(MeshInstance *instance, const gchar *root, const MeshInstanceSettings *settings);
+const gchar *mesh_instance_root(MeshInstance *instance);
+const gchar *mesh_instance_id(MeshInstance *instance);
+const gchar *mesh_instance_path(MeshInstance *instance, MeshInstancePath path);
+GVariant *mesh_instance_get_setting(MeshInstance *instance, const gchar *key);
+gboolean mesh_instance_set_setting(MeshInstance *instance, const gchar *key, GVariant *value, GError **error);
+gboolean mesh_instance_reload(MeshInstance *instance, GError **error);
+void mesh_instance_save(MeshInstance *instance);
+
+const gchar *mesh_instance_description(MeshInstance *instance);
+MeshLogLevel mesh_instance_guess_level(MeshInstance *instance, const gchar *line, MeshLogLevel fallback);
+gboolean mesh_instance_can_launch(MeshInstance *instance);
+gboolean mesh_instance_can_edit(MeshInstance *instance);
+gboolean mesh_instance_can_export(MeshInstance *instance);
+GObject *mesh_instance_create_update_task(MeshInstance *instance, gboolean online);
+GObject *mesh_instance_create_launch_task(MeshInstance *instance, GObject *session, GObject *quick_play);
+GObject *mesh_instance_launch_task(MeshInstance *instance);
+void mesh_instance_set_launch_task(MeshInstance *instance, GObject *launch_task);
+gchar **mesh_instance_environment(MeshInstance *instance);
+gchar **mesh_instance_traits(MeshInstance *instance);
+gchar **mesh_instance_verbose_description(MeshInstance *instance, GObject *session, GObject *quick_play);
+GHashTable *mesh_instance_variables(MeshInstance *instance);
+gboolean mesh_instance_matches_log_path(MeshInstance *instance, const gchar *relative);
+
+MeshInstanceStatus mesh_instance_status(MeshInstance *instance);
+void mesh_instance_invalidate(MeshInstance *instance);
+void mesh_instance_set_running(MeshInstance *instance, gboolean running);
+gboolean mesh_instance_is_running(MeshInstance *instance);
+void mesh_instance_record_playtime(MeshInstance *instance);
+gint64 mesh_instance_total_playtime(MeshInstance *instance);
+gint64 mesh_instance_last_playtime(MeshInstance *instance);
+void mesh_instance_reset_playtime(MeshInstance *instance);
+gint64 mesh_instance_last_launch(MeshInstance *instance);
+gboolean mesh_instance_set_last_launch(MeshInstance *instance, gint64 milliseconds, GError **error);
+void mesh_instance_set_applying_pack_update(MeshInstance *instance, gboolean applying);
+gboolean mesh_instance_is_applying_pack_update(MeshInstance *instance);
+void mesh_instance_set_broken_version(MeshInstance *instance, gboolean broken);
+gboolean mesh_instance_has_broken_version(MeshInstance *instance);
+void mesh_instance_set_update_available(MeshInstance *instance, gboolean available);
+gboolean mesh_instance_has_update_available(MeshInstance *instance);
+void mesh_instance_set_crashed(MeshInstance *instance, gboolean crashed);
+gboolean mesh_instance_has_crashed(MeshInstance *instance);
+
+gchar *mesh_instance_name(MeshInstance *instance);
+gchar *mesh_instance_display_title(MeshInstance *instance);
+gchar *mesh_instance_window_title(MeshInstance *instance, const gchar *launcher_name);
+gchar *mesh_instance_icon(MeshInstance *instance);
+void mesh_instance_icon_updated(MeshInstance *instance, const gchar *key);
+gchar **mesh_instance_extra_arguments(MeshInstance *instance);
+guint mesh_instance_console_limit(MeshInstance *instance);
+gboolean mesh_instance_stops_on_console_overflow(MeshInstance *instance);
+
+gchar *mesh_instance_pack_field(MeshInstance *instance, const gchar *key);
+gchar *mesh_instance_pack_name(MeshInstance *instance);
+gboolean mesh_instance_is_managed_pack(MeshInstance *instance);
+gboolean mesh_instance_has_managed_pack_id(MeshInstance *instance);
+gboolean mesh_instance_set_pack_update_url(MeshInstance *instance, const gchar *url, GError **error);
+
+G_END_DECLS

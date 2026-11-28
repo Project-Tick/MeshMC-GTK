@@ -1,17 +1,13 @@
 #pragma once
 
-#include <QKeyEvent>
+#include <gtk/gtk.h>
 
-class KonamiCode : public QObject
-{
-    Q_OBJECT
-public:
-    KonamiCode(QObject *parent = 0);
-    void input(QEvent *event);
+G_BEGIN_DECLS
 
-signals:
-    void triggered();
+typedef void (*MeshKonamiTriggered)(gpointer data);
 
-private:
-    int m_progress = 0;
-};
+gboolean mesh_konami_code_feed(guint *progress, guint keyval);
+GtkEventController *mesh_konami_code_attach(GtkWidget *widget, MeshKonamiTriggered triggered,
+                                            gpointer data, GDestroyNotify destroy);
+
+G_END_DECLS

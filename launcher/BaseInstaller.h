@@ -1,44 +1,31 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <memory>
+#include "BaseVersion.h"
+#include <gio/gio.h>
 
-class MinecraftInstance;
-class QDir;
-class QString;
-class QObject;
-class Task;
-class BaseVersion;
-typedef std::shared_ptr<BaseVersion> BaseVersionPtr;
+G_BEGIN_DECLS
 
-class BaseInstaller
+#define MESH_TYPE_INSTALLER (mesh_installer_get_type())
+G_DECLARE_DERIVABLE_TYPE(MeshInstaller, mesh_installer, MESH, INSTALLER, GObject)
+
+struct _MeshInstallerClass
 {
-public:
-    BaseInstaller();
-    virtual ~BaseInstaller(){};
-    bool isApplied(MinecraftInstance *on);
-
-    virtual bool add(MinecraftInstance *to);
-    virtual bool remove(MinecraftInstance *from);
-
-    virtual Task *createInstallTask(MinecraftInstance *instance, BaseVersionPtr version, QObject *parent) = 0;
-
-protected:
-    virtual QString id() const = 0;
-    QString filename(const QString &root) const;
-    QDir patchesDir(const QString &root) const;
+    GObjectClass parent_class;
+    const gchar *(*id)(MeshInstaller *installer);
+    gboolean (*add)(MeshInstaller *installer, const gchar *root, GError **error);
+    gboolean (*remove)(MeshInstaller *installer, const gchar *root, GError **error);
+    void (*install_async)(MeshInstaller *installer, const gchar *root, MeshBaseVersion *version,
+                          GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+    gboolean (*install_finish)(MeshInstaller *installer, GAsyncResult *result, GError **error);
 };
+
+gchar *mesh_installer_patches_directory(const gchar *root);
+gchar *mesh_installer_path(MeshInstaller *installer, const gchar *root);
+gboolean mesh_installer_is_applied(MeshInstaller *installer, const gchar *root);
+gboolean mesh_installer_add(MeshInstaller *installer, const gchar *root, GError **error);
+gboolean mesh_installer_remove(MeshInstaller *installer, const gchar *root, GError **error);
+void mesh_installer_install_async(MeshInstaller *installer, const gchar *root, MeshBaseVersion *version,
+                                  GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+gboolean mesh_installer_install_finish(MeshInstaller *installer, GAsyncResult *result, GError **error);
+
+G_END_DECLS

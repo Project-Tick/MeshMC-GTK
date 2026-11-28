@@ -1,18 +1,15 @@
 #pragma once
 
-#include "net/NetAction.h"
+#include <gio/gio.h>
 
-namespace Net {
-class Validator
+G_BEGIN_DECLS
+
+typedef struct
 {
-public: /* con/des */
-    Validator() {};
-    virtual ~Validator() {};
+    gboolean has_maximum_size;
+    guint64 maximum_size;
+    GChecksumType algorithm;
+    const gchar *expected_digest;
+} MeshNetValidation;
 
-public: /* methods */
-    virtual bool init(QNetworkRequest & request) = 0;
-    virtual bool write(QByteArray & data) = 0;
-    virtual bool abort() = 0;
-    virtual bool validate(QNetworkReply & reply) = 0;
-};
-}
+G_END_DECLS

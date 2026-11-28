@@ -1,19 +1,18 @@
-/* Copyright 2026 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QPalette>
-#include <QRectF>
+#include <gtk/gtk.h>
+#include "Colors.h"
 
-class QPainter;
+G_BEGIN_DECLS
 
-namespace ThemePreview
+typedef struct
 {
-/// A small window in a palette's colours: title bar, a list with a selected row, a field, a
-/// button and a link. For theme cards and the accent colour dialog; about 132 x 84.
-void paint(QPainter &painter, const QRectF &rect, const QPalette &palette);
-}
+    MeshColor window, window_text, outline, title;
+    MeshColor base, text, highlight, highlighted_text;
+    MeshColor button, button_text, link;
+} MeshThemePreviewPalette;
+
+/* Create a drawing area with a copy of the palette and a natural size of 132 × 84. */
+GtkWidget *mesh_theme_preview_new(const MeshThemePreviewPalette *palette);
+
+G_END_DECLS

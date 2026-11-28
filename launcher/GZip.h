@@ -1,10 +1,12 @@
 #pragma once
-#include <QByteArray>
 
-class GZip
-{
-public:
-    static bool unzip(const QByteArray &compressedBytes, QByteArray &uncompressedBytes);
-    static bool zip(const QByteArray &uncompressedBytes, QByteArray &compressedBytes);
-};
+#include <gio/gio.h>
+
+G_BEGIN_DECLS
+
+/* Return owned bytes on success or NULL with an error. Empty input stays empty. */
+GBytes *mesh_gzip_compress(GBytes *input, GError **error);
+GBytes *mesh_gzip_decompress(GBytes *input, GError **error);
+
+G_END_DECLS
 

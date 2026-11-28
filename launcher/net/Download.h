@@ -1,103 +1,37 @@
-/* Copyright 2013-2023 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include "NetAction.h"
-#include "HttpMetaCache.h"
-#include "Validator.h"
-#include "Sink.h"
+#include <libsoup/soup.h>
+#include "net/HttpMetaCache.h"
+#include "net/Mirrors.h"
+#include "net/NetAction.h"
+#include "net/Validator.h"
 
-#include "QObjectPtr.h"
+G_BEGIN_DECLS
 
-#include <QTimer>
-
-namespace Net {
-class Download : public NetAction
+typedef enum
 {
-    Q_OBJECT
+    MESH_DOWNLOAD_DEFAULT = 0,
+    MESH_DOWNLOAD_ACCEPT_LOCAL = 1 << 0,
+    MESH_DOWNLOAD_NO_MIRRORS = 1 << 1,
+    MESH_DOWNLOAD_FORCE_HTTP1 = 1 << 2
+} MeshDownloadFlags;
 
-public: /* types */
-    typedef shared_qobject_ptr<class Download> Ptr;
-    enum class Option
-    {
-        NoOptions = 0,
-        AcceptLocalFiles = 1,
-        /// only the URL given, without falling back to the copies of its site (for a caller that
-        /// goes through Net::Mirrors::candidates() itself, keeping files of one mirror together)
-        NoMirrors = 2,
-        /// opt out of Qt 6's default HTTP/2 negotiation
-        DisableHttp2 = 4
-    };
-    Q_DECLARE_FLAGS(Options, Option)
+typedef struct
+{
+    const gchar *uri;
+    const gchar *destination; /* NULL writes to memory. A cache entry supplies its destination. */
+    const gchar *user_agent;
+    const gchar *curseforge_key;
+    const gchar *const *explicit_mirrors;
+    MeshMirrors *mirrors;
+    MeshHttpCache *cache;
+    MeshCacheEntry *entry;
+    MeshNetValidation validation;
+    MeshDownloadFlags flags;
+    guint stall_timeout_ms;
+} MeshDownloadOptions;
 
-protected: /* con/des */
-    explicit Download();
-public:
-    virtual ~Download(){};
-    static Download::Ptr makeCached(QUrl url, MetaEntryPtr entry, Options options = Option::NoOptions);
-    static Download::Ptr makeByteArray(QUrl url, QByteArray *output, Options options = Option::NoOptions);
-    static Download::Ptr makeFile(QUrl url, QString path, Options options = Option::NoOptions);
-    static Download::Ptr makeFileWithMirrors(const QList<QUrl>& urls, QString path);
+/* The action copies its options and owns a reference to the session. */
+MeshNetAction *mesh_download_new(SoupSession *session, const MeshDownloadOptions *options);
 
-public: /* methods */
-    QString getTargetFilepath()
-    {
-        return m_target_path;
-    }
-    void addValidator(Validator * v);
-    /// fail the download when no data arrives for this long; 0 (the default) waits forever
-    void setStallTimeout(int msecs);
-    bool abort() override;
-    bool canAbort() override;
-
-private: /* methods */
-    bool handleRedirect();
-    void stop(QNetworkReply::NetworkError error);
-    /// starts a request for m_url, without going back to the first mirror
-    void startRequest();
-    /// after a failure, starts a request for the next mirror if there is one
-    bool tryNextMirror();
-
-protected slots:
-    void downloadProgress(qint64 bytesReceived, qint64 bytesTotal) override;
-    void downloadError(QNetworkReply::NetworkError error) override;
-    void sslErrors(const QList<QSslError> & errors);
-    void downloadFinished() override;
-    void downloadReadyRead() override;
-
-public slots:
-    void startImpl() override;
-
-private: /* data */
-    // FIXME: remove this, it has no business being here.
-    QString m_target_path;
-    std::unique_ptr<Sink> m_sink;
-    Options m_options;
-    QTimer m_stall_timer;
-    /// fail when a connection never produces a first byte
-    QTimer m_connect_timer;
-    /// the URL the download was made for; m_url is the one being requested
-    QUrl m_requested_url;
-    /// the URLs to try, in order (Net::Mirrors), and which one is being tried
-    QList<QUrl> m_explicitMirrors;
-    QList<QUrl> m_mirrors;
-    int m_mirror = 0;
-    /// a mirror tried so far answered that the file isn't there
-    bool m_mirrorSaidNotFound = false;
-};
-}
-
-Q_DECLARE_OPERATORS_FOR_FLAGS(Net::Download::Options)
+G_END_DECLS

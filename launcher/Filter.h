@@ -1,42 +1,17 @@
 #pragma once
 
-#include <QString>
-#include <QRegularExpression>
+#include <glib.h>
 
-class Filter
-{
-public:
-    virtual ~Filter();
-    virtual bool accepts(const QString & value) = 0;
-};
+G_BEGIN_DECLS
 
-class ContainsFilter: public Filter
-{
-public:
-    ContainsFilter(const QString &pattern);
-    virtual ~ContainsFilter();
-    bool accepts(const QString & value) override;
-private:
-    QString pattern;
-};
+typedef struct _MeshFilter MeshFilter;
 
-class ExactFilter: public Filter
-{
-public:
-    ExactFilter(const QString &pattern);
-    virtual ~ExactFilter();
-    bool accepts(const QString & value) override;
-private:
-    QString pattern;
-};
+MeshFilter *mesh_filter_new_contains(const gchar *needle);
+MeshFilter *mesh_filter_new_exact(const gchar *pattern);
+MeshFilter *mesh_filter_new_regex(const gchar *pattern, gboolean invert, GError **error);
+gboolean mesh_filter_accepts(const MeshFilter *filter, const gchar *value);
+void mesh_filter_free(MeshFilter *filter);
 
-class RegexpFilter: public Filter
-{
-public:
-    RegexpFilter(const QString &regexp, bool invert);
-    virtual ~RegexpFilter();
-    bool accepts(const QString & value) override;
-private:
-    QRegularExpression pattern;
-    bool invert = false;
-};
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshFilter, mesh_filter_free)
+
+G_END_DECLS

@@ -1,98 +1,24 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-#include <QtNetwork>
-#include "NetAction.h"
-#include "Download.h"
-#include "HttpMetaCache.h"
-#include "tasks/Task.h"
-#include "QObjectPtr.h"
 
-class NetJob;
+#include "net/NetAction.h"
 
-class NetJob : public Task
+G_BEGIN_DECLS
+
+typedef enum
 {
-    Q_OBJECT
-public:
-    using Ptr = shared_qobject_ptr<NetJob>;
+    MESH_NET_PART_WAITING,
+    MESH_NET_PART_RUNNING,
+    MESH_NET_PART_SUCCEEDED,
+    MESH_NET_PART_FAILED
+} MeshNetPartState;
 
-    explicit NetJob(QString job_name, shared_qobject_ptr<QNetworkAccessManager> network) : Task(), m_network(network)
-    {
-        setObjectName(job_name);
-    }
-    virtual ~NetJob();
+typedef void (*MeshNetJobProgress)(guint index, MeshNetPartState state, guint attempt,
+                                    guint64 received, gint64 total, gpointer data);
 
-    bool addNetAction(NetAction::Ptr action);
+/* Run at most six parts at once and retry each failed part up to three times. */
+void mesh_net_job_run_async(const gchar *name, GPtrArray *actions, GCancellable *cancellable,
+                            MeshNetJobProgress progress, gpointer progress_data,
+                            GAsyncReadyCallback callback, gpointer data);
+GPtrArray *mesh_net_job_run_finish(GAsyncResult *result, GStrv *failed, GError **error);
 
-    NetAction::Ptr operator[](int index)
-    {
-        return downloads[index];
-    }
-    const NetAction::Ptr at(const int index)
-    {
-        return downloads.at(index);
-    }
-    NetAction::Ptr first()
-    {
-        if (downloads.size())
-            return downloads[0];
-        return NetAction::Ptr();
-    }
-    int size() const
-    {
-        return downloads.size();
-    }
-    QStringList getFailedFiles();
-
-    bool canAbort() const override;
-    bool isMultiStep() const override { return true; }
-    TaskStepProgressList getStepProgress() const override;
-
-private slots:
-    void startMoreParts();
-
-public slots:
-    virtual void executeTask() override;
-    virtual bool abort() override;
-
-private slots:
-    void partProgress(int index, qint64 bytesReceived, qint64 bytesTotal);
-    void partSucceeded(int index);
-    void partFailed(int index);
-    void partAborted(int index);
-
-private:
-    void emitPartStep(int index, TaskStepState state);
-    void updateStatus();
-
-    shared_qobject_ptr<QNetworkAccessManager> m_network;
-
-    struct part_info
-    {
-        qint64 current_progress = 0;
-        qint64 total_progress = 1;
-        int failures = 0;
-        std::shared_ptr<TaskStepProgress> step;
-    };
-    QList<NetAction::Ptr> downloads;
-    QList<part_info> parts_progress;
-    QQueue<int> m_todo;
-    QSet<int> m_doing;
-    QSet<int> m_done;
-    QSet<int> m_failed;
-    qint64 m_current_progress = 0;
-    bool m_aborted = false;
-};
+G_END_DECLS

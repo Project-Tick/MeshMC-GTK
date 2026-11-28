@@ -1,8 +1,9 @@
 #pragma once
 
-#include <QString>
+#include <glib.h>
 
-namespace Strings
-{
-    int naturalCompare(const QString &s1, const QString &s2, Qt::CaseSensitivity cs);
-}
+G_BEGIN_DECLS
+
+gint mesh_strings_natural_compare(const gchar *left, const gchar *right, gboolean case_sensitive);
+
+G_END_DECLS

@@ -1,60 +1,37 @@
 #pragma once
 
-#include <cstddef>
-#include <memory>
+#include <glib-object.h>
 
-#include "QObjectPtr.h"
+G_BEGIN_DECLS
 
-class Usable;
+typedef void (*MeshUsesChanged)(GObject *owner, gint count);
 
-/**
- * Base class for things that can be used by multiple other things and we want to track the use count.
- *
- * @see UseLock
- */
-class Usable
+typedef struct
 {
-    friend class UseLock;
-public:
-    std::size_t useCount() const
-    {
-        return m_useCount;
-    }
-    bool isInUse() const
-    {
-        return m_useCount > 0;
-    }
-protected:
-    virtual void decrementUses()
-    {
-        m_useCount--;
-    }
-    virtual void incrementUses()
-    {
-        m_useCount++;
-    }
-private:
-    std::size_t m_useCount = 0;
-};
+    GObject *owner;
+    gint *counter;
+    MeshUsesChanged changed;
+} MeshUseLock;
 
-/**
- * Lock class to use for keeping track of uses of other things derived from Usable
- *
- * @see Usable
- */
-class UseLock
+static inline MeshUseLock *mesh_use_lock_new(GObject *owner, gint *counter, MeshUsesChanged changed)
 {
-public:
-    UseLock(shared_qobject_ptr<Usable> usable)
-        : m_usable(usable)
-    {
-        // this doesn't use shared pointer use count, because that wouldn't be correct. this count is separate.
-        m_usable->incrementUses();
-    }
-    ~UseLock()
-    {
-        m_usable->decrementUses();
-    }
-private:
-    shared_qobject_ptr<Usable> m_usable;
-};
+    MeshUseLock *lock = g_new(MeshUseLock, 1);
+    *lock = (MeshUseLock){g_object_ref(owner), counter, changed};
+    const gint count = g_atomic_int_add(counter, 1) + 1;
+    if (changed)
+        changed(owner, count);
+    return lock;
+}
+
+static inline void mesh_use_lock_free(MeshUseLock *lock)
+{
+    const gint count = g_atomic_int_add(lock->counter, -1) - 1;
+    if (lock->changed)
+        lock->changed(lock->owner, count);
+    g_object_unref(lock->owner);
+    g_free(lock);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshUseLock, mesh_use_lock_free)
+
+G_END_DECLS

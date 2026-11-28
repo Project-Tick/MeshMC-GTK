@@ -1,42 +1,22 @@
-/* Copyright 2026 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QList>
-#include <QStringList>
-#include <QUrl>
+#include <glib.h>
 
-#include <functional>
+G_BEGIN_DECLS
 
-namespace Net {
-/*
- * Our sites and their copies (the Design repo's LauncherNetwork.md). A download from one of a
- * site's base URLs falls back to the same path on the site's other base URLs, in order.
- */
-namespace Mirrors {
-/// The sites, each a list of base URLs with the main server first. By default the ones in
-/// BuildConfig. Setting them forgets which base URLs couldn't be reached.
-void setSites(const QList<QStringList> &sites);
+typedef struct _MeshMirrors MeshMirrors;
+typedef void (*MeshMirrorsShuffle)(GPtrArray *group);
 
-/// A mirror list for the site whose first base URL is site (a signed one, like the new
-/// updater's): groups of base URLs, tried in order, the base URLs within a group in random
-/// order, then the site's own base URLs that aren't in the list. An empty list goes back to
-/// the site's own base URLs. Ignored when there is no such site.
-void setMirrorList(const QString &site, const QList<QStringList> &groups);
+MeshMirrors *mesh_mirrors_new(void);
+MeshMirrors *mesh_mirrors_ref(MeshMirrors *mirrors);
+void mesh_mirrors_unref(MeshMirrors *mirrors);
+/* NULL-terminated arrays of NULL-terminated URL lists. */
+void mesh_mirrors_set_sites(MeshMirrors *mirrors, const gchar *const *const *sites);
+void mesh_mirrors_set_list(MeshMirrors *mirrors, const gchar *site, const gchar *const *const *groups);
+void mesh_mirrors_set_shuffle(MeshMirrors *mirrors, MeshMirrorsShuffle shuffle);
+gchar **mesh_mirrors_candidates(MeshMirrors *mirrors, const gchar *url);
+void mesh_mirrors_mark_unreachable(MeshMirrors *mirrors, const gchar *url);
 
-/// The URLs to try for url, in order: its path on each base URL of its site, the main server
-/// first (or the site's mirror list), and the base URLs that couldn't be reached in the last
-/// few minutes last. Just url when it isn't on one of the sites.
-QList<QUrl> candidates(const QUrl &url);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC(MeshMirrors, mesh_mirrors_unref)
 
-/// For tests: how a group of the mirror list is put in random order
-void setShuffle(std::function<void(QStringList &)> shuffle);
-
-/// Remembers for a few minutes that the base URL of url couldn't be reached
-void markUnreachable(const QUrl &url);
-}
-}
+G_END_DECLS

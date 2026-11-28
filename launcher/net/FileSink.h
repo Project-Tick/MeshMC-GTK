@@ -1,28 +1,10 @@
 #pragma once
-#include "Sink.h"
-#include <QSaveFile>
 
-namespace Net {
-class FileSink : public Sink
-{
-public: /* con/des */
-    FileSink(QString filename);
-    virtual ~FileSink();
+#include "net/Sink.h"
 
-public: /* methods */
-    JobStatus init(QNetworkRequest & request) override;
-    JobStatus write(QByteArray & data) override;
-    JobStatus abort() override;
-    JobStatus finalize(QNetworkReply & reply) override;
-    bool hasLocalData() override;
+G_BEGIN_DECLS
 
-protected: /* methods */
-    virtual JobStatus initCache(QNetworkRequest &);
-    virtual JobStatus finalizeCache(QNetworkReply &reply);
+MeshNetSink *mesh_net_sink_for_file(const gchar *path, GError **error);
+gboolean mesh_net_file_has_data(const gchar *path);
 
-protected: /* data */
-    QString m_filename;
-    bool wroteAnyData = false;
-    std::unique_ptr<QSaveFile> m_output_file;
-};
-}
+G_END_DECLS
