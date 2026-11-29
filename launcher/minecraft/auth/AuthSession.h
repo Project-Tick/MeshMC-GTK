@@ -1,53 +1,42 @@
 #pragma once
 
-#include <QMultiMap>
-#include <QString>
-#include <memory>
+#include <gio/gio.h>
 
-#include "QObjectPtr.h"
+G_BEGIN_DECLS
 
-class MinecraftAccount;
-class QNetworkAccessManager;
+#define MESH_TYPE_AUTH_SESSION (mesh_auth_session_get_type ())
+G_DECLARE_FINAL_TYPE (MeshAuthSession, mesh_auth_session, MESH, AUTH_SESSION, GObject)
 
-struct AuthSession
+typedef enum
 {
-  bool MakeOffline (QString offline_playername);
-  void MakeDemo (const QString &name);
+  MESH_AUTH_UNDETERMINED,
+  MESH_AUTH_REQUIRES_OAUTH,
+  MESH_AUTH_REQUIRES_PASSWORD,
+  MESH_AUTH_REQUIRES_PROFILE,
+  MESH_AUTH_PLAYABLE_OFFLINE,
+  MESH_AUTH_PLAYABLE_ONLINE,
+  MESH_AUTH_GONE
+} MeshAuthSessionStatus;
 
-  QString serializeUserProperties ();
+typedef struct
+{
+  MeshAuthSessionStatus status;
+  const gchar *client_token;
+  const gchar *username;
+  const gchar *session;
+  const gchar *access_token;
+  const gchar *player_name;
+  const gchar *uuid;
+  const gchar *user_type;
+  gboolean server_online;
+  gboolean wants_online;
+  gboolean demo;
+} MeshAuthSessionData;
 
-  enum Status
-  {
-    Undetermined,
-    RequiresOAuth,
-    RequiresPassword,
-    RequiresProfileSetup,
-    PlayableOffline,
-    PlayableOnline,
-    GoneOrMigrated
-  } status = Undetermined;
+MeshAuthSession *mesh_auth_session_new (const MeshAuthSessionData *data);
+MeshAuthSession *mesh_auth_session_new_demo (const gchar *name);
+gboolean mesh_auth_session_make_offline (MeshAuthSession *session, const gchar *name);
+const MeshAuthSessionData *mesh_auth_session_data (MeshAuthSession *session);
+GHashTable *mesh_auth_session_censor (MeshAuthSession *session);
 
-  // client token
-  QString client_token;
-  // account user name
-  QString username;
-  // combined session ID
-  QString session;
-  // volatile auth token
-  QString access_token;
-  // profile name
-  QString player_name;
-  // profile ID
-  QString uuid;
-  // 'legacy' or 'mojang', depending on account type
-  QString user_type;
-  // Did the auth server reply?
-  bool auth_server_online = false;
-  // Did the user request online mode?
-  bool wants_online = true;
-
-  // Is this a demo session?
-  bool demo = false;
-};
-
-typedef std::shared_ptr<AuthSession> AuthSessionPtr;
+G_END_DECLS

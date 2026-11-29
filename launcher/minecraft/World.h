@@ -1,128 +1,37 @@
-/* Copyright 2015-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-#include <QDateTime>
-#include <QFileInfo>
-#include <functional>
-#include <nonstd/optional>
 
-struct GameType
+#include <gio/gio.h>
+
+G_BEGIN_DECLS
+
+#define MESH_TYPE_WORLD (mesh_world_get_type ())
+G_DECLARE_FINAL_TYPE (MeshWorld, mesh_world, MESH, WORLD, GObject)
+
+typedef enum
 {
-  GameType () = default;
-  GameType (nonstd::optional<int> original);
+  MESH_GAME_MODE_UNKNOWN = -1,
+  MESH_GAME_MODE_SURVIVAL,
+  MESH_GAME_MODE_CREATIVE,
+  MESH_GAME_MODE_ADVENTURE,
+  MESH_GAME_MODE_SPECTATOR
+} MeshGameMode;
 
-  QString toTranslatedString () const;
-  QString toLogString () const;
+MeshWorld *mesh_world_open (const gchar *path, GError **error);
+const gchar *mesh_world_path (MeshWorld *world);
+const gchar *mesh_world_folder (MeshWorld *world);
+const gchar *mesh_world_name (MeshWorld *world);
+const gchar *mesh_world_icon (MeshWorld *world);
+GDateTime *mesh_world_last_played (MeshWorld *world);
+gint64 mesh_world_seed (MeshWorld *world);
+gboolean mesh_world_day_count (MeshWorld *world, gint64 *days);
+MeshGameMode mesh_world_game_mode (MeshWorld *world);
+gchar *mesh_world_game_mode_label (MeshWorld *world);
+gboolean mesh_world_is_directory (MeshWorld *world);
 
-  enum
-  {
-    Unknown = -1,
-    Survival = 0,
-    Creative,
-    Adventure,
-    Spectator
-  } type = Unknown;
-  nonstd::optional<int> original;
-};
+gboolean mesh_world_delete (MeshWorld *world, GError **error);
+gboolean mesh_world_reset_icon (MeshWorld *world, GError **error);
+gboolean mesh_world_rename (MeshWorld *world, const gchar *name, GError **error);
+MeshWorld *mesh_world_install (MeshWorld *world, const gchar *directory, const gchar *name, GError **error);
+gboolean mesh_world_replace (MeshWorld *world, MeshWorld *replacement, GError **error);
 
-class World
-{
-public:
-  World (const QFileInfo &file);
-  QString
-  folderName () const
-  {
-    return m_folderName;
-  }
-  QString
-  name () const
-  {
-    return m_actualName;
-  }
-  QString
-  iconFile () const
-  {
-    return m_iconFile;
-  }
-  QDateTime
-  lastPlayed () const
-  {
-    return m_lastPlayed;
-  }
-  GameType
-  gameType () const
-  {
-    return m_gameType;
-  }
-  int64_t
-  seed () const
-  {
-    return m_randomSeed.value_or (0);
-  }
-  nonstd::optional<int64_t>
-  dayCount () const
-  {
-    return m_dayCount;
-  }
-  bool
-  isValid () const
-  {
-    return is_valid;
-  }
-  bool
-  isOnFS () const
-  {
-    return m_containerFile.isDir ();
-  }
-  QFileInfo
-  container () const
-  {
-    return m_containerFile;
-  }
-  // delete all the files of this world
-  bool destroy ();
-  // replace this world with a copy of the other
-  bool replace (World &with);
-  // change the world's filesystem path (used by world lists for *MAGIC* purposes)
-  void repath (const QFileInfo &file);
-  // remove the icon file, if any
-  bool resetIcon ();
-
-  bool rename (const QString &to);
-  bool install (const QString &to, const QString &name = QString ());
-
-  // WEAK compare operator - used for replacing worlds
-  bool operator== (const World &other) const;
-
-private:
-  void readFromZip (const QFileInfo &file);
-  void readFromFS (const QFileInfo &file);
-  void loadFromLevelDat (QByteArray data);
-  void loadSupplementalData (const std::function<QByteArray (const QString &)> &readFile);
-
-protected:
-  QFileInfo m_containerFile;
-  QString m_containerOffsetPath;
-  QString m_folderName;
-  QString m_actualName;
-  QString m_iconFile;
-  QDateTime levelDatTime;
-  QDateTime m_lastPlayed;
-  nonstd::optional<int64_t> m_randomSeed;
-  nonstd::optional<int64_t> m_dayCount;
-  GameType m_gameType;
-  bool is_valid = false;
-};
+G_END_DECLS

@@ -1,29 +1,13 @@
 #pragma once
 
-#include <QFuture>
-#include <QFutureWatcher>
-#include <QUrl>
-
-#include "BaseInstance.h"
-#include "BaseVersion.h"
 #include "InstanceTask.h"
-#include "net/NetJob.h"
-#include "settings/SettingsObject.h"
+#include "LegacyInstance.h"
 
-class LegacyUpgradeTask : public InstanceTask
-{
-  Q_OBJECT
-public:
-  explicit LegacyUpgradeTask (InstancePtr origInstance);
+G_BEGIN_DECLS
 
-protected:
-  //! Entry point for tasks.
-  virtual void executeTask () override;
-  void copyFinished ();
-  void copyAborted ();
+#define MESH_TYPE_LEGACY_UPGRADE_TASK (mesh_legacy_upgrade_task_get_type ())
+G_DECLARE_FINAL_TYPE (MeshLegacyUpgradeTask, mesh_legacy_upgrade_task, MESH, LEGACY_UPGRADE_TASK, MeshInstanceTask)
 
-private: /* data */
-  InstancePtr m_origInstance;
-  QFuture<bool> m_copyFuture;
-  QFutureWatcher<bool> m_copyFutureWatcher;
-};
+MeshInstanceTask *mesh_legacy_upgrade_task_new (MeshLegacyInstance *instance);
+
+G_END_DECLS

@@ -1,158 +1,32 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QAbstractListModel>
-
-#include <QList>
-#include <QString>
-#include <memory>
-
-#include "BaseVersion.h"
 #include "Component.h"
-#include "LaunchProfile.h"
-#include "Library.h"
-#include "MojangDownloadInfo.h"
 #include "ProfileUtils.h"
-#include "net/Mode.h"
+#include "settings/SettingsObject.h"
+#include "tasks/Task.h"
 
-class MinecraftInstance;
-struct PackProfileData;
-class ComponentUpdateTask;
+G_BEGIN_DECLS
 
-class PackProfile : public QAbstractListModel
-{
-  Q_OBJECT
-  friend ComponentUpdateTask;
+#define MESH_TYPE_PACK_PROFILE (mesh_pack_profile_get_type ())
+G_DECLARE_FINAL_TYPE (MeshPackProfile, mesh_pack_profile, MESH, PACK_PROFILE, GObject)
 
-public:
-  enum Columns
-  {
-    NameColumn = 0,
-    VersionColumn,
-    NUM_COLUMNS
-  };
+MeshPackProfile *mesh_pack_profile_new (const gchar *root, MeshMetaIndex *metadata, MeshSettings *legacy_settings);
+GListModel *mesh_pack_profile_model (MeshPackProfile *profile);
+/* Returns an owned component. */
+MeshComponent *mesh_pack_profile_lookup (MeshPackProfile *profile, const gchar *uid);
+gchar *mesh_pack_profile_patch_path (MeshPackProfile *profile, const gchar *uid);
+gboolean mesh_pack_profile_reload (MeshPackProfile *profile, GError **error);
+gboolean mesh_pack_profile_save (MeshPackProfile *profile, GError **error);
+MeshTask *mesh_pack_profile_create_update (MeshPackProfile *profile, MeshNetMode mode, gboolean resolve);
+MeshLaunchProfile *mesh_pack_profile_build_launch (MeshPackProfile *profile, MeshOpSys system, GError **error);
 
-  explicit PackProfile (MinecraftInstance *instance);
-  virtual ~PackProfile ();
+gboolean mesh_pack_profile_set_version (MeshPackProfile *profile, const gchar *uid, const gchar *version, gboolean important, GError **error);
+gboolean mesh_pack_profile_set_enabled (MeshPackProfile *profile, const gchar *uid, gboolean enabled, GError **error);
+gboolean mesh_pack_profile_move (MeshPackProfile *profile, guint from, guint to, GError **error);
+gboolean mesh_pack_profile_remove (MeshPackProfile *profile, const gchar *uid, GError **error);
+gboolean mesh_pack_profile_customize (MeshPackProfile *profile, const gchar *uid, GError **error);
+gboolean mesh_pack_profile_revert (MeshPackProfile *profile, const gchar *uid, GError **error);
+gboolean mesh_pack_profile_install_empty (MeshPackProfile *profile, const gchar *uid, const gchar *name, GError **error);
+gboolean mesh_pack_profile_install_jar (MeshPackProfile *profile, const gchar *source, const gchar *local_directory, gboolean replace_main_jar, GError **error);
 
-  virtual QVariant data (const QModelIndex &index, int role = Qt::DisplayRole) const override;
-  virtual bool setData (const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
-  virtual QVariant headerData (int section, Qt::Orientation orientation, int role) const override;
-  virtual int rowCount (const QModelIndex &parent = QModelIndex ()) const override;
-  virtual int columnCount (const QModelIndex &parent) const override;
-  virtual Qt::ItemFlags flags (const QModelIndex &index) const override;
-
-  /// call this to explicitly mark the component list as loaded - this is used to build a new component list from scratch.
-  void buildingFromScratch ();
-
-  /// install more jar mods
-  void installJarMods (QStringList selectedFiles);
-
-  /// install a jar/zip as a replacement for the main jar
-  void installCustomJar (QString selectedFile);
-
-  enum MoveDirection
-  {
-    MoveUp,
-    MoveDown
-  };
-  /// move component file # up or down the list
-  void move (const int index, const MoveDirection direction);
-
-  /// remove component file # - including files/records
-  bool remove (const int index);
-
-  /// remove component file by id - including files/records
-  bool remove (const QString id);
-
-  bool customize (int index);
-
-  bool revertToBase (int index);
-
-  /// reload the list, reload all components, resolve dependencies
-  bool reload (Net::Mode netmode);
-
-  // reload all components, resolve dependencies
-  void resolve (Net::Mode netmode);
-
-  /// get current running task...
-  Task::Ptr getCurrentTask ();
-
-  std::shared_ptr<LaunchProfile> getProfile () const;
-
-  // NOTE: used ONLY by MinecraftInstance to provide legacy version mappings from instance config
-  void setOldConfigVersion (const QString &uid, const QString &version);
-
-  QString getComponentVersion (const QString &uid) const;
-
-  bool setComponentVersion (const QString &uid, const QString &version, bool important = false);
-
-  bool installEmpty (const QString &uid, const QString &name);
-
-  QString patchFilePathForUid (const QString &uid) const;
-
-  /// if there is a save scheduled, do it now.
-  void saveNow ();
-
-signals:
-  void minecraftChanged ();
-
-public:
-  /// get the profile component by id
-  Component *getComponent (const QString &id);
-
-  /// get the profile component by index
-  Component *getComponent (int index);
-
-  /// Add the component to the internal list of patches
-  // todo(merged): is this the best approach
-  void appendComponent (ComponentPtr component);
-
-private:
-  void scheduleSave ();
-  bool saveIsScheduled () const;
-
-  /// apply the component patches. Catches all the errors and returns true/false for success/failure
-  void invalidateLaunchProfile ();
-
-  /// insert component so that its index is ideally the specified one (returns real index)
-  void insertComponent (size_t index, ComponentPtr component);
-
-  QString componentsFilePath () const;
-  QString patchesPattern () const;
-
-private slots:
-  void save_internal ();
-  void updateSucceeded ();
-  void updateFailed (const QString &error);
-  void componentDataChanged ();
-  void disableInteraction (bool disable);
-
-private:
-  bool load ();
-  bool installJarMods_internal (QStringList filepaths);
-  bool installCustomJar_internal (QString filepath);
-  bool removeComponent_internal (ComponentPtr patch);
-  bool removeAt (const int index);
-  /// remove a component that was only added as a dependency, for the dependency resolution
-  bool removeDependency (const QString uid);
-
-  bool migratePreComponentConfig ();
-
-private: /* data */
-  std::unique_ptr<PackProfileData> d;
-};
+G_END_DECLS

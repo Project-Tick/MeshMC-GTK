@@ -1,34 +1,9 @@
 #pragma once
-#include <QDir>
-#include <QMap>
-#include <QObject>
-#include <QRunnable>
-#include <memory>
 
 #include "Mod.h"
 
-class ModFolderLoadTask : public QObject, public QRunnable
-{
-  Q_OBJECT
-public:
-  struct Result
-  {
-    QMap<QString, Mod> mods;
-  };
-  using ResultPtr = std::shared_ptr<Result>;
-  ResultPtr
-  result () const
-  {
-    return m_result;
-  }
+G_BEGIN_DECLS
 
-public:
-  ModFolderLoadTask (QDir dir);
-  void run ();
-signals:
-  void succeeded ();
+GPtrArray *mesh_mod_folder_load (const gchar *path, gboolean parse_details, GCancellable *cancellable, GError **error);
 
-private:
-  QDir m_dir;
-  ResultPtr m_result;
-};
+G_END_DECLS

@@ -1,41 +1,11 @@
 #pragma once
-#include <QDebug>
-#include <QObject>
-#include <QRunnable>
 
 #include "Mod.h"
-#include "ModDetails.h"
 
-class LocalModParseTask : public QObject, public QRunnable
-{
-  Q_OBJECT
-public:
-  struct Result
-  {
-    QString id;
-    std::shared_ptr<ModDetails> details;
-  };
-  using ResultPtr = std::shared_ptr<Result>;
-  ResultPtr
-  result () const
-  {
-    return m_result;
-  }
+G_BEGIN_DECLS
 
-  LocalModParseTask (int token, Mod::ModType type, const QFileInfo &modFile);
-  void run ();
+MeshModDetails *mesh_mod_parse_local (const gchar *path, MeshModKind kind);
+void mesh_mod_parse_local_async (MeshMod *mod, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+MeshModDetails *mesh_mod_parse_local_finish (MeshMod *mod, GAsyncResult *result, GError **error);
 
-signals:
-  void finished (gint token);
-
-private:
-  void processAsZip ();
-  void processAsFolder ();
-  void processAsLitemod ();
-
-private:
-  gint m_token;
-  Mod::ModType m_type;
-  QFileInfo m_modFile;
-  ResultPtr m_result;
-};
+G_END_DECLS

@@ -1,41 +1,21 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-#include <QString>
-#include <sys.h>
-enum OpSys
+#include <glib.h>
+
+G_BEGIN_DECLS
+
+typedef enum
 {
-  Os_Windows,
-  Os_FreeBSD,
-  Os_Linux,
-  Os_OSX,
-  Os_Other,
-  Os_OSX_ARM64
-};
+  MESH_OS_OTHER,
+  MESH_OS_WINDOWS,
+  MESH_OS_FREEBSD,
+  MESH_OS_LINUX,
+  MESH_OS_MACOS,
+  MESH_OS_MACOS_ARM64
+} MeshOpSys;
 
-OpSys OpSys_fromString (QString);
-QString OpSys_toString (OpSys);
-OpSys libraryRuleSystem (Sys::Architecture javaArchitecture);
+MeshOpSys mesh_os_from_string (const gchar *name);
+const gchar *mesh_os_to_string (MeshOpSys system);
+MeshOpSys mesh_os_current (void);
+MeshOpSys mesh_os_library_system (const gchar *java_architecture);
 
-#ifdef Q_OS_WIN32
-#define currentSystem Os_Windows
-#elif defined Q_OS_MAC
-#define currentSystem Os_OSX
-#elif defined Q_OS_FREEBSD
-#define currentSystem Os_FreeBSD
-#else
-#define currentSystem Os_Linux
-#endif
+G_END_DECLS

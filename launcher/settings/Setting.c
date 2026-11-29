@@ -9,6 +9,7 @@ struct _MeshSetting
   MeshSettingKind kind;
   MeshSetting *origin;
   MeshSetting *gate;
+  MeshSetting *additional_gate;
   GWeakRef store;
 };
 
@@ -30,6 +31,7 @@ setting_finalize (GObject *object)
   g_clear_pointer (&setting->default_value, g_variant_unref);
   g_clear_object (&setting->origin);
   g_clear_object (&setting->gate);
+  g_clear_object (&setting->additional_gate);
   g_weak_ref_clear (&setting->store);
   G_OBJECT_CLASS (mesh_setting_parent_class)->finalize (object);
 }
@@ -111,13 +113,20 @@ mesh_setting_value_as_boolean (GVariant *value)
     }
 }
 
+void
+mesh_setting_add_override_gate (MeshSetting *setting, MeshSetting *gate)
+{
+  g_set_object (&setting->additional_gate, gate);
+}
+
 static gboolean
 overriding (MeshSetting *setting)
 {
-  if (!setting->gate)
-    return FALSE;
-  g_autoptr (GVariant) value = mesh_setting_get (setting->gate);
-  return mesh_setting_value_as_boolean (value);
+  g_autoptr (GVariant) value = setting->gate ? mesh_setting_get (setting->gate) : NULL;
+  if (mesh_setting_value_as_boolean (value))
+    return TRUE;
+  g_autoptr (GVariant) additional = setting->additional_gate ? mesh_setting_get (setting->additional_gate) : NULL;
+  return mesh_setting_value_as_boolean (additional);
 }
 
 GVariant *

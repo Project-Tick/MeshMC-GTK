@@ -2,6 +2,7 @@
 
 #include "FileSystem.h"
 #include "Index.h"
+#include "minecraft/LaunchProfile.h"
 #include "minecraft/OneSixVersionFormat.h"
 #ifdef MESH_META_HTTP
 #include <libsoup/soup.h>
@@ -98,6 +99,15 @@ versions (void)
   MeshVersionFile *file = mesh_meta_version_file (early);
   g_assert_nonnull (file);
   g_assert_nonnull (strstr (mesh_version_file_string (file, "minecraftArguments"), "auth_session"));
+  g_autoptr (MeshLaunchProfile) profile = mesh_launch_profile_new (MESH_OS_LINUX);
+  mesh_launch_profile_apply (profile, file);
+  const GPtrArray *jarmods = mesh_launch_profile_libraries (profile, MESH_VERSION_JAR_MODS);
+  g_assert_cmpuint (jarmods->len, ==, 1);
+  g_autofree gchar *display = mesh_library_display_name (jarmods->pdata[0], MESH_OS_LINUX);
+  g_assert_cmpstr (display, ==, "Test mod");
+  g_autoptr (GPtrArray) main_jar = mesh_library_files (mesh_launch_profile_main_jar (profile), MESH_OS_LINUX, NULL, NULL);
+  g_assert_cmpuint (main_jar->len, ==, 1);
+  g_assert_cmpstr (((MeshLibraryFile *) main_jar->pdata[0])->uri, ==, "https://example.org/game.jar");
   GPtrArray *requirements = mesh_meta_version_requires (early);
   g_assert_cmpuint (requirements->len, ==, 1);
   const MeshMetaRequirement *req = requirements->pdata[0];

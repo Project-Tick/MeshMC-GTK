@@ -1,0 +1,228 @@
+#include "AccountList.h"
+#include "Parsers.h"
+
+#ifdef MESH_MINECRAFT_HTTP
+#include "flows/AuthFlow.h"
+#include "steps/MSAStep.h"
+#include "steps/SetSkinStep.h"
+#include "steps/XboxUserStep.h"
+#endif
+
+static JsonObject *
+object (const gchar *text)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GBytes) bytes = g_bytes_new (text, strlen (text));
+  g_autoptr (JsonNode) node = mesh_json_parse (bytes, TRUE, &error);
+  g_assert_no_error (error);
+  return json_object_ref (json_node_get_object (node));
+}
+
+static void
+account_compatibility (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *directory = g_dir_make_tmp ("meshmc-accounts-test-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *path = g_build_filename (directory, "accounts.json", NULL);
+  g_autoptr (JsonObject) original = object (
+      "{\"type\":\"MSA\",\"msa\":{\"token\":\"dummy\",\"refresh_token\":\"local-test\"},"
+      "\"xrp-main\":{\"extra\":{\"xid\":\"test-xid\",\"gtg\":\"test-gamertag\"}},"
+      "\"ygg\":{\"token\":\"offline-token\"},"
+      "\"profile\":{\"id\":\"0123456789abcdef0123456789abcdef\",\"name\":\"Player\",\"skin\":{\"variant\":\"SLIM\"},\"capes\":[]}}");
+  g_autoptr (MeshMinecraftAccount) account = mesh_minecraft_account_read (original, &error);
+  g_assert_no_error (error);
+  g_assert_true (mesh_minecraft_account_should_refresh (account));
+  g_autoptr (MeshAccountList) list = mesh_account_list_new (path, TRUE);
+  g_autoptr (MeshMinecraftAccount) added = mesh_account_list_add (list, account, &error);
+  g_assert_no_error (error);
+  g_assert_true (added == account);
+  g_assert_true (mesh_account_list_set_default (list, account, &error));
+  g_assert_no_error (error);
+  g_assert_true (mesh_account_list_load (list, &error));
+  g_assert_no_error (error);
+  g_autoptr (MeshMinecraftAccount) restored = mesh_account_list_find_xid (list, "test-xid");
+  g_assert_true (restored == mesh_account_list_default (list));
+  g_assert_cmpstr (mesh_minecraft_account_gamertag (restored), ==, "test-gamertag");
+
+  g_autoptr (MeshAuthSession) offline = mesh_minecraft_account_session (restored, FALSE);
+  g_assert_cmpint (mesh_auth_session_data (offline)->status, ==, MESH_AUTH_PLAYABLE_OFFLINE);
+  g_assert_cmpstr (mesh_auth_session_data (offline)->player_name, ==, "Player");
+  g_assert_cmpstr (mesh_auth_session_data (offline)->session, ==, "-");
+  g_assert_true (mesh_minecraft_account_from_session (offline) == restored);
+  mesh_minecraft_account_set_state (restored, MESH_ACCOUNT_ONLINE);
+  g_autoptr (MeshAuthSession) online = mesh_minecraft_account_session (restored, TRUE);
+  g_assert_cmpint (mesh_auth_session_data (online)->status, ==, MESH_AUTH_PLAYABLE_ONLINE);
+  g_autoptr (GHashTable) censor = mesh_auth_session_censor (online);
+  g_assert_true (g_hash_table_contains (censor, "offline-token"));
+  mesh_minecraft_account_change_use (restored, TRUE);
+  g_assert_false (mesh_minecraft_account_should_refresh (restored));
+  mesh_minecraft_account_change_use (restored, FALSE);
+
+  g_assert_true (mesh_account_list_remove (list, restored, &error));
+  g_assert_no_error (error);
+  g_assert_null (mesh_account_list_default (list));
+  g_assert_cmpuint (g_list_model_get_n_items (mesh_account_list_model (list)), ==, 0);
+  g_assert_true (mesh_fs_remove (directory, &error));
+  g_assert_no_error (error);
+}
+
+static void
+account_parsers (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (JsonObject) account = object ("{\"type\":\"MSA\"}");
+  g_autoptr (JsonObject) access = object ("{\"access_token\":\"access\",\"refresh_token\":\"refresh\",\"expires_in\":3600}");
+  g_assert_true (mesh_auth_parse_access (account, "msa", access, &error));
+  g_assert_no_error (error);
+  g_autoptr (JsonObject) renewed = object ("{\"access_token\":\"replacement\",\"expires_in\":3600}");
+  g_assert_true (mesh_auth_parse_access (account, "msa", renewed, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (mesh_account_json_string (mesh_account_json_object (account, "msa"), "refresh_token"), ==, "refresh");
+  g_autoptr (JsonObject) xbox = object ("{\"Token\":\"xbox\",\"IssueInstant\":\"2026-01-01T00:00:00Z\",\"NotAfter\":\"2026-01-02T00:00:00Z\","
+                                        "\"DisplayClaims\":{\"xui\":[{\"uhs\":\"u\",\"xid\":\"42\"}]}}");
+  g_assert_true (mesh_auth_parse_xbox (account, "utoken", xbox, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (mesh_account_json_string (mesh_account_data_token_extra (account, "utoken"), "xid"), ==, "42");
+  g_autoptr (JsonObject) entitlement = object ("{\"items\":[{\"name\":\"product_minecraft\"},{\"name\":\"game_minecraft\"}]}");
+  g_assert_true (mesh_auth_parse_entitlements (account, entitlement, &error));
+  g_assert_no_error (error);
+  g_assert_true (mesh_account_data_can_play (account));
+  g_autoptr (JsonObject) profile = object ("{\"id\":\"id\",\"name\":\"Player\",\"skins\":[{\"state\":\"ACTIVE\","
+                                           "\"id\":\"skin\",\"url\":\"https://textures.minecraft.net/texture/test\",\"variant\":\"SLIM\"}],"
+                                           "\"capes\":[{\"state\":\"ACTIVE\",\"id\":\"cape\",\"url\":\"https://textures.minecraft.net/texture/cape\",\"alias\":\"Cape\"}]}");
+  g_assert_true (mesh_auth_parse_profile (account, profile, &error));
+  g_assert_no_error (error);
+  JsonObject *stored = mesh_account_json_object (account, "profile");
+  g_assert_cmpstr (mesh_account_json_string (stored, "cape"), ==, "cape");
+  g_assert_cmpstr (mesh_account_json_string (mesh_account_json_object (stored, "skin"), "variant"), ==, "SLIM");
+}
+
+#ifdef MESH_MINECRAFT_HTTP
+static MeshAuthReply
+reply (guint status, const gchar *body)
+{
+  return (MeshAuthReply){ .status = status, .body = g_bytes_new_static (body, strlen (body)) };
+}
+
+static void
+device_flow_messages (void)
+{
+  g_autoptr (GError) error = NULL;
+  MeshAuthFlow flow = { .record = json_object_new (), .client_id = "local-test-client", .interactive = TRUE };
+  g_autoptr (SoupMessage) code_message = mesh_msa_device_code_step.request (&flow, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (soup_message_get_method (code_message), ==, "POST");
+
+  MeshAuthReply code = reply (200, "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_uri\":\"https://example.invalid/\",\"expires_in\":900,\"interval\":5}");
+  g_assert_cmpint (mesh_msa_device_code_step.accept (&flow, &code, &error), ==, MESH_AUTH_STEP_DONE);
+  g_bytes_unref (code.body);
+  g_assert_no_error (error);
+  g_assert_cmpstr (flow.user_code, ==, "code");
+  g_autoptr (SoupMessage) token_request = mesh_msa_token_step.request (&flow, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (token_request);
+
+  MeshAuthReply pending = reply (400, "{\"error\":\"authorization_pending\"}");
+  g_assert_cmpint (mesh_msa_token_step.accept (&flow, &pending, &error), ==, MESH_AUTH_STEP_WAIT);
+  g_bytes_unref (pending.body);
+  g_assert_no_error (error);
+  g_assert_cmpuint (flow.poll_interval, ==, 5);
+  MeshAuthReply throttled = reply (400, "{\"error\":\"slow_down\"}");
+  g_assert_cmpint (mesh_msa_token_step.accept (&flow, &throttled, &error), ==, MESH_AUTH_STEP_WAIT);
+  g_bytes_unref (throttled.body);
+  g_assert_no_error (error);
+  g_assert_cmpuint (flow.poll_interval, ==, 10);
+
+  MeshAuthReply accepted = reply (200, "{\"access_token\":\"access\",\"refresh_token\":\"refresh\",\"expires_in\":3600}");
+  g_assert_cmpint (mesh_msa_token_step.accept (&flow, &accepted, &error), ==, MESH_AUTH_STEP_DONE);
+  g_bytes_unref (accepted.body);
+  g_assert_no_error (error);
+  g_autoptr (SoupMessage) xbox = mesh_xbox_user_step.request (&flow, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (g_uri_get_host (soup_message_get_uri (xbox)), ==, "user.auth.xboxlive.com");
+  mesh_auth_flow_clear (&flow);
+}
+typedef struct
+{
+  GMainLoop *loop;
+  MeshAuthReply *reply;
+  GError *error;
+} HttpResult;
+
+static void
+http_completed (GObject *source, GAsyncResult *result, gpointer data)
+{
+  HttpResult *http = data;
+  http->reply = mesh_auth_request_finish (SOUP_SESSION (source), result, &http->error);
+  g_main_loop_quit (http->loop);
+}
+
+static void
+fake_auth (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *params, gpointer data)
+{
+  (void) server;
+  (void) params;
+  (void) data;
+  if (g_str_equal (path, "/large"))
+    {
+      const gsize size = 5 * 1024 * 1024;
+      gchar *body = g_malloc0 (size);
+      soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+      soup_server_message_set_response (message, "application/octet-stream", SOUP_MEMORY_TAKE, body, size);
+      return;
+    }
+  soup_server_message_set_status (message, SOUP_STATUS_BAD_REQUEST, NULL);
+  static const gchar payload[] = "{\"error\":\"authorization_pending\"}";
+  soup_server_message_set_response (message, "application/json", SOUP_MEMORY_STATIC, payload, sizeof payload - 1);
+}
+
+static void
+auth_transport (void)
+{
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  g_autoptr (GError) error = NULL;
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  soup_server_add_handler (server, NULL, fake_auth, NULL, NULL);
+  GSList *uris = soup_server_get_uris (server);
+  g_autofree gchar *base = g_uri_to_string (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (SoupMessage) message = soup_message_new ("POST", base);
+  HttpResult result = { .loop = loop };
+  mesh_auth_request_async (session, message, NULL, http_completed, &result);
+  g_main_loop_run (loop);
+  g_assert_no_error (result.error);
+  g_assert_nonnull (result.reply);
+  g_assert_cmpuint (result.reply->status, ==, SOUP_STATUS_BAD_REQUEST);
+  g_clear_pointer (&result.reply, mesh_auth_reply_free);
+
+  g_autofree gchar *large = g_strconcat (base, "large", NULL);
+  g_autoptr (SoupMessage) big = soup_message_new ("GET", large);
+  mesh_auth_request_async (session, big, NULL, http_completed, &result);
+  g_main_loop_run (loop);
+  g_assert_null (result.reply);
+  g_assert_error (result.error, G_IO_ERROR, G_IO_ERROR_NO_SPACE);
+  g_clear_error (&result.error);
+  soup_server_disconnect (server);
+}
+
+#endif
+
+int
+main (int argc, char **argv)
+{
+  g_test_init (&argc, &argv, NULL);
+  g_test_add_func ("/minecraft-auth/accounts-json", account_compatibility);
+  g_test_add_func ("/minecraft-auth/response-parsers", account_parsers);
+#ifdef MESH_MINECRAFT_HTTP
+  g_test_add_func ("/minecraft-auth/device-flow-messages", device_flow_messages);
+  g_test_add_func ("/minecraft-auth/http-transport", auth_transport);
+#endif
+  return g_test_run ();
+}

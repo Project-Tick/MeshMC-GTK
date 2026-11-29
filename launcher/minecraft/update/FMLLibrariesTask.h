@@ -1,30 +1,11 @@
 #pragma once
-#include "minecraft/VersionFilterData.h"
-#include "net/NetJob.h"
-#include "tasks/Task.h"
 
-class MinecraftInstance;
+#include "minecraft/MinecraftInstance.h"
 
-class FMLLibrariesTask : public Task
-{
-  Q_OBJECT
-public:
-  FMLLibrariesTask (MinecraftInstance *inst);
-  virtual ~FMLLibrariesTask () {};
+#ifdef MESH_MINECRAFT_HTTP
+G_BEGIN_DECLS
 
-  void executeTask () override;
+void mesh_minecraft_queue_fml (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, GPtrArray *downloads);
 
-  bool canAbort () const override;
-
-private slots:
-  void fmllibsFinished ();
-  void fmllibsFailed (QString reason);
-
-public slots:
-  bool abort () override;
-
-private:
-  MinecraftInstance *m_inst;
-  NetJob::Ptr downloadJob;
-  QList<FMLlib> fmlLibsToProcess;
-};
+G_END_DECLS
+#endif

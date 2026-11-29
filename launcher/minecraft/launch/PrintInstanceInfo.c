@@ -1,0 +1,50 @@
+#include "PrintInstanceInfo.h"
+
+#include "launch/LaunchTask.h"
+#include "minecraft/MinecraftInstance.h"
+
+static void
+execute (MeshLaunchStep *step, gpointer data)
+{
+  (void) data;
+  MeshInstance *instance = mesh_launch_task_instance (mesh_launch_step_owner (step));
+  MeshMinecraftInstance *minecraft = MESH_MINECRAFT_INSTANCE (instance);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshLaunchProfile) profile = mesh_minecraft_instance_build_profile (minecraft, &error);
+  if (!profile)
+    {
+      mesh_task_fail (MESH_TASK (step), error);
+      return;
+    }
+
+#ifdef __linux__
+  g_autofree gchar *cpu_info = NULL;
+  if (g_file_get_contents ("/proc/cpuinfo", &cpu_info, NULL, NULL))
+    {
+      g_auto (GStrv) lines = g_strsplit (cpu_info, "\n", -1);
+      for (guint i = 0; lines[i]; ++i)
+        if (g_str_has_prefix (lines[i], "model name"))
+          {
+            mesh_launch_step_log (step, MESH_LOG_LAUNCHER, lines[i]);
+            break;
+          }
+    }
+#endif
+  g_autofree gchar *main_class = g_strdup_printf ("Main class: %s", mesh_launch_profile_string (profile, "mainClass"));
+  mesh_launch_step_log (step, MESH_LOG_LAUNCHER, main_class);
+  g_autofree gchar *native_path = g_strdup_printf ("Native path: %s", mesh_minecraft_instance_path (minecraft, MESH_MINECRAFT_NATIVES));
+  mesh_launch_step_log (step, MESH_LOG_LAUNCHER, native_path);
+  g_auto (GStrv) traits = mesh_launch_profile_traits (profile);
+  mesh_launch_step_log_lines (step, MESH_LOG_LAUNCHER, (const gchar *const *) traits);
+  const GPtrArray *warnings = mesh_launch_profile_warnings (profile);
+  for (guint i = 0; i < warnings->len; ++i)
+    mesh_launch_step_log (step, MESH_LOG_WARNING, warnings->pdata[i]);
+  mesh_task_succeed (MESH_TASK (step));
+}
+
+MeshLaunchStep *
+mesh_print_instance_info_step_new (void)
+{
+  const MeshLaunchStepOps ops = { .execute = execute };
+  return mesh_launch_step_new (&ops, NULL, NULL);
+}

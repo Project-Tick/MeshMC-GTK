@@ -1,27 +1,17 @@
 #pragma once
-#include "Library.h"
+
 #include "VersionFile.h"
 
-namespace ProfileUtils
-{
-typedef QStringList PatchOrder;
+G_BEGIN_DECLS
 
-/// Read and parse a OneSix format order file
-bool readOverrideOrders (QString path, PatchOrder &order);
+GStrv mesh_profile_read_order (const gchar *path, GError **error);
+gboolean mesh_profile_write_order (const gchar *path, const gchar *const *order, GError **error);
 
-/// Write a OneSix format order file
-bool writeOverrideOrders (QString path, const PatchOrder &order);
+/* With text_only disabled this also reads legacy binary JSON patches. */
+MeshVersionFile *mesh_profile_read_patch (const gchar *path, gboolean text_only, gboolean require_order, GError **error);
+gboolean mesh_profile_write_patch (const gchar *path, MeshVersionFile *patch, GError **error);
 
-/// Parse a version file in JSON format
-VersionFilePtr parseJsonFile (const QFileInfo &fileInfo, const bool requireOrder);
+/* Returns an owned patch. */
+MeshVersionFile *mesh_profile_without_lwjgl (MeshVersionFile *patch, GError **error);
 
-/// Save a JSON file (in any format)
-bool saveJsonFile (const QJsonDocument doc, const QString &filename);
-
-/// Parse a version file in binary JSON format
-VersionFilePtr parseBinaryJsonFile (const QFileInfo &fileInfo);
-
-/// Remove LWJGL from a patch file. This is applied to all Mojang-like profile files.
-void removeLwjglFromPatch (VersionFilePtr patch);
-
-}
+G_END_DECLS

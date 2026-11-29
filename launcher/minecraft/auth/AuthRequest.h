@@ -1,74 +1,19 @@
 #pragma once
-#include <QByteArray>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
-#include <QObject>
-#include <QUrl>
 
-#include "katabasis/Reply.h"
+#include <libsoup/soup.h>
 
-/// Makes authentication requests.
-class AuthRequest : public QObject
+G_BEGIN_DECLS
+
+typedef struct
 {
-  Q_OBJECT
+  guint status;
+  GBytes *body;
+} MeshAuthReply;
 
-public:
-  explicit AuthRequest (QObject *parent = 0);
-  ~AuthRequest ();
+void mesh_auth_request_async (SoupSession *session, SoupMessage *message, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+MeshAuthReply *mesh_auth_request_finish (SoupSession *session, GAsyncResult *result, GError **error);
+void mesh_auth_reply_free (MeshAuthReply *reply);
 
-public slots:
-  void get (const QNetworkRequest &req, int timeout = 60 * 1000);
-  void post (const QNetworkRequest &req, const QByteArray &data, int timeout = 60 * 1000);
-  void post (const QNetworkRequest &req, class QHttpMultiPart *multipart, int timeout = 60 * 1000);
-  void put (const QNetworkRequest &req, const QByteArray &data, int timeout = 60 * 1000);
-  void deleteResource (const QNetworkRequest &req, int timeout = 60 * 1000);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshAuthReply, mesh_auth_reply_free)
 
-signals:
-  /// Emitted when a request has been completed or failed.
-  void finished (QNetworkReply::NetworkError error, QByteArray data, QList<QNetworkReply::RawHeaderPair> headers);
-
-  /// Emitted when an upload has progressed.
-  void uploadProgress (qint64 bytesSent, qint64 bytesTotal);
-
-protected slots:
-  /// Handle request finished.
-  void onRequestFinished ();
-
-  /// Handle request error.
-  void onRequestError (QNetworkReply::NetworkError error);
-
-  /// Handle ssl errors.
-  void onSslErrors (QList<QSslError> errors);
-
-  /// Finish the request, emit finished() signal.
-  void finish ();
-
-  /// Handle upload progress.
-  void onUploadProgress (qint64 uploaded, qint64 total);
-
-public:
-  QNetworkReply::NetworkError error_;
-  gint httpStatus_ = 0;
-  QString errorString_;
-
-protected:
-  void setup (const QNetworkRequest &request, QNetworkAccessManager::Operation operation, const QByteArray &verb = QByteArray ());
-
-  enum Status
-  {
-    Idle,
-    Requesting,
-    ReRequesting
-  };
-
-  QNetworkRequest request_;
-  QByteArray data_;
-  QNetworkReply *reply_;
-  Status status_;
-  QNetworkAccessManager::Operation operation_;
-  QUrl url_;
-  Katabasis::ReplyList timedReplies_;
-
-  QTimer *timer_;
-};
+G_END_DECLS

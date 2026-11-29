@@ -1,87 +1,27 @@
 #pragma once
-#include <QByteArray>
-#include <QJsonObject>
-#include <QString>
-#include <QVector>
-#include <katabasis/Bits.h>
 
-struct Skin
+#include "Json.h"
+
+G_BEGIN_DECLS
+
+typedef enum
 {
-  QString id;
-  QString url;
-  QString variant;
+  MESH_ACCOUNT_UNCHECKED,
+  MESH_ACCOUNT_OFFLINE,
+  MESH_ACCOUNT_WORKING,
+  MESH_ACCOUNT_ONLINE,
+  MESH_ACCOUNT_ERRORED,
+  MESH_ACCOUNT_EXPIRED,
+  MESH_ACCOUNT_GONE
+} MeshAccountState;
 
-  QByteArray data;
-};
+JsonObject *mesh_account_data_copy (JsonObject *data);
+const gchar *mesh_account_json_string (JsonObject *object, const gchar *field);
+JsonObject *mesh_account_json_object (JsonObject *object, const gchar *field);
+JsonObject *mesh_account_data_read (JsonObject *record, GError **error);
+const gchar *mesh_account_data_token (JsonObject *record, const gchar *kind);
+JsonObject *mesh_account_data_token_extra (JsonObject *record, const gchar *kind);
+void mesh_account_data_put_token (JsonObject *record, const gchar *kind, const gchar *token, const gchar *refresh, gint64 issued, gint64 expires, JsonObject *extra);
+gboolean mesh_account_data_can_play (JsonObject *record);
 
-struct Cape
-{
-  QString id;
-  QString url;
-  QString alias;
-
-  QByteArray data;
-};
-
-struct MinecraftEntitlement
-{
-  bool ownsMinecraft = false;
-  bool canPlayMinecraft = false;
-  Katabasis::Validity validity = Katabasis::Validity::None;
-};
-
-struct MinecraftProfile
-{
-  QString id;
-  QString name;
-  Skin skin;
-  QString currentCape;
-  QMap<QString, Cape> capes;
-  Katabasis::Validity validity = Katabasis::Validity::None;
-};
-
-enum class AccountState
-{
-  Unchecked,
-  Offline,
-  Working,
-  Online,
-  Errored,
-  Expired,
-  Gone,
-  MustMigrate
-};
-
-struct AccountData
-{
-  QJsonObject saveState () const;
-  bool resumeStateFromV3 (QJsonObject data);
-
-  //! gamertag for MSA
-  QString gamerTag () const;
-
-  //! Yggdrasil access token, as passed to the game.
-  QString accessToken () const;
-
-  QString profileId () const;
-  QString profileName () const;
-
-  QString xid () const;
-
-  QString lastError () const;
-
-  Katabasis::Token msaToken;
-  Katabasis::Token userToken;
-  Katabasis::Token xboxApiToken;
-  Katabasis::Token mojangservicesToken;
-
-  Katabasis::Token yggdrasilToken;
-  MinecraftProfile minecraftProfile;
-  MinecraftEntitlement minecraftEntitlement;
-  Katabasis::Validity validity_ = Katabasis::Validity::None;
-
-  // runtime only information (not saved with the account)
-  QString internalId;
-  QString errorString;
-  AccountState accountState = AccountState::Unchecked;
-};
+G_END_DECLS

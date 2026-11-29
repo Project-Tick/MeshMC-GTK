@@ -1,79 +1,22 @@
 #pragma once
-#include <QMap>
-#include <QString>
-#include <memory>
 
-struct MojangDownloadInfo
-{
-  // types
-  typedef std::shared_ptr<MojangDownloadInfo> Ptr;
+#include <json-glib/json-glib.h>
 
-  // data
-  /// Local filesystem path. WARNING: not used, only here so we can pass through mojang files unmolested!
-  QString path;
-  /// absolute URL of this file
-  QString url;
-  /// sha-1 checksum of the file
-  QString sha1;
-  /// size of the file in bytes, -1 when unknown
-  gint size = -1;
-};
+G_BEGIN_DECLS
 
-struct MojangLibraryDownloadInfo
-{
-  MojangLibraryDownloadInfo (MojangDownloadInfo::Ptr artifact) : artifact (artifact) {};
-  MojangLibraryDownloadInfo () {};
+typedef struct _MeshMojangDownloadInfo MeshMojangDownloadInfo;
 
-  // types
-  typedef std::shared_ptr<MojangLibraryDownloadInfo> Ptr;
+MeshMojangDownloadInfo *mesh_mojang_download_read (JsonObject *object, GError **error);
+MeshMojangDownloadInfo *mesh_mojang_asset_index_read (JsonObject *object, GError **error);
+MeshMojangDownloadInfo *mesh_mojang_asset_index_legacy (const gchar *id);
+void mesh_mojang_download_free (MeshMojangDownloadInfo *info);
 
-  // methods
-  MojangDownloadInfo *
-  getDownloadInfo (QString classifier)
-  {
-    if (classifier.isNull ())
-      {
-        return artifact.get ();
-      }
+const gchar *mesh_mojang_download_uri (const MeshMojangDownloadInfo *info);
+const gchar *mesh_mojang_download_sha1 (const MeshMojangDownloadInfo *info);
+gint64 mesh_mojang_download_size (const MeshMojangDownloadInfo *info);
+const gchar *mesh_mojang_asset_index_id (const MeshMojangDownloadInfo *info);
+gint64 mesh_mojang_asset_index_total_size (const MeshMojangDownloadInfo *info);
 
-    return classifiers[classifier].get ();
-  }
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshMojangDownloadInfo, mesh_mojang_download_free)
 
-  // data
-  MojangDownloadInfo::Ptr artifact;
-  QMap<QString, MojangDownloadInfo::Ptr> classifiers;
-};
-
-struct MojangAssetIndexInfo : public MojangDownloadInfo
-{
-  // types
-  typedef std::shared_ptr<MojangAssetIndexInfo> Ptr;
-
-  // methods
-  MojangAssetIndexInfo ()
-  {
-  }
-
-  MojangAssetIndexInfo (QString id)
-  {
-    this->id = id;
-    // HACK: ignore assets from other version files than Minecraft
-    // workaround for stupid assets issue caused by amazon:
-    // https://www.theregister.co.uk/2017/02/28/aws_is_awol_as_s3_goes_haywire/
-    if (id == "legacy")
-      {
-        url = "https://launchermeta.mojang.com/mc/assets/legacy/c0fd82e8ce9fbc93119e40d96d5a4e62cfa3f729/legacy.json";
-      }
-    // HACK
-    else
-      {
-        url = "https://s3.amazonaws.com/Minecraft.Download/indexes/" + id + ".json";
-      }
-    known = false;
-  }
-
-  // data
-  gint totalSize;
-  QString id;
-  bool known = true;
-};
+G_END_DECLS

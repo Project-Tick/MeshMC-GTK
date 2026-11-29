@@ -1,5 +1,6 @@
 cc = meson.get_compiler('c')
 math = cc.find_library('m', required: false)
+toml_headers = include_directories('../libraries/tomlc99/include')
 gtk4 = dependency('gtk4')
 epoxy = dependency('epoxy')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0')
@@ -16,9 +17,25 @@ http_sources = []
 http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup]
-  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP']
+  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP']
   http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
-    'news/NewsChecker.c', 'screenshots/ImgurUpload.c', 'screenshots/ImgurAlbumCreation.c')
+    'minecraft/auth/AccountTask.c',
+    'minecraft/auth/AuthRequest.c',
+    'minecraft/auth/AuthStep.c',
+    'minecraft/auth/flows/AuthFlow.c',
+    'minecraft/auth/flows/MSA.c',
+    'minecraft/auth/steps/EntitlementsStep.c',
+    'minecraft/auth/steps/GetSkinStep.c',
+    'minecraft/auth/steps/LauncherLoginStep.c',
+    'minecraft/auth/steps/MSAStep.c',
+    'minecraft/auth/steps/MinecraftProfileCreateStep.c',
+    'minecraft/auth/steps/MinecraftProfileStep.c',
+    'minecraft/auth/steps/SetCapeStep.c',
+    'minecraft/auth/steps/SetSkinStep.c',
+    'minecraft/auth/steps/XboxAuthorizationStep.c',
+    'minecraft/auth/steps/XboxProfileStep.c',
+    'minecraft/auth/steps/XboxUserStep.c',
+    'minecraft/update/AssetUpdateTask.c', 'minecraft/update/LibrariesTask.c', 'minecraft/update/FMLLibrariesTask.c', 'news/NewsChecker.c', 'screenshots/ImgurUpload.c', 'screenshots/ImgurAlbumCreation.c')
 endif
 summary('HTTP transport (libsoup 3)', libsoup.found(), bool_yn: true)
 
@@ -93,7 +110,23 @@ launcher_support = static_library(
   'launch/steps/PreLaunchCommand.c',
   'launch/steps/TextPrint.c',
   'launch/steps/Update.c',
+  'minecraft/auth/AccountData.c',
+  'minecraft/auth/AccountList.c',
+  'minecraft/auth/AuthSession.c',
+  'minecraft/auth/MinecraftAccount.c',
+  'minecraft/auth/Parsers.c',
+  'minecraft/launch/ClaimAccount.c',
+  'minecraft/launch/CreateGameFolders.c',
+  'minecraft/launch/DirectJavaLaunch.c',
+  'minecraft/launch/ExtractNatives.c',
+  'minecraft/launch/LauncherPartLaunch.c',
+  'minecraft/launch/ModMinecraftJar.c',
+  'minecraft/launch/PrintInstanceInfo.c',
   'minecraft/launch/QuickPlayTarget.c',
+  'minecraft/launch/ReconstructAssets.c',
+  'minecraft/launch/ScanModFolders.c',
+  'minecraft/launch/VerifyJavaInstall.c',
+  'minecraft/update/FoldersTask.c',
   'tasks/SequentialTask.c',
   'tasks/Task.c',
   'translations/POTranslator.c',
@@ -105,8 +138,42 @@ launcher_support = static_library(
   'meta/UpdateStep.c',
   'meta/Version.c',
   'meta/VersionList.c',
+  'minecraft/AssetsUtils.c',
+  'minecraft/Component.c',
+  'minecraft/ComponentUpdateTask.c',
+  'minecraft/GradleSpecifier.c',
+  'minecraft/Library.c',
+  'minecraft/LaunchProfile.c',
+  'minecraft/MinecraftInstance.c',
+  'minecraft/MinecraftLoadAndCheck.c',
+  'minecraft/MinecraftUpdate.c',
+  'minecraft/MojangDownloadInfo.c',
+  'minecraft/MojangVersionFormat.c',
   'minecraft/OneSixVersionFormat.c',
+  'minecraft/OpSys.c',
+  'minecraft/PackProfile.c',
+  'minecraft/ParseUtils.c',
+  'minecraft/ProfileUtils.c',
+  'minecraft/Rule.c',
   'minecraft/VersionFile.c',
+  'minecraft/VersionFilterData.c',
+  'minecraft/World.c',
+  'minecraft/WorldList.c',
+  'minecraft/legacy/LegacyInstance.c',
+  'minecraft/legacy/LegacyModList.c',
+  'minecraft/legacy/LegacyUpgradeTask.c',
+  'minecraft/gameoptions/GameOptions.c',
+  'minecraft/mod/DataPackFolderModel.c',
+  'minecraft/mod/LocalModParseTask.c',
+  'minecraft/mod/Mod.c',
+  'minecraft/mod/ModFolderLoadTask.c',
+  'minecraft/mod/ModFolderModel.c',
+  'minecraft/mod/ModMetadataIndex.c',
+  'minecraft/mod/PackLayout.c',
+  'minecraft/mod/PackwizSidecar.c',
+  'minecraft/mod/ResourcePackFolderModel.c',
+  'minecraft/mod/TexturePackFolderModel.c',
+  '../libraries/tomlc99/src/toml.c',
   'modplatform/PackContents.c',
   'net/FileSink.c',
   'net/HttpMetaCache.c',
@@ -137,6 +204,7 @@ launcher_support = static_library(
     '-DMESH_JAVA_INSTALL_JARS="' + (get_option('prefix') / java_install_dir).replace('\\', '/') + '"',
     '-DMESH_LOCALE_DIR="' + (get_option('prefix') / locale_install_dir).replace('\\', '/') + '"',
   ],
+  include_directories: toml_headers,
   link_with: [instance_icon_data, skin_asset_data],
   dependencies: launcher_dependencies,
 )
@@ -188,6 +256,21 @@ test('meta', meta_test)
 
 meta_update_test = executable('meta-update-test', 'meta/UpdateStep_test.c', dependencies: launcher_support_dep)
 test('meta-update', meta_update_test)
+
+minecraft_test_env = ['MESHMC_MINECRAFT_TEST_DATA=' + meson.current_source_dir() / 'minecraft' / 'testdata']
+foreach minecraft_test : ['GradleSpecifier', 'Library', 'MinecraftInstance', 'MojangVersionFormat', 'ParseUtils', 'World']
+  name = 'minecraft-' + minecraft_test
+  target = executable(name, 'minecraft/' + minecraft_test + '_test.c',
+    c_args: http_defines, dependencies: launcher_support_dep)
+  test(name, target, env: minecraft_test_env)
+endforeach
+
+account_list_test = executable('minecraft-account-list-test', 'minecraft/auth/AccountList_test.c',
+  c_args: http_defines, dependencies: launcher_support_dep)
+test('minecraft-account-list', account_list_test)
+
+mod_folder_test = executable('minecraft-mod-folder-test', 'minecraft/mod/ModFolderModel_test.c', dependencies: launcher_support_dep)
+test('minecraft-mod-folder', mod_folder_test)
 
 skins_test = executable('skins-test', 'skins/SkinTypes_test.c', dependencies: launcher_support_dep)
 test('skins', skins_test)

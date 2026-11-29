@@ -27,6 +27,8 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include <glib.h>
+
 #ifdef __cplusplus
 #define TOML_EXTERN extern "C"
 #else

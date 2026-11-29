@@ -1,199 +1,33 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-
-#include <QJsonObject>
-#include <QList>
-#include <QMap>
-#include <QObject>
-#include <QPair>
-#include <QPixmap>
-#include <QString>
-
-#include <memory>
 
 #include "AccountData.h"
 #include "AuthSession.h"
-#include "QObjectPtr.h"
-#include "Usable.h"
-#include "skins/SkinTypes.h"
+#include "skins/CapeCache.h"
 
-class Task;
-class AccountTask;
-class MinecraftAccount;
+G_BEGIN_DECLS
 
-typedef shared_qobject_ptr<MinecraftAccount> MinecraftAccountPtr;
-Q_DECLARE_METATYPE (MinecraftAccountPtr)
+#define MESH_TYPE_MINECRAFT_ACCOUNT (mesh_minecraft_account_get_type ())
+G_DECLARE_FINAL_TYPE (MeshMinecraftAccount, mesh_minecraft_account, MESH, MINECRAFT_ACCOUNT, GObject)
 
-/**
- * A profile within someone's Mojang account.
- *
- * Currently, the profile system has not been implemented by Mojang yet,
- * but we might as well add some things for it in MultiMC right now so
- * we don't have to rip the code to pieces to add it later.
- */
-struct AccountProfile
-{
-  QString id;
-  QString name;
-  bool legacy;
-};
+MeshMinecraftAccount *mesh_minecraft_account_new (void);
+MeshMinecraftAccount *mesh_minecraft_account_read (JsonObject *record, GError **error);
+JsonObject *mesh_minecraft_account_write (MeshMinecraftAccount *account);
+gboolean mesh_minecraft_account_set_data (MeshMinecraftAccount *account, JsonObject *record, GError **error);
+const gchar *mesh_minecraft_account_id (MeshMinecraftAccount *account);
+const gchar *mesh_minecraft_account_profile_name (MeshMinecraftAccount *account);
+const gchar *mesh_minecraft_account_xid (MeshMinecraftAccount *account);
+const gchar *mesh_minecraft_account_gamertag (MeshMinecraftAccount *account);
+GBytes *mesh_minecraft_account_skin (MeshMinecraftAccount *account);
+MeshSkinModel mesh_minecraft_account_skin_model (MeshMinecraftAccount *account);
+const gchar *mesh_minecraft_account_cape (MeshMinecraftAccount *account);
+void mesh_minecraft_account_cache_capes (MeshMinecraftAccount *account, MeshCapeCache *cache);
+GdkPixbuf *mesh_minecraft_account_face (MeshMinecraftAccount *account);
+MeshAccountState mesh_minecraft_account_state (MeshMinecraftAccount *account);
+void mesh_minecraft_account_set_state (MeshMinecraftAccount *account, MeshAccountState state);
+gboolean mesh_minecraft_account_should_refresh (MeshMinecraftAccount *account);
+gboolean mesh_minecraft_account_is_in_use (MeshMinecraftAccount *account);
+void mesh_minecraft_account_change_use (MeshMinecraftAccount *account, gboolean in_use);
+MeshAuthSession *mesh_minecraft_account_session (MeshMinecraftAccount *account, gboolean online);
+MeshMinecraftAccount *mesh_minecraft_account_from_session (MeshAuthSession *session);
 
-/**
- * Object that stores information about a certain Mojang account.
- *
- * Said information may include things such as that account's username, client token, and access
- * token if the user chose to stay logged in.
- */
-class MinecraftAccount : public QObject,
-                         public Usable
-{
-  Q_OBJECT
-public: /* construction */
-  //! Do not copy accounts. ever.
-  explicit MinecraftAccount (const MinecraftAccount &other, QObject *parent) = delete;
-
-  //! Default constructor
-  explicit MinecraftAccount (QObject *parent = 0);
-
-  static MinecraftAccountPtr createBlankMSA ();
-
-  static MinecraftAccountPtr loadFromJsonV3 (const QJsonObject &json);
-
-  //! Saves a MinecraftAccount to a JSON object and returns it.
-  QJsonObject saveToJson () const;
-
-public: /* manipulation */
-  shared_qobject_ptr<AccountTask> loginMSA ();
-
-  shared_qobject_ptr<AccountTask> refresh ();
-
-  shared_qobject_ptr<AccountTask> createMinecraftProfile (const QString &profileName);
-
-  shared_qobject_ptr<AccountTask> setSkin (Skins::Model model, QByteArray texture, const QString &capeUUID);
-
-  shared_qobject_ptr<AccountTask> currentTask ();
-
-public: /* queries */
-  QString
-  internalId () const
-  {
-    return data.internalId;
-  }
-
-  QString
-  gamerTag () const
-  {
-    return data.gamerTag ();
-  }
-
-  QString
-  accessToken () const
-  {
-    return data.accessToken ();
-  }
-
-  QString
-  profileId () const
-  {
-    return data.profileId ();
-  }
-
-  QString
-  profileName () const
-  {
-    return data.profileName ();
-  }
-
-  QString
-  xid () const
-  {
-    return data.xid ();
-  }
-
-  bool isActive () const;
-
-  bool
-  ownsMinecraft () const
-  {
-    return data.minecraftEntitlement.ownsMinecraft;
-  }
-
-  bool
-  hasProfile () const
-  {
-    return data.profileId ().size () != 0;
-  }
-
-  QString
-  typeString () const
-  {
-    return "msa";
-  }
-
-  QPixmap getFace () const;
-
-  QByteArray getSkin () const;
-  QString getCurrentCape () const;
-  Skins::Model getSkinModel () const;
-
-  //! Returns the current state of the account
-  AccountState accountState () const;
-  QString accountStateText () const;
-
-  AccountData *
-  accountData ()
-  {
-    return &data;
-  }
-
-  bool shouldRefresh () const;
-
-  void fillSession (AuthSessionPtr session);
-
-  QString
-  lastError () const
-  {
-    return data.lastError ();
-  }
-
-  void updateCapeCache () const;
-
-  void replaceDataWith (MinecraftAccountPtr other);
-signals:
-  /**
-   * This signal is emitted when the account changes
-   */
-  void changed ();
-
-  void activityChanged (bool active);
-
-  // TODO: better signalling for the various possible state changes - especially errors
-
-protected: /* variables */
-  AccountData data;
-
-  // current task we are executing here
-  shared_qobject_ptr<AccountTask> m_currentTask;
-
-protected: /* methods */
-  void incrementUses () override;
-  void decrementUses () override;
-
-private slots:
-  void authSucceeded ();
-  void authFailed (QString reason);
-};
+G_END_DECLS

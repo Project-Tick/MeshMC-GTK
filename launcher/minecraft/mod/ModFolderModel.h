@@ -1,161 +1,35 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QAbstractListModel>
-#include <QDir>
-#include <QList>
-#include <QMap>
-#include <QSet>
-#include <QString>
-
-#include "LocalModParseTask.h"
 #include "Mod.h"
-#include "ModFolderLoadTask.h"
 #include "ModMetadataIndex.h"
 
-class LegacyInstance;
-class BaseInstance;
-class QFileSystemWatcher;
+G_BEGIN_DECLS
 
-/**
- * A legacy mod list.
- * Backed by a folder.
- */
-class ModFolderModel : public QAbstractListModel
+#define MESH_TYPE_MOD_FOLDER (mesh_mod_folder_get_type ())
+G_DECLARE_FINAL_TYPE (MeshModFolder, mesh_mod_folder, MESH, MOD_FOLDER, GObject)
+
+typedef enum
 {
-  Q_OBJECT
-public:
-  enum Columns
-  {
-    ActiveColumn = 0,
-    NameColumn,
-    VersionColumn,
-    DateColumn,
-    NUM_COLUMNS
-  };
-  enum ModStatusAction
-  {
-    Disable,
-    Enable,
-    Toggle
-  };
-  ModFolderModel (const QString &dir);
-  std::shared_ptr<ModMetadataIndex> metadataIndex ();
+  MESH_MOD_FOLDER_MODS,
+  MESH_MOD_FOLDER_RESOURCES,
+  MESH_MOD_FOLDER_TEXTURES,
+  MESH_MOD_FOLDER_SHADERS,
+  MESH_MOD_FOLDER_DATAPACKS
+} MeshModFolderKind;
 
-  virtual QVariant data (const QModelIndex &index, int role = Qt::DisplayRole) const override;
-  virtual bool setData (const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
-  Qt::DropActions supportedDropActions () const override;
+MeshModFolder *mesh_mod_folder_new (const gchar *directory, MeshModFolderKind kind);
+const gchar *mesh_mod_folder_directory (MeshModFolder *folder);
+GListModel *mesh_mod_folder_model (MeshModFolder *folder);
+MeshModMetadataIndex *mesh_mod_folder_metadata (MeshModFolder *folder);
+gboolean mesh_mod_folder_reload (MeshModFolder *folder, GError **error);
+void mesh_mod_folder_reload_async (MeshModFolder *folder, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+gboolean mesh_mod_folder_reload_finish (MeshModFolder *folder, GAsyncResult *result, GError **error);
+gboolean mesh_mod_folder_watch (MeshModFolder *folder, gboolean enabled, GError **error);
+void mesh_mod_folder_set_read_only (MeshModFolder *folder, gboolean read_only);
 
-  /// flags, mostly to support drag&drop
-  virtual Qt::ItemFlags flags (const QModelIndex &index) const override;
-  QStringList mimeTypes () const override;
-  bool dropMimeData (const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
+gboolean mesh_mod_folder_install (MeshModFolder *folder, const gchar *path, GError **error);
+gboolean mesh_mod_folder_set_enabled (MeshModFolder *folder, guint position, gboolean enabled, GError **error);
+gboolean mesh_mod_folder_delete (MeshModFolder *folder, guint position, GError **error);
+gboolean mesh_mod_folder_import_files (MeshModFolder *folder, GSList *files, GError **error);
 
-  virtual int
-  rowCount (const QModelIndex &) const override
-  {
-    return size ();
-  }
-
-  virtual QVariant headerData (int section, Qt::Orientation orientation, int role = Qt::DisplayRole) const override;
-  virtual int columnCount (const QModelIndex &parent) const override;
-
-  size_t
-  size () const
-  {
-    return mods.size ();
-  };
-  bool
-  empty () const
-  {
-    return size () == 0;
-  }
-  Mod &
-  operator[] (size_t index)
-  {
-    return mods[index];
-  }
-  const Mod &
-  at (size_t index) const
-  {
-    return mods.at (index);
-  }
-
-  /// Reloads the mod list and returns true if the list changed.
-  bool update ();
-
-  /**
-   * Adds the given mod to the list at the given index - if the list supports custom ordering
-   */
-  bool installMod (const QString &filename);
-
-  /// Deletes all the selected mods
-  bool deleteMods (const QModelIndexList &indexes);
-
-  /// Enable or disable listed mods
-  bool setModStatus (const QModelIndexList &indexes, ModStatusAction action);
-
-  void startWatching ();
-  void stopWatching ();
-
-  bool isValid ();
-
-  QDir
-  dir ()
-  {
-    return m_dir;
-  }
-
-  const QList<Mod> &
-  allMods ()
-  {
-    return mods;
-  }
-
-public slots:
-  void disableInteraction (bool disabled);
-
-private slots:
-  void directoryChanged (QString path);
-  void finishUpdate ();
-  void finishModParse (gint token);
-
-signals:
-  void updateFinished ();
-
-private:
-  void resolveMod (Mod &m);
-  bool setModStatus (gint index, ModStatusAction action);
-
-protected:
-  virtual bool
-  acceptsFile (const QFileInfo &, Mod::ModType type) const
-  {
-    return type != Mod::MOD_UNKNOWN;
-  }
-  QFileSystemWatcher *m_watcher;
-  bool is_watching = false;
-  ModFolderLoadTask::ResultPtr m_update;
-  bool scheduled_update = false;
-  bool interaction_disabled = false;
-  QDir m_dir;
-  std::shared_ptr<ModMetadataIndex> m_metadataIndex;
-  QMap<QString, int> modsIndex;
-  QMap<int, LocalModParseTask::ResultPtr> activeTickets;
-  gint nextResolutionTicket = 0;
-  QList<Mod> mods;
-};
+G_END_DECLS

@@ -1,26 +1,11 @@
 #pragma once
-#include "net/NetJob.h"
-#include "tasks/Task.h"
-class MinecraftInstance;
 
-class LibrariesTask : public Task
-{
-  Q_OBJECT
-public:
-  LibrariesTask (MinecraftInstance *inst);
-  virtual ~LibrariesTask () {};
+#include "minecraft/MinecraftInstance.h"
 
-  void executeTask () override;
+#ifdef MESH_MINECRAFT_HTTP
+G_BEGIN_DECLS
 
-  bool canAbort () const override;
+GPtrArray *mesh_minecraft_library_downloads (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, GError **error);
 
-private slots:
-  void jarlibFailed (QString reason);
-
-public slots:
-  bool abort () override;
-
-private:
-  MinecraftInstance *m_inst;
-  NetJob::Ptr downloadJob;
-};
+G_END_DECLS
+#endif

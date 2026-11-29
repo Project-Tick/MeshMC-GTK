@@ -12,6 +12,9 @@ typedef struct
   gchar *directory;
   GBytes *initial_input;
   GBytes *activation_input;
+  MeshLaunchProcessPrepare prepare;
+  gpointer prepare_data;
+  GDestroyNotify prepare_destroy;
   GError *input_error;
   gboolean post_exit;
   gboolean game;
@@ -25,6 +28,8 @@ command_free (gpointer data)
   g_clear_object (&command->process);
   g_clear_pointer (&command->initial_input, g_bytes_unref);
   g_clear_pointer (&command->activation_input, g_bytes_unref);
+  if (command->prepare_destroy)
+    command->prepare_destroy (command->prepare_data);
   g_clear_error (&command->input_error);
   g_strfreev (command->argv);
   g_free (command->directory);
@@ -131,6 +136,20 @@ run (MeshLaunchStep *step, gpointer data)
   MeshLaunchTask *launch = mesh_launch_step_owner (step);
   MeshInstance *instance = mesh_launch_task_instance (launch);
   g_auto (GStrv) arguments = NULL;
+  if (command->prepare)
+    {
+      g_clear_pointer (&command->argv, g_strfreev);
+      g_clear_pointer (&command->directory, g_free);
+      g_clear_pointer (&command->initial_input, g_bytes_unref);
+      g_clear_pointer (&command->activation_input, g_bytes_unref);
+      g_autoptr (GError) error = NULL;
+      if (!command->prepare (step, command->prepare_data, &command->argv, &command->directory,
+                             &command->initial_input, &command->activation_input, &error))
+        {
+          mesh_task_fail (MESH_TASK (step), error);
+          return;
+        }
+    }
   const gchar *const *argv = (const gchar *const *) command->argv;
 
   command->aborting = FALSE;
@@ -226,6 +245,18 @@ mesh_launch_game_process_new (const MeshLaunchProcessOptions *options)
   command->argv = g_strdupv ((gchar **) options->argv);
   command->initial_input = options->initial_input ? g_bytes_ref (options->initial_input) : NULL;
   command->activation_input = options->activation_input ? g_bytes_ref (options->activation_input) : NULL;
+  return new_step (command);
+}
+
+MeshLaunchStep *
+mesh_launch_game_process_deferred_new (MeshLaunchProcessPrepare prepare, gpointer data, GDestroyNotify destroy)
+{
+  g_return_val_if_fail (prepare != NULL, NULL);
+  Command *command = g_new0 (Command, 1);
+  command->game = TRUE;
+  command->prepare = prepare;
+  command->prepare_data = data;
+  command->prepare_destroy = destroy;
   return new_step (command);
 }
 

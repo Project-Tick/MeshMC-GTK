@@ -1,110 +1,35 @@
 #pragma once
 
-#include <QDateTime>
-#include <QJsonDocument>
-#include <QList>
-#include <memory>
+#include "LaunchProfile.h"
+#include "meta/Index.h"
 
-#include "ProblemProvider.h"
-#include "QObjectPtr.h"
-#include "meta/JsonFormat.h"
+G_BEGIN_DECLS
 
-class PackProfile;
-class LaunchProfile;
-namespace Meta
-{
-class Version;
-class VersionList;
-}
-class VersionFile;
+#define MESH_TYPE_COMPONENT (mesh_component_get_type ())
+G_DECLARE_FINAL_TYPE (MeshComponent, mesh_component, MESH, COMPONENT, GObject)
 
-class Component : public QObject, public ProblemProvider
-{
-  Q_OBJECT
-public:
-  Component (PackProfile *parent, const QString &uid);
+MeshComponent *mesh_component_new (const gchar *uid, const gchar *version, gboolean important, gboolean dependency_only);
+MeshComponent *mesh_component_read (JsonObject *object, GError **error);
+MeshComponent *mesh_component_copy (MeshComponent *component);
+JsonObject *mesh_component_write (MeshComponent *component);
 
-  // DEPRECATED: remove these constructors?
-  Component (PackProfile *parent, std::shared_ptr<Meta::Version> version);
-  Component (PackProfile *parent, const QString &uid, std::shared_ptr<VersionFile> file);
+const gchar *mesh_component_uid (MeshComponent *component);
+const gchar *mesh_component_version (MeshComponent *component);
+const gchar *mesh_component_name (MeshComponent *component);
+const gchar *mesh_component_requested_version (MeshComponent *component);
+gboolean mesh_component_enabled (MeshComponent *component);
+gboolean mesh_component_important (MeshComponent *component);
+gboolean mesh_component_dependency_only (MeshComponent *component);
+gboolean mesh_component_volatile (MeshComponent *component);
+gboolean mesh_component_custom (MeshComponent *component);
+GPtrArray *mesh_component_requires (MeshComponent *component);
+GPtrArray *mesh_component_conflicts (MeshComponent *component);
+MeshVersionFile *mesh_component_patch (MeshComponent *component);
 
-  virtual ~Component () {};
-  void applyTo (LaunchProfile *profile);
+void mesh_component_set_requested_version (MeshComponent *component, const gchar *version);
+void mesh_component_set_enabled (MeshComponent *component, gboolean enabled);
+void mesh_component_set_important (MeshComponent *component, gboolean important);
+void mesh_component_set_dependency_only (MeshComponent *component, gboolean dependency_only);
+void mesh_component_set_patch (MeshComponent *component, MeshVersionFile *patch, gboolean custom);
 
-  bool isEnabled ();
-  bool setEnabled (bool state);
-  bool canBeDisabled ();
-
-  bool isMoveable ();
-  bool isCustomizable ();
-  bool isRevertible ();
-  bool isRemovable ();
-  bool isCustom ();
-  bool isVersionChangeable ();
-
-  // DEPRECATED: explicit numeric order values, used for loading old non-component config. TODO: refactor and move to migration code
-  void setOrder (gint order);
-  gint getOrder ();
-
-  QString getID ();
-  QString getName ();
-  QString getVersion ();
-  std::shared_ptr<Meta::Version> getMeta ();
-  QDateTime getReleaseDateTime ();
-
-  QString getFilename ();
-
-  std::shared_ptr<class VersionFile> getVersionFile () const;
-  std::shared_ptr<class Meta::VersionList> getVersionList () const;
-
-  void setImportant (bool state);
-
-  const QList<PatchProblem> getProblems () const override;
-  ProblemSeverity getProblemSeverity () const override;
-
-  void setVersion (const QString &version);
-  bool customize ();
-  bool revert ();
-
-  void updateCachedData ();
-
-signals:
-  void dataChanged ();
-
-public: /* data */
-  PackProfile *m_parent;
-
-  // BEGIN: persistent component list properties
-  /// ID of the component
-  QString m_uid;
-  /// version of the component - when there's a custom json override, this is also the version the component reverts to
-  QString m_version;
-  /// if true, this has been added automatically to satisfy dependencies and may be automatically removed
-  bool m_dependencyOnly = false;
-  /// if true, the component is either the main component of the instance, or otherwise important and cannot be removed.
-  bool m_important = false;
-  /// if true, the component is disabled
-  bool m_disabled = false;
-
-  /// cached name for display purposes, taken from the version file (meta or local override)
-  QString m_cachedName;
-  /// cached version for display AND other purposes, taken from the version file (meta or local override)
-  QString m_cachedVersion;
-  /// cached set of requirements, taken from the version file (meta or local override)
-  Meta::RequireSet m_cachedRequires;
-  Meta::RequireSet m_cachedConflicts;
-  /// if true, the component is volatile and may be automatically removed when no longer needed
-  bool m_cachedVolatile = false;
-  // END: persistent component list properties
-
-  // DEPRECATED: explicit numeric order values, used for loading old non-component config. TODO: refactor and move to migration code
-  bool m_orderOverride = false;
-  gint m_order = 0;
-
-  // load state
-  std::shared_ptr<Meta::Version> m_metaVersion;
-  std::shared_ptr<VersionFile> m_file;
-  bool m_loaded = false;
-};
-
-typedef shared_qobject_ptr<Component> ComponentPtr;
+G_END_DECLS

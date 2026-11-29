@@ -1,37 +1,12 @@
 #pragma once
 
-#include <memory>
+#include "PackProfile.h"
 
-#include "net/Mode.h"
-#include "tasks/Task.h"
-class PackProfile;
-struct ComponentUpdateTaskData;
+G_BEGIN_DECLS
 
-class ComponentUpdateTask : public Task
-{
-  Q_OBJECT
-public:
-  enum class Mode
-  {
-    Launch,
-    Resolution
-  };
+#define MESH_TYPE_COMPONENT_UPDATE_TASK (mesh_component_update_task_get_type ())
+G_DECLARE_FINAL_TYPE (MeshComponentUpdateTask, mesh_component_update_task, MESH, COMPONENT_UPDATE_TASK, MeshTask)
 
-public:
-  explicit ComponentUpdateTask (Mode mode, Net::Mode netmode, PackProfile *list, QObject *parent = 0);
-  virtual ~ComponentUpdateTask ();
+MeshTask *mesh_component_update_task_new (MeshPackProfile *profile, MeshNetMode mode, gboolean resolve);
 
-protected:
-  void executeTask ();
-
-private:
-  void loadComponents ();
-  void resolveDependencies (bool checkOnly);
-
-  void remoteLoadSucceeded (size_t index);
-  void remoteLoadFailed (size_t index, const QString &msg);
-  void checkIfAllFinished ();
-
-private:
-  std::unique_ptr<ComponentUpdateTaskData> d;
-};
+G_END_DECLS

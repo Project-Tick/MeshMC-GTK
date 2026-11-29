@@ -9,6 +9,7 @@
 #include "Json.h"
 #include "MMCZip.h"
 #include "NullInstance.h"
+#include "minecraft/MinecraftInstance.h"
 #include "modplatform/PackContents.h"
 #include "settings/INIFile.h"
 #include "settings/INISettingsObject.h"
@@ -283,8 +284,7 @@ mesh_instance_list_new (MeshSettings *settings, const gchar *primary, const gcha
 {
   g_autoptr (MeshInstanceList) list = g_object_new (MESH_TYPE_INSTANCE_LIST, NULL);
   list->group_file = mesh_fs_absolute (group_file ? group_file : "instgroups.json");
-  if (provider)
-    list->provider = *provider;
+  list->provider = provider ? *provider : mesh_minecraft_instance_provider (NULL, NULL);
   g_autoptr (GVariant) stored_primary = NULL;
   g_autoptr (GVariant) extra = NULL;
   if (settings)
@@ -410,7 +410,18 @@ load_instance (MeshInstanceList *list, const gchar *root, GError **error)
   mesh_settings_register_key (local, "InstanceType", g_variant_new_string ("Legacy"));
   g_autoptr (GVariant) type = mesh_settings_get (local, "InstanceType");
   if (list->provider.load)
-    return list->provider.load (setting_string (type), root, list->settings, local, list->provider.data, error);
+    {
+      g_autoptr (GError) provider_error = NULL;
+      MeshInstance *instance = list->provider.load (setting_string (type), root, list->settings, local,
+                                                    list->provider.data, &provider_error);
+      if (instance)
+        return instance;
+      if (provider_error)
+        {
+          g_propagate_error (error, g_steal_pointer (&provider_error));
+          return NULL;
+        }
+    }
 
   mesh_settings_register_key (local, "name", g_variant_new_string ("Unnamed Instance"));
   mesh_settings_register_key (local, "iconKey", g_variant_new_string ("default"));

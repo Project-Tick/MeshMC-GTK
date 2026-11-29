@@ -1,41 +1,10 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <launch/LaunchStep.h>
-#include <minecraft/auth/MinecraftAccount.h>
+#include "launch/LaunchStep.h"
+#include "minecraft/auth/AuthSession.h"
 
-class ClaimAccount : public LaunchStep
-{
-  Q_OBJECT
-public:
-  explicit ClaimAccount (LaunchTask *parent, AuthSessionPtr session);
-  virtual ~ClaimAccount () {};
+G_BEGIN_DECLS
 
-  void executeTask () override;
-  void finalize () override;
-  bool
-  canAbort () const override
-  {
-    return false;
-  }
+MeshLaunchStep *mesh_claim_account_step_new (MeshAuthSession *session);
 
-private:
-  std::unique_ptr<UseLock> m_lock;
-  QString m_playerName;
-  MinecraftAccountPtr m_account;
-  bool online = false;
-};
+G_END_DECLS

@@ -481,7 +481,7 @@ count_entries (const gchar *path, guint *total, GCancellable *cancellable, GErro
 }
 
 GPtrArray *
-mesh_zip_extract (const gchar *archive_path, const gchar *prefix, const gchar *directory, gint64 limit, GCancellable *cancellable, MeshZipProgress progress, gpointer user_data, GError **error)
+mesh_zip_extract_filtered (const gchar *archive_path, const gchar *prefix, const gchar *directory, gint64 limit, GCancellable *cancellable, MeshZipProgress progress, gpointer user_data, MeshPathFilter exclude, gpointer filter_data, GError **error)
 {
   guint total = 0;
   if (progress && !count_entries (archive_path, &total, cancellable, error))
@@ -510,6 +510,8 @@ mesh_zip_extract (const gchar *archive_path, const gchar *prefix, const gchar *d
       if (!name || !g_str_has_prefix (name, prefix))
         continue;
       const gchar *relative = name + strlen (prefix);
+      if (*relative && exclude && exclude (relative, filter_data))
+        continue;
       const gboolean is_directory = archive_entry_filetype (entry) == AE_IFDIR || !*relative;
       if (*relative && !valid_entry_name (relative))
         {
@@ -542,6 +544,78 @@ mesh_zip_extract (const gchar *archive_path, const gchar *prefix, const gchar *d
   if (progress)
     progress (NULL, total, total, user_data);
   return g_steal_pointer (&extracted);
+}
+
+GPtrArray *
+mesh_zip_extract (const gchar *archive_path, const gchar *prefix, const gchar *directory, gint64 limit, GCancellable *cancellable, MeshZipProgress progress, gpointer user_data, GError **error)
+{
+  return mesh_zip_extract_filtered (archive_path, prefix, directory, limit, cancellable, progress,
+                                    user_data, NULL, NULL, error);
+}
+
+GPtrArray *
+mesh_zip_list_entries (const gchar *archive_path, GError **error)
+{
+  g_autoptr (ZipReader) reader = open_reader (archive_path, error);
+  if (!reader)
+    return NULL;
+  g_autoptr (GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
+  struct archive_entry *entry;
+  gint status;
+  while ((status = archive_read_next_header (reader, &entry)) == ARCHIVE_OK)
+    {
+      const gchar *name = entry_name (entry);
+      if (name)
+        g_ptr_array_add (names, g_strdup (name));
+    }
+  if (status != ARCHIVE_EOF)
+    {
+      archive_error (reader, error);
+      return NULL;
+    }
+  return g_steal_pointer (&names);
+}
+
+GBytes *
+mesh_zip_read_file (const gchar *archive_path, const gchar *name, gsize limit, gint64 *modified, GError **error)
+{
+  g_autoptr (ZipReader) reader = open_reader (archive_path, error);
+  if (!reader)
+    return NULL;
+  struct archive_entry *entry;
+  gint status;
+  while ((status = archive_read_next_header (reader, &entry)) == ARCHIVE_OK)
+    {
+      if (g_strcmp0 (name, entry_name (entry)) != 0)
+        continue;
+      if (archive_entry_filetype (entry) != AE_IFREG || archive_entry_hardlink (entry))
+        break;
+      g_autoptr (GByteArray) bytes = g_byte_array_new ();
+      guint8 buffer[16 * 1024];
+      la_ssize_t length;
+      while ((length = archive_read_data (reader, buffer, sizeof buffer)) > 0)
+        {
+          if ((gsize) length > MIN (limit, G_MAXUINT) - bytes->len)
+            {
+              g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NO_SPACE, "ZIP entry exceeds the size limit");
+              return NULL;
+            }
+          g_byte_array_append (bytes, buffer, (guint) length);
+        }
+      if (length < 0)
+        {
+          archive_error (reader, error);
+          return NULL;
+        }
+      if (modified)
+        *modified = archive_entry_mtime_is_set (entry) ? archive_entry_mtime (entry) : 0;
+      return g_byte_array_free_to_bytes (g_steal_pointer (&bytes));
+    }
+  if (status != ARCHIVE_OK && status != ARCHIVE_EOF)
+    archive_error (reader, error);
+  else
+    g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Regular ZIP entry %s was not found", name);
+  return NULL;
 }
 
 gboolean

@@ -1,34 +1,23 @@
 #pragma once
 
-#include <QAbstractListModel>
-#include <QString>
-#include <map>
+#include <gio/gio.h>
 
-struct GameOptionItem
-{
-  QString key;
-  QString value;
-};
+G_BEGIN_DECLS
 
-class GameOptions : public QAbstractListModel
-{
-  Q_OBJECT
-public:
-  explicit GameOptions (const QString &path);
-  virtual ~GameOptions () = default;
+#define MESH_TYPE_GAME_OPTION (mesh_game_option_get_type ())
+G_DECLARE_FINAL_TYPE (MeshGameOption, mesh_game_option, MESH, GAME_OPTION, GObject)
 
-  int rowCount (const QModelIndex &parent = QModelIndex ()) const override;
-  int columnCount (const QModelIndex &parent) const override;
-  QVariant data (const QModelIndex &index, int role = Qt::DisplayRole) const override;
-  QVariant headerData (int section, Qt::Orientation orientation, int role) const override;
+#define MESH_TYPE_GAME_OPTIONS (mesh_game_options_get_type ())
+G_DECLARE_FINAL_TYPE (MeshGameOptions, mesh_game_options, MESH, GAME_OPTIONS, GObject)
 
-  bool isLoaded () const;
-  bool reload ();
-  bool save ();
+const gchar *mesh_game_option_key (MeshGameOption *option);
+const gchar *mesh_game_option_value (MeshGameOption *option);
 
-private:
-  std::vector<GameOptionItem> contents;
-  bool loaded = false;
-  QString path;
-  gint version = 0;
-};
+MeshGameOptions *mesh_game_options_new (const gchar *path);
+GListModel *mesh_game_options_model (MeshGameOptions *options);
+gboolean mesh_game_options_is_loaded (MeshGameOptions *options);
+gint mesh_game_options_version (MeshGameOptions *options);
+gboolean mesh_game_options_reload (MeshGameOptions *options, GError **error);
+gboolean mesh_game_options_save (MeshGameOptions *options, GError **error);
+
+G_END_DECLS

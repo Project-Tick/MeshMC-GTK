@@ -19,6 +19,36 @@ if javac.found() and jar_tool.found()
     install: true,
     install_dir: java_install_dir,
   )
+  launcher_java = files(
+    'libraries/launcher/org/multimc/EntryPoint.java',
+    'libraries/launcher/org/multimc/Launcher.java',
+    'libraries/launcher/org/multimc/LegacyFrame.java',
+    'libraries/launcher/org/multimc/NotFoundException.java',
+    'libraries/launcher/org/multimc/ParamBucket.java',
+    'libraries/launcher/org/multimc/ParseException.java',
+    'libraries/launcher/org/multimc/Utils.java',
+    'libraries/launcher/org/multimc/onesix/OneSixLauncher.java',
+    'libraries/launcher/net/minecraft/Launcher.java',
+  )
+  python = import('python').find_installation()
+  build_jar = '''
+import pathlib
+import subprocess
+import sys
+
+javac, jar, output, options, *sources = sys.argv[1:]
+directory = str(pathlib.Path(output).resolve().parent)
+subprocess.run([javac, *options.split(), '-Xlint:-options', '-d', directory, *sources], check=True)
+subprocess.run([jar, 'cfe', output, 'org.multimc.EntryPoint', '-C', directory, 'org', '-C', directory, 'net'], check=True)
+'''
+  custom_target('minecraft-launch-jar',
+    input: launcher_java,
+    output: 'NewLaunch.jar',
+    command: [python, '-c', build_jar, javac.full_path(), jar_tool.full_path(), '@OUTPUT@', ' '.join(java_check_args), '@INPUT@'],
+    install: true,
+    install_dir: java_install_dir,
+  )
+
 endif
 
 subdir('launcher')

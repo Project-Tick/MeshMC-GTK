@@ -244,6 +244,14 @@ finish_body (GTask *task)
       fail_attempt (task, g_steal_pointer (&error), FALSE, TRUE);
       return;
     }
+  if (validation->require_exact_size && transfer->received != validation->maximum_size)
+    {
+      g_set_error (&error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                   "Download size is %" G_GUINT64_FORMAT " bytes, expected %" G_GUINT64_FORMAT " bytes",
+                   transfer->received, validation->maximum_size);
+      fail_attempt (task, g_steal_pointer (&error), FALSE, FALSE);
+      return;
+    }
   if ((validation->has_maximum_size &&
        !mesh_net_validate_maximum_size (transfer->received, validation->maximum_size, &error)) ||
       (download->digest && !mesh_net_validate_digest (transfer->checksum, download->digest, &error)))
@@ -603,6 +611,7 @@ mesh_download_new (SoupSession *session, const MeshDownloadOptions *options)
   download->cache = options->cache ? g_object_ref (options->cache) : NULL;
   download->entry = options->entry ? mesh_cache_entry_ref (options->entry) : NULL;
   download->validation = options->validation;
+  download->validation.has_maximum_size |= download->validation.require_exact_size;
   download->digest = g_strdup (options->validation.expected_digest);
   download->validation.expected_digest = download->digest;
   download->flags = options->flags;

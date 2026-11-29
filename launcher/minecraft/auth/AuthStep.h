@@ -1,33 +1,31 @@
 #pragma once
-#include <QList>
-#include <QNetworkReply>
-#include <QObject>
 
-#include "AccountTask.h"
-#include "QObjectPtr.h"
-#include "minecraft/auth/AccountData.h"
+#include "AuthRequest.h"
+#include "Parsers.h"
 
-class AuthStep : public QObject
+G_BEGIN_DECLS
+
+typedef struct _MeshAuthFlow MeshAuthFlow;
+
+typedef enum
 {
-  Q_OBJECT
+  MESH_AUTH_STEP_DONE,
+  MESH_AUTH_STEP_WAIT,
+  MESH_AUTH_STEP_ERROR
+} MeshAuthStepResult;
 
-public:
-  using Ptr = shared_qobject_ptr<AuthStep>;
+typedef struct
+{
+  const gchar *description;
+  SoupMessage *(*request) (MeshAuthFlow *flow, GError **error);
+  MeshAuthStepResult (*accept) (MeshAuthFlow *flow, const MeshAuthReply *reply, GError **error);
+} MeshAuthStep;
 
-public:
-  explicit AuthStep (AccountData *data);
-  virtual ~AuthStep () noexcept;
+#define MESH_MOJANG_SERVICES "https://api.minecraftservices.com"
 
-  virtual QString describe () = 0;
+SoupMessage *mesh_auth_step_json (const gchar *method, const gchar *uri, JsonObject *body, const gchar *authorization);
+SoupMessage *mesh_auth_step_bearer (MeshAuthFlow *flow, const gchar *method, const gchar *uri, JsonObject *body);
+gboolean mesh_auth_step_success (const MeshAuthReply *reply, GError **error);
+JsonObject *mesh_auth_step_response (const MeshAuthReply *reply, GError **error);
 
-public slots:
-  virtual void perform () = 0;
-
-signals:
-  void finished (AccountTaskState resultingState, QString message);
-  void showVerificationUriAndCode (const QUrl &uri, const QString &code, int expiresIn);
-  void hideVerificationUriAndCode ();
-
-protected:
-  AccountData *m_data;
-};
+G_END_DECLS

@@ -1,17 +1,9 @@
 #pragma once
 
-#include "tasks/Task.h"
+#include "FileSystem.h"
 
-class MinecraftInstance;
-class FoldersTask : public Task
-{
-  Q_OBJECT
-public:
-  FoldersTask (MinecraftInstance *inst);
-  virtual ~FoldersTask () {};
+G_BEGIN_DECLS
 
-  void executeTask () override;
+gboolean mesh_minecraft_ensure_game_directory (const gchar *directory, GError **error);
 
-private:
-  MinecraftInstance *m_inst;
-};
+G_END_DECLS

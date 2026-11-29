@@ -1,55 +1,26 @@
-/* Copyright 2013-2021 MultiMC Contributors
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
 
-#include <QMap>
-#include <QString>
+#include "Json.h"
 
-#include "net/NetAction.h"
-#include "net/NetJob.h"
+#ifdef MESH_MINECRAFT_HTTP
+#include "net/Download.h"
+#endif
 
-struct AssetObject
-{
-  QString getRelPath ();
-  QUrl getUrl ();
-  QString getLocalPath ();
-  NetAction::Ptr getDownloadAction ();
+G_BEGIN_DECLS
 
-  QString hash;
-  /// -1 when unknown
-  qint64 size = -1;
-};
+typedef struct _MeshAssetsIndex MeshAssetsIndex;
 
-struct AssetsIndex
-{
-  NetJob::Ptr getDownloadJob ();
+MeshAssetsIndex *mesh_assets_index_parse (GBytes *bytes, GError **error);
+MeshAssetsIndex *mesh_assets_index_read (const gchar *root, const gchar *id, GError **error);
+void mesh_assets_index_free (MeshAssetsIndex *index);
+gchar *mesh_assets_index_path (const gchar *root, const gchar *id, GError **error);
+gchar *mesh_assets_game_path (const MeshAssetsIndex *index, const gchar *root, const gchar *id, const gchar *resources);
+gboolean mesh_assets_reconstruct (const MeshAssetsIndex *index, const gchar *root, const gchar *id, const gchar *resources, GCancellable *cancellable, GError **error);
 
-  QString id;
-  QMap<QString, AssetObject> objects;
-  bool isVirtual = false;
-  bool mapToResources = false;
-};
+#ifdef MESH_MINECRAFT_HTTP
+GPtrArray *mesh_assets_downloads (const MeshAssetsIndex *index, const gchar *root, const gchar *repository, SoupSession *session);
+#endif
 
-/// FIXME: this is absolutely horrendous. REDO!!!!
-namespace AssetsUtils
-{
-bool loadAssetsIndexJson (const QString &id, const QString &file, AssetsIndex &index);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshAssetsIndex, mesh_assets_index_free)
 
-QDir getAssetsDir (const QString &assetsId, const QString &resourcesFolder);
-
-/// Reconstruct a virtual assets folder for the given assets ID and return the folder
-bool reconstructAssets (QString assetsId, QString resourcesFolder);
-}
+G_END_DECLS

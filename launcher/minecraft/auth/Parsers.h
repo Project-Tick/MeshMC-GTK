@@ -1,20 +1,12 @@
 #pragma once
-
 #include "AccountData.h"
 
-namespace Parsers
-{
-bool getDateTime (QJsonValue value, QDateTime &out);
-bool getString (QJsonValue value, QString &out);
-bool getNumber (QJsonValue value, double &out);
-bool getNumber (QJsonValue value, int64_t &out);
-bool getBool (QJsonValue value, bool &out);
+G_BEGIN_DECLS
 
-bool parseXTokenResponse (QByteArray &data, Katabasis::Token &output, QString name);
-bool parseMojangResponse (QByteArray &data, Katabasis::Token &output);
+gboolean mesh_auth_parse_xbox (JsonObject *account, const gchar *destination, JsonObject *response, GError **error);
+gboolean mesh_auth_parse_access (JsonObject *account, const gchar *destination, JsonObject *response, GError **error);
+gboolean mesh_auth_parse_profile (JsonObject *account, JsonObject *response, GError **error);
+gboolean mesh_auth_parse_entitlements (JsonObject *account, JsonObject *response, GError **error);
+gboolean mesh_auth_parse_rollout (JsonObject *response, const gchar *feature, gboolean *enabled, GError **error);
 
-bool parseMinecraftProfile (QByteArray &data, MinecraftProfile &output);
-bool parseMinecraftEntitlements (QByteArray &data, MinecraftEntitlement &output);
-bool parseRolloutResponse (QByteArray &data, bool &result);
-bool parseForcedMigrationResponse (QByteArray &data, bool &result);
-}
+G_END_DECLS

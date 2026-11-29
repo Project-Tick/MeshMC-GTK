@@ -1,52 +1,22 @@
-/* Copyright 2021-2025 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QImage>
-#include <QList>
-#include <QNetworkReply>
-#include <QObject>
-#include <QSet>
-#include <QVector>
-
-#include <katabasis/DeviceFlow.h>
-
-#include "minecraft/auth/AccountData.h"
-#include "minecraft/auth/AccountTask.h"
 #include "minecraft/auth/AuthStep.h"
 
-class AuthFlow : public AccountTask
+struct _MeshAuthFlow
 {
-  Q_OBJECT
-
-public:
-  explicit AuthFlow (AccountData *data, QObject *parent = 0);
-
-  Katabasis::Validity
-  validity ()
-  {
-    return m_data->validity_;
-  };
-
-  QString getStateMessage () const override;
-
-  void executeTask () override;
-
-signals:
-  void activityChanged (Katabasis::Activity activity);
-
-private slots:
-  void stepFinished (AccountTaskState resultingState, QString message);
-
-protected:
-  void succeed ();
-  void nextStep ();
-
-protected:
-  QList<AuthStep::Ptr> m_steps;
-  AuthStep::Ptr m_currentStep;
+  JsonObject *record;
+  const gchar *client_id;
+  const gchar *profile_name;
+  GBytes *skin;
+  const gchar *cape_id;
+  gboolean slim_skin;
+  gboolean interactive;
+  gchar *device_code;
+  gchar *user_code;
+  gchar *verification_uri;
+  guint expires_in;
+  guint poll_interval;
+  gint64 deadline;
 };
+
+void mesh_auth_flow_clear (MeshAuthFlow *flow);

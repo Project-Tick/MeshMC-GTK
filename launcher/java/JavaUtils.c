@@ -99,27 +99,33 @@ mesh_java_binary_name (void)
 }
 
 gchar *
-mesh_java_find_checker_jar (const gchar *launcher_binary_directory)
+mesh_java_find_launch_jar (const gchar *launcher_binary_directory, const gchar *name)
 {
   static const gchar *const locations[] = { ".", "jars", "../jars", "../Resources/jars" };
   for (guint i = 0; launcher_binary_directory && *launcher_binary_directory && i < G_N_ELEMENTS (locations); ++i)
     {
-      g_autofree gchar *path = g_build_filename (launcher_binary_directory, locations[i], "JavaCheck.jar", NULL);
+      g_autofree gchar *path = g_build_filename (launcher_binary_directory, locations[i], name, NULL);
       if (g_file_test (path, G_FILE_TEST_IS_REGULAR))
         return g_canonicalize_filename (path, NULL);
     }
 #ifdef MESH_JAVA_INSTALL_JARS
-  g_autofree gchar *installed = g_build_filename (MESH_JAVA_INSTALL_JARS, "JavaCheck.jar", NULL);
+  g_autofree gchar *installed = g_build_filename (MESH_JAVA_INSTALL_JARS, name, NULL);
   if (g_file_test (installed, G_FILE_TEST_IS_REGULAR))
     return g_steal_pointer (&installed);
 #endif
   for (const gchar *const *dir = g_get_system_data_dirs (); *dir; ++dir)
     {
-      g_autofree gchar *path = g_build_filename (*dir, "meshmc", "jars", "JavaCheck.jar", NULL);
+      g_autofree gchar *path = g_build_filename (*dir, "meshmc", "jars", name, NULL);
       if (g_file_test (path, G_FILE_TEST_IS_REGULAR))
         return g_steal_pointer (&path);
     }
   return NULL;
+}
+
+gchar *
+mesh_java_find_checker_jar (const gchar *launcher_binary_directory)
+{
+  return mesh_java_find_launch_jar (launcher_binary_directory, "JavaCheck.jar");
 }
 
 gchar *

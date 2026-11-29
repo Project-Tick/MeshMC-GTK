@@ -27,6 +27,7 @@ typedef enum
 
 /* Used by the settings store to construct and publish registered settings. */
 MeshSetting *mesh_setting_new (MeshSettings *store, const gchar *const *keys, GVariant *default_value, MeshSettingKind kind, MeshSetting *origin, MeshSetting *gate);
+void mesh_setting_add_override_gate (MeshSetting *setting, MeshSetting *gate);
 void mesh_setting_publish (MeshSetting *setting, GVariant *value, gboolean reset);
 
 G_END_DECLS

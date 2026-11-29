@@ -2,12 +2,8 @@
 
 #include "ModFolderModel.h"
 
-class ResourcePackFolderModel : public ModFolderModel
-{
-  Q_OBJECT
+G_BEGIN_DECLS
 
-public:
-  explicit ResourcePackFolderModel (const QString &dir);
+MeshModFolder *mesh_resource_pack_folder_new (const gchar *directory);
 
-  QVariant headerData (int section, Qt::Orientation orientation, int role) const override;
-};
+G_END_DECLS

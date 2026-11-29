@@ -45,82 +45,18 @@ validate_string_array (JsonNode *node, const gchar *key, GError **error)
   return TRUE;
 }
 
-static gboolean
-validate_download (JsonObject *object, GError **error)
-{
-  static const gchar *const strings[] = { "path", NULL };
-  gint64 size;
-  return validate_strings (object, strings, error) &&
-         mesh_json_require_string (json_object_get_member (object, "sha1"), "sha1", error) &&
-         mesh_json_require_string (json_object_get_member (object, "url"), "url", error) &&
-         mesh_json_require_integer (json_object_get_member (object, "size"), "size", 0, G_MAXINT64, &size, error);
-}
-
-static gboolean
-validate_downloads (JsonObject *object, GError **error)
-{
-  JsonObjectIter it;
-  const gchar *key;
-  JsonNode *node;
-  json_object_iter_init (&it, object);
-  while (json_object_iter_next (&it, &key, &node))
-    {
-      JsonObject *item = mesh_json_require_object (node, key, error);
-      if (!item || !validate_download (item, error))
-        return FALSE;
-    }
-  return TRUE;
-}
-
-static gboolean
-validate_download_member (JsonObject *object, const gchar *key, gboolean collection, GError **error)
-{
-  JsonNode *node = json_object_get_member (object, key);
-  if (!node)
-    return TRUE;
-  JsonObject *child = mesh_json_require_object (node, key, error);
-  return child && (collection ? validate_downloads (child, error) : validate_download (child, error));
-}
-
 static JsonObject *
-library (JsonObject *object, GPtrArray *warnings, GError **error)
+normalize_library (JsonObject *object)
 {
-  const gchar *name = mesh_json_require_string (json_object_get_member (object, "name"), "Library name", error);
-  if (!name)
-    return NULL;
-  g_auto (GStrv) coordinates = g_strsplit (name, ":", -1);
-  if (g_strv_length (coordinates) < 3 || !*coordinates[0] || !*coordinates[1] || !*coordinates[2])
-    g_ptr_array_add (warnings, g_strdup_printf ("Library name is invalid: %s", name));
-  static const gchar *const strings[] = { "url", "MMC-hint", "MMC-absulute_url", "MMC-absoluteUrl",
-                                          "MMC-displayname", "MMC-filename", NULL };
-  if (!validate_strings (object, strings, error))
-    return NULL;
-  const gchar *const object_keys[] = { "extract", "natives", "downloads", NULL };
-  for (const gchar *const *key = object_keys; *key; ++key)
-    {
-      JsonNode *node = json_object_get_member (object, *key);
-      if (!node)
-        continue;
-      JsonObject *record = mesh_json_require_object (node, *key, error);
-      if (!record)
-        return NULL;
-      if (g_str_equal (*key, "extract") && !validate_string_array (json_object_get_member (record, "exclude"), "exclude", error))
-        return NULL;
-      if (g_str_equal (*key, "downloads") && (!validate_download_member (record, "artifact", FALSE, error) ||
-                                              !validate_download_member (record, "classifiers", TRUE, error)))
-        return NULL;
-    }
-  JsonNode *rules = json_object_get_member (object, "rules");
-  if (rules && !mesh_json_require_array (rules, "rules", error))
-    return NULL;
   JsonObject *normalized = copy_object (object);
-  if (!json_object_has_member (normalized, "MMC-absoluteUrl") && json_object_has_member (normalized, "MMC-absulute_url"))
-    json_object_set_string_member (normalized, "MMC-absoluteUrl", string_field (object, "MMC-absulute_url"));
+  JsonNode *legacy_url = json_object_get_member (object, "MMC-absulute_url");
+  if (!json_object_has_member (normalized, "MMC-absoluteUrl") && legacy_url)
+    json_object_set_member (normalized, "MMC-absoluteUrl", json_node_copy (legacy_url));
   return normalized;
 }
 
 static gboolean
-collect_libraries (JsonArray *output, JsonObject *input, const gchar *key, GPtrArray *warnings, GError **error)
+collect_libraries (JsonArray *output, JsonObject *input, const gchar *key, GError **error)
 {
   JsonNode *node = json_object_get_member (input, key);
   if (!node)
@@ -152,25 +88,23 @@ collect_libraries (JsonArray *output, JsonObject *input, const gchar *key, GPtrA
           json_object_set_string_member (result, "MMC-displayname", display);
         }
       else
-        result = library (item, warnings, error);
-      if (!result)
-        return FALSE;
+        result = normalize_library (item);
       json_array_add_object_element (output, result);
     }
   return TRUE;
 }
 
 static gboolean
-normalize_libraries (JsonObject *output, JsonObject *input, const gchar *key, const gchar *legacy, gboolean combine, GPtrArray *warnings, GError **error)
+normalize_libraries (JsonObject *output, JsonObject *input, const gchar *key, const gchar *legacy, gboolean combine, GError **error)
 {
   const gboolean present = json_object_has_member (input, key);
   const gboolean old = legacy && json_object_has_member (input, legacy);
   if (!present && !old)
     return TRUE;
   g_autoptr (JsonArray) result = json_array_new ();
-  if (present && !collect_libraries (result, input, key, warnings, error))
+  if (present && !collect_libraries (result, input, key, error))
     return FALSE;
-  if (old && (!present || combine) && !collect_libraries (result, input, legacy, warnings, error))
+  if (old && (!present || combine) && !collect_libraries (result, input, legacy, error))
     return FALSE;
   if (old)
     json_object_remove_member (output, legacy);
@@ -185,10 +119,9 @@ normalize_main_jar (JsonObject *output, JsonObject *input, GPtrArray *warnings, 
   if (node)
     {
       JsonObject *item = mesh_json_require_object (node, "mainJar", error);
-      JsonObject *normalized = item ? library (item, warnings, error) : NULL;
-      if (!normalized)
+      if (!item)
         return FALSE;
-      json_object_set_object_member (output, "mainJar", normalized);
+      json_object_set_object_member (output, "mainJar", normalize_library (item));
     }
   else if (*string_field (input, "id"))
     {
@@ -196,7 +129,7 @@ normalize_main_jar (JsonObject *output, JsonObject *input, GPtrArray *warnings, 
       JsonObject *item = json_object_new ();
       json_object_set_string_member (item, "name", name);
       JsonNode *downloads_node = json_object_get_member (input, "downloads");
-      JsonObject *downloads = downloads_node ? json_node_get_object (downloads_node) : NULL;
+      JsonObject *downloads = (downloads_node && JSON_NODE_HOLDS_OBJECT (downloads_node)) ? json_node_get_object (downloads_node) : NULL;
       JsonNode *client = downloads ? json_object_get_member (downloads, "client") : NULL;
       if (client)
         {
@@ -218,18 +151,8 @@ mesh_onesix_version_read (JsonObject *input, gboolean require_order, GError **er
     return NULL;
   const gchar *const strings[] = { "name", "uid", "fileId", "version", "id", "mainClass", "appletClass",
                                    "minecraftArguments", "processArguments", "assets", "type", "mcVersion", NULL };
-  if (!validate_strings (input, strings, error) || !validate_download_member (input, "downloads", TRUE, error) ||
-      !validate_download_member (input, "assetIndex", FALSE, error))
+  if (!validate_strings (input, strings, error))
     return NULL;
-  JsonNode *assets = json_object_get_member (input, "assetIndex");
-  if (assets)
-    {
-      JsonObject *record = json_node_get_object (assets);
-      gint64 size;
-      if (!mesh_json_require_integer (json_object_get_member (record, "totalSize"), "totalSize", 0, G_MAXINT64, &size, error) ||
-          !mesh_json_require_string (json_object_get_member (record, "id"), "Asset index ID", error))
-        return NULL;
-    }
   const gchar *const list_keys[] = { "+tweakers", "+traits", NULL };
   for (const gchar *const *key = list_keys; *key; ++key)
     {
@@ -280,10 +203,10 @@ mesh_onesix_version_read (JsonObject *input, gboolean require_order, GError **er
   for (const gchar *const *key = removed; *key; ++key)
     if (json_object_has_member (input, *key))
       g_ptr_array_add (warnings, g_strdup_printf ("Unsupported version field: %s", *key));
-  if (!normalize_libraries (output, input, "libraries", "+libraries", TRUE, warnings, error) ||
-      !normalize_libraries (output, input, "mavenFiles", NULL, FALSE, warnings, error) ||
-      !normalize_libraries (output, input, "jarMods", "+jarMods", FALSE, warnings, error) ||
-      !normalize_libraries (output, input, "mods", NULL, FALSE, warnings, error) ||
+  if (!normalize_libraries (output, input, "libraries", "+libraries", TRUE, error) ||
+      !normalize_libraries (output, input, "mavenFiles", NULL, FALSE, error) ||
+      !normalize_libraries (output, input, "jarMods", "+jarMods", FALSE, error) ||
+      !normalize_libraries (output, input, "mods", NULL, FALSE, error) ||
       !normalize_main_jar (output, input, warnings, error))
     return NULL;
 
@@ -312,7 +235,7 @@ mesh_onesix_version_read (JsonObject *input, gboolean require_order, GError **er
   g_autoptr (GPtrArray) conflicts = mesh_meta_json_requirements (output, "conflicts", error);
   if (!conflicts)
     return NULL;
-  return mesh_version_file_new (output, requires, conflicts, warnings);
+  return mesh_version_file_new (output, requires, conflicts, warnings, error);
 }
 
 JsonNode *

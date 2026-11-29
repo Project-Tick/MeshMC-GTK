@@ -1,26 +1,10 @@
 #pragma once
 
-#include <ProblemProvider.h>
-#include <QJsonDocument>
-#include <minecraft/Library.h>
-#include <minecraft/VersionFile.h>
+#include "VersionFile.h"
 
-class MojangVersionFormat
-{
-  friend class OneSixVersionFormat;
+G_BEGIN_DECLS
 
-protected:
-  // does not include libraries
-  static void readVersionProperties (const QJsonObject &in, VersionFile *out);
-  // does not include libraries
-  static void writeVersionProperties (const VersionFile *in, QJsonObject &out);
+MeshVersionFile *mesh_mojang_version_read (JsonNode *document, GError **error);
+JsonNode *mesh_mojang_version_write (MeshVersionFile *file);
 
-public:
-  // version files / profile patches
-  static VersionFilePtr versionFileFromJson (const QJsonDocument &doc, const QString &filename);
-  static QJsonDocument versionFileToJson (const VersionFilePtr &patch);
-
-  // libraries
-  static LibraryPtr libraryFromJson (ProblemContainer &problems, const QJsonObject &libObj, const QString &filename);
-  static QJsonObject libraryToJson (Library *library);
-};
+G_END_DECLS

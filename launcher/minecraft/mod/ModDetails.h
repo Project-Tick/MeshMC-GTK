@@ -1,17 +1,24 @@
 #pragma once
 
-#include <QString>
-#include <QStringList>
+#include <glib.h>
 
-struct ModDetails
+G_BEGIN_DECLS
+
+typedef struct
 {
-  QString mod_id;
-  QString name;
-  QString version;
-  QString mcversion;
-  QString homeurl;
-  QString updateurl;
-  QString description;
-  QStringList authors;
-  QString credits;
-};
+  gchar *id;
+  gchar *name;
+  gchar *version;
+  gchar *minecraft_version;
+  gchar *homepage;
+  gchar *update_url;
+  gchar *description;
+  GStrv authors;
+  gchar *credits;
+} MeshModDetails;
+
+void mesh_mod_details_free (MeshModDetails *details);
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshModDetails, mesh_mod_details_free)
+
+G_END_DECLS
