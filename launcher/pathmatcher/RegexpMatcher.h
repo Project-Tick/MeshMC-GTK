@@ -1,45 +1,10 @@
-#include <QRegularExpression>
+#pragma once
 
 #include "IPathMatcher.h"
 
-class RegexpMatcher : public IPathMatcher
-{
-public:
-  virtual ~RegexpMatcher () {};
-  RegexpMatcher (const QString &regexp)
-  {
-    m_regexp.setPattern (regexp);
-    m_onlyFilenamePart = !regexp.contains ('/');
-  }
+G_BEGIN_DECLS
 
-  RegexpMatcher &
-  caseSensitive (bool cs = true)
-  {
-    if (cs)
-      {
-        m_regexp.setPatternOptions (QRegularExpression::CaseInsensitiveOption);
-      }
-    else
-      {
-        m_regexp.setPatternOptions (QRegularExpression::NoPatternOption);
-      }
-    return *this;
-  }
+/* Patterns containing a slash see the full path. Other patterns see its basename. */
+MeshPathMatcher *mesh_regexp_matcher_new (const gchar *pattern, gboolean case_sensitive, GError **error);
 
-  virtual bool
-  matches (const QString &string) const override
-  {
-    if (m_onlyFilenamePart)
-      {
-        auto slash = string.lastIndexOf ('/');
-        if (slash != -1)
-          {
-            auto part = string.mid (slash + 1);
-            return m_regexp.match (part).hasMatch ();
-          }
-      }
-    return m_regexp.match (string).hasMatch ();
-  }
-  QRegularExpression m_regexp;
-  bool m_onlyFilenamePart = false;
-};
+G_END_DECLS

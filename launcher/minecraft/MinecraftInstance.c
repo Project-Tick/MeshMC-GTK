@@ -27,6 +27,8 @@
 #include "mod/DataPackFolderModel.h"
 #include "mod/ResourcePackFolderModel.h"
 #include "mod/TexturePackFolderModel.h"
+#include "pathmatcher/MultiMatcher.h"
+#include "pathmatcher/RegexpMatcher.h"
 #include "settings/INISettingsObject.h"
 
 typedef struct
@@ -335,10 +337,17 @@ static gboolean
 is_minecraft_log (MeshInstance *instance, const gchar *relative)
 {
   (void) instance;
-  if (!relative)
-    return FALSE;
-  return g_regex_match_simple ("(?:[.]log(?:[.][0-9]*)?(?:[.]gz)?|crash-[^/]*[.]txt|IDMap dump[^/]*[.]txt|ModLoader[.]txt(?:[.][^/]*)?)$",
-                               relative, 0, 0);
+  static MeshPathMatcher *matcher;
+  if (g_once_init_enter_pointer (&matcher))
+    {
+      g_autoptr (MeshPathMatcher) log = mesh_regexp_matcher_new ("[.]log(?:[.][0-9]*)?(?:[.]gz)?$", TRUE, NULL);
+      g_autoptr (MeshPathMatcher) crash = mesh_regexp_matcher_new ("crash-.*[.]txt$", TRUE, NULL);
+      g_autoptr (MeshPathMatcher) idmap = mesh_regexp_matcher_new ("IDMap dump.*[.]txt$", TRUE, NULL);
+      g_autoptr (MeshPathMatcher) modloader = mesh_regexp_matcher_new ("ModLoader[.]txt(?:[.].*)?$", TRUE, NULL);
+      MeshPathMatcher *children[] = { log, crash, idmap, modloader };
+      g_once_init_leave_pointer (&matcher, mesh_multi_matcher_new (children, G_N_ELEMENTS (children)));
+    }
+  return mesh_path_matcher_matches (matcher, relative);
 }
 
 static MeshLogLevel

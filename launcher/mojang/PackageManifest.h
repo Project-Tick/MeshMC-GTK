@@ -1,209 +1,73 @@
-/*
- * Copyright 2020 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QString>
-#include <QStringList>
-#include <cstdint>
-#include <map>
-#include <set>
+#include <gio/gio.h>
 
-#include "tasks/Task.h"
+G_BEGIN_DECLS
 
-namespace mojang_files
+typedef struct _MeshMojangPackage MeshMojangPackage;
+
+typedef enum
 {
+  MESH_MOJANG_RAW,
+  MESH_MOJANG_LZMA
+} MeshMojangCompression;
 
-using Hash = QString;
-extern const Hash empty_hash;
-
-// simple-ish path implementation. assumes always relative and does not allow '..' entries
-class Path
+typedef struct
 {
-public:
-  using parts_type = QStringList;
+  MeshMojangCompression compression;
+  const gchar *uri;
+  const gchar *sha1;
+  guint64 size;
+} MeshMojangFileSource;
 
-  Path () = default;
-  Path (QString string)
-  {
-    auto parts_in = string.split ('/');
-    for (auto &part : parts_in)
-      {
-        if (part.isEmpty () || part == ".")
-          {
-            continue;
-          }
-        if (part == "..")
-          {
-            if (parts.size ())
-              {
-                parts.pop_back ();
-              }
-            continue;
-          }
-        parts.push_back (part);
-      }
-  }
-
-  bool
-  has_parent_path () const
-  {
-    return parts.size () > 0;
-  }
-
-  Path
-  parent_path () const
-  {
-    if (parts.empty ())
-      return Path ();
-    return Path (parts.begin (), std::prev (parts.end ()));
-  }
-
-  bool
-  empty () const
-  {
-    return parts.empty ();
-  }
-
-  int
-  length () const
-  {
-    return parts.length ();
-  }
-
-  bool
-  operator== (const Path &rhs) const
-  {
-    return parts == rhs.parts;
-  }
-
-  bool
-  operator!= (const Path &rhs) const
-  {
-    return parts != rhs.parts;
-  }
-
-  inline bool
-  operator< (const Path &rhs) const
-  {
-    return compare (rhs) < 0;
-  }
-
-  parts_type::const_iterator
-  begin () const
-  {
-    return parts.begin ();
-  }
-
-  parts_type::const_iterator
-  end () const
-  {
-    return parts.end ();
-  }
-
-  QString
-  toString () const
-  {
-    return parts.join ("/");
-  }
-
-private:
-  Path (const parts_type::const_iterator &start, const parts_type::const_iterator &end)
-  {
-    auto cursor = start;
-    while (cursor != end)
-      {
-        parts.push_back (*cursor);
-        cursor++;
-      }
-  }
-  int compare (const Path &p) const;
-
-  parts_type parts;
-};
-
-enum class Compression
+typedef struct
 {
-  Raw,
-  Lzma,
-  Unknown
-};
+  const gchar *sha1;
+  guint64 size;
+  gboolean executable;
+  const MeshMojangFileSource *raw;
+  const MeshMojangFileSource *lzma;
+} MeshMojangPackageFile;
 
-struct FileSource
+typedef struct
 {
-  Compression compression = Compression::Unknown;
-  Hash hash;
-  QString url;
-  std::size_t size = 0;
-  void
-  upgrade (const FileSource &other)
-  {
-    if (compression == Compression::Unknown || other.size < size)
-      {
-        *this = other;
-      }
-  }
-  bool
-  isBad () const
-  {
-    return compression == Compression::Unknown;
-  }
-};
+  const gchar *path;
+  const MeshMojangPackageFile *file;
+  const MeshMojangFileSource *source;
+} MeshMojangPackageDownload;
 
-struct File
+typedef struct
 {
-  Hash hash;
-  bool executable;
-  std::guint64 size = 0;
-};
+  const gchar *path;
+  gboolean executable;
+} MeshMojangExecutableChange;
 
-struct Package
+typedef struct
 {
-  static Package fromInspectedFolder (const QString &folderPath);
-  static Package fromManifestFile (const QString &path);
-  static Package fromManifestContents (const QByteArray &contents);
+  /* Lists own their records or strings. Link names and targets are a string map. */
+  GPtrArray *deletes;
+  GPtrArray *remove_directories;
+  GPtrArray *create_directories;
+  GPtrArray *downloads;
+  GHashTable *links;
+  GPtrArray *executable_changes;
+} MeshMojangUpdate;
 
-  explicit
-  operator bool () const
-  {
-    return valid;
-  }
-  void addFolder (Path folder);
-  void addFile (const Path &path, const File &file);
-  void addLink (const Path &path, const Path &target);
-  void addSource (const FileSource &source);
+MeshMojangPackage *mesh_mojang_package_new (void);
+MeshMojangPackage *mesh_mojang_package_parse (GBytes *contents, GError **error);
+MeshMojangPackage *mesh_mojang_package_read (const gchar *path, GError **error);
+MeshMojangPackage *mesh_mojang_package_inspect (const gchar *directory, GCancellable *cancellable, GError **error);
+void mesh_mojang_package_free (MeshMojangPackage *package);
 
-  std::map<Hash, FileSource> sources;
-  bool valid = true;
-  std::set<Path> folders;
-  std::map<Path, File> files;
-  std::map<Path, Path> symlinks;
-};
+/* Borrowed, read-only collections. Directories include "" for the package root. */
+GHashTable *mesh_mojang_package_directories (const MeshMojangPackage *package);
+GHashTable *mesh_mojang_package_files (const MeshMojangPackage *package);
+GHashTable *mesh_mojang_package_links (const MeshMojangPackage *package);
 
-struct FileDownload : FileSource
-{
-  FileDownload (const FileSource &source, bool executable)
-  {
-    static_cast<FileSource &> (*this) = source;
-    this->executable = executable;
-  }
-  bool executable = false;
-};
+MeshMojangUpdate *mesh_mojang_update_plan (const MeshMojangPackage *from, const MeshMojangPackage *to, GError **error);
+void mesh_mojang_update_free (MeshMojangUpdate *update);
 
-struct UpdateOperations
-{
-  static UpdateOperations resolve (const Package &from, const Package &to);
-  bool valid = false;
-  std::vector<Path> deletes;
-  std::vector<Path> rmdirs;
-  std::vector<Path> mkdirs;
-  std::map<Path, FileDownload> downloads;
-  std::map<Path, Path> mklinks;
-  std::map<Path, bool> executable_fixes;
-};
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshMojangPackage, mesh_mojang_package_free)
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshMojangUpdate, mesh_mojang_update_free)
 
-}
+G_END_DECLS

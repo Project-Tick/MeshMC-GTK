@@ -1,34 +1,10 @@
-#include <QRegularExpression>
-#include <SeparatorPrefixTree.h>
+#pragma once
 
 #include "IPathMatcher.h"
 
-class MultiMatcher : public IPathMatcher
-{
-public:
-  virtual ~MultiMatcher () {};
-  MultiMatcher ()
-  {
-  }
-  MultiMatcher &
-  add (Ptr add)
-  {
-    m_matchers.append (add);
-    return *this;
-  }
+G_BEGIN_DECLS
 
-  virtual bool
-  matches (const QString &string) const override
-  {
-    for (auto iter : m_matchers)
-      {
-        if (iter->matches (string))
-          {
-            return true;
-          }
-      }
-    return false;
-  }
+/* Matches if any child matches. The returned matcher retains its children. */
+MeshPathMatcher *mesh_multi_matcher_new (MeshPathMatcher *const *children, guint count);
 
-  QList<Ptr> m_matchers;
-};
+G_END_DECLS

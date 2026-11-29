@@ -1,23 +1,11 @@
 #pragma once
 
-#include <QRegularExpression>
-#include <SeparatorPrefixTree.h>
-
 #include "IPathMatcher.h"
+#include "SeparatorPrefixTree.h"
 
-class FSTreeMatcher : public IPathMatcher
-{
-public:
-  virtual ~FSTreeMatcher () {};
-  FSTreeMatcher (SeparatorPrefixTree<'/'> &tree) : m_fsTree (tree)
-  {
-  }
+G_BEGIN_DECLS
 
-  bool
-  matches (const QString &string) const override
-  {
-    return m_fsTree.covers (string);
-  }
+/* The tree remains owned by the caller and must outlive the matcher. */
+MeshPathMatcher *mesh_fs_tree_matcher_new (const MeshPrefixTree *tree);
 
-  SeparatorPrefixTree<'/'> &m_fsTree;
-};
+G_END_DECLS

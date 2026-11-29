@@ -50,4 +50,4 @@
       xorg-x11-server-Xvfb
       adoptium-temurin-java-repository 
     FDO_DISTRIBUTION_EXEC: |
-      dnf builddep -y gtk4 && dnf config-manager setopt adoptium-temurin-java-repository.enabled=1 && dnf install temurin-17-jdk
+      dnf builddep -y gtk4 && dnf config-manager setopt adoptium-temurin-java-repository.enabled=1 && dnf install -y temurin-17-jdk

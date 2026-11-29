@@ -13,8 +13,8 @@
 #include <glib/gstdio.h>
 
 #include "FileSystem.h"
-#include "Json.h"
 #include "java/JavaUtils.h"
+#include "mojang/PackageManifest.h"
 #include "net/Download.h"
 
 typedef struct
@@ -472,78 +472,57 @@ files_downloaded (GObject *source, GAsyncResult *response, gpointer data)
   g_task_run_in_thread (task, install_worker);
 }
 
-static const gchar *
-json_string (JsonObject *object, const gchar *key)
-{
-  return object ? mesh_json_require_string (json_object_get_member (object, key), key, NULL) : NULL;
-}
-
-static JsonObject *
-json_object (JsonObject *object, const gchar *key)
-{
-  return object ? mesh_json_require_object (json_object_get_member (object, key), key, NULL) : NULL;
-}
-
 static gboolean
 prepare_manifest (Install *install, GBytes *body, GPtrArray *actions, GError **error)
 {
-  g_autoptr (JsonNode) document = mesh_json_parse (body, TRUE, error);
-  if (!document)
+  g_autoptr (MeshMojangPackage) package = mesh_mojang_package_parse (body, error);
+  if (!package)
     return FALSE;
-  JsonObject *object = mesh_json_require_object (document, "Java manifest", error);
-  if (!object)
-    return FALSE;
-  JsonObject *files = json_object (object, "files");
-  if (!files || !json_object_get_size (files))
+  GHashTable *files = mesh_mojang_package_files (package);
+  if (!g_hash_table_size (files))
     return path_error (error, "Java runtime manifest has no files", install->runtime->name);
-  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  JsonObjectIter iter;
-  json_object_iter_init (&iter, files);
-  const gchar *name;
-  JsonNode *node;
-  while (json_object_iter_next (&iter, &name, &node))
+
+  GHashTableIter iter;
+  gpointer relative, value;
+  g_hash_table_iter_init (&iter, mesh_mojang_package_directories (package));
+  while (g_hash_table_iter_next (&iter, &relative, NULL))
     {
-      g_autofree gchar *path = entry_path (install, name, error);
+      if (!*(const gchar *) relative)
+        continue;
+      g_autofree gchar *path = entry_path (install, relative, error);
+      if (!path || !mesh_fs_ensure_directory (path, error))
+        return FALSE;
+    }
+  g_hash_table_iter_init (&iter, mesh_mojang_package_links (package));
+  while (g_hash_table_iter_next (&iter, &relative, &value))
+    {
+      g_autofree gchar *path = entry_path (install, relative, error);
+      if (!path || !add_link (install, path, value, FALSE, error))
+        return FALSE;
+    }
+  g_hash_table_iter_init (&iter, files);
+  while (g_hash_table_iter_next (&iter, &relative, &value))
+    {
+      const MeshMojangPackageFile *file = value;
+      if (!valid_https (file->raw->uri))
+        return path_error (error, "Invalid Java runtime file download URL", relative);
+      g_autofree gchar *path = entry_path (install, relative, error);
       if (!path)
         return FALSE;
-#ifdef G_OS_WIN32
-      gchar *identity = g_utf8_casefold (path, -1);
-#else
-      gchar *identity = g_strdup (path);
-#endif
-      if (!g_hash_table_add (seen, identity))
-        return path_error (error, "Duplicate Java runtime entry", name);
-      JsonObject *entry = mesh_json_require_object (node, name, error);
-      if (!entry)
-        return FALSE;
-      const gchar *type = json_string (entry, "type");
-      if (g_strcmp0 (type, "file") == 0)
-        {
-          JsonObject *raw = json_object (json_object (entry, "downloads"), "raw");
-          const gchar *hash = json_string (raw, "sha1");
-          const gchar *url = json_string (raw, "url");
-          if (!valid_https (url) || !valid_hash (hash, 40))
-            return path_error (error, "Invalid Java runtime file download or checksum", name);
-          if (!mesh_fs_ensure_parent (path, error))
-            return FALSE;
-          gboolean executable = FALSE;
-          mesh_json_require_boolean (json_object_get_member (entry, "executable"), "executable", &executable, NULL);
-          if (executable)
-            g_ptr_array_add (install->executable, g_strdup (path));
-          g_ptr_array_add (actions, download (install, url, path, G_CHECKSUM_SHA1, hash, 0));
-        }
-      else if (g_strcmp0 (type, "directory") == 0)
-        {
-          if (!mesh_fs_ensure_directory (path, error))
-            return FALSE;
-        }
-      else if (g_strcmp0 (type, "link") == 0)
-        {
-          if (!add_link (install, path, json_string (entry, "target"), FALSE, error))
-            return FALSE;
-        }
-      else
-        return path_error (error, "Unknown Java runtime entry type", name);
+      if (file->executable)
+        g_ptr_array_add (install->executable, g_strdup (path));
+      const MeshDownloadOptions options = {
+        .uri = file->raw->uri,
+        .destination = path,
+        .flags = MESH_DOWNLOAD_NO_MIRRORS,
+        .validation = {
+            .require_exact_size = TRUE,
+            .maximum_size = file->size,
+            .algorithm = G_CHECKSUM_SHA1,
+            .expected_digest = file->sha1,
+        },
+      };
+      g_ptr_array_add (actions, mesh_download_new (install->session, &options));
     }
   return TRUE;
 }

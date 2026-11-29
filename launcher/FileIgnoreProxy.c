@@ -1,7 +1,7 @@
 #include "FileIgnoreProxy.h"
 #include "FileSystem.h"
 #include "MMCStrings.h"
-#include "SeparatorPrefixTree.h"
+#include "pathmatcher/FSTreeMatcher.h"
 
 struct _MeshFileIgnore
 {
@@ -9,6 +9,8 @@ struct _MeshFileIgnore
   GFile *root;
   MeshPrefixTree *blocked;
   MeshPrefixTree *ignored;
+  MeshPathMatcher *blocked_paths;
+  MeshPathMatcher *ignored_paths;
   gchar **names;
   gchar **suffixes;
 };
@@ -30,6 +32,8 @@ filter_finalize (GObject *object)
 {
   MeshFileIgnore *filter = MESH_FILE_IGNORE (object);
   g_clear_object (&filter->root);
+  mesh_path_matcher_unref (filter->blocked_paths);
+  mesh_path_matcher_unref (filter->ignored_paths);
   mesh_prefix_tree_free (filter->blocked);
   mesh_prefix_tree_free (filter->ignored);
   g_strfreev (filter->names);
@@ -50,6 +54,8 @@ mesh_file_ignore_init (MeshFileIgnore *filter)
 {
   filter->blocked = mesh_prefix_tree_new ('/', FALSE);
   filter->ignored = mesh_prefix_tree_new ('/', FALSE);
+  filter->blocked_paths = mesh_fs_tree_matcher_new (filter->blocked);
+  filter->ignored_paths = mesh_fs_tree_matcher_new (filter->ignored);
 }
 
 static void
@@ -124,20 +130,20 @@ ignored (MeshFileIgnore *filter, const gchar *relative)
   for (gchar **suffix = filter->suffixes; suffix && *suffix; ++suffix)
     if (g_str_has_suffix (name, *suffix))
       return TRUE;
-  return mesh_prefix_tree_covers (filter->ignored, relative);
+  return mesh_path_matcher_matches (filter->ignored_paths, relative);
 }
 
 gboolean
 mesh_file_ignore_path (const gchar *relative, gpointer data)
 {
   MeshFileIgnore *filter = MESH_FILE_IGNORE (data);
-  return ignored (filter, relative) || mesh_prefix_tree_covers (filter->blocked, relative);
+  return ignored (filter, relative) || mesh_path_matcher_matches (filter->blocked_paths, relative);
 }
 
 MeshExportState
 mesh_file_ignore_state (MeshFileIgnore *filter, const gchar *relative)
 {
-  if (mesh_prefix_tree_covers (filter->blocked, relative))
+  if (mesh_path_matcher_matches (filter->blocked_paths, relative))
     return MESH_EXPORT_EXCLUDED;
   return mesh_prefix_tree_find (filter->blocked, relative) ? MESH_EXPORT_PARTIAL : MESH_EXPORT_INCLUDED;
 }

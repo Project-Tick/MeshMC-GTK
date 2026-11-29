@@ -17,7 +17,7 @@ http_sources = []
 http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup]
-  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP']
+  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP']
   http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
     'minecraft/auth/AccountTask.c',
     'minecraft/auth/AuthRequest.c',
@@ -175,6 +175,9 @@ launcher_support = static_library(
   'minecraft/mod/TexturePackFolderModel.c',
   '../libraries/tomlc99/src/toml.c',
   'modplatform/PackContents.c',
+  'mojang/PackageManifest.c',
+  'notifications/NotificationChecker.c',
+  'pathmatcher/IPathMatcher.c',
   'net/FileSink.c',
   'net/HttpMetaCache.c',
   'net/MetaCacheSink.c',
@@ -292,3 +295,13 @@ if desktop_menu_supported
   desktop_test = executable('desktop-integration-test', 'DesktopIntegration_test.c', dependencies: launcher_support_dep)
   test('desktop-integration', desktop_test)
 endif
+
+mojang_test = executable('mojang-package-test', 'mojang/PackageManifest_test.c', dependencies: launcher_support_dep)
+test('mojang-package', mojang_test, env: ['MESH_MOJANG_TEST_DATA=' + meson.current_source_dir() / 'mojang' / 'testdata'])
+
+pathmatcher_test = executable('pathmatcher-test', 'pathmatcher/IPathMatcher_test.c', dependencies: launcher_support_dep)
+test('pathmatcher', pathmatcher_test)
+
+notifications_test = executable('notifications-test', 'notifications/NotificationChecker_test.c',
+  c_args: http_defines, dependencies: launcher_support_dep)
+test('notifications', notifications_test)
