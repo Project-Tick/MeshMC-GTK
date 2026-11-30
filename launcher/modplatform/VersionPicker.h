@@ -1,52 +1,22 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QJsonArray>
-#include <QJsonObject>
-#include <QString>
+#include "ContentApi.h"
+#include "Json.h"
+#include "minecraft/PackProfile.h"
 
-/* Which file of a project to install, when nobody picked one.
- *
- * The dependency resolver and the update checker both used to take
- * whatever the provider happened to list first. Neither API promises an
- * order, and CurseForge in particular will hand back a file for another
- * loader among the matches, so "first" quietly meant "a build that may
- * not even run here".
- *
- * What both of these do instead, and what the reference launcher does:
- * throw away entries built for a different loader, then take the one
- * published most recently. Deliberately not a version-string
- * comparison - mod version numbering is not semver often enough that
- * sorting by it puts "1.9" above "1.10", while the publish date is
- * stated by both providers and means the same thing on each. */
-namespace ModPlatform
-{
+G_BEGIN_DECLS
 
-/* One entry of a CurseForge /mods/{id}/files reply, or an empty
- * object when nothing there is usable. `loader` may be empty, which
- * means the caller does not know or does not care.
- *
- * The Minecraft version is not re-checked: the query already asked
- * for it, and CurseForge lists a file's game versions and loaders in
- * one and the same array, so telling a missing match from an
- * unstated one is guesswork. */
-QJsonObject newestCurseForgeFile (const QJsonArray &files,
-                                  const QString &loader);
+/* Borrowed from the input array. Accepts an unspecified loader and ranks
+ * compatible entries by publish time. Returns NULL when none match. */
+JsonObject *mesh_newest_curseforge_file (JsonArray *files, const gchar *loader);
+JsonObject *mesh_newest_modrinth_version (JsonArray *versions, const gchar *loader);
+const gchar *mesh_instance_mod_loader (MeshPackProfile *profile);
 
-/* The same for a Modrinth /project/{id}/version reply. */
-QJsonObject newestModrinthVersion (const QJsonArray &versions,
-                                   const QString &loader);
+typedef struct _SoupSession SoupSession;
 
-} // namespace ModPlatform
+/* Available with HTTP support. Finish returns an owned version object, or
+ * NULL without an error when no version matches. */
+void mesh_content_latest_async (SoupSession *session, MeshContentProvider provider, const MeshContentVersions *query, const gchar *loader, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+JsonObject *mesh_content_latest_finish (SoupSession *session, GAsyncResult *result, GError **error);
 
-class PackProfile;
-
-namespace ModPlatform
-{
-QString instanceModLoader (PackProfile &profile);
-}
+G_END_DECLS

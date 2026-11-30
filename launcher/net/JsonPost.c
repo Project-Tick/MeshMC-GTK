@@ -1,4 +1,5 @@
 #include "net/JsonPost.h"
+#include "BuildConfig.h"
 
 typedef struct
 {
@@ -73,13 +74,15 @@ mesh_http_post_async (SoupSession *session, const MeshJsonPostOptions *options, 
       g_autofree gchar *agent = g_strconcat (options->user_agent, " (Uncached)", NULL);
       soup_message_headers_replace (headers, "User-Agent", agent);
     }
+  else
+    soup_message_headers_replace (headers, "User-Agent", mesh_build_config.user_agent_uncached);
   GUri *uri = soup_message_get_uri (message);
   const gchar *host = g_uri_get_host (uri);
   if (host && g_strcmp0 (g_uri_get_scheme (uri), "https") == 0)
     {
       if (authorization)
         soup_message_headers_replace (headers, "Authorization", authorization);
-      if (options->curseforge_key && *options->curseforge_key && g_ascii_strcasecmp (host, "api.curseforge.com") == 0)
+      if (options->curseforge_key && *options->curseforge_key && g_ascii_strcasecmp (host, MESH_CURSEFORGE_API_HOST) == 0)
         soup_message_headers_replace (headers, "x-api-key", options->curseforge_key);
       if (options->paste_token && *options->paste_token && g_ascii_strcasecmp (host, "api.paste.ee") == 0)
         soup_message_headers_replace (headers, "X-Auth-Token", options->paste_token);

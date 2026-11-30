@@ -1,6 +1,5 @@
 cc = meson.get_compiler('c')
 math = cc.find_library('m', required: false)
-toml_headers = include_directories('../libraries/tomlc99/include')
 gtk4 = dependency('gtk4')
 epoxy = dependency('epoxy')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0')
@@ -9,7 +8,7 @@ gio = dependency('gio-2.0')
 libarchive = dependency('libarchive')
 json_glib = dependency('json-glib-1.0', version: '>=1.10')
 libsoup = dependency('libsoup-3.0', version: '>=3.4', required: false)
-launcher_dependencies = [glib, gio, gtk4, epoxy, gdk_pixbuf, json_glib, libarchive, math]
+launcher_dependencies = [glib, gio, gtk4, epoxy, gdk_pixbuf, json_glib, libarchive, math, build_config_dep, tomlc99_dep, hoedown_dep]
 if host_machine.system() == 'windows'
   launcher_dependencies += [cc.find_library('advapi32')]
 endif
@@ -17,8 +16,9 @@ http_sources = []
 http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup]
-  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP']
+  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
   http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
+    'modplatform/ContentDownloadTask.c',
     'minecraft/auth/AccountTask.c',
     'minecraft/auth/AuthRequest.c',
     'minecraft/auth/AuthStep.c',
@@ -75,6 +75,7 @@ launcher_support = static_library(
   'GZip.c',
   'InstanceCopyTask.c',
   'InstanceCreationTask.c',
+  'InstanceImportTask.c',
   'InstanceList.c',
   'InstanceShortcuts.c',
   'InstanceTask.c',
@@ -173,8 +174,37 @@ launcher_support = static_library(
   'minecraft/mod/PackwizSidecar.c',
   'minecraft/mod/ResourcePackFolderModel.c',
   'minecraft/mod/TexturePackFolderModel.c',
-  '../libraries/tomlc99/src/toml.c',
+  'modplatform/ContentListExport.c',
+  'modplatform/ManagedPackVersions.c',
+  'modplatform/atlauncher/ATLPackIndex.c',
+  'modplatform/atlauncher/ATLPackInstallTask.c',
+  'modplatform/atlauncher/ATLPackManifest.c',
+  'modplatform/flame/FileResolvingTask.c',
+  'modplatform/flame/FlameFingerprint.c',
+  'modplatform/flame/FlamePackExportTask.c',
+  'modplatform/flame/FlamePackIndex.c',
+  'modplatform/flame/PackManifest.c',
+  'modplatform/legacy_ftb/PackFetchTask.c',
+  'modplatform/legacy_ftb/PackInstallTask.c',
+  'modplatform/legacy_ftb/PrivatePackManager.c',
+  'modplatform/modrinth/ModrinthInstanceExportTask.c',
+  'modplatform/modrinth/ModrinthPackExportTask.c',
+  'modplatform/technic/SingleZipPackInstallTask.c',
+  'modplatform/technic/SolderPackInstallTask.c',
+  'modplatform/technic/SolderPackManifest.c',
+  'modplatform/technic/TechnicPackProcessor.c',
+  'modplatform/ContentProviderModel.c',
+  'modplatform/DependencyResolver.c',
+  'modplatform/ModUpdateCheckTask.c',
+  'modplatform/flame/FlameContentModel.c',
+  'modplatform/modrinth/ModrinthContentModel.c',
+  'modplatform/modrinth/ModrinthPackManifest.c',
+  'modplatform/ModInstallConflictAnalyzer.c',
   'modplatform/PackContents.c',
+  'modplatform/VersionPicker.c',
+  'modplatform/flame/FlameApi.c',
+  'modplatform/modrinth/ModrinthApi.c',
+  'modplatform/modrinth/ModrinthHashLookupRequest.c',
   'mojang/PackageManifest.c',
   'notifications/NotificationChecker.c',
   'pathmatcher/IPathMatcher.c',
@@ -199,6 +229,11 @@ launcher_support = static_library(
   'skins/SkinTypes.c',
   'skins/SkinUtils.c',
   'skins/TextureMappings.c',
+  'tools/BaseExternalTool.c',
+  'tools/BaseProfiler.c',
+  'tools/JProfiler.c',
+  'tools/JVisualVM.c',
+  'tools/MCEditTool.c',
   'ui/widgets/ThemePreview.c',
   instance_icons[1],
   skin_assets[1],
@@ -207,7 +242,6 @@ launcher_support = static_library(
     '-DMESH_JAVA_INSTALL_JARS="' + (get_option('prefix') / java_install_dir).replace('\\', '/') + '"',
     '-DMESH_LOCALE_DIR="' + (get_option('prefix') / locale_install_dir).replace('\\', '/') + '"',
   ],
-  include_directories: toml_headers,
   link_with: [instance_icon_data, skin_asset_data],
   dependencies: launcher_dependencies,
 )
@@ -246,7 +280,7 @@ icon_list_test = executable('icon-list-test', 'icons/IconList_test.c', dependenc
 test('icon-list', icon_list_test)
 
 launch_test = executable('launch-test', 'launch/LaunchTask_test.c', dependencies: launcher_support_dep)
-test('launch', launch_test)
+test('launch', launch_test, env: java_test_env, depends: java_targets)
 
 translations_test = executable('translations-test', 'translations/TranslationsModel_test.c', dependencies: launcher_support_dep)
 test('translations', translations_test, env: ['MESH_TEST_LOCALE_DIR=' + meson.current_source_dir() / 'locale'])
@@ -260,19 +294,21 @@ test('meta', meta_test)
 meta_update_test = executable('meta-update-test', 'meta/UpdateStep_test.c', dependencies: launcher_support_dep)
 test('meta-update', meta_update_test)
 
-minecraft_test_env = ['MESHMC_MINECRAFT_TEST_DATA=' + meson.current_source_dir() / 'minecraft' / 'testdata']
+minecraft_test_env = java_test_env
+minecraft_test_env.set('MESHMC_MINECRAFT_TEST_DATA', meson.current_source_dir() / 'minecraft' / 'testdata')
 foreach minecraft_test : ['GradleSpecifier', 'Library', 'MinecraftInstance', 'MojangVersionFormat', 'ParseUtils', 'World']
   name = 'minecraft-' + minecraft_test
   target = executable(name, 'minecraft/' + minecraft_test + '_test.c',
     c_args: http_defines, dependencies: launcher_support_dep)
-  test(name, target, env: minecraft_test_env)
+  test(name, target, env: minecraft_test_env, depends: java_targets)
 endforeach
 
 account_list_test = executable('minecraft-account-list-test', 'minecraft/auth/AccountList_test.c',
   c_args: http_defines, dependencies: launcher_support_dep)
 test('minecraft-account-list', account_list_test)
 
-mod_folder_test = executable('minecraft-mod-folder-test', 'minecraft/mod/ModFolderModel_test.c', dependencies: launcher_support_dep)
+mod_folder_test = executable('minecraft-mod-folder-test', 'minecraft/mod/ModFolderModel_test.c',
+  c_args: libsoup.found() ? ['-DMESH_TEST_HTTP'] : [], dependencies: launcher_support_dep)
 test('minecraft-mod-folder', mod_folder_test)
 
 skins_test = executable('skins-test', 'skins/SkinTypes_test.c', dependencies: launcher_support_dep)

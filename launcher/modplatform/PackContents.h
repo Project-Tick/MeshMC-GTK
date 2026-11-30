@@ -2,6 +2,12 @@
 
 #include <gio/gio.h>
 
+#include "InstanceTask.h"
+#include "Json.h"
+#include "MMCZip.h"
+#include "net/Validator.h"
+#include "tasks/Task.h"
+
 G_BEGIN_DECLS
 
 gchar *mesh_pack_contents_path (const gchar *root);
@@ -11,4 +17,36 @@ gboolean mesh_pack_contents_write (const gchar *root, GPtrArray *paths, GError *
 GPtrArray *mesh_pack_contents_stale (GPtrArray *previous, GPtrArray *incoming);
 gchar *mesh_pack_contents_canonical (const gchar *path);
 
+/* The callback runs on the existing instance staging worker. */
+typedef gboolean (*MeshPackInstaller) (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **error);
+MeshInstanceTask *mesh_pack_install_task_new (MeshPackInstaller install, gpointer data, GDestroyNotify destroy);
+gboolean mesh_pack_write_profile (MeshInstanceTask *task, GHashTable *components, GError **error);
+gboolean mesh_pack_record_source (MeshInstanceTask *task, const gchar *provider, const gchar *id, const gchar *name, const gchar *version, const gchar *version_label, const gchar *uri, GError **error);
+gboolean mesh_pack_record_contents (MeshInstanceTask *task, GError **error);
+gboolean mesh_pack_check_shipped_mods (const gchar *game, gboolean approved, GError **error);
+gboolean mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error);
+GBytes *mesh_pack_fetch_bytes (const gchar *uri, gboolean curseforge, GCancellable *cancel, GError **error);
+
+typedef struct
+{
+  const gchar *instance_root;
+  const gchar *game_root;
+  const gchar *output;
+  const gchar *name;
+  const gchar *version;
+  const gchar *description;
+  const gchar *author;
+  gboolean disabled_optional;
+  guint recommended_memory;
+  MeshPathFilter exclude;
+  gpointer filter_data;
+  GDestroyNotify filter_destroy;
+} MeshPackExportOptions;
+
+typedef gboolean (*MeshPackExporter) (const MeshPackExportOptions *options, GCancellable *cancel, GError **error);
+MeshTask *mesh_pack_export_task_new (const MeshPackExportOptions *options, MeshPackExporter exporter);
+GHashTable *mesh_pack_export_components (const gchar *root, GError **error);
+gboolean mesh_pack_hash_file (const gchar *path, GCancellable *cancel, gchar **sha1, gchar **sha512, guint64 *size, GError **error);
+gboolean mesh_pack_write_export (const MeshPackExportOptions *options, GPtrArray *paths, GHashTable *downloaded, const gchar *manifest_name, GBytes *manifest, GBytes *modlist, GCancellable *cancel, GError **error);
+GBytes *mesh_pack_post_json (const gchar *uri, gboolean curseforge, GBytes *body, GCancellable *cancel, GError **error);
 G_END_DECLS

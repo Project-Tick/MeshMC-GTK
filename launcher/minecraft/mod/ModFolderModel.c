@@ -187,6 +187,12 @@ mesh_mod_folder_set_read_only (MeshModFolder *folder, gboolean read_only)
   folder->read_only = read_only;
 }
 
+gboolean
+mesh_mod_folder_is_read_only (MeshModFolder *folder)
+{
+  return folder->read_only;
+}
+
 static gboolean
 writable (MeshModFolder *folder, GError **error)
 {

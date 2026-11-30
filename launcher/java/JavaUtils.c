@@ -101,6 +101,13 @@ mesh_java_binary_name (void)
 gchar *
 mesh_java_find_launch_jar (const gchar *launcher_binary_directory, const gchar *name)
 {
+  const gchar *override = NULL;
+  if (g_str_equal (name, "JavaCheck.jar"))
+    override = g_getenv ("MESH_JAVA_CHECK_JAR");
+  else if (g_str_equal (name, "NewLaunch.jar"))
+    override = g_getenv ("MESH_JAVA_LAUNCH_JAR");
+  if (override && g_path_is_absolute (override) && g_file_test (override, G_FILE_TEST_IS_REGULAR))
+    return g_strdup (override);
   static const gchar *const locations[] = { ".", "jars", "../jars", "../Resources/jars" };
   for (guint i = 0; launcher_binary_directory && *launcher_binary_directory && i < G_N_ELEMENTS (locations); ++i)
     {

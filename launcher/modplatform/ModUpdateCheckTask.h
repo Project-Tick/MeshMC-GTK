@@ -1,99 +1,15 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QList>
-#include <QObject>
-#include <QPointer>
-#include <QString>
-#include <memory>
-
-#include "modplatform/ContentType.h"
-#include "modplatform/ModDownloadTypes.h"
-#include "net/NetJob.h"
+#include "modplatform/ContentProviderModel.h"
 #include "tasks/Task.h"
 
-class ModMetadataIndex;
+G_BEGIN_DECLS
 
-/*
- * ModUpdateCheckTask
- *
- * Walks every entry of a ModMetadataIndex that has a remote provenance and
- * asks the source platform for the newest compatible version. Whenever the
- * remote version differs from the recorded one, a ready-to-download
- * DownloadItem is produced (with replaceExisting + replacesFileName already
- * populated).
- *
- * This task is read-only with respect to the index — it never mutates the
- * sidecars itself. The caller is expected to hand the resulting plan to a
- * ContentDownloadTask, which both writes the new files and updates the
- * sidecars on success.
- */
-class ModUpdateCheckTask : public Task
-{
-  Q_OBJECT
-public:
-  struct UpdateInfo
-  {
-    QString currentFileName;
-    QString currentVersionId;
-    QString newVersionId;
-    QString name;
-    QString platform;
-    ModPlatform::DownloadItem item;
-  };
+#define MESH_TYPE_MOD_UPDATE_CHECK (mesh_mod_update_check_get_type ())
+G_DECLARE_FINAL_TYPE (MeshModUpdateCheck, mesh_mod_update_check, MESH, MOD_UPDATE_CHECK, MeshTask)
 
-  /* `loader` is ignored for content that has no loaders (resource
-   * packs, shader packs, data packs) - see the constructor. */
-  ModUpdateCheckTask (std::shared_ptr<ModMetadataIndex> index,
-                      QString mcVersion,
-                      QString loader,
-                      ModPlatform::ContentType contentType,
-                      QObject *parent = nullptr);
+MeshModUpdateCheck *mesh_mod_update_check_new (SoupSession *session, MeshModMetadataIndex *index, MeshContentType type, const gchar *game_version, const gchar *loader);
+/* Borrowed download plan. Completed checks remain available after cancellation. */
+const GPtrArray *mesh_mod_update_check_results (MeshModUpdateCheck *check);
 
-  /* Whatever was found so far. Still meaningful after abort(): the
-   * mods that were checked before the user gave up are checked, and
-   * throwing that away would only make them do it again. */
-  QList<UpdateInfo>
-  availableUpdates () const
-  {
-    return m_updates;
-  }
-
-  /* One lookup per tracked mod, so a large instance takes a while and
-   * the progress dialog offers an Abort button for it. */
-  bool
-  canAbort () const override
-  {
-    return true;
-  }
-
-public slots:
-  bool abort () override;
-
-protected:
-  void executeTask () override;
-
-private:
-  void onOneDone ();
-
-  std::shared_ptr<ModMetadataIndex> m_index;
-  QString m_mcVersion;
-  QString m_loader;
-  ModPlatform::ContentType m_contentType = ModPlatform::ContentType::Mod;
-  QList<UpdateInfo> m_updates;
-  gint m_pending = 0;
-  gint m_total = 0;
-  gint m_completed = 0;
-
-  /* Lookups still in flight, so abort() can call them off. Guarded
-   * pointers because a job deletes itself once it has reported. */
-  QList<QPointer<NetJob>> m_activeJobs;
-  /* Latched by abort(): replies still arrive but are dropped, and no
-   * second verdict is given on top of the aborted one. */
-  bool m_aborted = false;
-};
+G_END_DECLS

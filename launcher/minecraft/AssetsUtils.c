@@ -1,4 +1,5 @@
 #include "AssetsUtils.h"
+#include "BuildConfig.h"
 
 #include "meta/JsonFormat.h"
 
@@ -180,7 +181,7 @@ mesh_assets_downloads (const MeshAssetsIndex *index, const gchar *root, const gc
 {
   GPtrArray *actions = g_ptr_array_new_with_free_func (g_object_unref);
   g_autoptr (GHashTable) hashes = g_hash_table_new (g_str_hash, g_str_equal);
-  const gchar *base = repository ? repository : "https://resources.download.minecraft.net/";
+  const gchar *base = repository ? repository : mesh_build_config.resource_base;
   for (guint i = 0; i < index->objects->len; ++i)
     {
       const Asset *asset = index->objects->pdata[i];

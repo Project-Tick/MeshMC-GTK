@@ -1,46 +1,29 @@
 #pragma once
-
-#include <QList>
-#include <QMetaType>
-#include <QString>
-#include <QStringList>
-
-namespace LegacyFTB
+#include <gio/gio.h>
+G_BEGIN_DECLS
+typedef enum
 {
-
-// Header for structs etc...
-enum class PackType
+  MESH_FTB_PUBLIC,
+  MESH_FTB_THIRD_PARTY,
+  MESH_FTB_PRIVATE
+} MeshFtbPackType;
+typedef struct
 {
-  Public,
-  ThirdParty,
-  Private
-};
-
-struct Modpack
-{
-  QString name;
-  QString description;
-  QString author;
-  QStringList oldVersions;
-  QString currentVersion;
-  QString mcVersion;
-  QString mods;
-  QString logo;
-
-  // Technical data
-  QString dir;
-  QString file; //<- Url in the xml, but doesn't make much sense
-
-  bool bugged = false;
-  bool broken = false;
-
-  PackType type;
-  QString packCode;
-};
-
-typedef QList<Modpack> ModpackList;
-
-}
-
-// We need it for the proxy model
-Q_DECLARE_METATYPE (LegacyFTB::Modpack)
+  gchar *name;
+  gchar *description;
+  gchar *author;
+  gchar **old_versions;
+  gchar *version;
+  gchar *minecraft;
+  gchar *mods;
+  gchar *logo;
+  gchar *directory;
+  gchar *file;
+  gchar *code;
+  gboolean broken;
+  gboolean bugged;
+  MeshFtbPackType type;
+} MeshFtbPack;
+void mesh_ftb_pack_free (MeshFtbPack *pack);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshFtbPack, mesh_ftb_pack_free)
+G_END_DECLS

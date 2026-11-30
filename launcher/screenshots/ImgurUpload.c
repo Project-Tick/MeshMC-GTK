@@ -1,4 +1,5 @@
 #include "ImgurUpload.h"
+#include "BuildConfig.h"
 
 #include <string.h>
 
@@ -241,8 +242,8 @@ mesh_imgur_action_init (MeshImgurAction *action)
 static MeshImgurAction *
 new_action (SoupSession *session, const MeshImgurOptions *options, const gchar *endpoint)
 {
-  const gchar *base = options && options->base_uri ? options->base_uri : "https://api.imgur.com/3/";
-  const gchar *client = options && options->client_id ? options->client_id : "5b97b0713fba4a3";
+  const gchar *base = options && options->base_uri ? options->base_uri : mesh_build_config.imgur_base_url;
+  const gchar *client = options && options->client_id ? options->client_id : mesh_build_config.imgur_client_id;
   MeshImgurAction *action = g_object_new (MESH_TYPE_IMGUR_ACTION, NULL);
   action->session = g_object_ref (session);
   action->uri = g_strconcat (base, g_str_has_suffix (base, "/") ? "" : "/", endpoint, NULL);

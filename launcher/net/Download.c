@@ -1,4 +1,5 @@
 #include "net/Download.h"
+#include "BuildConfig.h"
 
 #include "FileSystem.h"
 #include "net/ChecksumValidator.h"
@@ -508,7 +509,7 @@ start_request (GTask *task)
     soup_message_headers_replace (headers, "User-Agent", download->user_agent);
   if (download->curseforge_key && *download->curseforge_key &&
       g_strcmp0 (g_uri_get_scheme (uri), "https") == 0 &&
-      g_ascii_strcasecmp (g_uri_get_host (uri), "api.curseforge.com") == 0)
+      g_ascii_strcasecmp (g_uri_get_host (uri), MESH_CURSEFORGE_API_HOST) == 0)
     {
       soup_message_headers_replace (headers, "x-api-key", download->curseforge_key);
       soup_message_headers_replace (headers, "Accept", "application/json");
@@ -604,7 +605,7 @@ mesh_download_new (SoupSession *session, const MeshDownloadOptions *options)
   download->uri = g_strdup (options->uri);
   const gchar *dest = options->entry ? mesh_cache_entry_path (options->entry) : options->destination;
   download->destination = dest ? mesh_fs_absolute (dest) : NULL;
-  download->user_agent = g_strdup (options->user_agent);
+  download->user_agent = g_strdup (options->user_agent ? options->user_agent : mesh_build_config.user_agent);
   download->curseforge_key = g_strdup (options->curseforge_key);
   download->explicit_mirrors = g_strdupv ((gchar **) options->explicit_mirrors);
   download->mirrors = options->mirrors ? mesh_mirrors_ref (options->mirrors) : NULL;

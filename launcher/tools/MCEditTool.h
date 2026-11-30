@@ -1,18 +1,12 @@
 #pragma once
 
-#include <QString>
-
 #include "settings/SettingsObject.h"
 
-class MCEditTool
-{
-public:
-  MCEditTool (SettingsObjectPtr settings);
-  void setPath (QString &path);
-  QString path () const;
-  bool check (const QString &toolPath, QString &error);
-  QString getProgramPath ();
+G_BEGIN_DECLS
 
-private:
-  SettingsObjectPtr m_settings;
-};
+void mesh_mcedit_register_settings (MeshSettings *settings);
+gboolean mesh_mcedit_check (const gchar *path, GError **error);
+gchar *mesh_mcedit_program_path (const gchar *path, GError **error);
+gboolean mesh_mcedit_open_world (MeshSettings *settings, const gchar *world, GError **error);
+
+G_END_DECLS

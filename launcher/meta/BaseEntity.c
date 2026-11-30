@@ -1,4 +1,5 @@
 #include "BaseEntity.h"
+#include "BuildConfig.h"
 #include "FileSystem.h"
 #include "MMCStrings.h"
 #include "UpdateStep.h"
@@ -37,8 +38,7 @@ mesh_meta_source_new (const gchar *directory, SoupSession *session, MeshHttpCach
     }
   source->session = session ? g_object_ref (session) : NULL;
   source->mirrors = mirrors ? mesh_mirrors_ref (mirrors) : NULL;
-  const gchar *fallback[] = { "https://meta.projecttick.org/", NULL };
-  source->urls = g_strdupv ((gchar **) (base_urls && *base_urls ? base_urls : fallback));
+  source->urls = g_strdupv ((gchar **) (base_urls && *base_urls ? base_urls : mesh_build_config.meta_mirrors));
   return source;
 }
 

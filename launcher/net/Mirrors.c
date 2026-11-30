@@ -1,4 +1,5 @@
 #include "net/Mirrors.h"
+#include "BuildConfig.h"
 
 #define UNREACHABLE_INTERVAL (5 * 60 * G_USEC_PER_SEC)
 
@@ -40,9 +41,7 @@ mesh_mirrors_new (void)
   MeshMirrors *mirrors = g_new0 (MeshMirrors, 1);
   g_atomic_ref_count_init (&mirrors->refs);
   g_mutex_init (&mirrors->mutex);
-  const gchar *files[] = { "https://files.projecttick.org/", NULL };
-  const gchar *meta[] = { "https://meta.projecttick.org/", NULL };
-  const gchar *const *defaults[] = { files, meta, NULL };
+  const gchar *const *defaults[] = { mesh_build_config.files_mirrors, mesh_build_config.meta_mirrors, NULL };
   mirrors->sites = copy_groups (defaults);
   mirrors->groups = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, (GDestroyNotify) g_ptr_array_unref);
   mirrors->unreachable = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_free);

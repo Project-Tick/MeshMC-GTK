@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <glib/gstdio.h>
+
 #include "launch/LaunchTask.h"
 #include "launch/steps/CheckJava.h"
 #include "launch/steps/LookupServerAddress.h"
@@ -10,6 +12,10 @@
 #include "launch/steps/Update.h"
 #include "settings/INISettingsObject.h"
 #include "tasks/SequentialTask.h"
+#include "tools/BaseExternalTool.h"
+#include "tools/JProfiler.h"
+#include "tools/JVisualVM.h"
+#include "tools/MCEditTool.h"
 
 typedef struct
 {
@@ -48,6 +54,45 @@ typedef struct
 } Run;
 static gchar *test_executable;
 
+typedef struct
+{
+  MeshLaunchTask *launch;
+  const gchar *message;
+  gboolean ready;
+  gboolean aborted;
+} ProfileRun;
+
+static void
+profiler_ready (MeshProfiler *profiler, const gchar *message, ProfileRun *run)
+{
+  (void) profiler;
+  g_assert_true (mesh_launch_task_waiting (run->launch));
+  g_assert_cmpstr (message, ==, run->message);
+  run->ready = TRUE;
+  mesh_launch_task_proceed (run->launch);
+}
+
+static void
+profiler_aborted (MeshProfiler *profiler, const gchar *message, ProfileRun *run)
+{
+  (void) profiler;
+  g_assert_cmpstr (message, ==, run->message);
+  run->aborted = TRUE;
+}
+
+static void
+copy_profiler_fixture (const gchar *path)
+{
+  g_autoptr (GFile) source = g_file_new_for_path (test_executable);
+  g_autoptr (GFile) target = g_file_new_for_path (path);
+  g_autoptr (GError) error = NULL;
+  g_assert_true (g_file_copy (source, target, G_FILE_COPY_NONE, NULL, NULL, NULL, &error));
+  g_assert_no_error (error);
+#ifndef G_OS_WIN32
+  g_assert_cmpint (g_chmod (path, 0700), ==, 0);
+#endif
+}
+
 static void
 ready (MeshLaunchTask *task, Run *run)
 {
@@ -74,8 +119,17 @@ finished (MeshTask *task, Run *run)
   g_main_loop_quit (run->loop);
 }
 
+typedef enum
+{
+  NORMAL,
+  ABORT,
+  JVISUALVM,
+  JPROFILER,
+  PROFILER_FAILURE
+} LaunchMode;
+
 static void
-pipeline (gboolean abort)
+pipeline (LaunchMode mode)
 {
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-launch-XXXXXX", &error);
@@ -130,13 +184,63 @@ pipeline (gboolean abort)
   g_assert_true (mesh_launch_task_prepend (launch, text));
 
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
-  Run run = { .abort = abort, .loop = loop };
-  g_signal_connect (launch, "ready-for-launch", G_CALLBACK (ready), &run);
+  Run run = { .abort = mode == ABORT, .loop = loop };
+  ProfileRun profile = { .launch = launch };
+  if (mode == NORMAL || mode == ABORT)
+    g_signal_connect (launch, "ready-for-launch", G_CALLBACK (ready), &run);
+  else
+    {
+      mesh_external_tools_register_settings (settings);
+      g_autoptr (MeshProfiler) profiler = NULL;
+      if (mode == JPROFILER)
+        {
+          g_autofree gchar *bin = g_build_filename (root, "bin", NULL);
+          g_assert_true (mesh_fs_ensure_directory (bin, &error));
+          g_assert_no_error (error);
+#ifdef G_OS_WIN32
+          g_autofree gchar *jpenable = g_build_filename (bin, "jpenable.exe", NULL);
+#else
+          g_autofree gchar *jpenable = g_build_filename (bin, "jpenable", NULL);
+#endif
+          copy_profiler_fixture (jpenable);
+          g_autofree gchar *launcher = g_build_filename (bin, "jprofiler", NULL);
+          g_autofree gchar *agent = g_build_filename (bin, "agent.jar", NULL);
+          g_assert_true (g_file_set_contents (launcher, "", 0, &error));
+          g_assert_true (g_file_set_contents (agent, "", 0, &error));
+          g_assert_no_error (error);
+          g_assert_true (mesh_settings_set (settings, "JProfilerPath", g_variant_new_string (root), &error));
+          g_assert_true (mesh_settings_set (settings, "JProfilerPort", g_variant_new_int32 (42043), &error));
+          g_assert_true (mesh_settings_reload (settings, &error));
+          g_assert_no_error (error);
+          profiler = mesh_jprofiler_new (settings);
+          profile.message = "Listening on port: 42043";
+        }
+      else
+        {
+#ifdef G_OS_WIN32
+          g_autofree gchar *path = g_build_filename (root, "visualvm.exe", NULL);
+#else
+          g_autofree gchar *path = g_build_filename (root, "visualvm", NULL);
+#endif
+          if (mode == JVISUALVM)
+            copy_profiler_fixture (path);
+          g_assert_true (mesh_settings_set (settings, "JVisualVMPath", g_variant_new_string (path), &error));
+          g_assert_no_error (error);
+          profiler = mesh_jvisualvm_new (settings);
+          profile.message = mode == JVISUALVM ? "JVisualVM started" : "Invalid path to JVisualVM";
+        }
+      g_signal_connect (profiler, "ready-to-launch", G_CALLBACK (profiler_ready), &profile);
+      g_signal_connect (profiler, "abort-launch", G_CALLBACK (profiler_aborted), &profile);
+      g_assert_true (mesh_profiler_attach (profiler, launch, &error));
+      g_assert_no_error (error);
+    }
   g_signal_connect (launch, "request-progress", G_CALLBACK (requested), &run);
   g_signal_connect (launch, "finished", G_CALLBACK (finished), &run);
   g_assert_true (mesh_task_start (MESH_TASK (launch)));
   g_main_loop_run (loop);
-  g_assert_true (run.ready);
+  g_assert_cmpint (run.ready, ==, mode == NORMAL || mode == ABORT);
+  g_assert_cmpint (profile.ready, ==, mode == JVISUALVM || mode == JPROFILER);
+  g_assert_cmpint (profile.aborted, ==, mode == PROFILER_FAILURE);
   g_assert_true (run.requested);
   g_assert_true (((TestInstance *) instance)->online);
   g_assert_null (mesh_instance_launch_task (instance));
@@ -151,7 +255,7 @@ pipeline (gboolean abort)
   g_autofree gchar *log = mesh_log_model_to_text (mesh_launch_task_log_model (launch));
   g_assert_nonnull (strstr (log, "Preparation\n"));
   g_assert_nonnull (strstr (log, "hook pre\n"));
-  if (abort)
+  if (mode == ABORT || mode == PROFILER_FAILURE)
     {
       g_assert_cmpint (mesh_task_state (MESH_TASK (launch)), ==, MESH_TASK_ABORTED);
       g_assert_null (strstr (log, "hook post\n"));
@@ -182,17 +286,76 @@ pipeline (gboolean abort)
 static void
 success (void)
 {
-  pipeline (FALSE);
+  pipeline (NORMAL);
 }
 static void
 aborted (void)
 {
-  pipeline (TRUE);
+  pipeline (ABORT);
+}
+
+static void
+profile_jvisualvm (void)
+{
+  pipeline (JVISUALVM);
+}
+
+static void
+profile_jprofiler (void)
+{
+  pipeline (JPROFILER);
+}
+
+static void
+profile_failure (void)
+{
+  pipeline (PROFILER_FAILURE);
+}
+
+static void
+mcedit_world (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_assert_false (mesh_mcedit_check ("", &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT);
+#if defined(__linux__) || defined(__FreeBSD__)
+  g_clear_error (&error);
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-mcedit-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *world = g_build_filename (root, "world with spaces", NULL);
+  g_assert_true (mesh_fs_ensure_directory (world, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *program = g_build_filename (root, "mcedit.sh", NULL);
+  const gchar script[] = "#!/bin/sh\n[ \"$#\" -eq 1 ] && [ -d \"$1\" ] && mkdir \"$1/opened\"\n";
+  g_assert_true (g_file_set_contents (program, script, -1, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (g_chmod (program, 0700), ==, 0);
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  mesh_mcedit_register_settings (settings);
+  g_assert_true (mesh_settings_set (settings, "MCEditPath", g_variant_new_string (root), &error));
+  g_assert_no_error (error);
+  g_assert_true (mesh_mcedit_open_world (settings, world, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *opened = g_build_filename (world, "opened", NULL);
+  const gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (!g_file_test (opened, G_FILE_TEST_IS_DIR) && g_get_monotonic_time () < deadline)
+    g_usleep (10000);
+  g_assert_true (g_file_test (opened, G_FILE_TEST_IS_DIR));
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+#endif
 }
 
 gint
 main (gint argc, gchar **argv)
 {
+  if (argc == 3 && g_str_equal (argv[1], "--openpid"))
+    return g_ascii_strtoll (argv[2], NULL, 10) > 0 ? 0 : 5;
+  if (argc == 6 && g_str_equal (argv[1], "-d"))
+    return g_ascii_strtoll (argv[2], NULL, 10) > 0 && g_str_equal (argv[3], "--gui") &&
+                   g_str_equal (argv[4], "-p") && g_str_equal (argv[5], "42043")
+               ? 0
+               : 5;
   if (argc == 2 && g_str_equal (argv[1], "--game-fixture"))
     {
       gchar line[64];
@@ -214,6 +377,10 @@ main (gint argc, gchar **argv)
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/launch/success", success);
   g_test_add_func ("/launch/aborted", aborted);
+  g_test_add_func ("/launch/profiler/jvisualvm", profile_jvisualvm);
+  g_test_add_func ("/launch/profiler/jprofiler", profile_jprofiler);
+  g_test_add_func ("/launch/profiler/invalid-tool", profile_failure);
+  g_test_add_func ("/launch/external-tool/mcedit", mcedit_world);
   const gint status = g_test_run ();
   g_free (test_executable);
   return status;

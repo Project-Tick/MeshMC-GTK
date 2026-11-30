@@ -1,50 +1,23 @@
-/*
- * Copyright 2020-2021 Jamie Mansfield <jmansfield@cadixdev.org>
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 #pragma once
-
-#include <QMetaType>
-#include <QString>
-#include <QVector>
-
-#include "ATLPackManifest.h"
-
-namespace ATLauncher
+#include "Json.h"
+G_BEGIN_DECLS
+typedef struct
 {
-
-struct IndexedVersion
+  gint64 id;
+  gint64 position;
+  gchar *name;
+  gchar *safe_name;
+  gchar *description;
+  GPtrArray *versions;
+  gboolean private_pack;
+  gboolean system;
+} MeshAtlPack;
+typedef struct
 {
-  QString version;
-  QString minecraft;
-};
-
-struct IndexedPack
-{
-  int id;
-  int position;
-  QString name;
-  PackType type;
-  QVector<IndexedVersion> versions;
-  bool system;
-  QString description;
-
-  QString safeName;
-};
-
-void loadIndexedPack (IndexedPack &m, QJsonObject &obj);
-}
-
-Q_DECLARE_METATYPE (ATLauncher::IndexedPack)
+  gchar *name;
+  gchar *minecraft;
+} MeshAtlVersion;
+MeshAtlPack *mesh_atl_index_parse_pack (JsonObject *object, GError **error);
+void mesh_atl_pack_free (MeshAtlPack *pack);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshAtlPack, mesh_atl_pack_free)
+G_END_DECLS

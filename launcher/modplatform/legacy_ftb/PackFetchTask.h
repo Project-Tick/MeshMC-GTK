@@ -1,48 +1,7 @@
 #pragma once
-
-#include <QByteArray>
-#include <QObject>
-#include <QTemporaryDir>
-
 #include "PackHelpers.h"
-#include "net/NetJob.h"
-
-namespace LegacyFTB
-{
-
-class PackFetchTask : public QObject
-{
-
-  Q_OBJECT
-
-public:
-  PackFetchTask (shared_qobject_ptr<QNetworkAccessManager> network) : QObject (nullptr), m_network (network) {};
-  virtual ~PackFetchTask () = default;
-
-  void fetch ();
-  void fetchPrivate (const QStringList &toFetch);
-
-private:
-  shared_qobject_ptr<QNetworkAccessManager> m_network;
-  NetJob::Ptr jobPtr;
-
-  QByteArray publicModpacksXmlFileData;
-  QByteArray thirdPartyModpacksXmlFileData;
-
-  bool parseAndAddPacks (QByteArray &data, PackType packType, ModpackList &list);
-  ModpackList publicPacks;
-  ModpackList thirdPartyPacks;
-
-protected slots:
-  void fileDownloadFinished ();
-  void fileDownloadFailed (QString reason);
-
-signals:
-  void finished (ModpackList publicPacks, ModpackList thirdPartyPacks);
-  void failed (QString reason);
-
-  void privateFileDownloadFinished (Modpack modpack);
-  void privateFileDownloadFailed (QString reason, QString packCode);
-};
-
-}
+G_BEGIN_DECLS
+GPtrArray *mesh_ftb_catalogue_parse (GBytes *bytes, MeshFtbPackType type, const gchar *code, GError **error);
+void mesh_ftb_catalogue_fetch_async (MeshFtbPackType type, const gchar *code, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
+GPtrArray *mesh_ftb_catalogue_fetch_finish (GAsyncResult *result, GError **error);
+G_END_DECLS

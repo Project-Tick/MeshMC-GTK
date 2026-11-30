@@ -1,11 +1,11 @@
 #include "NotificationChecker.h"
+#include "BuildConfig.h"
 
 #include "Json.h"
 #ifdef MESH_NOTIFICATION_HTTP
 #include "net/Download.h"
 #endif
 
-#define DEFAULT_URI "https://files.projecttick.org/notifications.json"
 #define MAX_FEED_SIZE (1024 * 1024)
 
 struct _MeshNotificationEntry
@@ -210,10 +210,10 @@ mesh_notification_checker_new (SoupSession *session, MeshHttpCache *cache, const
   MeshNotificationChecker *checker = g_object_new (MESH_TYPE_NOTIFICATION_CHECKER, NULL);
   checker->session = session ? g_object_ref (session) : NULL;
   checker->cache = cache ? g_object_ref (cache) : NULL;
-  checker->options.uri = g_strdup (options && options->uri ? options->uri : DEFAULT_URI);
+  checker->options.uri = g_strdup (options && options->uri ? options->uri : mesh_build_config.notification_url);
   checker->options.channel = g_strdup (options ? options->channel : NULL);
-  checker->options.platform = g_strdup (options ? options->platform : NULL);
-  checker->options.version = g_strdup (options ? options->version : NULL);
+  checker->options.platform = g_strdup (options && options->platform ? options->platform : mesh_build_config.build_platform);
+  checker->options.version = g_strdup (options && options->version ? options->version : mesh_build_config.full_version);
   return checker;
 }
 
@@ -266,7 +266,7 @@ read_cached_feed (Check *check, GCancellable *cancellable, GError **error)
 static gchar *
 cache_resource (const gchar *uri)
 {
-  if (g_str_equal (uri, DEFAULT_URI))
+  if (g_str_equal (uri, mesh_build_config.notification_url))
     return g_strdup ("notifications.json");
   g_autofree gchar *digest = g_compute_checksum_for_string (G_CHECKSUM_SHA256, uri, -1);
   return g_strdup_printf ("notifications-%s.json", digest);

@@ -1,4 +1,5 @@
 #include "AccountList.h"
+#include "BuildConfig.h"
 
 struct _MeshAccountList
 {
@@ -314,8 +315,8 @@ mesh_account_list_enable_refresh (MeshAccountList *list, SoupSession *session, c
       g_clear_pointer (&list->refresh_timer, g_source_unref);
     }
   g_set_object (&list->session, session);
-  g_set_str (&list->client_id, client_id);
-  if (!session || !client_id || !*client_id)
+  g_set_str (&list->client_id, client_id ? client_id : mesh_build_config.msa_client_id);
+  if (!session || !*list->client_id)
     {
       if (list->refresh)
         mesh_task_abort (list->refresh);

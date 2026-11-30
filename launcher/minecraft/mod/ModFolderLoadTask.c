@@ -34,9 +34,10 @@ mesh_mod_folder_load (const gchar *path, gboolean parse_details, GCancellable *c
             }
           break;
         }
-      if (g_file_info_get_is_hidden (info))
+      const gchar *name = g_file_info_get_name (info);
+      if (*name == '.' || g_file_info_get_is_hidden (info))
         continue;
-      g_autofree gchar *file = g_build_filename (path, g_file_info_get_name (info), NULL);
+      g_autofree gchar *file = g_build_filename (path, name, NULL);
       MeshMod *mod = mesh_mod_open (file, NULL);
       if (!mod)
         continue;

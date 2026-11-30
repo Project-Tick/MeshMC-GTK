@@ -1,105 +1,32 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QString>
-#include <QStringList>
-#include <QUrl>
-
 #include "modplatform/ContentApi.h"
+#include "net/NetAction.h"
 
-/* URL builder for the CurseForge (Flame) API. */
-class FlameApi final : public ModPlatform::ContentApi
-{
-public:
-  static const FlameApi &get ();
+G_BEGIN_DECLS
 
-  /* Host serving the REST API. Net::Download attaches the x-api-key
-   * header to requests for exactly this host, so the two must agree -
-   * that is why the host is published here rather than spelled out
-   * again in the networking layer. */
-  static QString apiHost ();
-  /* Scheme + host + version prefix, no trailing slash. */
-  static QString apiBase ();
-  /* Host serving the website. Files whose author opted out of
-   * third-party downloads have no API download URL and have to be
-   * fetched through the site instead. */
-  static QString siteHost ();
+#define MESH_CURSEFORGE_PAGE_SIZE 25
 
-  /* Minecraft, in CurseForge's game list. */
-  static gint minecraftGameId ();
-  /* Section id for modpacks. Deliberately not part of ContentType:
-   * modpacks create instances rather than being installed into one. */
-  static gint modpackClassId ();
+typedef struct _SoupSession SoupSession;
 
-  QString id () const override;
-  QString displayName () const override;
-  int searchPageSize () const override;
-  /* CurseForge's search indexes neither the environment a project runs
-   * in nor its licence. */
-  bool
-  supportsExtendedFilters () const override
-  {
-    return false;
-  }
-  QList<ModPlatform::SortingMethod> sortingMethods () const override;
+const MeshContentSort *mesh_curseforge_sorts (gsize *length);
+gchar *mesh_curseforge_search_uri (const MeshContentSearch *query);
+gchar *mesh_curseforge_versions_uri (const MeshContentVersions *query);
+gchar *mesh_curseforge_project_uri (const gchar *project);
+gchar *mesh_curseforge_description_uri (const gchar *project);
+gchar *mesh_curseforge_categories_uri (MeshContentType type);
+gchar *mesh_curseforge_project_page_uri (const gchar *project);
+gchar *mesh_curseforge_file_uri (const gchar *project, const gchar *file);
+gchar *mesh_curseforge_all_files_uri (const gchar *project);
+gchar *mesh_curseforge_changelog_uri (const gchar *project, const gchar *file);
+gchar *mesh_curseforge_browser_download_uri (const gchar *project, const gchar *file);
+gchar *mesh_curseforge_modpack_search_uri (const gchar *term, guint sort, guint offset);
+gchar *mesh_curseforge_name_search_uri (const gchar *name, guint limit);
+const gchar *mesh_curseforge_fingerprints_uri (void);
+const gchar *mesh_curseforge_projects_uri (void);
+/* Available with HTTP support. The transport only sends the build key to the HTTPS API host. */
+MeshNetAction *mesh_curseforge_get (SoupSession *session, const gchar *uri);
+void mesh_curseforge_post_async (SoupSession *session, const gchar *uri, GBytes *body, GCancellable *cancellable, GAsyncReadyCallback callback, gpointer data);
+GBytes *mesh_curseforge_post_finish (SoupSession *session, GAsyncResult *result, GError **error);
 
-  QUrl searchUrl (const ModPlatform::SearchQuery &query) const override;
-  QUrl projectUrl (const QString &projectId) const override;
-  QUrl
-  projectVersionsUrl (const ModPlatform::VersionQuery &query) const override;
-  QUrl projectBodyUrl (const QString &projectId) const override;
-  QUrl categoriesUrl (ModPlatform::ContentType contentType) const override;
-  QUrl projectPageUrl (const QString &projectId) const override;
-
-  /* Metadata for one specific file of one project. */
-  static QUrl fileUrl (const QString &projectId, const QString &fileId);
-
-  /* Every file of a project, with no version or loader filter. */
-  static QUrl allProjectFilesUrl (const QString &projectId);
-
-  /* The versions owning a set of file fingerprints.
-   *
-   * A POST, unlike everything else here, because the question is a
-   * list - see Net::JsonPost. There is no per-file equivalent to fall
-   * back on: CurseForge indexes files by FlameFingerprint and by
-   * nothing else, so an export that wants to name mods in a manifest
-   * rather than ship them has no other route. Answers with
-   * `data.exactMatches`, each entry carrying the `file` it matched. */
-  static QUrl matchFingerprintsUrl ();
-
-  /* Several projects at once, by id. Also a POST, for the same reason.
-   *
-   * Used after a fingerprint match, which names a project by number
-   * only: the slug and the author list that a mod list has to print
-   * are not in that answer. Answers with `data` as an array. */
-  static QUrl projectsUrl ();
-
-  /* Changelog for one file, as HTML wrapped in a `data` string.
-   *
-   * A request per file, unlike Modrinth which ships changelogs with
-   * the version list. That asymmetry is the reason the managed-pack
-   * page fetches changelogs lazily instead of all at once: a pack with
-   * two hundred files would otherwise mean two hundred requests to
-   * open a tab. */
-  static QUrl fileChangelogUrl (const QString &projectId,
-                                const QString &fileId);
-
-  /* Modpack browsing. Separate from searchUrl() because it searches a
-   * different section and takes no version or loader filter. */
-  static QUrl modpackSearchUrl (const QString &term, int sortIndex, int offset);
-
-  /* Narrow mod-name lookup, used when a dependency could not be
-   * resolved on its own platform and we go looking for it here.
-   * `term` must already be percent-encoded. */
-  static QUrl nameSearchUrl (const QString &encodedTerm, int limit = 5);
-
-  /* Browser download link for a file with no API download URL. Opening
-   * it in a browser is the sanctioned way to obtain such files. */
-  static QString browserDownloadUrl (const QString &projectId,
-                                     const QString &fileId);
-};
+G_END_DECLS

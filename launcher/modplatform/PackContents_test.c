@@ -1,5 +1,13 @@
 #include "FileSystem.h"
+#include "InstanceImportTask.h"
 #include "modplatform/PackContents.h"
+#include "modplatform/atlauncher/ATLPackManifest.h"
+#include "modplatform/flame/FlameFingerprint.h"
+#include "modplatform/flame/FlamePackExportTask.h"
+#include "modplatform/legacy_ftb/PackFetchTask.h"
+#include "modplatform/modrinth/ModrinthPackExportTask.h"
+#include "modplatform/technic/SolderPackManifest.h"
+#include "settings/INIFile.h"
 
 static GPtrArray *
 paths_from (const gchar *const *paths)
@@ -121,6 +129,180 @@ stale (void)
     }
 }
 
+typedef struct
+{
+  GMainLoop *loop;
+  GError *error;
+  gboolean success;
+} ImportResult;
+
+static void
+imported (GObject *source, GAsyncResult *result, gpointer data)
+{
+  ImportResult *state = data;
+  state->success = mesh_instance_task_run_finish (MESH_INSTANCE_TASK (source), result, &state->error);
+  g_main_loop_quit (state->loop);
+}
+
+static void
+run_import (const gchar *archive, const gchar *stage, gboolean trust, GError **error)
+{
+  const MeshInstanceImportOptions options = { .source = archive, .trusted_source = trust };
+  g_autoptr (MeshInstanceTask) task = mesh_instance_import_task_new (&options);
+  const MeshInstanceTaskOptions target = { .staging_path = stage, .name = "Fixture" };
+  mesh_instance_task_configure (task, &target);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  ImportResult state = { .loop = loop };
+  mesh_instance_task_run_async (task, NULL, imported, &state);
+  g_main_loop_run (loop);
+  if (!state.success)
+    {
+      g_assert_nonnull (state.error);
+      g_propagate_error (error, state.error);
+    }
+}
+
+static void
+export_finished (MeshTask *task, GMainLoop *loop)
+{
+  (void) task;
+  g_main_loop_quit (loop);
+}
+
+static gboolean
+exclude_mods (const gchar *path, gpointer data)
+{
+  (void) data;
+  return g_str_equal (path, "mods") || g_str_has_prefix (path, "mods/");
+}
+
+static void
+provider_round_trip (void)
+{
+  static const gchar index[] =
+      "{\"formatVersion\":1,\"game\":\"minecraft\",\"name\":\"Demo Pack\",\"versionId\":\"2.1\","
+      "\"dependencies\":{\"minecraft\":\"1.21\",\"fabric-loader\":\"0.16.0\"},\"files\":[]}";
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-pack-roundtrip-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *archives = g_build_filename (root, "pack.mrpack", NULL);
+  g_autofree gchar *untrusted = g_build_filename (root, "untrusted", NULL);
+  g_autofree gchar *trusted = g_build_filename (root, "trusted", NULL);
+  g_autoptr (GBytes) metadata = g_bytes_new_static (index, sizeof index - 1);
+  g_autoptr (GBytes) base = g_bytes_new_static ("base", 4);
+  g_autoptr (GBytes) client = g_bytes_new_static ("client", 6);
+  const MeshZipEntry entries[] = {
+    { .name = "wrapper/modrinth.index.json", .contents = metadata },
+    { .name = "wrapper/overrides/config/example.txt", .contents = base },
+    { .name = "wrapper/client-overrides/config/example.txt", .contents = client },
+    { .name = "wrapper/server-overrides/no-server.txt", .contents = base },
+    { .name = "wrapper/overrides/mods/extra.jar", .contents = base },
+  };
+  g_assert_true (mesh_zip_write (archives, entries, G_N_ELEMENTS (entries), NULL, NULL, NULL, &error));
+  g_assert_no_error (error);
+  run_import (archives, untrusted, FALSE, &error);
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED);
+  g_clear_error (&error);
+  run_import (archives, trusted, TRUE, &error);
+  g_assert_no_error (error);
+  g_autofree gchar *ini_path = g_build_filename (trusted, "instance.cfg", NULL);
+  g_autoptr (GHashTable) ini = mesh_ini_read (ini_path, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (g_hash_table_lookup (ini, "name"), ==, "Fixture");
+  g_assert_cmpstr (g_hash_table_lookup (ini, "PackProvider"), ==, "modrinth");
+  g_assert_cmpstr (g_hash_table_lookup (ini, "PackVersionLabel"), ==, "2.1");
+  g_autofree gchar *source = g_build_filename (trusted, ".minecraft", NULL);
+  g_autofree gchar *config = g_build_filename (source, "config", "example.txt", NULL);
+  g_autofree gchar *contents = NULL;
+  g_assert_true (g_file_get_contents (config, &contents, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (contents, ==, "client");
+  g_autoptr (GPtrArray) paths = mesh_pack_contents_read (trusted, &error);
+  g_assert_no_error (error);
+  assert_paths (paths, (const gchar *const[]){ "config/example.txt", "mods/extra.jar", NULL });
+
+  const gchar *const manifest[] = { "modrinth.index.json", "manifest.json" };
+  for (guint i = 0; i < G_N_ELEMENTS (manifest); ++i)
+    {
+      g_autofree gchar *file = g_strdup_printf ("export-%u.zip", i);
+      g_autofree gchar *export = g_build_filename (root, file, NULL);
+      const MeshPackExportOptions options = { .instance_root = trusted, .game_root = source, .output = export, .name = "Export", .version = "1", .exclude = exclude_mods };
+      g_autoptr (MeshTask) task = i == 0 ? mesh_modrinth_pack_export_new (&options) : mesh_flame_pack_export_new (&options);
+      g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+      g_signal_connect (task, "finished", G_CALLBACK (export_finished), loop);
+      g_assert_true (mesh_task_start (task));
+      g_main_loop_run (loop);
+      const GError *problem = mesh_task_error (task);
+      g_assert_no_error (problem);
+      g_assert_cmpint (mesh_task_state (task), ==, MESH_TASK_SUCCEEDED);
+      g_autoptr (GPtrArray) zipped = mesh_zip_list_entries (export, &error);
+      g_assert_no_error (error);
+      g_assert_true (g_ptr_array_find_with_equal_func (zipped, manifest[i], g_str_equal, NULL));
+      g_assert_true (g_ptr_array_find_with_equal_func (zipped, "overrides/config/example.txt", g_str_equal, NULL));
+      g_autofree gchar *name = g_strdup_printf ("import-%u", i);
+      g_autofree gchar *destination = g_build_filename (root, name, NULL);
+      run_import (export, destination, FALSE, &error);
+      g_assert_no_error (error);
+      g_autoptr (GPtrArray) restored = mesh_pack_contents_read (destination, &error);
+      g_assert_no_error (error);
+      assert_paths (restored, (const gchar *const[]){ "config/example.txt", NULL });
+    }
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+technic_archive (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-technic-fixture-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *output = g_build_filename (root, "instance", NULL);
+  g_autofree gchar *zip = g_build_filename (root, "technic.zip", NULL);
+  const gchar *json = "{\"inheritsFrom\":\"1.7.10\",\"libraries\":[{\"name\":\"net.minecraftforge:forge:1.7.10-10.13.4.1614-1.7.10\"}]}";
+  g_autoptr (GBytes) descriptor = g_bytes_new_static (json, strlen (json));
+  const MeshZipEntry entry = { .name = "bin/version.json", .contents = descriptor };
+  g_assert_true (mesh_zip_write (zip, &entry, 1, NULL, NULL, NULL, &error));
+  g_assert_no_error (error);
+  run_import (zip, output, TRUE, &error);
+  g_assert_no_error (error);
+  g_autoptr (GHashTable) components = mesh_pack_export_components (output, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (g_hash_table_lookup (components, "net.minecraft"), ==, "1.7.10");
+  g_assert_cmpstr (g_hash_table_lookup (components, "net.minecraftforge"), ==, "10.13.4.1614");
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+other_catalogues (void)
+{
+  g_autoptr (GError) error = NULL;
+  const gchar *atl = "{\"version\":\"1.0\",\"minecraft\":\"1.12.2\",\"mods\":[{\"file\":\"mod.jar\",\"url\":\"https://example.org/mod.jar\",\"download\":\"direct\"}]}";
+  g_autoptr (GBytes) atl_bytes = g_bytes_new_static (atl, strlen (atl));
+  g_autoptr (JsonObject) atl_version = mesh_atl_manifest_parse (atl_bytes, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (json_object_get_string_member (atl_version, "minecraft"), ==, "1.12.2");
+  const gchar *solder = "{\"minecraft\":\"1.7.10\",\"mods\":[{\"name\":\"test\",\"version\":\"1\",\"md5\":\"\",\"url\":\"https://example.org/mod.zip\"}]}";
+  g_autoptr (GBytes) solder_bytes = g_bytes_new_static (solder, strlen (solder));
+  g_autoptr (MeshSolderBuild) build = mesh_solder_build_parse (solder_bytes, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (build->minecraft, ==, "1.7.10");
+  g_assert_cmpuint (build->mods->len, ==, 1);
+  const gchar *ftb = "<modpacks><modpack name='Pack' version='1.0' mcVersion='1.7.10' dir='pack' url='pack.zip' oldVersions='0.9;;1.0'/></modpacks>";
+  g_autoptr (GBytes) ftb_bytes = g_bytes_new_static (ftb, strlen (ftb));
+  g_autoptr (GPtrArray) packs = mesh_ftb_catalogue_parse (ftb_bytes, MESH_FTB_PRIVATE, "code", &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (packs->len, ==, 1);
+  const MeshFtbPack *pack = packs->pdata[0];
+  g_assert_cmpstr (pack->code, ==, "code");
+  g_assert_cmpstr (pack->old_versions[1], ==, "1.0");
+  g_assert_true (pack->bugged);
+  g_autoptr (GBytes) filtered = g_bytes_new_static ("a b\nc\t\rd", 8);
+  g_autoptr (GBytes) compact = g_bytes_new_static ("abcd", 4);
+  g_assert_cmphex (mesh_flame_fingerprint_bytes (filtered), ==, mesh_flame_fingerprint_bytes (compact));
+}
+
 gint
 main (gint argc, gchar **argv)
 {
@@ -129,5 +311,8 @@ main (gint argc, gchar **argv)
   g_test_add_func ("/pack-contents/invalid-manifest", invalid_manifest);
   g_test_add_func ("/pack-contents/normalize", normalize);
   g_test_add_func ("/pack-contents/stale", stale);
+  g_test_add_func ("/pack-contents/provider-round-trip", provider_round_trip);
+  g_test_add_func ("/pack-contents/technic-archive", technic_archive);
+  g_test_add_func ("/pack-contents/other-catalogues", other_catalogues);
   return g_test_run ();
 }

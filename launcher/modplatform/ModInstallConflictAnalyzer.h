@@ -1,63 +1,29 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QList>
-#include <QString>
-#include <memory>
+#include "ModDownloadTypes.h"
 
-#include "modplatform/ModDownloadTypes.h"
+G_BEGIN_DECLS
 
-class ModMetadataIndex;
-
-/*
- * ModInstallConflictAnalyzer
- *
- * Pure-function helper that classifies a set of `DownloadItem`s against
- * the currently installed mods (as represented by `ModMetadataIndex`).
- * Used by ModFolderPage and the update flow to decide what to actually
- * write to disk.
- */
-class ModInstallConflictAnalyzer
+typedef enum
 {
-public:
-  enum class Status
-  {
-    Fresh,            /* Nothing comparable on disk; install normally */
-    AlreadyInstalled, /* Same platform+projectId AND versionId present */
-    UpdateAvailable,  /* Same platform+projectId, different versionId */
-    NameConflict,     /* Same normalized name from a different origin */
-    FileNameClash     /* Same target file name from a different source */
-  };
+  MESH_INSTALL_FRESH,
+  MESH_INSTALL_ALREADY_INSTALLED,
+  MESH_INSTALL_UPDATE,
+  MESH_INSTALL_NAME_CONFLICT,
+  MESH_INSTALL_FILENAME_CLASH
+} MeshInstallStatus;
 
-  struct Decision
-  {
-    ModPlatform::DownloadItem item; /* Item, possibly with replaceExisting /
-                                                                       replacesFileName set */
-    Status status = Status::Fresh;
-    QString reason; /* Human-readable detail, surfaced in the UI */
-  };
+typedef struct
+{
+  MeshDownloadItem *item;
+  MeshInstallStatus status;
+  gchar *reason;
+} MeshInstallDecision;
 
-  /* Classify each input item. The returned list has the same length and
-   * ordering as `items`. `index` may be null, in which case every item
-   * is treated as Fresh. */
-  static QList<Decision>
-  analyze (const QList<ModPlatform::DownloadItem> &items,
-           std::shared_ptr<ModMetadataIndex> index);
+/* Returns owned decisions in the order of the input items. */
+GPtrArray *mesh_mod_install_analyze (GPtrArray *items, MeshModMetadataIndex *index);
+/* Callers review name and file clashes before passing accepted decisions. */
+GPtrArray *mesh_mod_install_plan (GPtrArray *decisions);
+const gchar *mesh_mod_install_status_label (MeshInstallStatus status);
 
-  /* Filter a decision list down to what should actually be downloaded:
-   *   - Fresh, NameConflict, FileNameClash: kept as-is.
-   *   - UpdateAvailable: kept with `replaceExisting=true` and
-   *     `replacesFileName` pointing at the old file.
-   *   - AlreadyInstalled: dropped.
-   * The caller is responsible for asking the user about NameConflict /
-   * FileNameClash through whatever dialog is appropriate. */
-  static QList<ModPlatform::DownloadItem>
-  toDownloadPlan (const QList<Decision> &decisions);
-
-  static const char *statusLabel (Status s);
-};
+G_END_DECLS

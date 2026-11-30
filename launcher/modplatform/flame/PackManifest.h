@@ -1,82 +1,24 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
-
-#include <QString>
-#include <QUrl>
-#include <QVector>
-
-namespace Flame
+#include "modplatform/ModDownloadTypes.h"
+#include "modplatform/PackContents.h"
+G_BEGIN_DECLS
+typedef struct
 {
-struct File
+  gchar *project;
+  gchar *file;
+  gboolean required;
+} MeshFlameManifestFile;
+typedef struct
 {
-  // NOTE: throws JSONValidationError
-  bool parseFromBytes (const QByteArray &bytes);
-
-  int projectId = 0;
-  int fileId = 0;
-  // NOTE: the opposite to 'optional'. This is at the time of writing
-  // unused.
-  bool required = true;
-
-  // our
-  bool resolved = false;
-  QString fileName;
-  QUrl url;
-
-  /* SHA-1 digest and length of the file, as the API reports them.
-   *
-   * Recorded so an update can tell whether the file it is about to
-   * fetch is already sitting in the instance: two versions of a
-   * pack are mostly the same files, and the only trustworthy
-   * answer to "do I already have this one" is what is on disk.
-   *
-   * Left empty/zero when the response does not carry them, which
-   * costs nothing but a download. */
-  QString sha1;
-  qint64 fileSize = 0;
-
-  QString targetFolder = QLatin1String ("mods");
-  enum class Type
-  {
-    Unknown,
-    Folder,
-    Ctoc,
-    SingleFile,
-    Cmod2,
-    Modpack,
-    Mod
-  } type = Type::Mod;
-};
-
-struct Modloader
-{
-  QString id;
-  bool primary = false;
-};
-
-struct Minecraft
-{
-  QString version;
-  QString libraries;
-  QVector<Flame::Modloader> modLoaders;
-};
-
-struct Manifest
-{
-  QString manifestType;
-  gint manifestVersion = 0;
-  Flame::Minecraft minecraft;
-  QString name;
-  QString version;
-  QString author;
-  QVector<Flame::File> files;
-  QString overrides;
-};
-
-void loadManifest (Flame::Manifest &m, const QString &filepath);
-} // namespace Flame
+  gchar *name;
+  gchar *version;
+  gchar *author;
+  gchar *overrides;
+  GHashTable *components;
+  GPtrArray *files;
+} MeshFlameManifest;
+MeshFlameManifest *mesh_flame_manifest_parse (GBytes *bytes, GError **error);
+void mesh_flame_manifest_free (MeshFlameManifest *manifest);
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshFlameManifest, mesh_flame_manifest_free)
+MeshInstanceTask *mesh_flame_pack_install_new (const gchar *archive, const gchar *project_id, const gchar *version_id, gboolean include_optional, gboolean allow_shipped, gboolean allow_external, const gchar *manual_downloads);
+G_END_DECLS

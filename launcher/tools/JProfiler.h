@@ -2,16 +2,10 @@
 
 #include "BaseProfiler.h"
 
-class JProfilerFactory : public BaseProfilerFactory
-{
-public:
-  QString
-  name () const override
-  {
-    return "JProfiler";
-  }
-  void registerSettings (SettingsObjectPtr settings) override;
-  BaseExternalTool *createTool (InstancePtr instance, QObject *parent = 0) override;
-  bool check (QString *error) override;
-  bool check (const QString &path, QString *error) override;
-};
+G_BEGIN_DECLS
+
+void mesh_jprofiler_register_settings (MeshSettings *settings);
+gboolean mesh_jprofiler_check (const gchar *path, GError **error);
+MeshProfiler *mesh_jprofiler_new (MeshSettings *settings);
+
+G_END_DECLS

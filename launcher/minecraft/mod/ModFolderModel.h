@@ -26,6 +26,7 @@ void mesh_mod_folder_reload_async (MeshModFolder *folder, GCancellable *cancella
 gboolean mesh_mod_folder_reload_finish (MeshModFolder *folder, GAsyncResult *result, GError **error);
 gboolean mesh_mod_folder_watch (MeshModFolder *folder, gboolean enabled, GError **error);
 void mesh_mod_folder_set_read_only (MeshModFolder *folder, gboolean read_only);
+gboolean mesh_mod_folder_is_read_only (MeshModFolder *folder);
 
 gboolean mesh_mod_folder_install (MeshModFolder *folder, const gchar *path, GError **error);
 gboolean mesh_mod_folder_set_enabled (MeshModFolder *folder, guint position, gboolean enabled, GError **error);

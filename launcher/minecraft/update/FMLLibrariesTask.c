@@ -1,4 +1,5 @@
 #include "FMLLibrariesTask.h"
+#include "BuildConfig.h"
 
 #include "minecraft/VersionFilterData.h"
 
@@ -19,7 +20,7 @@ mesh_minecraft_queue_fml (MeshMinecraftInstance *instance, MeshLaunchProfile *pr
       g_autofree gchar *path = g_build_filename (directory, library->filename, NULL);
       if (g_file_test (path, G_FILE_TEST_IS_REGULAR))
         continue;
-      g_autofree gchar *uri = g_strconcat ("https://files.projecttick.org/fmllibs/", library->filename, NULL);
+      g_autofree gchar *uri = g_strconcat (mesh_build_config.fmllibs_base_url, library->filename, NULL);
       MeshDownloadOptions options = {
         .uri = uri,
         .destination = path,

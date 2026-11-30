@@ -1,4 +1,5 @@
 #include "TranslationsModel.h"
+#include "BuildConfig.h"
 
 #include <string.h>
 
@@ -727,7 +728,7 @@ mesh_translations_update_async (MeshTranslationsModel *model, SoupSession *sessi
       return;
     }
   if (!base_uri)
-    base_uri = "https://i18n.projecttick.org/";
+    base_uri = mesh_build_config.translations_base_url;
   g_autoptr (GUri) parsed = g_uri_parse (base_uri, G_URI_FLAGS_NONE, NULL);
   if (!session || !parsed || g_strcmp0 (g_uri_get_scheme (parsed), "https") != 0 ||
       !g_uri_get_host (parsed) || !*g_uri_get_host (parsed) || g_uri_get_userinfo (parsed) ||

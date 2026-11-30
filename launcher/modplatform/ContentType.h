@@ -1,178 +1,51 @@
-/* Copyright 2026 Project Tick
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 #pragma once
 
-#include <QString>
+#include <glib.h>
 
-namespace ModPlatform
-{
+G_BEGIN_DECLS
 
-/* NOTE: there is deliberately no separate TexturePack entry. Legacy
- * "texture packs" and modern "resource packs" are the same product on
- * both CurseForge and Modrinth; only the on-disk folder differs, and
- * that is decided by the folder model, not by this enum. The legacy
- * texture pack page therefore runs as ContentType::ResourcePack. */
-enum class ContentType
+typedef enum
 {
-  Mod,
-  ResourcePack,
-  ShaderPack,
-  DataPack
-};
+  MESH_CONTENT_MOD,
+  MESH_CONTENT_RESOURCE_PACK,
+  MESH_CONTENT_SHADER_PACK,
+  MESH_CONTENT_DATA_PACK
+} MeshContentType;
 
-inline QString
-contentTypeToString (ContentType type)
+static inline gboolean
+mesh_content_type_uses_loader (MeshContentType type)
 {
-  switch (type)
-    {
-    case ContentType::Mod:
-      return "mod";
-    case ContentType::ResourcePack:
-      return "resourcepack";
-    case ContentType::ShaderPack:
-      return "shader";
-    case ContentType::DataPack:
-      return "datapack";
-    }
-  return "mod";
+  return type == MESH_CONTENT_MOD;
 }
 
-inline QString
-contentTypeDisplayName (ContentType type)
+static inline const gchar *
+mesh_content_type_id (MeshContentType type)
 {
-  switch (type)
-    {
-    case ContentType::Mod:
-      return "Mods";
-    case ContentType::ResourcePack:
-      return "Resource Packs";
-    case ContentType::ShaderPack:
-      return "Shader Packs";
-    case ContentType::DataPack:
-      return "Data Packs";
-    }
-  return "Mods";
+  static const gchar *const ids[] = { "mod", "resourcepack", "shader", "datapack" };
+  return (guint) type < G_N_ELEMENTS (ids) ? ids[type] : ids[0];
 }
 
-/* Lower-case singular noun, for use inside a sentence - "Select mod
- * for download", "No versions for this resource pack". */
-inline QString
-contentTypeNoun (ContentType type)
+static inline const gchar *
+mesh_content_type_folder (MeshContentType type)
 {
-  switch (type)
-    {
-    case ContentType::Mod:
-      return "mod";
-    case ContentType::ResourcePack:
-      return "resource pack";
-    case ContentType::ShaderPack:
-      return "shader pack";
-    case ContentType::DataPack:
-      return "data pack";
-    }
-  return "mod";
+  static const gchar *const folders[] = { "mods", "resourcepacks", "shaderpacks", "datapacks" };
+  return (guint) type < G_N_ELEMENTS (folders) ? folders[type] : folders[0];
 }
 
-/* Plural of contentTypeNoun(). */
-inline QString
-contentTypeNounPlural (ContentType type)
+static inline const gchar *
+mesh_content_type_label (MeshContentType type)
 {
-  return contentTypeNoun (type) + QStringLiteral ("s");
+  static const gchar *const labels[] = { "Mods", "Resource Packs", "Shader Packs", "Data Packs" };
+  return (guint) type < G_N_ELEMENTS (labels) ? labels[type] : labels[0];
 }
 
-inline QString
-contentTypeFolderName (ContentType type)
+static inline const gchar *
+mesh_content_type_noun (MeshContentType type, gboolean plural)
 {
-  switch (type)
-    {
-    case ContentType::Mod:
-      return "mods";
-    case ContentType::ResourcePack:
-      return "resourcepacks";
-    case ContentType::ShaderPack:
-      return "shaderpacks";
-    case ContentType::DataPack:
-      return "datapacks";
-    }
-  return "mods";
+  static const gchar *const singular[] = { "mod", "resource pack", "shader pack", "data pack" };
+  static const gchar *const nouns[] = { "mods", "resource packs", "shader packs", "data packs" };
+  const guint index = (guint) type < G_N_ELEMENTS (singular) ? (guint) type : MESH_CONTENT_MOD;
+  return plural ? nouns[index] : singular[index];
 }
 
-/* Whether this kind of content is loader-specific. Resource packs,
- * shader packs and data packs are not, so the loader filter must not
- * be sent to either platform for them - doing so returns an empty
- * result set on Modrinth. */
-inline bool
-contentTypeUsesLoader (ContentType type)
-{
-  return type == ContentType::Mod;
-}
-
-/* Whether the download dialog offers a filter panel for this kind of
- * content. Only mods do, matching the reference launcher: for a
- * resource pack there is no loader to pick and no environment to
- * narrow, which leaves too little to justify the panel. Separate
- * from contentTypeUsesLoader() despite agreeing today, because the
- * two answer different questions. */
-inline bool
-contentTypeSupportsFiltering (ContentType type)
-{
-  return type == ContentType::Mod;
-}
-
-// CurseForge classId for content type
-inline int
-contentTypeToCurseForgeClassId (ContentType type)
-{
-  switch (type)
-    {
-    case ContentType::Mod:
-      return 6; // Mods
-    case ContentType::ResourcePack:
-      return 12; // Resource Packs
-    case ContentType::ShaderPack:
-      return 6552; // Shaders
-    case ContentType::DataPack:
-      return 6945; // Data Packs
-    }
-  return 6;
-}
-
-// Modrinth project_type facet
-inline QString
-contentTypeToModrinthFacet (ContentType type)
-{
-  switch (type)
-    {
-    case ContentType::Mod:
-      return "mod";
-    case ContentType::ResourcePack:
-      return "resourcepack";
-    case ContentType::ShaderPack:
-      return "shader";
-    case ContentType::DataPack:
-      return "datapack";
-    }
-  return "mod";
-}
-
-// CurseForge modLoaderType parameter
-// 1=Forge, 4=Fabric, 5=Quilt, 6=NeoForge
-inline int
-loaderToCurseForgeModLoaderType (const QString &loader)
-{
-  if (loader == "forge")
-    return 1;
-  if (loader == "fabric")
-    return 4;
-  if (loader == "quilt")
-    return 5;
-  if (loader == "neoforge")
-    return 6;
-  return 0; // unknown / any
-}
-
-} // namespace ModPlatform
+G_END_DECLS

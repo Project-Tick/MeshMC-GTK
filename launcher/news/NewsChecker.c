@@ -1,4 +1,5 @@
 #include "NewsChecker.h"
+#include "BuildConfig.h"
 #include "net/Download.h"
 #include "net/NetJob.h"
 #include "translations/POTranslator.h"
@@ -49,7 +50,7 @@ mesh_news_checker_new (SoupSession *session, const gchar *uri)
 {
   MeshNewsChecker *news = g_object_new (MESH_TYPE_NEWS_CHECKER, NULL);
   news->session = g_object_ref (session);
-  news->uri = g_strdup (uri ? uri : "https://projecttick.org/feed/feed.xml");
+  news->uri = g_strdup (uri ? uri : mesh_build_config.news_rss_url);
   return news;
 }
 GListModel *

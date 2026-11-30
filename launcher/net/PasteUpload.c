@@ -1,10 +1,12 @@
 #include "net/PasteUpload.h"
+#include "BuildConfig.h"
 #include "Json.h"
 
 gsize
 mesh_paste_upload_limit (const gchar *token)
 {
-  return (!token || g_str_equal (token, "public") ? 2 : 12) * 1024u * 1024u;
+  const gchar *key = token ? token : mesh_build_config.paste_ee_key;
+  return (!*key || g_str_equal (key, "public") ? 2 : 12) * 1024u * 1024u;
 }
 
 void
@@ -73,7 +75,7 @@ mesh_paste_upload_async (SoupSession *session, const gchar *text, const gchar *t
   const MeshJsonPostOptions options = {
     .uri = "https://api.paste.ee/v1/pastes",
     .user_agent = user_agent,
-    .paste_token = token ? token : "public",
+    .paste_token = token ? token : mesh_build_config.paste_ee_key,
   };
   mesh_json_post_async (session, &options, body, cancellable, progress, progress_data, on_response, g_object_ref (task));
 }

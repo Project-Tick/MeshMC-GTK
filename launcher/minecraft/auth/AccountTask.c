@@ -1,4 +1,5 @@
 #include "AccountTask.h"
+#include "BuildConfig.h"
 
 #include "flows/MSA.h"
 
@@ -267,7 +268,7 @@ mesh_account_task_new (MeshMinecraftAccount *account, SoupSession *session, cons
   task->account = g_object_ref (account);
   task->session = g_object_ref (session);
   task->options = *options;
-  task->options.client_id = g_strdup (options->client_id);
+  task->options.client_id = g_strdup (options->client_id ? options->client_id : mesh_build_config.msa_client_id);
   task->options.profile_name = g_strdup (options->profile_name);
   task->options.cape_id = g_strdup (options->cape_id);
   task->options.skin = options->skin ? g_bytes_ref (options->skin) : NULL;

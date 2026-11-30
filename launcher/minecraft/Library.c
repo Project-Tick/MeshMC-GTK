@@ -1,4 +1,5 @@
 #include "Library.h"
+#include "BuildConfig.h"
 
 #include "Json.h"
 #include "Rule.h"
@@ -237,7 +238,7 @@ legacy_uri (const MeshLibrary *library, const gchar *path, const gchar *bits)
     return replace_arch (absolute, bits);
   const gchar *repository = string_field (library->document, "url");
   if (!repository || !*repository)
-    repository = "https://libraries.minecraft.net/";
+    repository = mesh_build_config.library_base;
   g_autofree gchar *encoded_path = g_uri_escape_string (path, "/", FALSE);
   return g_strconcat (repository, g_str_has_suffix (repository, "/") ? "" : "/", encoded_path, NULL);
 }

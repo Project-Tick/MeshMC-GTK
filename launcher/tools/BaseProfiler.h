@@ -1,36 +1,21 @@
 #pragma once
 
-#include "BaseExternalTool.h"
-#include "QObjectPtr.h"
+#include "launch/LaunchTask.h"
+#include "settings/SettingsObject.h"
 
-class BaseInstance;
-class SettingsObject;
-class LaunchTask;
-class QProcess;
+G_BEGIN_DECLS
 
-class BaseProfiler : public BaseExternalTool
-{
-  Q_OBJECT
-public:
-  explicit BaseProfiler (SettingsObjectPtr settings, InstancePtr instance, QObject *parent = 0);
+#define MESH_TYPE_PROFILER (mesh_profiler_get_type ())
+G_DECLARE_FINAL_TYPE (MeshProfiler, mesh_profiler, MESH, PROFILER, GObject)
 
-public slots:
-  void beginProfiling (shared_qobject_ptr<LaunchTask> process);
-  void abortProfiling ();
+typedef GStrv (*MeshProfilerPrepare) (MeshSettings *settings, gint64 pid, gchar **ready_message, GError **error);
 
-protected:
-  QProcess *m_profilerProcess;
+MeshProfiler *mesh_profiler_new (MeshSettings *settings, MeshProfilerPrepare prepare);
+/* Signals: ready-to-launch (message), abort-launch (message). Attach before starting
+ * a launch that pauses with a running JVM. A ready-to-launch handler can ask for
+ * confirmation before calling mesh_launch_task_proceed(). Without that handler
+ * the launch resumes automatically. */
+gboolean mesh_profiler_attach (MeshProfiler *profiler, MeshLaunchTask *launch, GError **error);
+void mesh_profiler_abort (MeshProfiler *profiler);
 
-  virtual void beginProfilingImpl (shared_qobject_ptr<LaunchTask> process) = 0;
-  virtual void abortProfilingImpl ();
-
-signals:
-  void readyToLaunch (const QString &message);
-  void abortLaunch (const QString &message);
-};
-
-class BaseProfilerFactory : public BaseExternalToolFactory
-{
-public:
-  virtual BaseProfiler *createProfiler (InstancePtr instance, QObject *parent = 0);
-};
+G_END_DECLS
