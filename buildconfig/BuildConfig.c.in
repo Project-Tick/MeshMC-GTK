@@ -1,9 +1,5 @@
 #include "BuildConfig.h"
 
-#if @HAVE_UPDATER_KEYS_FLOOR@
-#include "updater-keys-floor.inc"
-#endif
-
 const MeshBuildConfig mesh_build_config = {
   .launcher_name = "MeshMC",
   .launcher_display_name = "MeshMC",
@@ -48,11 +44,6 @@ const MeshBuildConfig mesh_build_config = {
   .atl_download_server_url = "https://download.nodecdn.net/containers/atl/",
   .technic_api_base_url = "https://api.technicpack.net/",
   .technic_api_build = "multimc",
-  .updater_enabled = @UPDATER_ENABLED@,
-  .updater_root_keys = (const gchar *const[]){ @UPDATER_ROOT_KEYS@NULL },
-  .updater_site = @UPDATER_SITE@,
-  .updater_variant = @UPDATER_VARIANT@,
-  .updater_serial_floor = @UPDATER_SERIAL_FLOOR@,
 };
 
 gchar *
@@ -62,20 +53,4 @@ mesh_build_config_printable_version (void)
   if (g_str_equal (channel, "develop") || g_str_equal (channel, "master") || g_str_equal (channel, "testing"))
     return g_strdup (mesh_build_config.full_version);
   return g_strconcat (mesh_build_config.full_version, "-", channel, NULL);
-}
-
-const gchar *
-mesh_build_config_updater_site (void)
-{
-  return *mesh_build_config.updater_site ? mesh_build_config.updater_site : mesh_build_config.files_mirrors[0];
-}
-
-GBytes *
-mesh_build_config_updater_keys_floor (void)
-{
-#if @HAVE_UPDATER_KEYS_FLOOR@
-  return g_bytes_new_static (mesh_updater_keys_floor, mesh_updater_keys_floor_len);
-#else
-  return NULL;
-#endif
 }

@@ -11,6 +11,7 @@ typedef struct
   MeshSettings *settings;
   MeshInstanceTask *task;
   GTask *completion;
+  GCancellable *preparing;
   gchar *suggested_name;
   gchar *suggested_icon_file;
   gchar *suggested_icon_name;
@@ -40,6 +41,7 @@ free_dialog (gpointer data)
       g_object_unref (view->completion);
     }
   g_object_unref (view->icons);
+  g_clear_object (&view->preparing);
   g_clear_object (&view->settings);
   g_clear_object (&view->task);
   g_free (view->suggested_name);
@@ -65,7 +67,7 @@ static void
 update_create (NewInstanceDialog *view)
 {
   g_autofree gchar *name = name_for (view);
-  gtk_widget_set_sensitive (view->create, view->task && *name);
+  gtk_widget_set_sensitive (view->create, view->task && *name && !view->preparing);
 }
 
 static void
@@ -123,13 +125,67 @@ before_picker (GtkWidget *form, gpointer data)
   import_icon (GTK_WINDOW (data));
 }
 
+typedef struct
+{
+  MeshInstancePrepare prepare;
+  gpointer data;
+  GDestroyNotify destroy;
+} PrepareInstance;
+
+static void
+free_prepare (gpointer data)
+{
+  PrepareInstance *hook = data;
+  if (hook->destroy)
+    hook->destroy (hook->data);
+  g_free (hook);
+}
+
+void
+mesh_new_instance_dialog_set_prepare (MeshInstanceTask *task, MeshInstancePrepare prepare, gpointer data, GDestroyNotify destroy)
+{
+  PrepareInstance *hook = g_new0 (PrepareInstance, 1);
+  *hook = (PrepareInstance) { prepare, data, destroy };
+  g_object_set_data_full (G_OBJECT (task), "mesh-new-instance-prepare", hook, free_prepare);
+}
+
+static void
+finish_accept (GtkWindow *window, MeshInstanceTask *task)
+{
+  NewInstanceDialog *view = dialog_widgets (window);
+  g_autoptr (GTask) completion = g_steal_pointer (&view->completion);
+  if (completion)
+    {
+      g_task_return_pointer (completion, g_object_ref (task), g_object_unref);
+      gtk_window_close (window);
+    }
+}
+
+static void
+prepared (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GtkWindow) window = data;
+  NewInstanceDialog *view = dialog_widgets (window);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshInstanceTask) task = g_task_propagate_pointer (G_TASK (result), &error);
+  g_clear_object (&view->preparing);
+  update_create (view);
+  if (!view->completion)
+    return;
+  if (task)
+    finish_accept (window, task);
+  else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+}
+
 static void
 accept (GtkButton *button, GtkWindow *window)
 {
   (void) button;
   NewInstanceDialog *view = dialog_widgets (window);
   g_autofree gchar *name = name_for (view);
-  if (!view->task || !*name || !view->completion)
+  if (!view->task || !*name || !view->completion || view->preparing)
     return;
   g_autoptr (GError) error = NULL;
   if (!mesh_page_container_save (view->pages, &error))
@@ -155,9 +211,15 @@ accept (GtkButton *button, GtkWindow *window)
   mesh_instance_task_configure (view->task, &options);
   if (path && view->settings && mesh_settings_contains (view->settings, "LastUsedInstDirForNewInstance"))
     mesh_settings_set (view->settings, "LastUsedInstDirForNewInstance", g_variant_new_string (path), NULL);
-  g_autoptr (GTask) completion = g_steal_pointer (&view->completion);
-  g_task_return_pointer (completion, g_steal_pointer (&view->task), g_object_unref);
-  gtk_window_close (window);
+  PrepareInstance *hook = g_object_get_data (G_OBJECT (view->task), "mesh-new-instance-prepare");
+  if (hook)
+    {
+      view->preparing = g_cancellable_new ();
+      update_create (view);
+      hook->prepare (window, view->task, hook->data, view->preparing, prepared, g_object_ref (window));
+    }
+  else
+    finish_accept (window, view->task);
 }
 
 static void
@@ -173,6 +235,8 @@ close_requested (GtkWindow *window, gpointer data)
 {
   (void) data;
   NewInstanceDialog *view = dialog_widgets (window);
+  if (view->preparing)
+    g_cancellable_cancel (view->preparing);
   mesh_gui_save_window_geometry (window, view->settings, "NewInstanceGeometry", NULL);
   g_autoptr (GTask) completion = g_steal_pointer (&view->completion);
   if (completion)
@@ -241,6 +305,9 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   gtk_widget_add_controller (GTK_WIDGET (name), focus);
 
   view->pages = mesh_page_container_new ();
+  MeshThemeManager *themes = mesh_gui_window_theme (parent);
+  mesh_gui_set_window_theme (window, themes);
+  mesh_page_container_set_theme (view->pages, themes);
   gtk_widget_set_vexpand (view->pages, TRUE);
   gtk_box_append (GTK_BOX (box), view->pages);
 

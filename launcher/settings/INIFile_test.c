@@ -142,12 +142,62 @@ test_link_rollback (void)
   g_assert_no_error (error);
 }
 
+static void
+test_persisted_types (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *folder = g_dir_make_tmp ("meshmc-settings-types-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *global_path = g_build_filename (folder, "meshmc.cfg", NULL);
+  g_autofree gchar *instance_path = g_build_filename (folder, "instance.cfg", NULL);
+  g_assert_true (g_file_set_contents (global_path,
+    "MinMemoryAlloc=768\nMaxMemAlloc=6144\nShowConsole=true\nJavaTimestamp=1700000000123\n", -1, &error));
+  g_assert_true (g_file_set_contents (instance_path, "OverrideMemory=true\nMaxMemoryAlloc=4096\n", -1, &error));
+  g_assert_no_error (error);
+  g_autoptr (MeshSettings) global = mesh_ini_settings_new (global_path, &error);
+  g_autoptr (MeshSettings) instance = mesh_ini_settings_new (instance_path, &error);
+  g_assert_no_error (error);
+  const gchar *min_keys[] = { "MinMemAlloc", "MinMemoryAlloc", NULL };
+  const gchar *max_keys[] = { "MaxMemAlloc", "MaxMemoryAlloc", NULL };
+  MeshSetting *min = mesh_settings_register (global, min_keys, g_variant_new_int32 (512));
+  MeshSetting *max = mesh_settings_register (global, max_keys, g_variant_new_int32 (1024));
+  MeshSetting *override = mesh_settings_register_key (instance, "OverrideMemory", g_variant_new_boolean (FALSE));
+  mesh_settings_register_key (global, "ShowConsole", g_variant_new_boolean (FALSE));
+  mesh_settings_register_key (global, "JavaTimestamp", g_variant_new_int64 (0));
+  mesh_settings_register_override (instance, min, override);
+  mesh_settings_register_override (instance, max, override);
+  g_autoptr (GVariant) global_min = mesh_settings_get (global, "MinMemAlloc");
+  g_autoptr (GVariant) global_max = mesh_settings_get (global, "MaxMemAlloc");
+  g_autoptr (GVariant) local_min = mesh_settings_get (instance, "MinMemAlloc");
+  g_autoptr (GVariant) local_max = mesh_settings_get (instance, "MaxMemAlloc");
+  g_autoptr (GVariant) console = mesh_settings_get (global, "ShowConsole");
+  g_autoptr (GVariant) timestamp = mesh_settings_get (global, "JavaTimestamp");
+  g_assert_cmpint (g_variant_get_int32 (global_min), ==, 768);
+  g_assert_cmpint (g_variant_get_int32 (global_max), ==, 6144);
+  g_assert_cmpint (g_variant_get_int32 (local_min), ==, 768);
+  g_assert_cmpint (g_variant_get_int32 (local_max), ==, 4096);
+  g_assert_true (g_variant_get_boolean (console));
+  g_assert_cmpint (g_variant_get_int64 (timestamp), ==, G_GINT64_CONSTANT (1700000000123));
+
+  g_assert_true (mesh_settings_set (global, "MaxMemAlloc", g_variant_new_int32 (8192), &error));
+  g_assert_true (mesh_settings_reload (global, &error));
+  g_assert_true (mesh_settings_set (instance, "OverrideMemory", g_variant_new_boolean (FALSE), &error));
+  g_assert_true (mesh_settings_reload (instance, &error));
+  g_clear_pointer (&local_max, g_variant_unref);
+  local_max = mesh_settings_get (instance, "MaxMemAlloc");
+  g_assert_cmpint (g_variant_get_int32 (local_max), ==, 8192);
+  g_assert_no_error (error);
+  g_assert_true (mesh_fs_remove (folder, &error));
+  g_assert_no_error (error);
+}
+
 gint
 main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/settings/escape", test_escape);
   g_test_add_func ("/settings/parse", test_parse);
+  g_test_add_func ("/settings/persisted-types", test_persisted_types);
   g_test_add_func ("/settings/linked-settings", test_settings);
   g_test_add_func ("/settings/rollback-linked-settings", test_link_rollback);
   return g_test_run ();

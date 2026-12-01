@@ -51,7 +51,8 @@ mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_
 void
 mesh_wide_bar_add_separator (GtkWidget *bar)
 {
-  GtkWidget *separator = gtk_separator_new (GTK_ORIENTATION_VERTICAL);
+  GtkOrientation orientation = gtk_orientable_get_orientation (GTK_ORIENTABLE (bar));
+  GtkWidget *separator = gtk_separator_new (orientation == GTK_ORIENTATION_HORIZONTAL ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
   g_object_set_data (G_OBJECT (separator), SEPARATOR_KEY, GINT_TO_POINTER (1));
   gtk_box_append (GTK_BOX (bar), separator);
 }

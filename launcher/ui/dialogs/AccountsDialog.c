@@ -272,14 +272,15 @@ qr_texture (const gchar *url)
   QRcode *qr = QRcode_encodeString8bit (url, 0, QR_ECLEVEL_M);
   if (!qr)
     return NULL;
-  guint side = ((guint) qr->width + 8) * 5;
+  guint unit = MAX (1, 155 / ((guint) qr->width + 8));
+  guint side = ((guint) qr->width + 8) * unit;
   guint8 *pixels = g_malloc ((gsize) side * side * 3);
   memset (pixels, 255, (gsize) side * side * 3);
   for (gint y = 0; y < qr->width; ++y)
     for (gint x = 0; x < qr->width; ++x)
       if (qr->data[y * qr->width + x] & 1)
-        for (guint line = 0; line < 5; ++line)
-          memset (pixels + ((gsize) ((y + 4) * 5 + line) * side + (x + 4) * 5) * 3, 0, 15);
+        for (guint line = 0; line < unit; ++line)
+          memset (pixels + ((gsize) ((y + 4) * unit + line) * side + (x + 4) * unit) * 3, 0, 3 * unit);
   QRcode_free (qr);
   g_autoptr (GBytes) bytes = g_bytes_new_take (pixels, (gsize) side * side * 3);
   return gdk_memory_texture_new (side, side, GDK_MEMORY_R8G8B8, bytes, side * 3);
@@ -899,12 +900,16 @@ build_login (GtkWindow *window)
 {
   AccountsDialog *view = view_of (window);
   GtkBox *page = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
+  gtk_widget_set_valign (GTK_WIDGET (page), GTK_ALIGN_START);
   view->login_status = text_label (page, NULL);
   gtk_label_set_selectable (view->login_status, TRUE);
   GtkWidget *link = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   view->verification = GTK_BUTTON (gtk_button_new ());
   view->qr = GTK_PICTURE (gtk_picture_new ());
-  gtk_widget_set_size_request (GTK_WIDGET (view->qr), 190, 190);
+  gtk_widget_set_name (GTK_WIDGET (view->qr), "microsoft-verification-qr");
+  gtk_picture_set_content_fit (view->qr, GTK_CONTENT_FIT_SCALE_DOWN);
+  gtk_widget_set_halign (GTK_WIDGET (view->qr), GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (GTK_WIDGET (view->verification), "flat");
   gtk_box_append (GTK_BOX (link), GTK_WIDGET (view->qr));
   view->url_label = text_label (GTK_BOX (link), NULL);
   gtk_button_set_child (view->verification, link);
@@ -920,7 +925,10 @@ build_login (GtkWindow *window)
   view->countdown = GTK_PROGRESS_BAR (gtk_progress_bar_new ());
   gtk_box_append (page, GTK_WIDGET (view->countdown));
   verification_cleared (NULL, window);
-  gtk_stack_add_named (view->pages, GTK_WIDGET (page), "login");
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (page));
+  gtk_stack_add_named (view->pages, scroll, "login");
 }
 
 static gboolean
@@ -999,6 +1007,8 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   view->sign_out = button_new (header, "Sign Out", G_CALLBACK (sign_out), window);
   gtk_box_append (content, GTK_WIDGET (header));
   view->pages = GTK_STACK (gtk_stack_new ());
+  gtk_stack_set_hhomogeneous (view->pages, FALSE);
+  gtk_stack_set_vhomogeneous (view->pages, FALSE);
   gtk_widget_set_vexpand (GTK_WIDGET (view->pages), TRUE);
   gtk_box_append (content, GTK_WIDGET (view->pages));
   build_login (window);

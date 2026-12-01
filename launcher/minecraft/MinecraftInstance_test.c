@@ -74,7 +74,7 @@ instance_paths_and_update (void)
       "\"assetIndex\":{\"id\":\"test\",\"url\":\"%s\",\"sha1\":\"%s\",\"size\":%" G_GSIZE_FORMAT ",\"totalSize\":0}}",
       game_uri, game_sha1, asset_uri, asset_sha1, strlen (asset_text));
   put (root, "patches/net.minecraft.json", patch);
-  put (root, "instance.cfg", "InstanceType=OneSix\nname=Test world\n");
+  put (root, "instance.cfg", "InstanceType=OneSix\nname=Test world\nOverrideMemory=true\nMinMemAlloc=768\nMaxMemAlloc=4096\nPermGen=128\n");
   put (root, "mmc-pack.json", "{\"formatVersion\":1,\"components\":[{\"uid\":\"net.minecraft\",\"important\":true}]}");
   put (root, "minecraft/options.txt", "version:211\nlastServer:localhost:25565\n");
 
@@ -145,11 +145,22 @@ instance_paths_and_update (void)
   g_autoptr (MeshLaunchTask) task = mesh_instance_create_launch_task (instance, G_OBJECT (auth), NULL);
   g_assert_nonnull (task);
   run_task (MESH_TASK (task), MESH_TASK_SUCCEEDED);
+  g_assert_null (mesh_instance_launch_task (instance));
+  g_assert_true (mesh_instance_launch_log (instance) == mesh_launch_task_log_model (task));
+  g_assert_cmpuint (g_list_model_get_n_items (mesh_log_model_items (mesh_instance_launch_log (instance))), >, 0);
   g_autofree gchar *launched = g_build_filename (game_root, "launched.txt", NULL);
   g_autofree gchar *arguments = NULL;
   g_assert_true (g_file_get_contents (launched, &arguments, NULL, &error));
   g_assert_no_error (error);
   g_assert_nonnull (strstr (arguments, "TestMain\n--username\nTestPlayer\n"));
+  g_assert_nonnull (strstr (arguments, "-Xms768m\n"));
+  g_assert_nonnull (strstr (arguments, "-Xmx4096m\n"));
+  g_assert_nonnull (strstr (arguments, "-XX:-UseBASE64Intrinsics\n"));
+  g_assert_null (strstr (arguments, "-XX:PermSize="));
+#ifdef __APPLE__
+  g_assert_nonnull (strstr (arguments, "-Xdock:icon=icon.png\n"));
+  g_assert_nonnull (strstr (arguments, "-Xdock:name=MeshMC: Test world\n"));
+#endif
   g_autofree gchar *launcher_jar = mesh_java_find_launch_jar (".", "NewLaunch.jar");
   if (launcher_jar)
     {

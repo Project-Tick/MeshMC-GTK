@@ -25,6 +25,7 @@ typedef struct _MeshContentDownloadTask
   MeshModFolder *folder;
   GPtrArray *items;
   GPtrArray *transfers;
+  GHashTable *local_files;
   gchar *stage;
   GError *install_error;
   guint completed;
@@ -78,6 +79,7 @@ mesh_content_download_task_finalize (GObject *object)
   MeshContentDownloadTask *self = (MeshContentDownloadTask *) object;
   clear_run (self);
   g_ptr_array_unref (self->items);
+  g_clear_pointer (&self->local_files, g_hash_table_unref);
   g_clear_object (&self->folder);
   g_clear_object (&self->session);
   G_OBJECT_CLASS (mesh_content_download_task_parent_class)->finalize (object);
@@ -402,6 +404,43 @@ queue_transfer (MeshContentDownloadTask *self, Transfer *transfer, GPtrArray *ac
 }
 
 static gboolean
+stage_manual (MeshContentDownloadTask *self, Transfer *transfer, GFile *source, guint slot, GError **error)
+{
+  GCancellable *cancel = mesh_task_cancellable (MESH_TASK (self));
+  const MeshModOrigin *origin = transfer->item->origin;
+  if (transfer->previous && !transfer->item->replace_existing)
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS, "A different file named %s is already installed", origin->filename);
+      return FALSE;
+    }
+  GFileType type;
+  if (!exists (source, &type, error))
+    return FALSE;
+  if (type != G_FILE_TYPE_REGULAR)
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_REGULAR_FILE, "Expected a regular download: %s", origin->filename);
+      return FALSE;
+    }
+  g_autofree gchar *name = g_strdup_printf ("manual-%u", slot);
+  g_autofree gchar *path = g_build_filename (self->stage, name, NULL);
+  transfer->staged = g_file_new_for_path (path);
+  if (!g_file_copy (source, transfer->staged, G_FILE_COPY_NOFOLLOW_SYMLINKS, cancel, NULL, NULL, error))
+    return FALSE;
+  g_autoptr (GFileInfo) info = g_file_query_info (transfer->staged, "standard::type,standard::size",
+                                               G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancel, error);
+  if (!info)
+    return FALSE;
+  if (g_file_info_get_file_type (info) != G_FILE_TYPE_REGULAR ||
+      (origin->file_size > 0 && g_file_info_get_size (info) != origin->file_size) ||
+      (nonempty (origin->sha1) && !match_download (transfer->staged, origin, cancel)))
+    {
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Downloaded file does not match %s", origin->filename);
+      return FALSE;
+    }
+  return TRUE;
+}
+
+static gboolean
 prepare (MeshContentDownloadTask *self, GPtrArray *actions, GError **error)
 {
   const gchar *directory = mesh_mod_folder_directory (self->folder);
@@ -422,6 +461,7 @@ prepare (MeshContentDownloadTask *self, GPtrArray *actions, GError **error)
   g_autoptr (GHashTable) projects = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   g_autoptr (GHashTable) paths = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   g_autoptr (GPtrArray) reused = g_ptr_array_new_with_free_func (transfer_free);
+  g_autoptr (GPtrArray) manual = g_ptr_array_new_with_free_func (transfer_free);
   for (guint i = 0; i < self->items->len; ++i)
     {
       const MeshDownloadItem *item = self->items->pdata[i];
@@ -453,14 +493,27 @@ prepare (MeshContentDownloadTask *self, GPtrArray *actions, GError **error)
           g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS, "Downloads overlap at %s", name);
           return FALSE;
         }
+      GFile *local = self->local_files ? g_hash_table_lookup (self->local_files, item->origin->filename) : NULL;
       if (already_installed (self, transfer))
         g_ptr_array_add (reused, g_ptr_array_steal_index (self->transfers, self->transfers->len - 1));
+      else if (local)
+        {
+          if (!stage_manual (self, transfer, local, i, error))
+            return FALSE;
+          g_ptr_array_add (manual, g_ptr_array_steal_index (self->transfers, self->transfers->len - 1));
+        }
       else if (!queue_transfer (self, transfer, actions, error))
         return FALSE;
     }
   for (guint i = 0; i < reused->len; ++i)
     {
       if (!record_install (self, reused->pdata[i], error))
+        return FALSE;
+      ++self->completed;
+    }
+  for (guint i = 0; i < manual->len; ++i)
+    {
+      if (!commit (self, manual->pdata[i], error))
         return FALSE;
       ++self->completed;
     }
@@ -518,13 +571,21 @@ mesh_content_download_task_init (MeshContentDownloadTask *self)
 }
 
 MeshTask *
-mesh_content_download_task_new (SoupSession *session, MeshModFolder *folder, GPtrArray *items)
+mesh_content_download_task_new_manual (SoupSession *session, MeshModFolder *folder, GPtrArray *items, GHashTable *local_files)
 {
   MeshContentDownloadTask *self = g_object_new (MESH_TYPE_CONTENT_DOWNLOAD_TASK, NULL);
   self->session = g_object_ref (session);
   self->folder = g_object_ref (folder);
+  self->local_files = local_files ? g_hash_table_ref (local_files) : NULL;
   self->items = g_ptr_array_new_full (items->len, (GDestroyNotify) mesh_download_item_free);
   for (guint i = 0; i < items->len; ++i)
     g_ptr_array_add (self->items, mesh_download_item_copy (items->pdata[i]));
   return MESH_TASK (self);
+}
+
+
+MeshTask *
+mesh_content_download_task_new (SoupSession *session, MeshModFolder *folder, GPtrArray *items)
+{
+  return mesh_content_download_task_new_manual (session, folder, items, NULL);
 }

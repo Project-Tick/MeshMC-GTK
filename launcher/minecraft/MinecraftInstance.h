@@ -45,6 +45,7 @@ gboolean mesh_minecraft_instance_supports_demo (MeshMinecraftInstance *instance)
 gchar **mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance);
 
 #ifdef MESH_MINECRAFT_HTTP
+MeshInstanceProvider mesh_minecraft_instance_provider_shared (const gchar *directory, MeshMetaIndex *index, SoupSession *session, MeshHttpCache *cache);
 SoupSession *mesh_minecraft_instance_session (MeshMinecraftInstance *instance);
 MeshHttpCache *mesh_minecraft_instance_cache (MeshMinecraftInstance *instance);
 #endif

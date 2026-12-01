@@ -11,6 +11,7 @@ typedef struct
   gchar *id;
   MeshInstanceSettings settings;
   MeshLaunchTask *launch_task;
+  MeshLogModel *launch_log;
   MeshInstanceStatus status;
   gint64 started;
   gboolean counting;
@@ -45,6 +46,7 @@ dispose_instance (GObject *object)
 {
   MeshInstancePrivate *data = instance_data (MESH_INSTANCE (object));
   g_clear_object (&data->launch_task);
+  g_clear_object (&data->launch_log);
   G_OBJECT_CLASS (mesh_instance_parent_class)->dispose (object);
 }
 
@@ -141,7 +143,8 @@ mesh_instance_set_setting (MeshInstance *instance, const gchar *key, GVariant *v
     {
       if (!settings->set (settings->data, key, owned, error))
         return FALSE;
-      if (g_str_equal (key, "name") || g_str_equal (key, "iconKey") || g_str_equal (key, "lastLaunchTime"))
+      if (g_str_equal (key, "name") || g_str_equal (key, "iconKey") || g_str_equal (key, "lastLaunchTime") ||
+          g_str_equal (key, "GlobalDataPacksEnabled") || g_str_equal (key, "GlobalDataPacksPath"))
         g_signal_emit (instance, signals[PROPERTIES_CHANGED], 0);
       return TRUE;
     }
@@ -519,11 +522,22 @@ mesh_instance_launch_task (MeshInstance *instance)
   return instance_data (instance)->launch_task;
 }
 
+MeshLogModel *
+mesh_instance_launch_log (MeshInstance *instance)
+{
+  return instance_data (instance)->launch_log;
+}
+
 void
 mesh_instance_set_launch_task (MeshInstance *instance, MeshLaunchTask *launch_task)
 {
-  if (g_set_object (&instance_data (instance)->launch_task, launch_task))
-    g_signal_emit (instance, signals[LAUNCH_TASK_CHANGED], 0, launch_task);
+  MeshInstancePrivate *data = instance_data (instance);
+  if (g_set_object (&data->launch_task, launch_task))
+    {
+      if (launch_task)
+        g_set_object (&data->launch_log, mesh_launch_task_log_model (launch_task));
+      g_signal_emit (instance, signals[LAUNCH_TASK_CHANGED], 0, launch_task);
+    }
 }
 
 gchar **

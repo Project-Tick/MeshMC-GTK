@@ -54,18 +54,9 @@ typedef struct
   const gchar *technic_api_base_url;
   const gchar *technic_api_build;
 
-  gboolean updater_enabled;
-  const gchar *const *updater_root_keys;
-  const gchar *updater_site;
-  const gchar *updater_variant;
-  guint64 updater_serial_floor;
 } MeshBuildConfig;
 
 extern const MeshBuildConfig mesh_build_config;
 
 gchar *mesh_build_config_printable_version (void);
-const gchar *mesh_build_config_updater_site (void);
-/* Returns the exact configured bytes, or NULL when no floor was supplied. */
-GBytes *mesh_build_config_updater_keys_floor (void);
-
 G_END_DECLS

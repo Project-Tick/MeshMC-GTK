@@ -19,6 +19,8 @@ struct _MeshAccountList
 
 G_DEFINE_FINAL_TYPE (MeshAccountList, mesh_account_list, G_TYPE_OBJECT)
 
+static guint default_changed_signal;
+
 static void
 finalize (GObject *object)
 {
@@ -49,6 +51,8 @@ static void
 mesh_account_list_class_init (MeshAccountListClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = finalize;
+  default_changed_signal = g_signal_new ("default-account-changed", G_TYPE_FROM_CLASS (klass),
+    G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void
@@ -172,7 +176,11 @@ mesh_account_list_set_default (MeshAccountList *list, MeshMinecraftAccount *acco
   g_autoptr (MeshMinecraftAccount) previous = list->selected ? g_object_ref (list->selected) : NULL;
   g_set_object (&list->selected, account);
   if (!list->autosave || mesh_account_list_save (list, error))
-    return TRUE;
+    {
+      if (previous != account)
+        g_signal_emit (list, default_changed_signal, 0);
+      return TRUE;
+    }
   g_set_object (&list->selected, previous);
   return FALSE;
 }
@@ -254,7 +262,10 @@ mesh_account_list_remove (MeshAccountList *list, MeshMinecraftAccount *account, 
     {
       g_list_store_insert (list->store, position, account);
       if (selected)
-        g_set_object (&list->selected, account);
+        {
+          g_set_object (&list->selected, account);
+          g_signal_emit (list, default_changed_signal, 0);
+        }
       return FALSE;
     }
   g_signal_handlers_disconnect_by_data (account, list);
@@ -296,10 +307,13 @@ refresh_due (gpointer data)
 {
   MeshAccountList *list = data;
   GListModel *model = mesh_account_list_model (list);
+  MeshMinecraftAccount *preferred = mesh_account_list_default (list);
+  if (preferred && mesh_minecraft_account_should_refresh (preferred) && !g_queue_find (&list->refresh_queue, preferred))
+    g_queue_push_head (&list->refresh_queue, g_object_ref (preferred));
   for (guint i = 0; i < g_list_model_get_n_items (model); ++i)
     {
       g_autoptr (MeshMinecraftAccount) account = g_list_model_get_item (model, i);
-      if (mesh_minecraft_account_should_refresh (account) && !g_queue_find (&list->refresh_queue, account))
+      if (account != preferred && mesh_minecraft_account_should_refresh (account) && !g_queue_find (&list->refresh_queue, account))
         g_queue_push_tail (&list->refresh_queue, g_object_ref (account));
     }
   refresh_next (list);

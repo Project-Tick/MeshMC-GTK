@@ -9,7 +9,7 @@ gio = dependency('gio-2.0')
 libarchive = dependency('libarchive')
 libxml = dependency('libxml-2.0')
 json_glib = dependency('json-glib-1.0', version: '>=1.10')
-libsoup = dependency('libsoup-3.0', version: '>=3.4', required: false)
+libsoup = dependency('libsoup-3.0', version: '>=3.4')
 launcher_dependencies = [glib, gio, gtk4, adwaita, epoxy, gdk_pixbuf, json_glib, libarchive, libxml, math, build_config_dep, tomlc99_dep, hoedown_dep]
 if host_machine.system() == 'windows'
   launcher_dependencies += [cc.find_library('advapi32'), cc.find_library('ole32'), cc.find_library('uuid')]
@@ -19,7 +19,7 @@ http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup, dependency('libqrencode')]
   http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
-  http_sources = files('ui/dialogs/AccountsDialog.c', 'ui/dialogs/JavaDownloadDialog.c', 'ui/dialogs/NewsViewerDialog.c', 'ui/dialogs/UpdateDialog.c', 'net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
+  http_sources = files('ui/dialogs/AccountsDialog.c', 'ui/dialogs/JavaDownloadDialog.c', 'ui/dialogs/NewsViewerDialog.c', 'net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
     'modplatform/ContentDownloadTask.c',
     'minecraft/auth/AccountTask.c',
     'minecraft/auth/AuthRequest.c',
@@ -150,6 +150,7 @@ launcher_support = static_library(
   'minecraft/Library.c',
   'minecraft/LaunchProfile.c',
   'minecraft/MinecraftInstance.c',
+  'minecraft/Nbt.c',
   'minecraft/MinecraftLoadAndCheck.c',
   'minecraft/MinecraftUpdate.c',
   'minecraft/MojangDownloadInfo.c',
@@ -268,6 +269,14 @@ launcher_support = static_library(
   'ui/instanceview/InstanceView.c',
   'ui/instanceview/VisualGroup.c',
   'ui/pagedialog/PageDialog.c',
+  'ui/MainWindow.c',
+  'ui/InstanceWindow.c',
+  'ui/MacMenuBar.c',
+  'ui/setupwizard/SetupWizard.c',
+  'ui/setupwizard/LanguageWizardPage.c',
+  'ui/setupwizard/ThemeWizardPage.c',
+  'ui/setupwizard/JavaWizardPage.c',
+  'ui/pages/global/AppearancePage.c',
   'ui/pages/global/CustomCommandsPage.c',
   'ui/pages/global/ExternalToolsPage.c',
   'ui/pages/global/JavaPage.c',
@@ -276,11 +285,43 @@ launcher_support = static_library(
   'ui/pages/global/MinecraftPage.c',
   'ui/pages/global/PasteEEPage.c',
   'ui/pages/global/ProxyPage.c',
+  'ui/pages/instance/DataPackPage.c',
   'ui/pages/instance/GameOptionsPage.c',
+  'ui/pages/instance/InstanceSettingsPage.c',
   'ui/pages/instance/LegacyUpgradePage.c',
+  'ui/pages/instance/LogPage.c',
+  'ui/pages/instance/ManagedPackPage.c',
+  'ui/pages/instance/ModFolderPage.c',
   'ui/pages/instance/NotesPage.c',
+  'ui/pages/instance/OtherLogsPage.c',
+  'ui/pages/instance/ScreenshotsPage.c',
+  'ui/pages/instance/ServersPage.c',
+  'ui/pages/instance/VersionPage.c',
+  'ui/pages/instance/WorldListPage.c',
+  'ui/pages/modplatform/ContentProviderPage.c',
   'ui/pages/modplatform/ImportPage.c',
+  'ui/pages/modplatform/PackBrowserPage.c',
   'ui/pages/modplatform/VanillaPage.c',
+  'ui/pages/modplatform/atlauncher/AtlFilterModel.c',
+  'ui/pages/modplatform/atlauncher/AtlListModel.c',
+  'ui/pages/modplatform/atlauncher/AtlOptionalModDialog.c',
+  'ui/pages/modplatform/atlauncher/AtlPage.c',
+  'ui/pages/modplatform/flame/FlamePage.c',
+  'ui/pages/modplatform/import_ftb/FTBAPage.c',
+  'ui/pages/modplatform/import_ftb/Model.c',
+  'ui/pages/modplatform/import_ftb/PackInstallTask.c',
+  'ui/pages/modplatform/legacy_ftb/ListModel.c',
+  'ui/pages/modplatform/legacy_ftb/Page.c',
+  'ui/pages/modplatform/modrinth/ModrinthPage.c',
+  'ui/pages/modplatform/technic/TechnicModel.c',
+  'ui/pages/modplatform/technic/TechnicPage.c',
+  'ui/themes/CustomTheme.c',
+  'ui/themes/IconThemeList.c',
+  'ui/themes/QtStylesheet.c',
+  'ui/themes/ReuseInfo.c',
+  'ui/themes/ThemeArchive.c',
+  'ui/themes/ThemeList.c',
+  'ui/themes/ThemeManager.c',
   'ui/themes/ThemeWriter.c',
   'ui/widgets/CheckComboBox.c',
   'ui/widgets/ColorEdit.c',
@@ -302,7 +343,6 @@ launcher_support = static_library(
   'ui/widgets/ThemePreview.c',
   'ui/widgets/ThemeSampleWidget.c',
   'ui/widgets/ThemeSelectionWidget.c',
-  'ui/widgets/UpdateTierWidget.c',
   'ui/widgets/VersionListView.c',
   'ui/widgets/VersionSelectWidget.c',
   'ui/widgets/WideBar.c',
@@ -322,6 +362,33 @@ launcher_support_dep = declare_dependency(
   link_with: launcher_support,
   include_directories: include_directories('.'),
   dependencies: launcher_dependencies,
+)
+
+resource_dir = get_option('datadir') / 'meshmc'
+theme_install_dir = resource_dir / 'icons'
+foreach icon_theme : ['multimc', 'pe_colored', 'pe_blue', 'pe_dark', 'pe_light', 'flat', 'OSX', 'iOS']
+  install_subdir('resources/' + icon_theme, install_dir: theme_install_dir, exclude_files: [icon_theme + '.qrc'])
+endforeach
+install_subdir('resources/backgrounds', install_dir: resource_dir, exclude_files: ['backgrounds.qrc'])
+applications_dir = get_option('datadir') / 'applications'
+app_icon_dir = get_option('datadir') / 'icons'
+if desktop_menu_supported
+  install_data('../branding/org.projecttick.MeshMC.desktop', install_dir: applications_dir)
+endif
+install_data('../branding/logo.svg', rename: 'org.projecttick.MeshMC.svg', install_dir: app_icon_dir / 'hicolor' / 'scalable' / 'apps')
+
+launcher = executable('meshmc', 'main.c', 'Application.c', 'LaunchController.c',
+  dependencies: launcher_support_dep,
+  install: true,
+  c_args: http_defines + [
+    '-DMESH_BUILD_BINARY="' + meson.current_build_dir().replace('\\', '/') + '"',
+    '-DMESH_BUILD_RESOURCES="' + (meson.current_source_dir() / 'resources').replace('\\', '/') + '"',
+    '-DMESH_INSTALLED_RESOURCES="' + (get_option('prefix') / resource_dir).replace('\\', '/') + '"',
+    '-DMESH_INSTALLED_THEMES="' + (get_option('prefix') / theme_install_dir).replace('\\', '/') + '"',
+    '-DMESH_APP_ICON_DIRECTORY="' + (get_option('prefix') / app_icon_dir).replace('\\', '/') + '"',
+    '-DMESH_BUILD_CHECKER="' + java_check_jar.full_path().replace('\\', '/') + '"',
+    '-DMESH_BUILD_LAUNCHER="' + java_launcher_jar.full_path().replace('\\', '/') + '"',
+  ],
 )
 
 gzip_test = executable('gzip-test', 'GZip_test.c', dependencies: launcher_support_dep)
@@ -413,3 +480,8 @@ test('pathmatcher', pathmatcher_test)
 notifications_test = executable('notifications-test', 'notifications/NotificationChecker_test.c',
   c_args: http_defines, dependencies: launcher_support_dep)
 test('notifications', notifications_test)
+
+theme_archive_test = executable('theme-archive-test', 'ui/themes/ThemeArchive_test.c', dependencies: launcher_support_dep)
+test('theme-archive', theme_archive_test)
+theme_writer_test = executable('theme-writer-test', 'ui/themes/ThemeWriter_test.c', dependencies: launcher_support_dep)
+test('theme-writer', theme_writer_test)

@@ -6,8 +6,7 @@ typedef struct
 {
   MeshLegacyInstance *instance;
   MeshInstanceList *list;
-  GCancellable *cancel;
-  AdwAlertDialog *progress;
+  gboolean upgrading;
   void (*close_page) (GtkWidget *, gpointer);
   gpointer data;
 } LegacyPage;
@@ -28,10 +27,6 @@ static void
 free_view (gpointer data)
 {
   LegacyPage *view = data;
-  if (view->cancel)
-    g_cancellable_cancel (view->cancel);
-  g_clear_object (&view->cancel);
-  g_clear_object (&view->progress);
   g_object_unref (view->instance);
   g_object_unref (view->list);
   g_free (view);
@@ -44,23 +39,14 @@ visible (GtkWidget *page)
 }
 
 static void
-stop (AdwAlertDialog *dialog, const gchar *response, GtkWidget *page)
-{
-  (void) dialog;
-  if (g_str_equal (response, "stop") && page_data (page)->cancel)
-    g_cancellable_cancel (page_data (page)->cancel);
-}
-
-static void
 finished (GObject *source, GAsyncResult *result, gpointer data)
 {
   g_autoptr (GtkWidget) page = data;
   LegacyPage *view = page_data (page);
   g_autoptr (GError) error = NULL;
-  g_autofree gchar *id = mesh_instance_list_run_finish (MESH_INSTANCE_LIST (source), result, &error);
-  adw_dialog_force_close (ADW_DIALOG (view->progress));
-  g_clear_object (&view->progress);
-  g_clear_object (&view->cancel);
+  (void) source;
+  g_autofree gchar *id = mesh_gui_run_instance_task_finish (result, &error);
+  view->upgrading = FALSE;
   gtk_widget_set_sensitive (page, TRUE);
   if (!gtk_widget_get_root (page))
     return;
@@ -75,7 +61,7 @@ upgrade (GtkButton *button, GtkWidget *page)
 {
   (void) button;
   LegacyPage *view = page_data (page);
-  if (view->cancel || !visible (page))
+  if (view->upgrading || !visible (page))
     return;
   MeshInstance *instance = MESH_INSTANCE (view->instance);
   g_autofree gchar *original = mesh_instance_name (instance);
@@ -85,17 +71,9 @@ upgrade (GtkButton *button, GtkWidget *page)
   const MeshInstanceTaskOptions options = { .name = name, .icon = icon, .group = mesh_instance_list_group (view->list, mesh_instance_id (instance)) };
   mesh_instance_task_configure (task, &options);
 
-  view->cancel = g_cancellable_new ();
-  view->progress = g_object_ref_sink (ADW_ALERT_DIALOG (adw_alert_dialog_new (tr ("Upgrade the instance"), NULL)));
-  GtkWidget *spinner = gtk_spinner_new ();
-  gtk_spinner_start (GTK_SPINNER (spinner));
-  adw_alert_dialog_set_extra_child (view->progress, spinner);
-  adw_alert_dialog_add_response (view->progress, "stop", tr ("Stop"));
-  adw_alert_dialog_set_close_response (view->progress, "stop");
-  g_signal_connect_object (view->progress, "response", G_CALLBACK (stop), page, 0);
+  view->upgrading = TRUE;
   gtk_widget_set_sensitive (page, FALSE);
-  adw_dialog_present (ADW_DIALOG (view->progress), page);
-  mesh_instance_list_run_async (view->list, task, view->cancel, finished, g_object_ref (page));
+  mesh_gui_run_instance_task_async (page, view->list, task, tr ("Upgrade the instance"), tr ("Stop"), finished, g_object_ref (page));
 }
 
 MeshPageSpec

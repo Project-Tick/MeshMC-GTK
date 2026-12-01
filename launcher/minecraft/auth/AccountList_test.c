@@ -114,6 +114,13 @@ device_flow_messages (void)
   g_assert_no_error (error);
   g_assert_cmpstr (soup_message_get_method (code_message), ==, "POST");
 
+  MeshAuthReply rejected = reply (200, "{\"error\":\"invalid_request\",\"error_codes\":[16000]}");
+  g_assert_cmpint (mesh_msa_device_code_step.accept (&flow, &rejected, &error), ==, MESH_AUTH_STEP_ERROR);
+  g_bytes_unref (rejected.body);
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED);
+  g_assert_nonnull (strstr (error->message, "AADSTS16000"));
+  g_clear_error (&error);
+
   MeshAuthReply code = reply (200, "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_uri\":\"https://example.invalid/\",\"expires_in\":900,\"interval\":5}");
   g_assert_cmpint (mesh_msa_device_code_step.accept (&flow, &code, &error), ==, MESH_AUTH_STEP_DONE);
   g_bytes_unref (code.body);
@@ -164,6 +171,20 @@ fake_auth (SoupServer *server, SoupServerMessage *message, const gchar *path, GH
   (void) server;
   (void) params;
   (void) data;
+  if (g_str_equal (path, "/devicecode"))
+    {
+      SoupMessageBody *body = soup_server_message_get_request_body (message);
+      g_autofree gchar *form = g_strndup (body->data, body->length);
+      g_autoptr (GHashTable) fields = soup_form_decode (form);
+      g_assert_cmpuint (g_hash_table_size (fields), ==, 2);
+      g_assert_cmpstr (g_hash_table_lookup (fields, "client_id"), ==, "local-test-client");
+      g_assert_cmpstr (g_hash_table_lookup (fields, "scope"), ==, "XboxLive.signin offline_access");
+      static const gchar payload[] =
+        "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_url\":\"https://www.microsoft.com/link\",\"expires_in\":900}";
+      soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+      soup_server_message_set_response (message, "application/json", SOUP_MEMORY_STATIC, payload, sizeof payload - 1);
+      return;
+    }
   if (g_str_equal (path, "/large"))
     {
       const gsize size = 5 * 1024 * 1024;
@@ -209,6 +230,22 @@ auth_transport (void)
   g_assert_null (result.reply);
   g_assert_error (result.error, G_IO_ERROR, G_IO_ERROR_NO_SPACE);
   g_clear_error (&result.error);
+  MeshAuthFlow flow = { .client_id = "local-test-client", .interactive = TRUE };
+  g_autofree gchar *local = g_strconcat (base, "devicecode", NULL);
+  g_autoptr (GUri) uri = g_uri_parse (local, G_URI_FLAGS_NONE, &error);
+  g_assert_no_error (error);
+  g_autoptr (SoupMessage) device = mesh_msa_device_code_step.request (&flow, &error);
+  g_assert_no_error (error);
+  soup_message_set_uri (device, uri);
+  mesh_auth_request_async (session, device, NULL, http_completed, &result);
+  g_main_loop_run (loop);
+  g_assert_no_error (result.error);
+  g_assert_nonnull (result.reply);
+  g_assert_cmpint (mesh_msa_device_code_step.accept (&flow, result.reply, &error), ==, MESH_AUTH_STEP_DONE);
+  g_assert_no_error (error);
+  g_assert_cmpstr (flow.verification_uri, ==, "https://www.microsoft.com/link");
+  g_clear_pointer (&result.reply, mesh_auth_reply_free);
+  mesh_auth_flow_clear (&flow);
   soup_server_disconnect (server);
 }
 

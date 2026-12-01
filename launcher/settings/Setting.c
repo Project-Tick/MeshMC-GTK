@@ -145,8 +145,38 @@ mesh_setting_get (MeshSetting *setting)
   if (setting->kind != MESH_SETTING_LOCAL && !overriding (setting))
     return mesh_setting_get (setting->origin);
   g_autoptr (MeshSettings) store = g_weak_ref_get (&setting->store);
-  GVariant *value = store ? mesh_settings_read_local (store, mesh_setting_keys (setting)) : NULL;
-  return value ? value : mesh_setting_default (setting);
+  g_autoptr (GVariant) value = store ? mesh_settings_read_local (store, mesh_setting_keys (setting)) : NULL;
+  if (!value)
+    return mesh_setting_default (setting);
+
+  MeshSetting *schema = setting;
+  while (schema->origin)
+    schema = schema->origin;
+  GVariant *expected = schema->default_value;
+  if (!expected || !g_variant_is_of_type (value, G_VARIANT_TYPE_STRING) ||
+      g_variant_is_of_type (expected, G_VARIANT_TYPE_STRING))
+    return g_steal_pointer (&value);
+
+  // The INI format carries plain text. Decode known keys using their
+  // registered type, without rewriting values or unrelated keys on load.
+  const gchar *text = g_variant_get_string (value, NULL);
+  if (g_variant_is_of_type (expected, G_VARIANT_TYPE_BOOLEAN))
+    return g_variant_ref_sink (g_variant_new_boolean (mesh_setting_value_as_boolean (value)));
+  if (g_variant_is_of_type (expected, G_VARIANT_TYPE_INT32))
+    {
+      gint64 integer;
+      if (g_ascii_string_to_signed (text, 10, G_MININT32, G_MAXINT32, &integer, NULL))
+        return g_variant_ref_sink (g_variant_new_int32 ((gint32) integer));
+      return mesh_setting_default (setting);
+    }
+  if (g_variant_is_of_type (expected, G_VARIANT_TYPE_INT64))
+    {
+      gint64 integer;
+      if (g_ascii_string_to_signed (text, 10, G_MININT64, G_MAXINT64, &integer, NULL))
+        return g_variant_ref_sink (g_variant_new_int64 (integer));
+      return mesh_setting_default (setting);
+    }
+  return g_steal_pointer (&value);
 }
 
 void

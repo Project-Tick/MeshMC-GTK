@@ -57,9 +57,13 @@ typedef struct
   gboolean (*apply) (GtkWidget *, GError **);
   void (*opened) (GtkWidget *);
   void (*closed) (GtkWidget *);
+  const gchar *icon_name;
 } MeshPageSpec;
 
+typedef struct _MeshThemeManager MeshThemeManager;
+
 GtkWidget *mesh_page_container_new (void);
+void mesh_page_container_set_theme (GtkWidget *container, MeshThemeManager *themes);
 void mesh_page_container_add (GtkWidget *container, const MeshPageSpec *spec);
 gboolean mesh_page_container_select (GtkWidget *container, const gchar *id);
 void mesh_page_container_refresh (GtkWidget *container);
@@ -76,6 +80,7 @@ gboolean mesh_page_container_help (GtkWidget *container, GError **error);
 
 GtkWidget *mesh_language_selection_widget_new (MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache);
 const gchar *mesh_language_selection_widget_selected (GtkWidget *widget);
+void mesh_language_selection_widget_refresh (GtkWidget *widget);
 void mesh_language_selection_widget_retranslate (GtkWidget *widget);
 
 GtkWidget *mesh_version_list_view_new (MeshVersionProxy *proxy);
@@ -116,14 +121,6 @@ void mesh_content_filter_widget_set_categories (GtkWidget *widget, GPtrArray *ca
 MeshContentFilters mesh_content_filter_widget_search (GtkWidget *widget);
 gboolean mesh_content_filter_widget_allows_channel (GtkWidget *widget, const gchar *channel);
 gboolean mesh_content_filter_widget_hides_installed (GtkWidget *widget);
-
-/* Positions match the updater order: Latest, Testing, Stable. */
-GtkWidget *mesh_update_tier_widget_new (void);
-guint mesh_update_tier_widget_tier (GtkWidget *widget);
-void mesh_update_tier_widget_set_tier (GtkWidget *widget, guint position);
-void mesh_update_tier_widget_set_builds (GtkWidget *widget, gint64 latest, gint64 testing, gint64 stable);
-void mesh_update_tier_widget_set_changed (GtkWidget *widget, void (*changed) (GtkWidget *, guint, gpointer), gpointer data);
-void mesh_update_tier_widget_retranslate (GtkWidget *widget);
 
 GtkListItemFactory *mesh_project_item_delegate_new (MeshContentProviderModel *model,
                                                     void (*toggle) (MeshContentProject *, gboolean, gpointer),

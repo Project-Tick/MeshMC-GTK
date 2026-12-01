@@ -203,6 +203,16 @@ mesh_language_selection_widget_selected (GtkWidget *widget)
 }
 
 void
+mesh_language_selection_widget_refresh (GtkWidget *widget)
+{
+  LanguageWidgets *view = language_widgets (widget);
+  if (!view->session)
+    return;
+  g_set_str (&view->pending, mesh_translations_selected (view->translations));
+  start_pending (widget);
+}
+
+void
 mesh_language_selection_widget_retranslate (GtkWidget *widget)
 {
   LanguageWidgets *view = language_widgets (widget);

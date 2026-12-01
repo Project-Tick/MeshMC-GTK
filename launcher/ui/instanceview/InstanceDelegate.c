@@ -1,3 +1,4 @@
+#include "icons/FittedIconEngine.h"
 #include "launch/LaunchTask.h"
 #include "translations/POTranslator.h"
 #include "ui/InstanceViewApi.h"
@@ -7,7 +8,9 @@ typedef struct
 {
   MeshInstance *instance;
   MeshIconList *icons;
+  MeshThemeManager *themes;
   GtkPicture *picture;
+  GtkWidget *overlay;
   GtkWidget *running;
   GtkWidget *broken;
   GtkWidget *update;
@@ -43,8 +46,36 @@ card_free (gpointer data)
   InstanceCard *card = data;
   disconnect_task (card);
   g_clear_object (&card->icons);
+  g_clear_object (&card->themes);
   g_object_unref (card->instance);
   g_free (card);
+}
+
+static void
+refresh_badges (GtkWidget *widget)
+{
+  InstanceCard *card = instance_card (widget);
+  const gchar *names[] = { "status-running", "status-bad", "checkupdate" };
+  const gchar *fallbacks[] = { "media-playback-start-symbolic", "dialog-error-symbolic", "software-update-available-symbolic" };
+  GtkWidget *images[] = { card->running, card->broken, card->update };
+  gint size = MAX (12, card->size / 3);
+  for (guint i = 0; i < G_N_ELEMENTS (images); ++i)
+    {
+      g_autoptr (GdkPaintable) icon = card->themes ? mesh_theme_manager_lookup_icon (card->themes, names[i], size,
+        gtk_widget_get_scale_factor (widget)) : NULL;
+      gtk_image_set_pixel_size (GTK_IMAGE (images[i]), size);
+      if (icon)
+        gtk_image_set_from_paintable (GTK_IMAGE (images[i]), icon);
+      else
+        gtk_image_set_from_icon_name (GTK_IMAGE (images[i]), fallbacks[i]);
+    }
+}
+
+static void
+theme_changed (MeshThemeManager *manager, GtkWidget *widget)
+{
+  (void) manager;
+  refresh_badges (widget);
 }
 
 static void
@@ -70,8 +101,10 @@ refresh_card (MeshInstance *instance, GtkWidget *widget)
   if (card->icons)
     {
       g_autofree gchar *key = mesh_instance_icon (instance);
-      g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup (card->icons, key, card->size, gtk_widget_get_scale_factor (widget));
-      gtk_picture_set_paintable (card->picture, icon);
+      gint scale = gtk_widget_get_scale_factor (widget);
+      g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup (card->icons, key, card->size, scale);
+      g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (icon, scale, card->size, card->size);
+      gtk_picture_set_paintable (card->picture, fitted);
     }
 }
 
@@ -81,6 +114,7 @@ scale_changed (GtkWidget *widget, GParamSpec *property, gpointer data)
   (void) property;
   (void) data;
   refresh_card (instance_card (widget)->instance, widget);
+  refresh_badges (widget);
 }
 
 void
@@ -136,10 +170,10 @@ running_changed (MeshInstance *instance, gboolean running, GtkWidget *widget)
 }
 
 static GtkWidget *
-badge (GtkOverlay *overlay, const gchar *icon, gint size, GtkAlign horizontal)
+badge (GtkOverlay *overlay, gint size, GtkAlign horizontal)
 {
-  GtkWidget *image = gtk_image_new_from_icon_name (icon);
-  gtk_image_set_pixel_size (GTK_IMAGE (image), MAX (10, size / 3));
+  GtkWidget *image = gtk_image_new ();
+  gtk_image_set_pixel_size (GTK_IMAGE (image), MAX (12, size / 3));
   gtk_widget_set_halign (image, horizontal);
   gtk_widget_set_valign (image, GTK_ALIGN_END);
   gtk_widget_set_can_target (image, FALSE);
@@ -190,39 +224,47 @@ entry_key (GtkEventControllerKey *controller, guint key, guint code, GdkModifier
 }
 
 GtkWidget *
-mesh_instance_delegate_new (MeshInstance *instance, MeshIconList *icons, gint size)
+mesh_instance_delegate_new (MeshInstance *instance, MeshIconList *icons, MeshThemeManager *themes, gint size)
 {
-  GtkWidget *widget = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4);
-  gtk_widget_add_css_class (widget, "card");
-  gtk_widget_set_size_request (widget, MAX (90, size + 32), -1);
+  GtkWidget *widget = gtk_box_new (GTK_ORIENTATION_VERTICAL, 7);
+  gtk_widget_add_css_class (widget, "mesh-instance-item");
+  gtk_widget_set_size_request (widget, MAX (100, size + size / 4) + 6, -1);
   InstanceCard *card = g_new0 (InstanceCard, 1);
   card->instance = g_object_ref (instance);
   card->icons = icons ? g_object_ref (icons) : NULL;
+  card->themes = themes ? g_object_ref (themes) : NULL;
   card->size = size;
   g_object_set_data_full (G_OBJECT (widget), "mesh-instance-card", card, card_free);
 
-  GtkWidget *overlay = gtk_overlay_new ();
+  GtkWidget *overlay = card->overlay = gtk_overlay_new ();
   gtk_widget_set_halign (overlay, GTK_ALIGN_CENTER);
   gtk_widget_set_size_request (overlay, size, size);
   card->picture = GTK_PICTURE (gtk_picture_new ());
-  gtk_picture_set_content_fit (card->picture, GTK_CONTENT_FIT_CONTAIN);
+  gtk_widget_set_name (GTK_WIDGET (card->picture), "instance-icon");
+  gtk_picture_set_content_fit (card->picture, GTK_CONTENT_FIT_SCALE_DOWN);
   gtk_overlay_set_child (GTK_OVERLAY (overlay), GTK_WIDGET (card->picture));
-  card->running = badge (GTK_OVERLAY (overlay), "media-playback-start-symbolic", size, GTK_ALIGN_START);
-  card->broken = badge (GTK_OVERLAY (overlay), "dialog-error-symbolic", size, GTK_ALIGN_START);
-  card->update = badge (GTK_OVERLAY (overlay), "software-update-available-symbolic", size, GTK_ALIGN_END);
-  gtk_widget_set_margin_top (overlay, 6);
+  card->running = badge (GTK_OVERLAY (overlay), size, GTK_ALIGN_START);
+  card->broken = badge (GTK_OVERLAY (overlay), size, GTK_ALIGN_START);
+  card->update = badge (GTK_OVERLAY (overlay), size, GTK_ALIGN_END);
+  gtk_widget_set_margin_top (overlay, 5);
+  gtk_overlay_set_clip_overlay (GTK_OVERLAY (overlay), card->running, FALSE);
+  gtk_overlay_set_clip_overlay (GTK_OVERLAY (overlay), card->broken, FALSE);
+  gtk_overlay_set_clip_overlay (GTK_OVERLAY (overlay), card->update, FALSE);
   gtk_box_append (GTK_BOX (widget), overlay);
 
   card->name_stack = GTK_STACK (gtk_stack_new ());
   card->name = GTK_LABEL (gtk_label_new (NULL));
+  gtk_widget_add_css_class (GTK_WIDGET (card->name), "mesh-instance-name");
   gtk_label_set_wrap (card->name, TRUE);
   gtk_label_set_wrap_mode (card->name, PANGO_WRAP_WORD_CHAR);
   gtk_label_set_ellipsize (card->name, PANGO_ELLIPSIZE_END);
-  gtk_label_set_lines (card->name, 2);
+  gtk_label_set_max_width_chars (card->name, 12);
+  gtk_stack_set_hhomogeneous (card->name_stack, FALSE);
+  gtk_stack_set_vhomogeneous (card->name_stack, FALSE);
   gtk_label_set_justify (card->name, GTK_JUSTIFY_CENTER);
   gtk_widget_set_margin_start (GTK_WIDGET (card->name), 6);
   gtk_widget_set_margin_end (GTK_WIDGET (card->name), 6);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (card->name), 6);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (card->name), 3);
   gtk_stack_add_child (card->name_stack, GTK_WIDGET (card->name));
 
   card->editor = GTK_ENTRY (gtk_entry_new ());
@@ -246,9 +288,24 @@ mesh_instance_delegate_new (MeshInstance *instance, MeshIconList *icons, gint si
   g_signal_connect_object (instance, "running-status-changed", G_CALLBACK (running_changed), widget, 0);
   g_signal_connect_object (instance, "launch-task-changed", G_CALLBACK (launch_changed), widget, 0);
   g_signal_connect (widget, "notify::scale-factor", G_CALLBACK (scale_changed), NULL);
+  if (themes)
+    g_signal_connect_object (themes, "applied", G_CALLBACK (theme_changed), widget, 0);
+  refresh_badges (widget);
   refresh_card (instance, widget);
   launch_changed (instance, mesh_instance_launch_task (instance), widget);
   return widget;
+}
+
+void
+mesh_instance_delegate_set_size (GtkWidget *widget, gint size)
+{
+  InstanceCard *card = instance_card (widget);
+  card->size = size;
+  // The FlowBox row's one-pixel borders supply the other two pixels of padding.
+  gtk_widget_set_size_request (widget, MAX (100, size + size / 4) + 6, -1);
+  gtk_widget_set_size_request (card->overlay, size, size);
+  refresh_card (card->instance, widget);
+  refresh_badges (widget);
 }
 
 MeshInstance *

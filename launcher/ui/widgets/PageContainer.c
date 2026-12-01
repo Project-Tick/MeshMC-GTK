@@ -1,11 +1,12 @@
 #include "DesktopServices.h"
-#include "ui/Widgets.h"
+#include "ui/Theme.h"
 
 typedef struct
 {
   gchar *id;
   gchar *title;
-  gchar *help;
+  gchar *help, *icon_name;
+  GtkImage *icon_image;
   GIcon *icon;
   GtkWidget *content;
   GtkListBoxRow *row;
@@ -25,7 +26,8 @@ typedef struct
   GtkLabel *header;
   GtkImage *icon;
   Page *current;
-  gulong selection_handler;
+  gulong selection_handler, theme_handler;
+  MeshThemeManager *themes;
   void (*changed) (GtkWidget *, GtkWidget *, GtkWidget *, gpointer);
   gboolean (*request_close) (GtkWidget *, gpointer);
   gpointer callback_data;
@@ -44,6 +46,7 @@ page_free (gpointer data)
   g_free (page->id);
   g_free (page->title);
   g_free (page->help);
+  g_free (page->icon_name);
   g_clear_object (&page->icon);
   g_free (page);
 }
@@ -53,7 +56,56 @@ page_widgets_free (gpointer data)
 {
   PageWidgets *view = data;
   g_ptr_array_unref (view->pages);
+  g_clear_object (&view->themes);
   g_free (view);
+}
+
+static void
+show_icon (PageWidgets *view, Page *page, GtkImage *image)
+{
+  if (page && view->themes && page->icon_name)
+    {
+      gint size = gtk_image_get_pixel_size (image);
+      g_autoptr (GdkPaintable) found = mesh_theme_manager_lookup_icon (view->themes, page->icon_name, size,
+        gtk_widget_get_scale_factor (GTK_WIDGET (image)));
+      if (found)
+        gtk_image_set_from_paintable (image, found);
+      else if (page->icon)
+        gtk_image_set_from_gicon (image, page->icon);
+      else
+        gtk_image_set_from_icon_name (image, "text-x-generic-symbolic");
+    }
+  else if (page && page->icon)
+    gtk_image_set_from_gicon (image, page->icon);
+  else
+    gtk_image_clear (image);
+}
+
+static void
+theme_applied (MeshThemeManager *themes, GtkWidget *container)
+{
+  (void) themes;
+  PageWidgets *view = page_widgets (container);
+  for (guint i = 0; i < view->pages->len; ++i)
+    {
+      Page *page = view->pages->pdata[i];
+      show_icon (view, page, page->icon_image);
+    }
+  show_icon (view, view->current, view->icon);
+}
+
+void
+mesh_page_container_set_theme (GtkWidget *container, MeshThemeManager *themes)
+{
+  PageWidgets *view = page_widgets (container);
+  if (view->themes == themes)
+    return;
+  if (view->themes)
+    g_clear_signal_handler (&view->theme_handler, view->themes);
+  g_set_object (&view->themes, themes);
+  if (themes)
+    view->theme_handler = g_signal_connect_object (themes, "applied", G_CALLBACK (theme_applied), container, 0);
+  theme_applied (themes, container);
 }
 
 static void
@@ -71,9 +123,7 @@ row_selected (GtkListBox *list, GtkListBoxRow *row, GtkWidget *container)
 
   gtk_stack_set_visible_child (view->stack, page ? page->content : view->empty);
   gtk_label_set_text (view->header, page ? page->title : "");
-  gtk_image_clear (view->icon);
-  if (page && page->icon)
-    gtk_image_set_from_gicon (view->icon, page->icon);
+  show_icon (view, page, view->icon);
   if (page && page->opened)
     page->opened (page->content);
   if (view->changed)
@@ -132,6 +182,7 @@ mesh_page_container_add (GtkWidget *container, const MeshPageSpec *spec)
     .id = g_strdup (spec->id),
     .title = g_strdup (spec->title),
     .help = g_strdup (spec->help),
+    .icon_name = g_strdup (spec->icon_name),
     .icon = spec->icon ? g_object_ref (spec->icon) : NULL,
     .content = spec->content,
     .should_display = spec->should_display,
@@ -143,6 +194,8 @@ mesh_page_container_add (GtkWidget *container, const MeshPageSpec *spec)
   GtkWidget *icon = page->icon ? gtk_image_new_from_gicon (page->icon) : gtk_image_new ();
   gtk_image_set_pixel_size (GTK_IMAGE (icon), 24);
   gtk_widget_set_size_request (icon, 24, -1);
+  page->icon_image = GTK_IMAGE (icon);
+  show_icon (view, page, page->icon_image);
   gtk_box_append (GTK_BOX (item), icon);
   gtk_box_append (GTK_BOX (item), gtk_label_new (page->title));
 

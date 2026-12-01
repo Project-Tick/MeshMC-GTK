@@ -62,4 +62,7 @@
     <file alias="tnt.svg">launcher/resources/multimc/scalable/instances/tnt.svg</file>
     <file alias="tnt_legacy.png">launcher/resources/multimc/32x32/instances/tnt_legacy.png</file>
   </gresource>
+  <gresource prefix="/org/projecttick/MeshMC/icons">
+    <file alias="org.projecttick.MeshMC.svg">branding/logo.svg</file>
+  </gresource>
 </gresources>

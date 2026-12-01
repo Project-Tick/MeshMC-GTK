@@ -43,9 +43,12 @@ typedef struct _SoupSession SoupSession;
 
 /* Signals: changed (), request-failed (GError). */
 MeshContentProviderModel *mesh_content_provider_model_new (SoupSession *session, MeshContentProvider provider, MeshContentType type);
+MeshContentProviderModel *mesh_content_provider_model_new_packs (SoupSession *session, MeshContentProvider provider);
 GListModel *mesh_content_provider_model_items (MeshContentProviderModel *model);
 void mesh_content_provider_model_search (MeshContentProviderModel *model, const MeshContentSearch *query);
 void mesh_content_provider_model_search_project (MeshContentProviderModel *model, const gchar *id);
+void mesh_content_provider_model_search_project_filtered (MeshContentProviderModel *model, const gchar *id, const MeshContentFilters *filters);
+void mesh_content_provider_model_load_icon (MeshContentProviderModel *model, MeshContentProject *project);
 void mesh_content_provider_model_fetch_more (MeshContentProviderModel *model);
 void mesh_content_provider_model_load_entry (MeshContentProviderModel *model, MeshContentProject *project);
 void mesh_content_provider_model_load_categories (MeshContentProviderModel *model);

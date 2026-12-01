@@ -34,7 +34,13 @@ static inline gint
 setting_integer (MeshSettings *settings, const gchar *key)
 {
   g_autoptr (GVariant) value = mesh_settings_get (settings, key);
-  return value && g_variant_is_of_type (value, G_VARIANT_TYPE_INT32) ? g_variant_get_int32 (value) : 0;
+  if (!value)
+    return 0;
+  if (g_variant_is_of_type (value, G_VARIANT_TYPE_INT32))
+    return g_variant_get_int32 (value);
+  if (g_variant_is_of_type (value, G_VARIANT_TYPE_INT64))
+    return (gint) CLAMP (g_variant_get_int64 (value), G_MININT, G_MAXINT);
+  return 0;
 }
 
 static inline gboolean
@@ -70,6 +76,18 @@ page_spin (AdwPreferencesGroup *group, const gchar *title, gint min, gint max, g
   GtkWidget *row = adw_spin_row_new_with_range (min, max, 1);
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
   adw_spin_row_set_value (ADW_SPIN_ROW (row), value);
+  adw_preferences_group_add (group, row);
+  return row;
+}
+
+static inline GtkWidget *
+page_memory (AdwPreferencesGroup *group, const gchar *title, const gchar *tooltip, gint min, gint max, gint step, gint value)
+{
+  GtkWidget *row = adw_spin_row_new_with_range (min, max, step);
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
+  adw_spin_row_set_value (ADW_SPIN_ROW (row), value);
+  gtk_widget_set_tooltip_text (row, tooltip);
+  adw_action_row_add_suffix (ADW_ACTION_ROW (row), gtk_label_new ("MiB"));
   adw_preferences_group_add (group, row);
   return row;
 }

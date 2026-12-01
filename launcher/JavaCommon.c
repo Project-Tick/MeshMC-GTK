@@ -161,6 +161,12 @@ checked_binary (GObject *source, GAsyncResult *result, gpointer data)
   MeshJavaCheckOptions options = test->options;
   if (!mesh_java_version_requires_permgen (&checked->version))
     options.permgen = 0;
+  if (options.minimum_memory > options.maximum_memory && options.maximum_memory > 0)
+    {
+      gint old_minimum = options.minimum_memory;
+      options.minimum_memory = options.maximum_memory;
+      options.maximum_memory = old_minimum;
+    }
   mesh_java_check_async (&options, g_task_get_cancellable (task), checked_arguments, g_object_ref (task));
 }
 

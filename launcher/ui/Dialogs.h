@@ -93,6 +93,9 @@ void mesh_copy_instance_dialog_choose (GtkWidget *parent, MeshInstanceList *inst
 MeshInstanceIdentity *mesh_copy_instance_dialog_finish (GAsyncResult *result, GError **error);
 
 GtkWindow *mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, MeshIconList *icons, MeshSettings *settings, const gchar *initial_group);
+typedef void (*MeshInstancePrepare) (GtkWindow *parent, MeshInstanceTask *task, gpointer prepare_data, GCancellable *cancel,
+                                      GAsyncReadyCallback callback, gpointer data);
+void mesh_new_instance_dialog_set_prepare (MeshInstanceTask *task, MeshInstancePrepare prepare, gpointer data, GDestroyNotify destroy);
 void mesh_new_instance_dialog_add_page (GtkWindow *window, const MeshPageSpec *page);
 void mesh_new_instance_dialog_suggest (GtkWindow *window, const gchar *name, MeshInstanceTask *task);
 void mesh_new_instance_dialog_suggest_icon (GtkWindow *window, const gchar *key);
@@ -125,15 +128,6 @@ void mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, 
 gchar *mesh_java_download_dialog_finish (GAsyncResult *result, GError **error);
 
 GtkWindow *mesh_export_instance_dialog_new (GtkWindow *parent, MeshInstance *instance, MeshIconList *icons);
-
-typedef enum
-{
-  MESH_UPDATE_DIALOG_LATER,
-  MESH_UPDATE_DIALOG_UPDATE,
-  MESH_UPDATE_DIALOG_ACCEPT_VARIANT,
-} MeshUpdateDialogAction;
-void mesh_update_dialog_choose (GtkWindow *parent, SoupSession *session, MeshSettings *settings, gboolean available, const gchar *target, const gchar *optional_move, const gchar *required_move, GAsyncReadyCallback callback, gpointer data);
-MeshUpdateDialogAction mesh_update_dialog_finish (GAsyncResult *result, GError **error);
 
 GtkWindow *mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, MeshAccountList *accounts, MeshIconList *icons, MeshSettings *settings, const gchar *program, const gchar *data_directory);
 

@@ -50,39 +50,7 @@ endif
 cfg.set_quoted('GIT_COMMIT', commit)
 cfg.set_quoted('GIT_REFSPEC', ref)
 
-root_keys = get_option('updater_root_keys')
-foreach key : root_keys
-  remaining = key
-  foreach digit : '0 1 2 3 4 5 6 7 8 9 a b c d e f'.split()
-    remaining = remaining.replace(digit, '')
-  endforeach
-  if remaining != '' or key.substring(0, 64) != key or key.substring(63, 64) == ''
-    error('Updater root keys must be 64 lowercase hexadecimal digits.')
-  endif
-endforeach
-cfg.set('UPDATER_ROOT_KEYS', root_keys.length() == 0 ? '' : '"' + '", "'.join(root_keys) + '", ')
-floor_path = get_option('updater_keys_floor')
-cfg.set10('HAVE_UPDATER_KEYS_FLOOR', floor_path != '')
-if floor_path != ''
-  fs = import('fs')
-  if not fs.is_absolute(floor_path)
-    floor_path = meson.project_source_root() / floor_path
-  endif
-  configure_file(input: floor_path, output: 'updater-keys-floor.inc',
-    command: [find_program('xxd', native: true), '-i', '-n', 'mesh_updater_keys_floor', '@INPUT@'],
-    capture: true)
-endif
-updater_site = get_option('updater_site')
-if updater_site != '' and updater_site != 'https://github.com/Project-Tick/MeshMC-Updates/releases/latest/download/'
-  error('The updater site must be the MeshMC-Updates latest release download URL.')
-endif
-updater_variant = get_option('updater_variant')
-updater_enabled = ref.startswith('refs/heads/') and root_keys.length() != 0 and floor_path != '' and updater_variant != '' and get_option('build_platform') != '' and build_id >= 0
-cfg.set10('UPDATER_ENABLED', updater_enabled)
-cfg.set_quoted('VERSION_CHANNEL', updater_enabled ? ref.substring(11) : 'custom')
-cfg.set_quoted('UPDATER_SITE', updater_site)
-cfg.set('UPDATER_SERIAL_FLOOR', get_option('updater_serial_floor'))
-cfg.set_quoted('UPDATER_VARIANT', updater_variant)
+cfg.set_quoted('VERSION_CHANNEL', 'custom')
 
 build_config_source = configure_file(input: 'BuildConfig.c.in', output: 'BuildConfig.c', configuration: cfg)
 build_config_headers = include_directories('.')

@@ -75,8 +75,8 @@ mesh_visual_group_new (MeshInstanceList *instances, const gchar *name)
   gtk_flow_box_set_homogeneous (group->grid, TRUE);
   gtk_flow_box_set_min_children_per_line (group->grid, 1);
   gtk_flow_box_set_max_children_per_line (group->grid, 256);
-  gtk_flow_box_set_column_spacing (group->grid, 6);
-  gtk_flow_box_set_row_spacing (group->grid, 6);
+  gtk_flow_box_set_column_spacing (group->grid, 5);
+  gtk_flow_box_set_row_spacing (group->grid, 5);
   gtk_widget_set_halign (GTK_WIDGET (group->grid), GTK_ALIGN_FILL);
   if (*group->name)
     {

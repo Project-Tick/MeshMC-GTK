@@ -9,6 +9,7 @@ G_BEGIN_DECLS
 
 typedef struct _MeshTask MeshTask;
 typedef struct _MeshLaunchTask MeshLaunchTask;
+typedef struct _MeshLogModel MeshLogModel;
 typedef struct _MeshQuickPlayTarget MeshQuickPlayTarget;
 
 #define MESH_TYPE_INSTANCE (mesh_instance_get_type ())
@@ -79,6 +80,7 @@ gboolean mesh_instance_can_export (MeshInstance *instance);
 MeshTask *mesh_instance_create_update_task (MeshInstance *instance, gboolean online);
 MeshLaunchTask *mesh_instance_create_launch_task (MeshInstance *instance, GObject *session, MeshQuickPlayTarget *quick_play);
 MeshLaunchTask *mesh_instance_launch_task (MeshInstance *instance);
+MeshLogModel *mesh_instance_launch_log (MeshInstance *instance);
 void mesh_instance_set_launch_task (MeshInstance *instance, MeshLaunchTask *launch_task);
 gchar **mesh_instance_environment (MeshInstance *instance);
 gchar **mesh_instance_traits (MeshInstance *instance);

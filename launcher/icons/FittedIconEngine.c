@@ -68,6 +68,7 @@ typedef struct
   GdkPaintable *source;
   GdkTexture *last;
   gint scale;
+  gint logical_width, logical_height;
   gint width;
   gint height;
 } MeshFittedIcon;
@@ -115,10 +116,24 @@ snapshot (GdkPaintable *paintable, GdkSnapshot *snapshot, gdouble width, gdouble
   draw_centered (icon->source, GTK_SNAPSHOT (snapshot), width, height);
 }
 
+static gint
+fitted_width (GdkPaintable *paintable)
+{
+  return ((MeshFittedIcon *) paintable)->logical_width;
+}
+
+static gint
+fitted_height (GdkPaintable *paintable)
+{
+  return ((MeshFittedIcon *) paintable)->logical_height;
+}
+
 static void
 fitted_init (GdkPaintableInterface *iface)
 {
   iface->snapshot = snapshot;
+  iface->get_intrinsic_width = fitted_width;
+  iface->get_intrinsic_height = fitted_height;
 }
 
 static void
@@ -143,13 +158,15 @@ mesh_fitted_icon_init (MeshFittedIcon *icon)
 }
 
 GdkPaintable *
-mesh_icon_fitted (GdkPaintable *source, gint scale)
+mesh_icon_fitted (GdkPaintable *source, gint scale, gint width, gint height)
 {
   if (!source)
     return NULL;
   MeshFittedIcon *icon = g_object_new (mesh_fitted_icon_get_type (), NULL);
   icon->source = g_object_ref (source);
   icon->scale = MAX (1, scale);
+  icon->logical_width = width;
+  icon->logical_height = height;
   g_signal_connect_object (source, "invalidate-contents", G_CALLBACK (gdk_paintable_invalidate_contents), icon, G_CONNECT_SWAPPED);
   g_signal_connect_object (source, "invalidate-size", G_CALLBACK (gdk_paintable_invalidate_contents), icon, G_CONNECT_SWAPPED);
   return GDK_PAINTABLE (icon);

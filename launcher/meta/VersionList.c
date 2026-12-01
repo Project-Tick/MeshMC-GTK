@@ -258,7 +258,7 @@ field (MeshBaseVersion *row, MeshVersionField field, gpointer unused)
         for (guint i = 0; requires && i < requires->len; ++i)
           {
             const MeshMetaRequirement *dep = requires->pdata[i];
-            if (g_str_equal (dep->uid, "net.minecraft"))
+            if (g_str_equal (dep->uid, "net.minecraft") && dep->equals && *dep->equals)
               return g_variant_new_string (dep->equals);
           }
         return NULL;

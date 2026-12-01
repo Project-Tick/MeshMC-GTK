@@ -13,6 +13,7 @@ typedef struct
   gchar *version;
   gchar *loader;
   gchar **optional;
+  JsonObject *manifest;
 } Options;
 
 static void
@@ -23,6 +24,7 @@ options_free (gpointer data)
   g_free (options->version);
   g_free (options->loader);
   g_strfreev (options->optional);
+  g_clear_pointer (&options->manifest, json_object_unref);
   g_free (options);
 }
 
@@ -227,23 +229,31 @@ add_mod (JsonObject *mod, const gchar *minecraft, const gchar *stage, const gcha
   return TRUE;
 }
 
+gchar *
+mesh_atl_manifest_uri (const gchar *pack, const gchar *version)
+{
+  g_autofree gchar *encoded_pack = g_uri_escape_string (pack, NULL, FALSE);
+  g_autofree gchar *encoded_version = g_uri_escape_string (version, NULL, FALSE);
+  return g_strdup_printf ("%spacks/%s/versions/%s/Configs.json", mesh_build_config.atl_download_server_url,
+                          encoded_pack, encoded_version);
+}
+
 static gboolean
 install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **error)
 {
   const Options *opt = data;
   const gchar *stage = mesh_instance_task_options (task)->staging_path;
-  g_autofree gchar *pack = g_uri_escape_string (opt->pack, NULL, FALSE);
-  g_autofree gchar *version = g_uri_escape_string (opt->version, NULL, FALSE);
-  g_autofree gchar *base = g_strdup_printf ("%spacks/%s/versions/%s/Configs.", mesh_build_config.atl_download_server_url, pack, version);
-  g_autofree gchar *uri = g_strconcat (base, "json", NULL);
-  g_autoptr (GBytes) manifest = mesh_pack_fetch_bytes (uri, FALSE, cancel, error);
-  g_autoptr (JsonObject) root = manifest ? mesh_atl_manifest_parse (manifest, error) : NULL;
+  g_autofree gchar *uri = mesh_atl_manifest_uri (opt->pack, opt->version);
+  g_autoptr (GBytes) manifest = opt->manifest ? NULL : mesh_pack_fetch_bytes (uri, FALSE, cancel, error);
+  g_autoptr (JsonObject) root = opt->manifest ? json_object_ref (opt->manifest) :
+    manifest ? mesh_atl_manifest_parse (manifest, error) : NULL;
   if (!root)
     return FALSE;
   const gchar *minecraft = field (root, "minecraft");
   g_autofree gchar *game = g_build_filename (stage, ".minecraft", NULL);
   if (!json_object_get_boolean_member_with_default (root, "noConfigs", FALSE))
     {
+      g_autofree gchar *base = g_strndup (uri, strlen (uri) - 4);
       g_autofree gchar *url = g_strconcat (base, "zip", NULL);
       g_autofree gchar *config = g_build_filename (stage, ".atl-configs.zip", NULL);
       JsonObject *checks = mesh_json_require_object (json_object_get_member (root, "configs"), "configs", NULL);
@@ -322,5 +332,6 @@ mesh_atl_install_new (const MeshAtlInstallOptions *input)
   options->version = g_strdup (input->version);
   options->loader = g_strdup (input->loader_version);
   options->optional = g_strdupv ((gchar **) input->optional_mods);
+  options->manifest = input->manifest ? json_object_ref (input->manifest) : NULL;
   return mesh_pack_install_task_new (install, options, options_free);
 }

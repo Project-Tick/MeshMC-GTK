@@ -4,6 +4,7 @@
 
 #include "InstanceList.h"
 #include "icons/IconList.h"
+#include "ui/Theme.h"
 
 G_BEGIN_DECLS
 
@@ -17,7 +18,7 @@ typedef struct
   gpointer data;
 } MeshInstanceViewCallbacks;
 
-GtkWidget *mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons);
+GtkWidget *mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons, MeshThemeManager *themes);
 void mesh_instance_view_set_callbacks (GtkWidget *widget, const MeshInstanceViewCallbacks *callbacks);
 gboolean mesh_instance_view_select (GtkWidget *widget, const gchar *id);
 MeshInstance *mesh_instance_view_selected (GtkWidget *widget);
@@ -30,7 +31,8 @@ void mesh_instance_view_set_progress (GtkWidget *widget, const gchar *id, gint64
 /* Owned list of instances in display order. */
 GPtrArray *mesh_instance_proxy_model_sorted (MeshInstanceList *list, gboolean last_launch);
 
-GtkWidget *mesh_instance_delegate_new (MeshInstance *instance, MeshIconList *icons, gint size);
+GtkWidget *mesh_instance_delegate_new (MeshInstance *instance, MeshIconList *icons, MeshThemeManager *themes, gint size);
+void mesh_instance_delegate_set_size (GtkWidget *widget, gint size);
 MeshInstance *mesh_instance_delegate_instance (GtkWidget *card);
 void mesh_instance_delegate_rename (GtkWidget *card);
 void mesh_instance_delegate_set_progress (GtkWidget *card, gint64 current, gint64 total);

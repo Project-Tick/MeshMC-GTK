@@ -7,6 +7,7 @@ typedef struct
   GtkWidget *pages;
   MeshSettings *settings;
   gboolean closing;
+  gchar *geometry_key;
 } PageDialog;
 
 static void
@@ -14,6 +15,7 @@ free_dialog (gpointer data)
 {
   PageDialog *view = data;
   g_clear_object (&view->settings);
+  g_free (view->geometry_key);
   g_free (view);
 }
 
@@ -40,7 +42,7 @@ close_requested (GtkWindow *window, PageDialog *view)
       return TRUE;
     }
   view->closing = TRUE;
-  if (!mesh_gui_save_window_geometry (window, view->settings, "PagedGeometry", &error))
+  if (!mesh_gui_save_window_geometry (window, view->settings, view->geometry_key, &error))
     g_warning ("Could not save dialog size: %s", error->message);
   return FALSE;
 }
@@ -83,7 +85,8 @@ on_key (GtkEventControllerKey *controller, guint keyval, guint keycode, GdkModif
 }
 
 GtkWindow *
-mesh_page_dialog_new (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages, gsize count, const gchar *default_id)
+mesh_page_dialog_new_full (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages,
+                           gsize count, const gchar *default_id, const gchar *geometry_key)
 {
   GtkWindow *window = GTK_WINDOW (adw_window_new ());
   gtk_window_set_title (window, title ? title : "");
@@ -93,7 +96,11 @@ mesh_page_dialog_new (GtkWindow *parent, const gchar *title, MeshSettings *setti
 
   PageDialog *view = g_new0 (PageDialog, 1);
   view->settings = settings ? g_object_ref (settings) : NULL;
+  view->geometry_key = g_strdup (geometry_key);
   view->pages = mesh_page_container_new ();
+  MeshThemeManager *themes = mesh_gui_window_theme (parent);
+  mesh_gui_set_window_theme (window, themes);
+  mesh_page_container_set_theme (view->pages, themes);
   g_object_set_data_full (G_OBJECT (window), "mesh-page-dialog", view, free_dialog);
   mesh_page_container_set_callbacks (view->pages, NULL, page_close_requested, window);
 
@@ -126,6 +133,19 @@ mesh_page_dialog_new (GtkWindow *parent, const gchar *title, MeshSettings *setti
   for (gsize i = 0; i < count; ++i)
     mesh_page_container_add (view->pages, &pages[i]);
   mesh_page_container_select (view->pages, default_id);
-  mesh_gui_restore_window_geometry (window, settings, "PagedGeometry");
+  mesh_gui_restore_window_geometry (window, settings, geometry_key);
   return window;
+}
+
+GtkWindow *
+mesh_page_dialog_new (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages, gsize count, const gchar *default_id)
+{
+  return mesh_page_dialog_new_full (parent, title, settings, pages, count, default_id, "PagedGeometry");
+}
+
+GtkWidget *
+mesh_page_dialog_container (GtkWindow *window)
+{
+  PageDialog *view = g_object_get_data (G_OBJECT (window), "mesh-page-dialog");
+  return view->pages;
 }

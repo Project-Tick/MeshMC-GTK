@@ -346,9 +346,13 @@ mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupS
   gtk_stack_add_titled (view->stack, config, "settings", tr ("Settings"));
   AdwPreferencesGroup *memory = page_group (config, tr ("Memory"));
   gint min = setting_integer (settings, "MinMemAlloc"), max = setting_integer (settings, "MaxMemAlloc");
-  view->min = ADW_SPIN_ROW (page_spin (memory, tr ("Minimum memory allocation:"), 128, 65536, MIN (min, max)));
-  view->max = ADW_SPIN_ROW (page_spin (memory, tr ("Maximum memory allocation:"), 128, MAX (128, ram), MAX (min, max)));
-  view->permgen = ADW_SPIN_ROW (page_spin (memory, "PermGen:", 64, 999999999, setting_integer (settings, "PermGen")));
+  gint maximum = ram > 0 ? MAX (128, ram) : 65536;
+  view->min = ADW_SPIN_ROW (page_memory (memory, tr ("Minimum memory allocation:"),
+    tr ("The amount of memory Minecraft is started with."), 128, 65536, 128, MIN (min, max)));
+  view->max = ADW_SPIN_ROW (page_memory (memory, tr ("Maximum memory allocation:"),
+    tr ("The maximum amount of memory Minecraft is allowed to use."), 128, maximum, 128, MAX (min, max)));
+  view->permgen = ADW_SPIN_ROW (page_memory (memory, "PermGen:",
+    tr ("The amount of memory available to store loaded Java classes."), 64, 999999999, 8, setting_integer (settings, "PermGen")));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (view->min), tr ("The amount of memory Minecraft is started with."));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (view->max), tr ("The maximum amount of memory Minecraft is allowed to use."));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (view->permgen), tr ("The amount of memory available to store loaded Java classes."));

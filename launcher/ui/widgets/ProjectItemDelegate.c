@@ -21,7 +21,7 @@ static void
 factory_free (gpointer data)
 {
   ProjectFactory *factory = data;
-  g_object_unref (factory->model);
+  g_clear_object (&factory->model);
   g_free (factory);
 }
 
@@ -141,7 +141,8 @@ setup_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
   gtk_list_item_set_child (item, box);
   if (row->check)
     gtk_accessible_update_relation (GTK_ACCESSIBLE (row->check), GTK_ACCESSIBLE_RELATION_LABELLED_BY, row->title, NULL, -1);
-  g_signal_connect_object (config->model, "changed", G_CALLBACK (model_changed), item, 0);
+  if (config->model)
+    g_signal_connect_object (config->model, "changed", G_CALLBACK (model_changed), item, 0);
   g_signal_connect (item, "notify::selected", G_CALLBACK (selection_changed), NULL);
 }
 
@@ -150,6 +151,10 @@ bind_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
 {
   (void) factory;
   (void) data;
+  ProjectFactory *config = g_object_get_data (G_OBJECT (item), "mesh-project-factory");
+  MeshContentProject *project = gtk_list_item_get_item (item);
+  if (project && config->model)
+    mesh_content_provider_model_load_icon (config->model, project);
   update_row (item);
 }
 
@@ -160,7 +165,7 @@ mesh_project_item_delegate_new (MeshContentProviderModel *model,
 {
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   ProjectFactory *config = g_new (ProjectFactory, 1);
-  *config = (ProjectFactory){ g_object_ref (model), toggle, data };
+  *config = (ProjectFactory){ model ? g_object_ref (model) : NULL, toggle, data };
   g_object_set_data_full (G_OBJECT (factory), "mesh-project-factory", config, factory_free);
   g_signal_connect (factory, "setup", G_CALLBACK (setup_row), config);
   g_signal_connect (factory, "bind", G_CALLBACK (bind_row), NULL);

@@ -1,5 +1,6 @@
 #include "MinecraftInstance.h"
 
+#include "BuildConfig.h"
 #include "Commandline.h"
 #include "MinecraftLoadAndCheck.h"
 #include "MinecraftUpdate.h"
@@ -270,8 +271,43 @@ mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance)
   MeshInstance *base = MESH_INSTANCE (instance);
   g_auto (GStrv) custom = mesh_instance_extra_arguments (base);
   g_autoptr (GPtrArray) args = g_ptr_array_new_with_free_func (g_free);
+  gboolean custom_shadow_pages = FALSE;
   for (guint i = 0; custom && custom[i]; ++i)
-    g_ptr_array_add (args, g_strdup (custom[i]));
+    {
+      g_ptr_array_add (args, g_strdup (custom[i]));
+      if (g_str_has_prefix (custom[i], "-XX:StackShadowPages="))
+        custom_shadow_pages = TRUE;
+    }
+
+  g_autoptr (MeshLaunchProfile) profile = mesh_minecraft_instance_build_profile (instance, NULL);
+  const GPtrArray *jar_mods = profile ? mesh_launch_profile_libraries (profile, MESH_VERSION_JAR_MODS) : NULL;
+  if (jar_mods && jar_mods->len)
+    {
+      g_ptr_array_add (args, g_strdup ("-Dfml.ignoreInvalidMinecraftCertificates=true"));
+      g_ptr_array_add (args, g_strdup ("-Dfml.ignorePatchDiscrepancies=true"));
+    }
+#ifdef __APPLE__
+  g_autofree gchar *title = mesh_instance_window_title (base, mesh_build_config.launcher_name);
+  g_ptr_array_add (args, g_strdup ("-Xdock:icon=icon.png"));
+  g_ptr_array_add (args, g_strconcat ("-Xdock:name=", title, NULL));
+  if (profile && mesh_launch_profile_has_trait (profile, "FirstThreadOnMacOS"))
+    g_ptr_array_add (args, g_strdup ("-XstartOnFirstThread"));
+#endif
+  if (profile && !custom_shadow_pages)
+    {
+      g_auto (GStrv) traits = mesh_launch_profile_traits (profile);
+      gint64 pages = 0;
+      const gchar *prefix = "StackShadowPages=";
+      for (guint i = 0; traits && traits[i]; ++i)
+        if (g_str_has_prefix (traits[i], prefix))
+          {
+            gint64 value;
+            if (g_ascii_string_to_signed (traits[i] + strlen (prefix), 10, 1, G_MAXINT, &value, NULL))
+              pages = value;
+          }
+      if (pages > 0)
+        g_ptr_array_add (args, g_strdup_printf ("-XX:StackShadowPages=%" G_GINT64_FORMAT, pages));
+    }
 #ifdef G_OS_WIN32
   g_ptr_array_add (args, g_strdup ("-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump"));
 #endif
@@ -577,7 +613,8 @@ register_settings (MeshSettings *local, MeshSettings *global)
   mesh_settings_register_key (local, "notes", g_variant_new_string (""));
   mesh_settings_register_key (local, "ExportRecommendedRAM", g_variant_new_int64 (0));
   const gchar *fields[] = { "lastLaunchTime", "lastTimePlayed", "totalTimePlayed", "PackProvider",
-                            "PackId", "PackSlug", "PackName", "PackUpdateUrl", NULL };
+                            "PackId", "PackSlug", "PackName", "PackUpdateUrl", "PackVersionId", "PackVersionLabel",
+                            "PackIconUrl", "PackSourceUrl", "PackInstalledAt", "PackManifestSha512", NULL };
   for (guint i = 0; fields[i]; ++i)
     mesh_settings_register_key (local, fields[i], NULL);
 
@@ -588,14 +625,22 @@ register_settings (MeshSettings *local, MeshSettings *global)
     register_inherited (local, global, java_properties[i], g_variant_new_string (""), "OverrideJavaLocation", MESH_SETTING_PASSTHROUGH);
   register_inherited (local, global, "JavaTimestamp", g_variant_new_int64 (0), "OverrideJavaLocation", MESH_SETTING_PASSTHROUGH);
   register_inherited (local, global, "MinMemAlloc", g_variant_new_int64 (512), "OverrideMemory", MESH_SETTING_OVERRIDE);
-  register_inherited (local, global, "MaxMemAlloc", g_variant_new_int64 (2048), "OverrideMemory", MESH_SETTING_OVERRIDE);
-  register_inherited (local, global, "PermGen", g_variant_new_int64 (64), "OverrideMemory", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "MaxMemAlloc", g_variant_new_int64 (1024), "OverrideMemory", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "PermGen", g_variant_new_int64 (128), "OverrideMemory", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "MCLaunchMethod", g_variant_new_string ("LauncherPart"), "OverrideMCLaunchMethod", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "UseNativeOpenAL", g_variant_new_boolean (FALSE), "OverrideNativeWorkarounds", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "UseNativeGLFW", g_variant_new_boolean (FALSE), "OverrideNativeWorkarounds", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "LaunchMaximized", g_variant_new_boolean (FALSE), "OverrideWindow", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "MinecraftWinWidth", g_variant_new_int64 (854), "OverrideWindow", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "MinecraftWinHeight", g_variant_new_int64 (480), "OverrideWindow", MESH_SETTING_OVERRIDE);
+  mesh_settings_register_key (local, "OverrideConsole", g_variant_new_boolean (FALSE));
+  register_inherited (local, global, "ShowConsole", g_variant_new_boolean (FALSE), "OverrideConsole", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "AutoCloseConsole", g_variant_new_boolean (FALSE), "OverrideConsole", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "ShowConsoleOnError", g_variant_new_boolean (TRUE), "OverrideConsole", MESH_SETTING_OVERRIDE);
+  mesh_settings_register_key (local, "OverrideGameTime", g_variant_new_boolean (FALSE));
+  register_inherited (local, global, "ShowGameTime", g_variant_new_boolean (TRUE), "OverrideGameTime", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "RecordGameTime", g_variant_new_boolean (TRUE), "OverrideGameTime", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "PermGenVisible", g_variant_new_boolean (FALSE), NULL, MESH_SETTING_PASSTHROUGH);
   mesh_settings_register_key (local, "OverrideCommands", g_variant_new_boolean (FALSE));
   const gchar *commands[] = { "PreLaunchCommand", "PostExitCommand", "WrapperCommand", NULL };
   for (guint i = 0; commands[i]; ++i)
@@ -713,3 +758,17 @@ mesh_minecraft_instance_provider (const gchar *data_directory, const gchar *cons
   services->index = mesh_meta_index_new (source);
   return (MeshInstanceProvider){ .load = load, .can_update = can_update, .reload_profile = reload_profile, .find_sidecar = find_sidecar, .data = services, .destroy = services_free };
 }
+
+#ifdef MESH_MINECRAFT_HTTP
+MeshInstanceProvider
+mesh_minecraft_instance_provider_shared (const gchar *directory, MeshMetaIndex *index, SoupSession *session, MeshHttpCache *cache)
+{
+  MinecraftServices *services = g_new0 (MinecraftServices, 1);
+  services->root = mesh_fs_absolute (directory);
+  services->index = g_object_ref (index);
+  services->session = g_object_ref (session);
+  services->cache = g_object_ref (cache);
+  return (MeshInstanceProvider){ .load = load, .can_update = can_update, .reload_profile = reload_profile,
+    .find_sidecar = find_sidecar, .data = services, .destroy = services_free };
+}
+#endif

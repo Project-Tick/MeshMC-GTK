@@ -2,6 +2,7 @@
 
 #include "flame/FlameApi.h"
 #include "flame/FlameContentModel.h"
+#include "flame/FlamePackIndex.h"
 #include "modrinth/ModrinthApi.h"
 #include "modrinth/ModrinthContentModel.h"
 
@@ -157,6 +158,7 @@ struct _MeshContentProviderModel
   MeshContentSearch query;
   gchar *project;
   gboolean hide;
+  gboolean packs;
   gboolean has_more;
   gboolean loading;
   gboolean loading_categories;
@@ -228,6 +230,14 @@ mesh_content_provider_model_new (SoupSession *session, MeshContentProvider provi
   return self;
 }
 
+MeshContentProviderModel *
+mesh_content_provider_model_new_packs (SoupSession *session, MeshContentProvider provider)
+{
+  MeshContentProviderModel *model = mesh_content_provider_model_new (session, provider, MESH_CONTENT_MOD);
+  model->packs = TRUE;
+  return model;
+}
+
 GListModel *
 mesh_content_provider_model_items (MeshContentProviderModel *self)
 {
@@ -249,7 +259,20 @@ publish (MeshContentProviderModel *self)
       if (!self->hide || !project->installed)
         g_ptr_array_add (visible, project);
     }
-  g_list_store_splice (self->view, 0, g_list_model_get_n_items (G_LIST_MODEL (self->view)), visible->pdata, visible->len);
+  guint existing = g_list_model_get_n_items (G_LIST_MODEL (self->view));
+  guint common = 0;
+  while (common < existing && common < visible->len)
+    {
+      g_autoptr (MeshContentProject) project = g_list_model_get_item (G_LIST_MODEL (self->view), common);
+      if (project != visible->pdata[common])
+        break;
+      ++common;
+    }
+  if (common != existing || common != visible->len)
+    {
+      gpointer *additions = common < visible->len ? visible->pdata + common : NULL;
+      g_list_store_splice (self->view, common, existing - common, additions, visible->len - common);
+    }
   g_signal_emit (self, signals[CHANGED], 0);
 }
 
@@ -329,7 +352,8 @@ append_project (MeshContentProviderModel *self, JsonNode *node)
   JsonObject *object = mesh_json_require_object (node, "project", NULL);
   if (!object)
     return;
-  g_autoptr (MeshContentProject) row = self->provider == MESH_CONTENT_CURSEFORGE ? mesh_curseforge_parse_project (object) : mesh_modrinth_parse_project (object);
+  g_autoptr (MeshContentProject) row = self->provider == MESH_CONTENT_CURSEFORGE ?
+    (self->packs ? mesh_flame_index_pack (object) : mesh_curseforge_parse_project (object)) : mesh_modrinth_parse_project (object);
   if (row && g_hash_table_add (self->ids, g_strdup (row->info.id)))
     g_ptr_array_add (self->rows, g_steal_pointer (&row));
 }
@@ -441,6 +465,8 @@ finished (GObject *source, GAsyncResult *result, gpointer data)
       else if (root)
         apply_row (self, request->row, root, kind, &error);
     }
+  if (kind == VERSIONS && !request->row->versions)
+    request->row->versions = g_ptr_array_new_with_free_func ((GDestroyNotify) mesh_download_item_free);
   if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) && kind != ICON)
     g_signal_emit (self, signals[FAILED], 0, error);
   if (kind <= SINGLE)
@@ -503,6 +529,9 @@ mesh_content_provider_model_fetch_more (MeshContentProviderModel *self)
   g_autofree gchar *uri = NULL;
   if (self->project)
     uri = flame ? mesh_curseforge_project_uri (self->project) : mesh_modrinth_project_uri (self->project);
+  else if (self->packs)
+    uri = flame ? mesh_curseforge_modpack_search_uri (self->query.term, self->query.sort, self->query.offset) :
+      mesh_modrinth_modpack_search_uri (self->query.term, self->query.sort, self->query.offset);
   else
     uri = flame ? mesh_curseforge_search_uri (&self->query) : mesh_modrinth_search_uri (&self->query);
   self->loading = TRUE;
@@ -514,14 +543,41 @@ mesh_content_provider_model_fetch_more (MeshContentProviderModel *self)
 }
 
 void
-mesh_content_provider_model_search_project (MeshContentProviderModel *self, const gchar *id)
+mesh_content_provider_model_search_project_filtered (MeshContentProviderModel *self, const gchar *id, const MeshContentFilters *filters)
 {
   clear_query (self);
   self->query.type = self->type;
+  if (filters)
+    {
+      self->query.filters.game_versions = (const gchar *const *) g_strdupv ((gchar **) filters->game_versions);
+      self->query.filters.loaders = (const gchar *const *) g_strdupv ((gchar **) filters->loaders);
+    }
   self->project = g_strdup (id);
   reset (self);
   if (id && *id)
     mesh_content_provider_model_fetch_more (self);
+}
+
+void
+mesh_content_provider_model_search_project (MeshContentProviderModel *self, const gchar *id)
+{
+  mesh_content_provider_model_search_project_filtered (self, id, NULL);
+}
+
+void
+mesh_content_provider_model_load_icon (MeshContentProviderModel *self, MeshContentProject *row)
+{
+#ifdef MESH_MODPLATFORM_HTTP
+  if (self->session && self->search_cancel && !row->icon && !row->icon_loading &&
+      row->info.icon && g_str_has_prefix (row->info.icon, "https://"))
+    {
+      row->icon_loading = TRUE;
+      start (self, ICON, row, row->info.icon);
+    }
+#else
+  (void) self;
+  (void) row;
+#endif
 }
 
 void
@@ -544,11 +600,7 @@ mesh_content_provider_model_load_entry (MeshContentProviderModel *self, MeshCont
       row->body_loading = TRUE;
       start (self, BODY, row, uri);
     }
-  if (!row->icon && !row->icon_loading && row->info.icon && g_str_has_prefix (row->info.icon, "https://"))
-    {
-      row->icon_loading = TRUE;
-      start (self, ICON, row, row->info.icon);
-    }
+  mesh_content_provider_model_load_icon (self, row);
 #else
   (void) self;
   (void) row;

@@ -14,6 +14,7 @@ typedef struct
 {
   MeshInstanceList *instances;
   MeshIconList *icons;
+  MeshThemeManager *themes;
   GtkScrolledWindow *scroll;
   GtkBox *groups;
   GtkPicture *background;
@@ -49,6 +50,7 @@ instance_view_free (gpointer data)
   if (view->refresh_source)
     g_source_remove (view->refresh_source);
   g_clear_object (&view->icons);
+  g_clear_object (&view->themes);
   g_object_unref (view->instances);
   g_hash_table_unref (view->rows);
   g_hash_table_unref (view->group_widgets);
@@ -125,8 +127,9 @@ add_instance (GtkWidget *widget, GtkWidget *group, MeshInstance *instance)
 {
   InstanceView *view = instance_view (widget);
   GtkFlowBox *grid = mesh_visual_group_grid (group);
-  GtkWidget *card = mesh_instance_delegate_new (instance, view->icons, view->icon_size);
+  GtkWidget *card = mesh_instance_delegate_new (instance, view->icons, view->themes, view->icon_size);
   GtkWidget *item = gtk_flow_box_child_new ();
+  gtk_widget_set_halign (item, GTK_ALIGN_START);
   gtk_flow_box_child_set_child (GTK_FLOW_BOX_CHILD (item), card);
   gtk_flow_box_append (grid, item);
   GtkDragSource *source = gtk_drag_source_new ();
@@ -340,12 +343,14 @@ context_requested (GtkGestureClick *gesture, gint count, gdouble x, gdouble y, G
 }
 
 GtkWidget *
-mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons)
+mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons, MeshThemeManager *themes)
 {
   GtkWidget *widget = gtk_overlay_new ();
+  gtk_widget_set_name (widget, "instanceView");
   InstanceView *view = g_new0 (InstanceView, 1);
   view->instances = g_object_ref (instances);
   view->icons = icons ? g_object_ref (icons) : NULL;
+  view->themes = themes ? g_object_ref (themes) : NULL;
   view->rows = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, row_free);
   view->group_widgets = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   view->icon_size = 48;
@@ -441,7 +446,11 @@ mesh_instance_view_set_icon_size (GtkWidget *widget, gint size)
   if (view->icon_size != size)
     {
       view->icon_size = size;
-      schedule_refresh (widget);
+      GHashTableIter rows;
+      gpointer value;
+      g_hash_table_iter_init (&rows, view->rows);
+      while (g_hash_table_iter_next (&rows, NULL, &value))
+        mesh_instance_delegate_set_size (((InstanceRow *) value)->card, size);
     }
 }
 

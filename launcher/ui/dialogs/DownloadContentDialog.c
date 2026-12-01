@@ -331,6 +331,9 @@ mesh_download_content_dialog_new (GtkWindow *parent, MeshMinecraftInstance *inst
   view->items = g_ptr_array_new_with_free_func ((GDestroyNotify) mesh_download_item_free);
   g_object_set_data_full (G_OBJECT (window), "mesh-content-dialog", view, view_free);
   view->pages = mesh_page_container_new ();
+  MeshThemeManager *themes = mesh_gui_window_theme (parent);
+  mesh_gui_set_window_theme (window, themes);
+  mesh_page_container_set_theme (view->pages, themes);
   mesh_page_container_set_callbacks (view->pages, page_changed, NULL, window);
 
   GtkWidget *toolbar = adw_toolbar_view_new ();

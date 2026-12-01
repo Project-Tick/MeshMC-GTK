@@ -1,5 +1,7 @@
 #include <stdio.h>
 
+#include "ui/Dialogs.h"
+#include "ui/Theme.h"
 #include "ui/Ui.h"
 
 static guint32
@@ -33,7 +35,7 @@ read_qt_geometry (const gchar *encoded, gint *width, gint *height)
 void
 mesh_gui_restore_window_geometry (GtkWindow *window, MeshSettings *settings, const gchar *key)
 {
-  if (!settings || !mesh_settings_contains (settings, key))
+  if (!key || !settings || !mesh_settings_contains (settings, key))
     return;
   g_autoptr (GVariant) setting = mesh_settings_get (settings, key);
   if (!setting || !g_variant_is_of_type (setting, G_VARIANT_TYPE_STRING))
@@ -63,7 +65,7 @@ mesh_gui_restore_window_geometry (GtkWindow *window, MeshSettings *settings, con
 gboolean
 mesh_gui_save_window_geometry (GtkWindow *window, MeshSettings *settings, const gchar *key, GError **error)
 {
-  if (!settings || !mesh_settings_contains (settings, key))
+  if (!key || !settings || !mesh_settings_contains (settings, key))
     return TRUE;
   gint width = gtk_widget_get_width (GTK_WIDGET (window));
   gint height = gtk_widget_get_height (GTK_WIDGET (window));
@@ -73,4 +75,289 @@ mesh_gui_save_window_geometry (GtkWindow *window, MeshSettings *settings, const 
     return TRUE;
   g_autofree gchar *encoded = g_strdup_printf ("%dx%d", width, height);
   return mesh_settings_set (settings, key, g_variant_new_string (encoded), error);
+}
+
+void
+mesh_gui_set_window_theme (GtkWindow *window, MeshThemeManager *themes)
+{
+  g_object_set_data_full (G_OBJECT (window), "mesh-window-theme", themes ? g_object_ref (themes) : NULL, g_object_unref);
+}
+
+MeshThemeManager *
+mesh_gui_window_theme (GtkWindow *window)
+{
+  return window ? g_object_get_data (G_OBJECT (window), "mesh-window-theme") : NULL;
+}
+
+void
+mesh_gui_copy_text (GtkWidget *widget, const gchar *text)
+{
+  gdk_clipboard_set_text (gtk_widget_get_clipboard (widget), text ? text : "");
+}
+
+#ifdef MESH_MINECRAFT_HTTP
+
+#include "BuildConfig.h"
+#include "net/PasteUpload.h"
+
+typedef struct
+{
+  MeshTask parent;
+  SoupSession *session;
+  gchar *text, *token, *link;
+} PasteTask;
+
+typedef MeshTaskClass PasteTaskClass;
+G_DEFINE_TYPE (PasteTask, paste_task, MESH_TYPE_TASK)
+
+static void
+paste_task_dispose (GObject *object)
+{
+  PasteTask *self = (PasteTask *) object;
+  g_clear_object (&self->session);
+  G_OBJECT_CLASS (paste_task_parent_class)->dispose (object);
+}
+
+static void
+paste_task_finalize (GObject *object)
+{
+  PasteTask *self = (PasteTask *) object;
+  g_free (self->text);
+  g_free (self->token);
+  g_free (self->link);
+  G_OBJECT_CLASS (paste_task_parent_class)->finalize (object);
+}
+
+static void
+paste_progress (guint64 current, gint64 total, gpointer data)
+{
+  mesh_task_set_progress (MESH_TASK (data), current, total);
+}
+
+static void
+paste_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  g_autoptr (MeshTask) task = data;
+  PasteTask *self = (PasteTask *) task;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshPasteResult) paste = mesh_paste_upload_finish (SOUP_SESSION (source), result, &error);
+  if (paste)
+    {
+      self->link = g_steal_pointer (&paste->link);
+      mesh_task_succeed (task);
+    }
+  else if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    mesh_task_aborted (task);
+  else
+    mesh_task_fail (task, error);
+}
+
+static void
+paste_start (MeshTask *task)
+{
+  PasteTask *self = (PasteTask *) task;
+  mesh_task_set_status (task, mesh_tr ("Uploading log..."));
+  mesh_task_set_progress (task, 0, 0);
+  mesh_paste_upload_async (self->session, self->text, self->token, mesh_build_config.user_agent, mesh_task_cancellable (task),
+                           paste_progress, task, paste_finished, g_object_ref (task));
+}
+
+static gboolean
+paste_abort (MeshTask *task)
+{
+  g_cancellable_cancel (mesh_task_cancellable (task));
+  return TRUE;
+}
+
+static void
+paste_task_class_init (PasteTaskClass *klass)
+{
+  G_OBJECT_CLASS (klass)->dispose = paste_task_dispose;
+  G_OBJECT_CLASS (klass)->finalize = paste_task_finalize;
+  klass->execute = paste_start;
+  klass->abort = paste_abort;
+}
+
+static void
+paste_task_init (PasteTask *self)
+{
+  (void) self;
+}
+
+typedef struct
+{
+  GWeakRef parent;
+  PasteTask *paste;
+} PasteDialog;
+
+static void
+paste_dialog_free (gpointer data)
+{
+  PasteDialog *dialog = data;
+  g_weak_ref_clear (&dialog->parent);
+  g_object_unref (dialog->paste);
+  g_free (dialog);
+}
+
+static void
+paste_dialog_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GTask) task = data;
+  PasteDialog *dialog = g_task_get_task_data (task);
+  g_autoptr (GtkWidget) parent = g_weak_ref_get (&dialog->parent);
+  g_autoptr (GError) error = NULL;
+  if (!mesh_progress_dialog_run_finish (result, &error))
+    {
+      if (parent && gtk_widget_get_root (parent) && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+        mesh_custom_message_box_show (parent, mesh_tr ("Upload failed"), error->message);
+      g_task_return_error (task, g_steal_pointer (&error));
+      return;
+    }
+  if (parent && gtk_widget_get_root (parent))
+    {
+      mesh_gui_copy_text (parent, dialog->paste->link);
+      g_autofree gchar *escaped = g_markup_escape_text (dialog->paste->link, -1);
+      g_autofree gchar *message = mesh_tr_format (NULL, "The <a href=\"%1\">link to the uploaded log</a> has been placed in your clipboard.",
+                                                  (const gchar *[]) { escaped, NULL });
+      AdwAlertDialog *box = mesh_custom_message_box_new (mesh_tr ("Upload finished"), message, TRUE);
+      adw_alert_dialog_add_response (box, "ok", mesh_tr ("OK"));
+      adw_dialog_present (ADW_DIALOG (box), parent);
+    }
+  g_task_return_pointer (task, g_strdup (dialog->paste->link), g_free);
+}
+
+void
+mesh_gui_upload_paste_async (GtkWidget *parent, SoupSession *session, MeshSettings *settings, const gchar *text,
+                            GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
+{
+  g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
+  if (g_task_return_error_if_cancelled (task))
+    return;
+  g_autoptr (GVariant) setting = mesh_settings_get (settings, "PasteEEAPIKey");
+  const gchar *token = setting && g_variant_is_of_type (setting, G_VARIANT_TYPE_STRING) ? g_variant_get_string (setting, NULL) : "meshmc";
+  if (g_str_equal (token, "meshmc"))
+    token = mesh_build_config.paste_ee_key;
+  if (strlen (text) > mesh_paste_upload_limit (token))
+    {
+      const gchar *message = mesh_tr ("The log file is too big. You'll have to upload it manually.");
+      mesh_custom_message_box_show (parent, mesh_tr ("Upload failed"), message);
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, "%s", message);
+      return;
+    }
+  PasteDialog *dialog = g_new0 (PasteDialog, 1);
+  g_weak_ref_init (&dialog->parent, parent);
+  dialog->paste = g_object_new (paste_task_get_type (), NULL);
+  dialog->paste->session = g_object_ref (session);
+  dialog->paste->text = g_strdup (text);
+  dialog->paste->token = g_strdup (token);
+  g_task_set_task_data (task, dialog, paste_dialog_free);
+  mesh_progress_dialog_run_async (parent, MESH_TASK (dialog->paste), NULL, cancel, paste_dialog_finished, g_steal_pointer (&task));
+}
+
+gchar *
+mesh_gui_upload_paste_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
+}
+#endif
+
+typedef struct
+{
+  MeshTask parent;
+  MeshInstanceList *instances;
+  MeshInstanceTask *child;
+  gchar *status;
+  gchar *id;
+} InstanceStageTask;
+
+typedef MeshTaskClass InstanceStageTaskClass;
+G_DEFINE_TYPE (InstanceStageTask, instance_stage_task, MESH_TYPE_TASK)
+
+static void
+instance_stage_task_finalize (GObject *object)
+{
+  InstanceStageTask *self = (InstanceStageTask *) object;
+  g_object_unref (self->instances);
+  g_object_unref (self->child);
+  g_free (self->status);
+  g_free (self->id);
+  G_OBJECT_CLASS (instance_stage_task_parent_class)->finalize (object);
+}
+
+static void
+stage_done (GObject *source, GAsyncResult *result, gpointer data)
+{
+  g_autoptr (MeshTask) task = data;
+  InstanceStageTask *self = (InstanceStageTask *) task;
+  g_autoptr (GError) error = NULL;
+  self->id = mesh_instance_list_run_finish (MESH_INSTANCE_LIST (source), result, &error);
+  if (self->id)
+    mesh_task_succeed (task);
+  else if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    mesh_task_aborted (task);
+  else
+    mesh_task_fail (task, error);
+}
+
+static void
+stage_begin (MeshTask *task)
+{
+  InstanceStageTask *self = (InstanceStageTask *) task;
+  mesh_task_set_status (task, self->status);
+  mesh_task_set_progress (task, 0, 0);
+  mesh_instance_list_run_async (self->instances, self->child, mesh_task_cancellable (task), stage_done, g_object_ref (task));
+}
+
+static gboolean
+stage_abort (MeshTask *base)
+{
+  g_cancellable_cancel (mesh_task_cancellable (base));
+  return TRUE;
+}
+
+static void
+instance_stage_task_class_init (InstanceStageTaskClass *klass)
+{
+  G_OBJECT_CLASS (klass)->finalize = instance_stage_task_finalize;
+  klass->execute = stage_begin;
+  klass->abort = stage_abort;
+}
+
+static void
+instance_stage_task_init (InstanceStageTask *self)
+{
+  (void) self;
+}
+
+static void
+stage_dialog_done (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GTask) operation = data;
+  InstanceStageTask *self = g_task_get_task_data (operation);
+  g_autoptr (GError) error = NULL;
+  if (mesh_progress_dialog_run_finish (result, &error))
+    g_task_return_pointer (operation, g_strdup (self->id), g_free);
+  else
+    g_task_return_error (operation, g_steal_pointer (&error));
+}
+
+void
+mesh_gui_run_instance_task_async (GtkWidget *parent, MeshInstanceList *instances, MeshInstanceTask *child,
+                                   const gchar *status, const gchar *abort_label, GAsyncReadyCallback callback, gpointer data)
+{
+  g_autoptr (GTask) operation = g_task_new (NULL, NULL, callback, data);
+  InstanceStageTask *task = g_object_new (instance_stage_task_get_type (), NULL);
+  task->instances = g_object_ref (instances);
+  task->child = g_object_ref (child);
+  task->status = g_strdup (status);
+  g_task_set_task_data (operation, task, g_object_unref);
+  mesh_progress_dialog_run_async (parent, MESH_TASK (task), abort_label, NULL, stage_dialog_done, g_steal_pointer (&operation));
+}
+
+gchar *
+mesh_gui_run_instance_task_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
 }
