@@ -1,23 +1,25 @@
 cc = meson.get_compiler('c')
 math = cc.find_library('m', required: false)
-gtk4 = dependency('gtk4')
+gtk4 = dependency('gtk4', version: '>=4.12')
+adwaita = dependency('libadwaita-1', version: '>=1.5')
 epoxy = dependency('epoxy')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0')
 glib = dependency('glib-2.0')
 gio = dependency('gio-2.0')
 libarchive = dependency('libarchive')
+libxml = dependency('libxml-2.0')
 json_glib = dependency('json-glib-1.0', version: '>=1.10')
 libsoup = dependency('libsoup-3.0', version: '>=3.4', required: false)
-launcher_dependencies = [glib, gio, gtk4, epoxy, gdk_pixbuf, json_glib, libarchive, math, build_config_dep, tomlc99_dep, hoedown_dep]
+launcher_dependencies = [glib, gio, gtk4, adwaita, epoxy, gdk_pixbuf, json_glib, libarchive, libxml, math, build_config_dep, tomlc99_dep, hoedown_dep]
 if host_machine.system() == 'windows'
-  launcher_dependencies += [cc.find_library('advapi32')]
+  launcher_dependencies += [cc.find_library('advapi32'), cc.find_library('ole32'), cc.find_library('uuid')]
 endif
 http_sources = []
 http_defines = []
 if libsoup.found()
-  launcher_dependencies += [libsoup]
+  launcher_dependencies += [libsoup, dependency('libqrencode')]
   http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
-  http_sources = files('net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
+  http_sources = files('ui/dialogs/AccountsDialog.c', 'ui/dialogs/JavaDownloadDialog.c', 'ui/dialogs/NewsViewerDialog.c', 'ui/dialogs/UpdateDialog.c', 'net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
     'modplatform/ContentDownloadTask.c',
     'minecraft/auth/AccountTask.c',
     'minecraft/auth/AuthRequest.c',
@@ -56,6 +58,8 @@ skin_assets = gnome.compile_resources('mesh-skin-assets', 'skins/SkinAssets.gres
 skin_asset_data = static_library('meshmc-skin-assets', skin_assets, dependencies: gio,
   override_options: ['warning_level=2'])
 
+about_assets = gnome.compile_resources('mesh-about-assets', 'ui/dialogs/AboutAssets.gresource.xml',
+  source_dir: meson.project_source_root(), c_name: 'mesh_about_assets', extra_args: ['--manual-register'])
 locale_install_dir = get_option('datadir') / 'meshmc' / 'locale'
 install_subdir('locale', install_dir: locale_install_dir, strip_directory: true, exclude_files: ['template.pot'])
 
@@ -234,7 +238,75 @@ launcher_support = static_library(
   'tools/JProfiler.c',
   'tools/JVisualVM.c',
   'tools/MCEditTool.c',
+  'ui/GuiUtil.c',
+  'ui/dialogs/AboutDialog.c',
+  'ui/dialogs/AccentColorDialog.c',
+  'ui/dialogs/BlockedModsDialog.c',
+  'ui/dialogs/CopyInstanceDialog.c',
+  'ui/dialogs/CreateShortcutDialog.c',
+  'ui/dialogs/CustomMessageBox.c',
+  'ui/dialogs/DownloadContentDialog.c',
+  'ui/dialogs/DownloadSummaryDialog.c',
+  'ui/dialogs/ExportInstanceDialog.c',
+  'ui/dialogs/ExportListDialog.c',
+  'ui/dialogs/ExportPackDialog.c',
+  'ui/dialogs/IconPickerDialog.c',
+  'ui/dialogs/IconPickerModel.c',
+  'ui/dialogs/ModUpdateDialog.c',
+  'ui/dialogs/ModrinthExportDialog.c',
+  'ui/dialogs/NewComponentDialog.c',
+  'ui/dialogs/NewInstanceDialog.c',
+  'ui/dialogs/NotificationDialog.c',
+  'ui/dialogs/OfflineNameDialog.c',
+  'ui/dialogs/ProfileSelectDialog.c',
+  'ui/dialogs/ProgressDialog.c',
+  'ui/dialogs/ThemeEditorDialog.c',
+  'ui/dialogs/UntrustedModsDialog.c',
+  'ui/dialogs/VersionSelectDialog.c',
+  'ui/instanceview/InstanceDelegate.c',
+  'ui/instanceview/InstanceProxyModel.c',
+  'ui/instanceview/InstanceView.c',
+  'ui/instanceview/VisualGroup.c',
+  'ui/pagedialog/PageDialog.c',
+  'ui/pages/global/CustomCommandsPage.c',
+  'ui/pages/global/ExternalToolsPage.c',
+  'ui/pages/global/JavaPage.c',
+  'ui/pages/global/LanguagePage.c',
+  'ui/pages/global/LauncherPage.c',
+  'ui/pages/global/MinecraftPage.c',
+  'ui/pages/global/PasteEEPage.c',
+  'ui/pages/global/ProxyPage.c',
+  'ui/pages/instance/GameOptionsPage.c',
+  'ui/pages/instance/LegacyUpgradePage.c',
+  'ui/pages/instance/NotesPage.c',
+  'ui/pages/modplatform/ImportPage.c',
+  'ui/pages/modplatform/VanillaPage.c',
+  'ui/themes/ThemeWriter.c',
+  'ui/widgets/CheckComboBox.c',
+  'ui/widgets/ColorEdit.c',
+  'ui/widgets/ConsolePreview.c',
+  'ui/widgets/ContentFilterWidget.c',
+  'ui/widgets/CustomCommands.c',
+  'ui/widgets/DetailRowDelegate.c',
+  'ui/widgets/ErrorFrame.c',
+  'ui/widgets/IconThemeSelectionWidget.c',
+  'ui/widgets/JavaSettingsWidget.c',
+  'ui/widgets/LanguageSelectionWidget.c',
+  'ui/widgets/LogView.c',
+  'ui/widgets/MCModInfoFrame.c',
+  'ui/widgets/PageContainer.c',
+  'ui/widgets/ProgressWidget.c',
+  'ui/widgets/ProjectDescriptionPage.c',
+  'ui/widgets/ProjectItemDelegate.c',
+  'ui/widgets/TaskStepProgressBar.c',
   'ui/widgets/ThemePreview.c',
+  'ui/widgets/ThemeSampleWidget.c',
+  'ui/widgets/ThemeSelectionWidget.c',
+  'ui/widgets/UpdateTierWidget.c',
+  'ui/widgets/VersionListView.c',
+  'ui/widgets/VersionSelectWidget.c',
+  'ui/widgets/WideBar.c',
+  about_assets,
   instance_icons[1],
   skin_assets[1],
   http_sources,

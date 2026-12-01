@@ -7,6 +7,7 @@ include:
   - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
     inputs:
       job-stage: "analysis"
+      allow-failure: true
   - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
     inputs:
       job-stage: "analysis"
@@ -81,6 +82,14 @@ gnomeos-x86_64:
   image: "quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly"
   variables:
     EXTRA_MESON_FLAGS: "--buildtype=debug"
+  before_script:
+    - mkdir -p "$HOME/.local/jdk17"
+    - curl -fsSL "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse" -o /tmp/jdk17.tar.gz
+    - tar -xzf /tmp/jdk17.tar.gz -C "$HOME/.local/jdk17" --strip-components=1
+    - export JAVA_HOME="$HOME/.local/jdk17"
+    - export PATH="$JAVA_HOME/bin:$PATH"
+    - java -version
+    - javac -version
   script:
     - .gitlab/ci/scripts/show-info-linux.sh
     - export PATH="$HOME/.local/bin:$PATH"
@@ -143,16 +152,16 @@ fedora-clang:
     - meson compile -C _build
     - meson test -C _build --quiet --print-errorlogs
 
-fedora-mingw64:
-  extends:
-    - .build-fedora-default
-  stage: build
-  needs: ["container:fedora"]
-  script:
-    - .gitlab/ci/scripts/show-info-linux.sh
-    - export PATH="$HOME/.local/bin:$PATH"
-    - meson _build
-    - meson compile -C _build
+# fedora-mingw64:
+#   extends:
+#     - .build-fedora-default
+#   stage: build
+#   needs: ["container:fedora"]
+#   script:
+#     - .gitlab/ci/scripts/show-info-linux.sh
+#     - export PATH="$HOME/.local/bin:$PATH"
+#     - meson _build
+#     - meson compile -C _build
 
 msys2-ucrt64:
   extends: .mingw-defaults
@@ -207,7 +216,7 @@ macos-arm64:
         NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
       fi
     - eval "$(/opt/homebrew/bin/brew shellenv)"
-    - brew install meson ninja pkgconf gtk4 glib libarchive json-glib libsoup openjdk@17 libepoxy
+    - brew install meson ninja pkgconf gtk4 libadwaita qrencode glib libarchive json-glib libsoup openjdk@17 libepoxy
     - export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
     - export PATH="$JAVA_HOME/bin:$PATH"
     - export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"

@@ -29,6 +29,7 @@ gboolean mesh_file_ignore_load (MeshFileIgnore *filter, const gchar *path, GErro
 gboolean mesh_file_ignore_save (MeshFileIgnore *filter, const gchar *path, GError **error);
 
 /* A newly owned GTK tree. The filter emits "changed" after selection edits. */
+GtkTreeListModel *mesh_file_ignore_tree_model_at (MeshFileIgnore *filter, const gchar *relative, gboolean sort_by_size, gboolean ascending);
 GtkTreeListModel *mesh_file_ignore_tree_model (MeshFileIgnore *filter, gboolean sort_by_size, gboolean ascending);
 const gchar *mesh_export_file_path (MeshExportFile *file);
 GFileInfo *mesh_export_file_info (MeshExportFile *file);

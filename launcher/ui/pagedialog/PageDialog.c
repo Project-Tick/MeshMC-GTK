@@ -1,0 +1,131 @@
+#include <adwaita.h>
+
+#include "ui/Ui.h"
+
+typedef struct
+{
+  GtkWidget *pages;
+  MeshSettings *settings;
+  gboolean closing;
+} PageDialog;
+
+static void
+free_dialog (gpointer data)
+{
+  PageDialog *view = data;
+  g_clear_object (&view->settings);
+  g_free (view);
+}
+
+static void
+show_error (GtkWidget *parent, const GError *error)
+{
+  if (!error)
+    return;
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr ("Error"), error->message));
+  adw_alert_dialog_add_response (dialog, "close", mesh_tr ("Close"));
+  adw_alert_dialog_set_close_response (dialog, "close");
+  adw_dialog_present (ADW_DIALOG (dialog), parent);
+}
+
+static gboolean
+close_requested (GtkWindow *window, PageDialog *view)
+{
+  if (view->closing)
+    return FALSE;
+  g_autoptr (GError) error = NULL;
+  if (!mesh_page_container_prepare_close (view->pages, &error))
+    {
+      show_error (GTK_WIDGET (window), error);
+      return TRUE;
+    }
+  view->closing = TRUE;
+  if (!mesh_gui_save_window_geometry (window, view->settings, "PagedGeometry", &error))
+    g_warning ("Could not save dialog size: %s", error->message);
+  return FALSE;
+}
+
+static gboolean
+page_close_requested (GtkWidget *pages, gpointer data)
+{
+  (void) pages;
+  GtkWindow *window = data;
+  PageDialog *view = g_object_get_data (G_OBJECT (window), "mesh-page-dialog");
+  g_autoptr (GtkWindow) hold = g_object_ref (window);
+  gtk_window_close (window);
+  return view->closing;
+}
+
+static void
+close_clicked (GtkButton *button, GtkWindow *window)
+{
+  (void) button;
+  gtk_window_close (window);
+}
+
+static void
+help_clicked (GtkButton *button, GtkWidget *pages)
+{
+  g_autoptr (GError) error = NULL;
+  if (!mesh_page_container_help (pages, &error))
+    show_error (GTK_WIDGET (button), error);
+}
+
+static gboolean
+on_key (GtkEventControllerKey *controller, guint keyval, guint keycode, GdkModifierType modifiers, GtkWindow *window)
+{
+  (void) controller;
+  (void) keycode;
+  if (keyval != GDK_KEY_Escape || (modifiers & (GDK_SHIFT_MASK | GDK_CONTROL_MASK | GDK_ALT_MASK)))
+    return FALSE;
+  gtk_window_close (window);
+  return TRUE;
+}
+
+GtkWindow *
+mesh_page_dialog_new (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages, gsize count, const gchar *default_id)
+{
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_title (window, title ? title : "");
+  gtk_window_set_transient_for (window, parent);
+  gtk_window_set_destroy_with_parent (window, TRUE);
+  gtk_window_set_default_size (window, 700, 500);
+
+  PageDialog *view = g_new0 (PageDialog, 1);
+  view->settings = settings ? g_object_ref (settings) : NULL;
+  view->pages = mesh_page_container_new ();
+  g_object_set_data_full (G_OBJECT (window), "mesh-page-dialog", view, free_dialog);
+  mesh_page_container_set_callbacks (view->pages, NULL, page_close_requested, window);
+
+  GtkWidget *toolbar = adw_toolbar_view_new ();
+  GtkWidget *header = adw_header_bar_new ();
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), header);
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), view->pages);
+  adw_window_set_content (ADW_WINDOW (window), toolbar);
+  gtk_widget_set_margin_start (view->pages, 12);
+  gtk_widget_set_margin_end (view->pages, 12);
+  gtk_widget_set_margin_top (view->pages, 12);
+  gtk_widget_set_margin_bottom (view->pages, 12);
+
+  GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_halign (buttons, GTK_ALIGN_END);
+  GtkWidget *help = gtk_button_new_with_label (mesh_tr ("Help"));
+  GtkWidget *close = gtk_button_new_with_label (mesh_tr ("Close"));
+  gtk_box_append (GTK_BOX (buttons), help);
+  gtk_box_append (GTK_BOX (buttons), close);
+  mesh_page_container_add_buttons (view->pages, buttons);
+  gtk_window_set_default_widget (window, close);
+
+  g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
+  g_signal_connect_object (close, "clicked", G_CALLBACK (close_clicked), window, 0);
+  g_signal_connect_object (help, "clicked", G_CALLBACK (help_clicked), view->pages, 0);
+  GtkEventController *keys = gtk_event_controller_key_new ();
+  g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_key), window, 0);
+  gtk_widget_add_controller (GTK_WIDGET (window), keys);
+
+  for (gsize i = 0; i < count; ++i)
+    mesh_page_container_add (view->pages, &pages[i]);
+  mesh_page_container_select (view->pages, default_id);
+  mesh_gui_restore_window_geometry (window, settings, "PagedGeometry");
+  return window;
+}

@@ -1,4 +1,4 @@
-#include "ThemePreview.h"
+#include "ui/Widgets.h"
 
 typedef struct
 {
@@ -141,6 +141,15 @@ mesh_theme_preview_new (const MeshThemePreviewPalette *palette)
   gtk_drawing_area_set_content_height (GTK_DRAWING_AREA (preview), PREVIEW_HEIGHT);
   MeshThemePreviewPalette *colors = g_new (MeshThemePreviewPalette, 1);
   *colors = *palette;
+  g_object_set_data (G_OBJECT (preview), "mesh-preview-palette", colors);
   gtk_drawing_area_set_draw_func (GTK_DRAWING_AREA (preview), draw_preview, colors, g_free);
   return preview;
+}
+
+void
+mesh_theme_preview_set_palette (GtkWidget *widget, const MeshThemePreviewPalette *palette)
+{
+  MeshThemePreviewPalette *colors = g_object_get_data (G_OBJECT (widget), "mesh-preview-palette");
+  *colors = *palette;
+  gtk_widget_queue_draw (widget);
 }

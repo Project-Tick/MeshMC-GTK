@@ -1,6 +1,6 @@
 .container.fedora:
   variables:
-    BASE_TAG: '2026-11-11.0'
+    BASE_TAG: '2026-12-11.0'
     FDO_DISTRIBUTION_VERSION: 45
     FDO_DISTRIBUTION_TAG: "x86_64-${BASE_TAG}"
     FDO_DISTRIBUTION_PACKAGES:
@@ -23,6 +23,8 @@
       gtk4-devel
       libadwaita-devel
       libarchive-devel
+      libxml2-devel
+      qrencode-devel
       gdk-pixbuf2-devel
       libepoxy-devel
       meson

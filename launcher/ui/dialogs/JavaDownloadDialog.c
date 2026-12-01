@@ -1,0 +1,523 @@
+#include "BuildConfig.h"
+#include "java/JavaUtils.h"
+#include "java/download/JavaDownloadTask.h"
+#include "net/Download.h"
+#include "ui/Dialogs.h"
+
+typedef struct _JavaInstallTask
+{
+  MeshTask parent;
+  SoupSession *session;
+  MeshJavaRuntime *runtime;
+  gchar *directory;
+  gchar *executable;
+} JavaInstallTask;
+typedef MeshTaskClass JavaInstallTaskClass;
+
+G_DEFINE_TYPE (JavaInstallTask, java_install_task, MESH_TYPE_TASK)
+
+static void
+java_install_task_finalize (GObject *object)
+{
+  JavaInstallTask *task = (JavaInstallTask *) object;
+  g_clear_object (&task->session);
+  mesh_java_runtime_free (task->runtime);
+  g_free (task->directory);
+  g_free (task->executable);
+  G_OBJECT_CLASS (java_install_task_parent_class)->finalize (object);
+}
+
+static const gchar *
+tr (const gchar *message)
+{
+  return mesh_tr_context ("JavaDownloadDialog|", message);
+}
+
+static void
+download_progress (MeshJavaDownloadStage stage, guint index, MeshNetPartState state, guint64 received, gint64 total, gpointer data)
+{
+  (void) index;
+  (void) state;
+  MeshTask *task = data;
+  const gchar *statuses[] = { "Loading runtime details...", "Downloading Java...", "Downloading Java...", "Installing Java..." };
+  mesh_task_set_status (task, tr (statuses[stage]));
+  mesh_task_set_progress (task, (gint64) MIN (received, (guint64) G_MAXINT64), total);
+}
+
+static void
+java_installed (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (MeshTask) base = data;
+  JavaInstallTask *task = (JavaInstallTask *) base;
+  g_autoptr (GError) error = NULL;
+  task->executable = mesh_java_download_finish (result, &error);
+  if (task->executable)
+    mesh_task_succeed (base);
+  else
+    mesh_task_fail (base, error);
+}
+
+static void
+java_install_task_execute (MeshTask *base)
+{
+  JavaInstallTask *task = (JavaInstallTask *) base;
+  mesh_java_download_async (task->session, task->runtime, task->directory, mesh_task_cancellable (base),
+                            download_progress, base, java_installed, g_object_ref (base));
+}
+
+static gboolean
+java_install_task_abort (MeshTask *task)
+{
+  g_cancellable_cancel (mesh_task_cancellable (task));
+  return TRUE;
+}
+
+static void
+java_install_task_class_init (JavaInstallTaskClass *klass)
+{
+  G_OBJECT_CLASS (klass)->finalize = java_install_task_finalize;
+  klass->execute = java_install_task_execute;
+  klass->abort = java_install_task_abort;
+}
+
+static void
+java_install_task_init (JavaInstallTask *task)
+{
+  (void) task;
+}
+
+typedef struct
+{
+  SoupSession *session;
+  gchar *directory;
+  GtkListBox *providers;
+  GtkListBox *versions;
+  GtkListBox *builds;
+  GtkLabel *info;
+  GtkWidget *download;
+  GCancellable *request;
+  GPtrArray *version_list;
+  GPtrArray *runtime_list;
+  GTask *completion;
+  gboolean installing;
+} JavaDownloadDialog;
+
+typedef struct
+{
+  GWeakRef window;
+  GCancellable *cancel;
+  gchar *uid;
+  gboolean runtimes;
+} DetailsRequest;
+
+typedef struct
+{
+  MeshTask *task;
+  GWeakRef window;
+} InstallRequest;
+
+static JavaDownloadDialog *
+view_of (GtkWindow *window)
+{
+  return g_object_get_data (G_OBJECT (window), "mesh-java-download");
+}
+
+static void
+cancel_fetch (JavaDownloadDialog *view)
+{
+  if (view->request)
+    g_cancellable_cancel (view->request);
+  g_clear_object (&view->request);
+}
+
+static void
+view_free (gpointer data)
+{
+  JavaDownloadDialog *view = data;
+  cancel_fetch (view);
+  if (view->completion)
+    {
+      g_task_return_pointer (view->completion, NULL, NULL);
+      g_object_unref (view->completion);
+    }
+  g_clear_pointer (&view->version_list, g_ptr_array_unref);
+  g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
+  g_object_unref (view->session);
+  g_free (view->directory);
+  g_free (view);
+}
+
+static void
+clear_rows (GtkListBox *list)
+{
+  GtkWidget *row;
+  while ((row = gtk_widget_get_first_child (GTK_WIDGET (list))))
+    gtk_list_box_remove (list, row);
+}
+
+static GtkWidget *
+append_row (GtkListBox *list, const gchar *name, const gchar *icon, gpointer item)
+{
+  GtkWidget *row = gtk_list_box_row_new ();
+  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  if (icon)
+    gtk_box_append (GTK_BOX (box), gtk_image_new_from_icon_name (icon));
+  GtkWidget *label = gtk_label_new (name);
+  gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
+  gtk_label_set_wrap (GTK_LABEL (label), TRUE);
+  gtk_box_append (GTK_BOX (box), label);
+  gtk_list_box_row_set_child (GTK_LIST_BOX_ROW (row), box);
+  g_object_set_data (G_OBJECT (row), "mesh-java-runtime", item);
+  gtk_list_box_append (list, row);
+  return row;
+}
+
+static void
+info (JavaDownloadDialog *view, const gchar *message, const gchar *value)
+{
+  g_autofree gchar *formatted = mesh_tr_format ("JavaDownloadDialog|", message, (const gchar *const[]){ value, NULL });
+  gtk_label_set_text (view->info, formatted);
+}
+
+static void
+build_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
+{
+  (void) list;
+  JavaDownloadDialog *view = view_of (window);
+  MeshJavaRuntime *runtime = row ? g_object_get_data (G_OBJECT (row), "mesh-java-runtime") : NULL;
+  gtk_widget_set_sensitive (view->download, runtime && !view->installing);
+  if (runtime)
+    {
+      g_autofree gchar *version = mesh_java_runtime_format_version (&runtime->version);
+      g_autofree gchar *hash = runtime->checksum_hash && *runtime->checksum_hash
+                                   ? mesh_tr_format ("JavaDownloadDialog|", "Yes (%1)", (const gchar *const[]){ runtime->checksum_type, NULL })
+                                   : NULL;
+      const gchar *args[] = { runtime->name, version, runtime->runtime_os, hash ? hash : tr ("None"), NULL };
+      g_autofree gchar *text = mesh_tr_format ("JavaDownloadDialog|", "Ready to download: %1\nVersion: %2\nPlatform: %3\nChecksum: %4", args);
+      gtk_label_set_text (view->info, text);
+    }
+}
+
+static void
+details_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  DetailsRequest *request = data;
+  g_autoptr (GtkWindow) window = g_weak_ref_get (&request->window);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshNetResponse) response = mesh_net_action_run_finish (MESH_NET_ACTION (source), result, &error);
+  JavaDownloadDialog *view = window ? view_of (window) : NULL;
+  if (view && view->request == request->cancel)
+    {
+      g_clear_object (&view->request);
+      if (!response)
+        info (view, request->runtimes ? "Failed to load runtime details: %1" : "Failed to load versions: %1", error->message);
+      else
+        {
+          g_autoptr (JsonNode) root = mesh_json_parse (response->body, TRUE, &error);
+          JsonObject *object = root && JSON_NODE_HOLDS_OBJECT (root) ? json_node_get_object (root) : NULL;
+          GPtrArray *items = object ? (request->runtimes ? mesh_java_runtime_parse (object, &error)
+                                                         : mesh_java_runtime_parse_index (object, request->uid, &error))
+                                    : NULL;
+          if (!items)
+            {
+              const gchar *message = request->runtimes ? "Failed to parse runtime details." : "Failed to parse version list.";
+              if (error)
+                info (view, request->runtimes ? "Failed to parse runtime details: %1" : "Failed to parse version list: %1", error->message);
+              else
+                gtk_label_set_text (view->info, tr (message));
+            }
+          else if (request->runtimes)
+            {
+              view->runtime_list = items;
+              const gchar *platform = mesh_java_runtime_os ();
+              for (guint i = 0; i < items->len; ++i)
+                {
+                  MeshJavaRuntime *runtime = items->pdata[i];
+                  if (g_strcmp0 (runtime->runtime_os, platform) == 0)
+                    {
+                      g_autofree gchar *text = mesh_java_runtime_format_version (&runtime->version);
+                      append_row (view->builds, text, NULL, runtime);
+                    }
+                }
+              GtkListBoxRow *first = gtk_list_box_get_row_at_index (view->builds, 0);
+              if (first)
+                gtk_list_box_select_row (view->builds, first);
+              else
+                info (view, "No builds available for your platform (%1).", platform);
+            }
+          else
+            {
+              view->version_list = items;
+              for (guint i = 0; i < items->len; ++i)
+                {
+                  MeshJavaRuntimeIndexEntry *entry = items->pdata[i];
+                  g_autofree gchar *name = g_str_has_prefix (entry->version_id, "java")
+                                               ? g_strconcat ("Java ", entry->version_id + 4, NULL)
+                                               : NULL;
+                  append_row (view->versions, name ? name : entry->version_id, NULL, entry);
+                }
+              gtk_label_set_text (view->info, tr (items->len ? "Select a version." : "No versions available for this provider."));
+            }
+        }
+    }
+  g_weak_ref_clear (&request->window);
+  g_object_unref (request->cancel);
+  g_free (request->uid);
+  g_free (request);
+}
+
+static void
+fetch (GtkWindow *window, const gchar *uid, const gchar *version, const gchar *digest)
+{
+  JavaDownloadDialog *view = view_of (window);
+  cancel_fetch (view);
+  if (version && (!g_regex_match_simple ("^[A-Za-z0-9._+-]+$", version, 0, 0) || g_str_equal (version, ".") || g_str_equal (version, "..")))
+    {
+      gtk_label_set_text (view->info, tr ("Invalid version in Java metadata."));
+      return;
+    }
+  if (digest && *digest && !g_regex_match_simple ("^[A-Fa-f0-9]{64}$", digest, 0, 0))
+    {
+      gtk_label_set_text (view->info, tr ("Invalid checksum in Java metadata."));
+      return;
+    }
+
+  g_autofree gchar *uri = g_strconcat (mesh_build_config.meta_url, uid, "/", version ? version : "index", ".json", NULL);
+  const MeshDownloadOptions options = {
+    .uri = uri,
+    .validation = { .algorithm = G_CHECKSUM_SHA256, .expected_digest = digest && *digest ? digest : NULL, .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 },
+  };
+  g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
+  view->request = g_cancellable_new ();
+  DetailsRequest *request = g_new0 (DetailsRequest, 1);
+  g_weak_ref_init (&request->window, window);
+  request->cancel = g_object_ref (view->request);
+  request->uid = g_strdup (uid);
+  request->runtimes = version != NULL;
+  mesh_net_action_run_async (action, view->request, NULL, NULL, details_finished, request);
+}
+
+static void
+version_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
+{
+  (void) list;
+  if (!row)
+    return;
+  JavaDownloadDialog *view = view_of (window);
+  MeshJavaRuntimeIndexEntry *entry = g_object_get_data (G_OBJECT (row), "mesh-java-runtime");
+  clear_rows (view->builds);
+  g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
+  gtk_widget_set_sensitive (view->download, FALSE);
+  info (view, "Loading builds for %1...", entry->version_id);
+  fetch (window, entry->uid, entry->version_id, entry->sha256);
+}
+
+static void
+provider_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
+{
+  (void) list;
+  if (!row)
+    return;
+  JavaDownloadDialog *view = view_of (window);
+  const MeshJavaProvider *provider = g_object_get_data (G_OBJECT (row), "mesh-java-runtime");
+  clear_rows (view->versions);
+  clear_rows (view->builds);
+  g_clear_pointer (&view->version_list, g_ptr_array_unref);
+  g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
+  gtk_widget_set_sensitive (view->download, FALSE);
+  info (view, "Loading versions for %1...", provider->name);
+  fetch (window, provider->uid, NULL, NULL);
+}
+
+static void
+install_free (InstallRequest *request)
+{
+  g_weak_ref_clear (&request->window);
+  g_object_unref (request->task);
+  g_free (request);
+}
+
+static void
+install_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  InstallRequest *request = data;
+  g_autoptr (GtkWindow) window = g_weak_ref_get (&request->window);
+  g_autoptr (GError) error = NULL;
+  gboolean ok = mesh_progress_dialog_run_finish (result, &error);
+  if (window)
+    {
+      JavaDownloadDialog *view = view_of (window);
+      view->installing = FALSE;
+      if (ok && view->completion)
+        {
+          g_autoptr (GTask) completion = g_steal_pointer (&view->completion);
+          JavaInstallTask *task = (JavaInstallTask *) request->task;
+          g_task_return_pointer (completion, g_strdup (task->executable), g_free);
+          gtk_window_close (window);
+        }
+      else
+        {
+          build_selected (view->builds, gtk_list_box_get_selected_row (view->builds), window);
+          if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+            mesh_custom_message_box_show (GTK_WIDGET (window), tr ("Java Download Failed"), error->message);
+        }
+    }
+  install_free (request);
+}
+
+static void
+start_install (GtkWindow *window, InstallRequest *request)
+{
+  JavaDownloadDialog *view = view_of (window);
+  view->installing = TRUE;
+  gtk_widget_set_sensitive (view->download, FALSE);
+  mesh_progress_dialog_run_async (GTK_WIDGET (window), request->task, tr ("Stop"), NULL, install_finished, request);
+}
+
+static void
+reinstall_answer (GObject *source, GAsyncResult *result, gpointer data)
+{
+  InstallRequest *request = data;
+  g_autoptr (GtkWindow) window = g_weak_ref_get (&request->window);
+  const gchar *response = adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result);
+  if (window && g_strcmp0 (response, "yes") == 0)
+    start_install (window, request);
+  else
+    install_free (request);
+}
+
+static void
+download (GtkButton *button, GtkWindow *window)
+{
+  (void) button;
+  JavaDownloadDialog *view = view_of (window);
+  GtkListBoxRow *row = gtk_list_box_get_selected_row (view->builds);
+  MeshJavaRuntime *runtime = row ? g_object_get_data (G_OBJECT (row), "mesh-java-runtime") : NULL;
+  if (!runtime || view->installing)
+    return;
+  const gchar *pattern = "^[A-Za-z0-9][A-Za-z0-9._+-]*$";
+  if (!runtime->vendor || !runtime->name || !g_regex_match_simple (pattern, runtime->vendor, 0, 0) || !g_regex_match_simple (pattern, runtime->name, 0, 0))
+    {
+      mesh_custom_message_box_show (GTK_WIDGET (window), tr ("Java Download"), tr ("Invalid Java runtime name or vendor."));
+      return;
+    }
+  g_autofree gchar *version = mesh_java_runtime_format_version (&runtime->version);
+  g_autofree gchar *folder = g_strconcat (runtime->name, "-", version, NULL);
+  JavaInstallTask *task = g_object_new (java_install_task_get_type (), NULL);
+  task->session = g_object_ref (view->session);
+  task->runtime = mesh_java_runtime_copy (runtime);
+  task->directory = g_build_filename (view->directory, runtime->vendor, folder, NULL);
+  InstallRequest *request = g_new0 (InstallRequest, 1);
+  request->task = MESH_TASK (task);
+  g_weak_ref_init (&request->window, window);
+  if (!g_file_test (task->directory, G_FILE_TEST_EXISTS))
+    {
+      start_install (window, request);
+      return;
+    }
+  g_autofree gchar *body = mesh_tr_format ("JavaDownloadDialog|", "Reinstall the Java runtime at %1?",
+                                           (const gchar *const[]){ task->directory, NULL });
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (tr ("Already Installed"), body));
+  adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+  adw_alert_dialog_set_close_response (dialog, "no");
+  adw_alert_dialog_set_default_response (dialog, "no");
+  adw_alert_dialog_choose (dialog, GTK_WIDGET (window), NULL, reinstall_answer, request);
+}
+
+static gboolean
+close_requested (GtkWindow *window, gpointer data)
+{
+  (void) data;
+  JavaDownloadDialog *view = view_of (window);
+  if (view->installing)
+    return TRUE;
+  cancel_fetch (view);
+  g_autoptr (GTask) completion = g_steal_pointer (&view->completion);
+  if (completion)
+    g_task_return_pointer (completion, NULL, NULL);
+  return FALSE;
+}
+
+static GtkListBox *
+column (GtkBox *columns, const gchar *title)
+{
+  GtkWidget *frame = gtk_frame_new (title);
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  GtkListBox *list = GTK_LIST_BOX (gtk_list_box_new ());
+  gtk_widget_set_hexpand (frame, TRUE);
+  gtk_widget_set_vexpand (frame, TRUE);
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (list));
+  gtk_frame_set_child (GTK_FRAME (frame), scroll);
+  gtk_box_append (columns, frame);
+  return list;
+}
+
+void
+mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, MeshSettings *settings, GAsyncReadyCallback callback, gpointer data)
+{
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_transient_for (window, parent);
+  gtk_window_set_destroy_with_parent (window, TRUE);
+  gtk_window_set_modal (window, TRUE);
+  gtk_window_set_title (window, tr ("Download Java"));
+  gtk_window_set_default_size (window, 800, 500);
+  JavaDownloadDialog *view = g_new0 (JavaDownloadDialog, 1);
+  view->session = g_object_ref (session);
+  view->directory = mesh_java_managed_root (settings);
+  view->completion = g_task_new (NULL, NULL, callback, data);
+  g_object_set_data_full (G_OBJECT (window), "mesh-java-download", view, view_free);
+
+  GtkWidget *toolbar = adw_toolbar_view_new ();
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
+  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
+  gtk_widget_set_margin_start (GTK_WIDGET (box), 12);
+  gtk_widget_set_margin_end (GTK_WIDGET (box), 12);
+  gtk_widget_set_margin_top (GTK_WIDGET (box), 12);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (box), 12);
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (box));
+  adw_window_set_content (ADW_WINDOW (window), toolbar);
+
+  GtkBox *columns = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
+  gtk_box_set_homogeneous (columns, TRUE);
+  view->providers = column (columns, tr ("Provider"));
+  view->versions = column (columns, tr ("Version"));
+  view->builds = column (columns, tr ("Build"));
+  gtk_widget_set_vexpand (GTK_WIDGET (columns), TRUE);
+  gtk_box_append (box, GTK_WIDGET (columns));
+
+  view->info = GTK_LABEL (gtk_label_new (tr ("Select a Java provider, version, and build to download.")));
+  gtk_label_set_xalign (view->info, 0.0f);
+  gtk_label_set_wrap (view->info, TRUE);
+  gtk_box_append (box, GTK_WIDGET (view->info));
+  GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_halign (buttons, GTK_ALIGN_END);
+  GtkWidget *cancel = gtk_button_new_with_label (tr ("Cancel"));
+  view->download = gtk_button_new_with_label (tr ("Download"));
+  gtk_widget_add_css_class (view->download, "suggested-action");
+  gtk_widget_set_sensitive (view->download, FALSE);
+  gtk_box_append (GTK_BOX (buttons), cancel);
+  gtk_box_append (GTK_BOX (buttons), view->download);
+  gtk_box_append (box, buttons);
+
+  g_signal_connect (window, "close-request", G_CALLBACK (close_requested), NULL);
+  g_signal_connect_object (cancel, "clicked", G_CALLBACK (gtk_window_close), window, G_CONNECT_SWAPPED);
+  g_signal_connect_object (view->download, "clicked", G_CALLBACK (download), window, 0);
+  g_signal_connect_object (view->providers, "row-selected", G_CALLBACK (provider_selected), window, 0);
+  g_signal_connect_object (view->versions, "row-selected", G_CALLBACK (version_selected), window, 0);
+  g_signal_connect_object (view->builds, "row-selected", G_CALLBACK (build_selected), window, 0);
+  guint count = 0;
+  const MeshJavaProvider *providers = mesh_java_runtime_providers (&count);
+  for (guint i = 0; i < count; ++i)
+    append_row (view->providers, providers[i].name, providers[i].icon_name, (gpointer) &providers[i]);
+  gtk_list_box_select_row (view->providers, gtk_list_box_get_row_at_index (view->providers, 0));
+  gtk_window_present (window);
+}
+
+gchar *
+mesh_java_download_dialog_finish (GAsyncResult *result, GError **error)
+{
+  return g_task_propagate_pointer (G_TASK (result), error);
+}

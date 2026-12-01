@@ -1,0 +1,168 @@
+#include "ui/Widgets.h"
+
+typedef struct
+{
+  MeshContentProviderModel *model;
+  void (*toggle) (MeshContentProject *, gboolean, gpointer);
+  gpointer user_data;
+} ProjectFactory;
+
+typedef struct
+{
+  GtkCheckButton *check;
+  GtkPicture *icon;
+  GtkLabel *title;
+  GtkLabel *description;
+  GtkWidget *content;
+  gboolean updating;
+} ProjectRow;
+
+static void
+factory_free (gpointer data)
+{
+  ProjectFactory *factory = data;
+  g_object_unref (factory->model);
+  g_free (factory);
+}
+
+static void
+update_row (GtkListItem *item)
+{
+  ProjectRow *row = g_object_get_data (G_OBJECT (item), "mesh-project-row");
+  MeshContentProject *project = gtk_list_item_get_item (item);
+  if (!project)
+    return;
+
+  const MeshContentProjectInfo *info = mesh_content_project_info (project);
+  gboolean installed = mesh_content_project_installed (project);
+  gboolean checked = mesh_content_project_selected (project);
+  g_autofree gchar *title = installed
+                                ? mesh_tr_format ("ProjectItemDelegate|", "%1 [installed]", (const gchar *const[]){ info->name, NULL })
+                                : NULL;
+  gtk_label_set_text (row->title, title ? title : info->name);
+  if (checked)
+    gtk_widget_add_css_class (GTK_WIDGET (row->title), "heading");
+  else
+    gtk_widget_remove_css_class (GTK_WIDGET (row->title), "heading");
+  gtk_widget_set_opacity (row->content, installed && !checked && !gtk_list_item_get_selected (item) ? 0.55 : 1.0);
+  gtk_picture_set_paintable (row->icon, GDK_PAINTABLE (mesh_content_project_icon (project)));
+
+  g_auto (GStrv) words = g_strsplit_set (info->description ? info->description : "", " \n\t\r", -1);
+  GString *description = g_string_new (NULL);
+  for (guint i = 0; words[i]; ++i)
+    if (*words[i])
+      {
+        if (description->len)
+          g_string_append_c (description, ' ');
+        g_string_append (description, words[i]);
+      }
+  gtk_label_set_text (row->description, description->str);
+  g_string_free (description, TRUE);
+
+  if (row->check)
+    {
+      row->updating = TRUE;
+      gtk_check_button_set_active (row->check, checked);
+      row->updating = FALSE;
+    }
+}
+
+static void
+model_changed (MeshContentProviderModel *model, GtkListItem *item)
+{
+  (void) model;
+  update_row (item);
+}
+
+static void
+selection_changed (GtkListItem *item, GParamSpec *property, gpointer data)
+{
+  (void) property;
+  (void) data;
+  update_row (item);
+}
+
+static void
+check_changed (GtkCheckButton *button, GtkListItem *item)
+{
+  ProjectFactory *factory = g_object_get_data (G_OBJECT (item), "mesh-project-factory");
+  ProjectRow *row = g_object_get_data (G_OBJECT (item), "mesh-project-row");
+  MeshContentProject *project = gtk_list_item_get_item (item);
+  if (project && !row->updating)
+    factory->toggle (project, gtk_check_button_get_active (button), factory->user_data);
+}
+
+static void
+setup_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
+{
+  ProjectFactory *config = data;
+  ProjectRow *row = g_new0 (ProjectRow, 1);
+  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  g_object_set_data_full (G_OBJECT (item), "mesh-project-row", row, g_free);
+  g_object_set_data_full (G_OBJECT (item), "mesh-project-factory-owner", g_object_ref (factory), g_object_unref);
+  g_object_set_data (G_OBJECT (item), "mesh-project-factory", config);
+
+  if (config->toggle)
+    {
+      GtkWidget *check = gtk_check_button_new ();
+      row->check = GTK_CHECK_BUTTON (check);
+      gtk_widget_set_valign (check, GTK_ALIGN_CENTER);
+      gtk_box_append (GTK_BOX (box), check);
+      g_signal_connect_object (check, "toggled", G_CALLBACK (check_changed), item, 0);
+    }
+  row->content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  gtk_widget_set_hexpand (row->content, TRUE);
+  gtk_box_append (GTK_BOX (box), row->content);
+
+  GtkWidget *picture = gtk_picture_new ();
+  row->icon = GTK_PICTURE (picture);
+  gtk_picture_set_content_fit (row->icon, GTK_CONTENT_FIT_CONTAIN);
+  gtk_widget_set_size_request (picture, 48, 48);
+  gtk_widget_set_valign (picture, GTK_ALIGN_CENTER);
+  gtk_box_append (GTK_BOX (row->content), picture);
+
+  GtkWidget *text = gtk_box_new (GTK_ORIENTATION_VERTICAL, 3);
+  gtk_widget_set_hexpand (text, TRUE);
+  gtk_widget_set_valign (text, GTK_ALIGN_CENTER);
+  row->title = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (row->title, 0.0f);
+  gtk_label_set_ellipsize (row->title, PANGO_ELLIPSIZE_END);
+  gtk_box_append (GTK_BOX (text), GTK_WIDGET (row->title));
+  row->description = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (row->description, 0.0f);
+  gtk_label_set_wrap (row->description, TRUE);
+  gtk_label_set_wrap_mode (row->description, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_ellipsize (row->description, PANGO_ELLIPSIZE_END);
+  gtk_label_set_lines (row->description, 2);
+  gtk_box_append (GTK_BOX (text), GTK_WIDGET (row->description));
+  gtk_box_append (GTK_BOX (row->content), text);
+  gtk_widget_set_margin_top (box, 6);
+  gtk_widget_set_margin_bottom (box, 6);
+  gtk_list_item_set_child (item, box);
+  if (row->check)
+    gtk_accessible_update_relation (GTK_ACCESSIBLE (row->check), GTK_ACCESSIBLE_RELATION_LABELLED_BY, row->title, NULL, -1);
+  g_signal_connect_object (config->model, "changed", G_CALLBACK (model_changed), item, 0);
+  g_signal_connect (item, "notify::selected", G_CALLBACK (selection_changed), NULL);
+}
+
+static void
+bind_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
+{
+  (void) factory;
+  (void) data;
+  update_row (item);
+}
+
+GtkListItemFactory *
+mesh_project_item_delegate_new (MeshContentProviderModel *model,
+                                void (*toggle) (MeshContentProject *, gboolean, gpointer),
+                                gpointer data)
+{
+  GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
+  ProjectFactory *config = g_new (ProjectFactory, 1);
+  *config = (ProjectFactory){ g_object_ref (model), toggle, data };
+  g_object_set_data_full (G_OBJECT (factory), "mesh-project-factory", config, factory_free);
+  g_signal_connect (factory, "setup", G_CALLBACK (setup_row), config);
+  g_signal_connect (factory, "bind", G_CALLBACK (bind_row), NULL);
+  return factory;
+}

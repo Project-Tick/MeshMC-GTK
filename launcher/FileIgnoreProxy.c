@@ -335,10 +335,17 @@ list_children (gpointer item, gpointer data)
 }
 
 GtkTreeListModel *
-mesh_file_ignore_tree_model (MeshFileIgnore *filter, gboolean sort_by_size, gboolean ascending)
+mesh_file_ignore_tree_model_at (MeshFileIgnore *filter, const gchar *relative, gboolean sort_by_size, gboolean ascending)
 {
+  g_autoptr (GFile) folder = relative && *relative ? g_file_resolve_relative_path (filter->root, relative) : g_object_ref (filter->root);
   TreeModel *tree = g_new (TreeModel, 1);
   *tree = (TreeModel){ g_object_ref (filter), sort_by_size, ascending };
-  return gtk_tree_list_model_new (G_LIST_MODEL (list_folder (tree, filter->root)), FALSE, FALSE,
+  return gtk_tree_list_model_new (G_LIST_MODEL (list_folder (tree, folder)), FALSE, FALSE,
                                   list_children, tree, tree_free);
+}
+
+GtkTreeListModel *
+mesh_file_ignore_tree_model (MeshFileIgnore *filter, gboolean sort_by_size, gboolean ascending)
+{
+  return mesh_file_ignore_tree_model_at (filter, NULL, sort_by_size, ascending);
 }

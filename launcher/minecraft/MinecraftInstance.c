@@ -562,17 +562,20 @@ register_settings (MeshSettings *local, MeshSettings *global)
 {
   const gchar *flags[] = { "OverrideJava", "OverrideJavaLocation", "OverrideJavaArgs", "OverrideWindow", "OverrideMemory",
                            "OverrideMCLaunchMethod", "OverrideNativeWorkarounds", "JoinWorldOnLaunch", "JoinServerOnLaunch",
-                           "JoinSingleplayerWorldOnLaunch", "GlobalDataPacksEnabled", NULL };
+                           "JoinSingleplayerWorldOnLaunch", "GlobalDataPacksEnabled", "ExportOptionalFiles", NULL };
   for (guint i = 0; flags[i]; ++i)
     mesh_settings_register_key (local, flags[i], g_variant_new_boolean (FALSE));
   const gchar *texts[] = { "LWJGLVersion", "ForgeVersion", "LiteloaderVersion", "JoinServerOnLaunchAddress",
-                           "JoinSingleplayerWorldOnLaunchName", "GlobalDataPacksPath", NULL };
+                           "JoinSingleplayerWorldOnLaunchName", "GlobalDataPacksPath", "ExportName", "ExportVersion",
+                           "ExportSummary", "ExportAuthor", NULL };
   for (guint i = 0; texts[i]; ++i)
     mesh_settings_register_key (local, texts[i], g_variant_new_string (""));
   const gchar *aliases[] = { "IntendedVersion", "MinecraftVersion", NULL };
   mesh_settings_register (local, aliases, g_variant_new_string (""));
   mesh_settings_register_key (local, "name", g_variant_new_string ("Unnamed Instance"));
   mesh_settings_register_key (local, "iconKey", g_variant_new_string ("default"));
+  mesh_settings_register_key (local, "notes", g_variant_new_string (""));
+  mesh_settings_register_key (local, "ExportRecommendedRAM", g_variant_new_int64 (0));
   const gchar *fields[] = { "lastLaunchTime", "lastTimePlayed", "totalTimePlayed", "PackProvider",
                             "PackId", "PackSlug", "PackName", "PackUpdateUrl", NULL };
   for (guint i = 0; fields[i]; ++i)

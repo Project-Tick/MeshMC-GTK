@@ -17,7 +17,10 @@ pacman --noconfirm -S --needed \
     ${MINGW_PACKAGE_PREFIX}-atk \
     ${MINGW_PACKAGE_PREFIX}-cairo \
     ${MINGW_PACKAGE_PREFIX}-gtk4 \
+    ${MINGW_PACKAGE_PREFIX}-libadwaita \
     ${MINGW_PACKAGE_PREFIX}-libarchive \
+    ${MINGW_PACKAGE_PREFIX}-libxml2 \
+    ${MINGW_PACKAGE_PREFIX}-qrencode \
     ${MINGW_PACKAGE_PREFIX}-json-glib \
     ${MINGW_PACKAGE_PREFIX}-libsoup3 \
     ${MINGW_PACKAGE_PREFIX}-directx-headers \

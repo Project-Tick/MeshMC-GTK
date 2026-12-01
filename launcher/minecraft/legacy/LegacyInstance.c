@@ -97,6 +97,7 @@ mesh_legacy_instance_new (const gchar *root, const gchar *data_root, MeshSetting
   instance->config = g_build_filename (instance->game, "config", NULL);
   mesh_settings_register_key (settings, "name", g_variant_new_string ("Unnamed Instance"));
   mesh_settings_register_key (settings, "iconKey", g_variant_new_string ("default"));
+  mesh_settings_register_key (settings, "notes", g_variant_new_string (""));
   mesh_settings_register_key (settings, "NeedsRebuild", g_variant_new_boolean (TRUE));
   mesh_settings_register_key (settings, "ShouldUpdate", g_variant_new_boolean (FALSE));
   mesh_settings_register_key (settings, "UseCustomBaseJar", g_variant_new_boolean (TRUE));
