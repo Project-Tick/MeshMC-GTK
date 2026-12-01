@@ -127,6 +127,8 @@ collect_requirements (MeshComponentUpdateTask *self, GHashTable *by_uid, GError 
 static gboolean
 check_conflicts (MeshComponentUpdateTask *self, GError **error)
 {
+  if (!mesh_pack_profile_check_loaders (self->components, error))
+    return FALSE;
   for (guint i = 0; i < self->components->len; ++i)
     {
       MeshComponent *component = self->components->pdata[i];
@@ -331,6 +333,12 @@ execute (MeshTask *task)
   MeshComponentUpdateTask *self = MESH_COMPONENT_UPDATE_TASK (task);
   g_clear_pointer (&self->components, g_ptr_array_unref);
   self->components = mesh_pack_profile_snapshot (self->profile, &self->revision);
+  g_autoptr (GError) error = NULL;
+  if (!mesh_pack_profile_check_loaders (self->components, &error))
+    {
+      finish_error (self, error);
+      return;
+    }
   self->cursor = 0;
   self->passes = 0;
   mesh_task_set_status (task, "Loading Minecraft components");

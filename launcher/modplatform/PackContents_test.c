@@ -1,4 +1,5 @@
 #include "FileSystem.h"
+#include "FileIgnoreProxy.h"
 #include "InstanceImportTask.h"
 #include "modplatform/PackContents.h"
 #include "modplatform/atlauncher/ATLPackManifest.h"
@@ -177,6 +178,65 @@ exclude_mods (const gchar *path, gpointer data)
 }
 
 static void
+put (const gchar *folder, const gchar *relative, const gchar *text)
+{
+  g_autofree gchar *path = g_build_filename (folder, relative, NULL);
+  g_autoptr (GBytes) bytes = g_bytes_new_static (text, strlen (text));
+  g_autoptr (GError) error = NULL;
+  g_assert_true (mesh_fs_write (path, bytes, &error));
+  g_assert_no_error (error);
+}
+
+static void
+assert_contents (const gchar *folder, const gchar *relative, const gchar *expected)
+{
+  g_autofree gchar *path = g_build_filename (folder, relative, NULL);
+  g_autofree gchar *text = NULL;
+  g_autoptr (GError) error = NULL;
+  g_assert_true (g_file_get_contents (path, &text, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (text, ==, expected);
+}
+
+static void
+native_round_trip (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-native-pack-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *source = g_build_filename (root, "source", NULL);
+  g_autofree gchar *destination = g_build_filename (root, "restored", NULL);
+  g_autofree gchar *zip = g_build_filename (root, "native.zip", NULL);
+  const gchar *profile = "{\"formatVersion\":1,\"components\":["
+    "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"},"
+    "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}";
+  put (source, "mmc-pack.json", profile);
+  put (source, "instance.cfg", "InstanceType=OneSix\nname=Original\nlastTimePlayed=100\ntotalTimePlayed=1000\nOverrideMemory=true\nMaxMemAlloc=3072\n");
+  put (source, ".minecraft/config/custom.txt", "included");
+  put (source, ".minecraft/options.txt", "excluded");
+  g_autoptr (MeshFileIgnore) filter = mesh_file_ignore_new (source);
+  mesh_file_ignore_set_blocked (filter, (const gchar *const[]){ ".minecraft/options.txt", NULL });
+  g_assert_true (mesh_zip_compress_directory (zip, source, "Wrapped Instance", mesh_file_ignore_path, filter, &error));
+  g_assert_no_error (error);
+  run_import (zip, destination, FALSE, &error);
+  g_assert_no_error (error);
+  assert_contents (destination, "mmc-pack.json", profile);
+  assert_contents (destination, ".minecraft/config/custom.txt", "included");
+  g_autofree gchar *options = g_build_filename (destination, ".minecraft", "options.txt", NULL);
+  g_assert_false (g_file_test (options, G_FILE_TEST_EXISTS));
+  g_autofree gchar *cfg = g_build_filename (destination, "instance.cfg", NULL);
+  g_autoptr (GHashTable) entry = mesh_ini_read (cfg, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (g_hash_table_lookup (entry, "name"), ==, "Fixture");
+  g_assert_cmpstr (g_hash_table_lookup (entry, "InstanceType"), ==, "OneSix");
+  g_assert_cmpstr (g_hash_table_lookup (entry, "OverrideMemory"), ==, "true");
+  g_assert_cmpstr (g_hash_table_lookup (entry, "MaxMemAlloc"), ==, "3072");
+  g_assert_false (g_hash_table_contains (entry, "totalTimePlayed"));
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
 provider_round_trip (void)
 {
   static const gchar index[] =
@@ -246,6 +306,42 @@ provider_round_trip (void)
       g_autoptr (GPtrArray) restored = mesh_pack_contents_read (destination, &error);
       g_assert_no_error (error);
       assert_paths (restored, (const gchar *const[]){ "config/example.txt", NULL });
+      assert_contents (destination, ".minecraft/config/example.txt", "client");
+      g_autoptr (GHashTable) versions = mesh_pack_export_components (destination, &error);
+      g_assert_no_error (error);
+      g_assert_cmpstr (g_hash_table_lookup (versions, "net.minecraft"), ==, "1.21");
+      g_assert_cmpstr (g_hash_table_lookup (versions, "net.fabricmc.fabric-loader"), ==, "0.16.0");
+      g_assert_cmpuint (g_hash_table_size (versions), ==, 2);
+    }
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+incompatible_provider_loaders (void)
+{
+  const gchar *const names[] = { "modrinth.index.json", "manifest.json" };
+  const gchar *const manifests[] = {
+    "{\"formatVersion\":1,\"game\":\"minecraft\",\"name\":\"Conflict\",\"versionId\":\"1\","
+    "\"dependencies\":{\"minecraft\":\"1.20.1\",\"fabric-loader\":\"0.16.0\",\"neoforge\":\"47.1.106\"},\"files\":[]}",
+    "{\"manifestType\":\"minecraftModpack\",\"manifestVersion\":1,\"name\":\"Conflict\","
+    "\"minecraft\":{\"version\":\"1.20.1\",\"modLoaders\":["
+    "{\"id\":\"fabric-0.16.0\",\"primary\":true},{\"id\":\"neoforge-47.1.106\"}]},\"files\":[]}",
+  };
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-pack-conflicts-XXXXXX", &error);
+  g_assert_no_error (error);
+  for (guint i = 0; i < G_N_ELEMENTS (names); ++i)
+    {
+      g_autofree gchar *archive = g_strdup_printf ("%s/pack-%u.zip", root, i);
+      g_autofree gchar *destination = g_strdup_printf ("%s/import-%u", root, i);
+      g_autoptr (GBytes) bytes = g_bytes_new_static (manifests[i], strlen (manifests[i]));
+      const MeshZipEntry entry = { .name = names[i], .contents = bytes };
+      g_assert_true (mesh_zip_write (archive, &entry, 1, NULL, NULL, NULL, &error));
+      g_assert_no_error (error);
+      run_import (archive, destination, FALSE, &error);
+      g_assert_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS);
+      g_clear_error (&error);
     }
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
@@ -312,6 +408,8 @@ main (gint argc, gchar **argv)
   g_test_add_func ("/pack-contents/normalize", normalize);
   g_test_add_func ("/pack-contents/stale", stale);
   g_test_add_func ("/pack-contents/provider-round-trip", provider_round_trip);
+  g_test_add_func ("/pack-contents/native-round-trip", native_round_trip);
+  g_test_add_func ("/pack-contents/incompatible-provider-loaders", incompatible_provider_loaders);
   g_test_add_func ("/pack-contents/technic-archive", technic_archive);
   g_test_add_func ("/pack-contents/other-catalogues", other_catalogues);
   return g_test_run ();

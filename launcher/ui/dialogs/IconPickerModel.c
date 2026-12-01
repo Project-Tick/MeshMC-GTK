@@ -1,3 +1,4 @@
+#include "icons/FittedIconEngine.h"
 #include "ui/Dialogs.h"
 
 typedef struct
@@ -48,8 +49,10 @@ update (MeshIconList *icons, const gchar *key, GtkListItem *item)
   IconCell *cell = cell_for (item);
   const gchar *name = mesh_icon_key (icon);
   const gchar *default_key = mesh_icon_list_default_key (icons);
-  g_autoptr (GdkPaintable) image = mesh_icon_list_lookup (icons, name, 48, gtk_widget_get_scale_factor (GTK_WIDGET (cell->picture)));
-  gtk_picture_set_paintable (cell->picture, image);
+  gint scale = gtk_widget_get_scale_factor (GTK_WIDGET (cell->picture));
+  g_autoptr (GdkPaintable) image = mesh_icon_list_lookup (icons, name, 48, scale);
+  g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (image, scale, 48, 48);
+  gtk_picture_set_paintable (cell->picture, fitted);
   gtk_widget_set_visible (cell->badge, g_strcmp0 (name, default_key ? default_key : "logo") == 0);
   if (!gtk_editable_label_get_editing (cell->label))
     gtk_editable_set_text (GTK_EDITABLE (cell->label), mesh_icon_name (icon));
@@ -95,7 +98,7 @@ setup (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
   gtk_widget_set_size_request (over, 48, 48);
   gtk_widget_set_halign (over, GTK_ALIGN_CENTER);
   cell->picture = GTK_PICTURE (gtk_picture_new ());
-  gtk_picture_set_content_fit (cell->picture, GTK_CONTENT_FIT_CONTAIN);
+  gtk_picture_set_content_fit (cell->picture, GTK_CONTENT_FIT_SCALE_DOWN);
   gtk_overlay_set_child (GTK_OVERLAY (over), GTK_WIDGET (cell->picture));
   cell->badge = gtk_image_new_from_icon_name ("emblem-ok-symbolic");
   gtk_widget_set_halign (cell->badge, GTK_ALIGN_START);

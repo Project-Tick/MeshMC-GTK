@@ -139,6 +139,8 @@ instance_paths_and_update (void)
   g_assert_true (mesh_instance_set_setting (instance, "JavaVendor", g_variant_new_string ("test"), &error));
   g_assert_true (mesh_instance_set_setting (instance, "JavaTimestamp", g_variant_new_int64 (timestamp), &error));
   g_assert_true (mesh_instance_set_setting (instance, "MCLaunchMethod", g_variant_new_string ("DirectJava"), &error));
+  g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinWidth", g_variant_new_int64 (1280), &error));
+  g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinHeight", g_variant_new_int64 (720), &error));
   g_assert_no_error (error);
   g_autoptr (MeshAuthSession) auth = mesh_auth_session_new_demo ("TestPlayer");
   g_assert_true (mesh_auth_session_make_offline (auth, "TestPlayer"));
@@ -155,6 +157,7 @@ instance_paths_and_update (void)
   g_assert_nonnull (strstr (arguments, "TestMain\n--username\nTestPlayer\n"));
   g_assert_nonnull (strstr (arguments, "-Xms768m\n"));
   g_assert_nonnull (strstr (arguments, "-Xmx4096m\n"));
+  g_assert_nonnull (strstr (arguments, "--width\n1280\n--height\n720\n"));
   g_assert_nonnull (strstr (arguments, "-XX:-UseBASE64Intrinsics\n"));
   g_assert_null (strstr (arguments, "-XX:PermSize="));
 #ifdef __APPLE__
@@ -174,6 +177,7 @@ instance_paths_and_update (void)
       g_assert_true (g_file_get_contents (script, &commands, NULL, &error));
       g_assert_no_error (error);
       g_assert_nonnull (strstr (commands, "mainClass TestMain\n"));
+      g_assert_nonnull (strstr (commands, "windowParams 1280x720\n"));
       g_assert_nonnull (strstr (commands, "param TestPlayer\n"));
       g_assert_true (g_str_has_suffix (commands, "launcher onesix\nlaunch\n"));
     }
@@ -288,6 +292,42 @@ resolve_local_dependencies (void)
 }
 
 static void
+loaders_and_component_order (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-component-order-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshPackProfile) profile = mesh_pack_profile_new (root, NULL, NULL);
+  const gchar *game = "net.minecraft", *fabric = "net.fabricmc.fabric-loader", *neo = "net.neoforged";
+  g_assert_true (mesh_pack_profile_set_version (profile, game, "1.20.1", TRUE, &error));
+  g_assert_true (mesh_pack_profile_set_version (profile, fabric, "0.16.0", FALSE, &error));
+  g_assert_false (mesh_pack_profile_can_install_loader (profile, neo));
+  g_assert_false (mesh_pack_profile_set_version (profile, neo, "47.1.106", FALSE, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS);
+  g_clear_error (&error);
+  g_assert_true (mesh_pack_profile_set_version (profile, "example.third", "1", FALSE, &error));
+  g_assert_true (mesh_pack_profile_move (profile, 0, 2, &error));
+  g_assert_true (mesh_pack_profile_reload (profile, &error));
+  g_assert_no_error (error);
+  GListModel *items = mesh_pack_profile_model (profile);
+  g_assert_cmpuint (g_list_model_get_n_items (items), ==, 3);
+  const gchar *order[] = { "example.third", fabric, game };
+  for (guint i = 0; i < G_N_ELEMENTS (order); ++i)
+    {
+      g_autoptr (MeshComponent) item = g_list_model_get_item (items, i);
+      g_assert_cmpstr (mesh_component_uid (item), ==, order[i]);
+    }
+  g_assert_true (mesh_pack_profile_set_enabled (profile, fabric, FALSE, &error));
+  g_assert_true (mesh_pack_profile_can_install_loader (profile, neo));
+  g_assert_true (mesh_pack_profile_set_version (profile, neo, "47.1.106", FALSE, &error));
+  g_assert_false (mesh_pack_profile_set_enabled (profile, fabric, TRUE, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS);
+  g_clear_error (&error);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
 project_legacy_assets (void)
 {
   g_autoptr (GError) error = NULL;
@@ -331,6 +371,7 @@ main (int argc, char **argv)
   g_test_add_func ("/minecraft/provider-update-and-launch", instance_paths_and_update);
   g_test_add_func ("/minecraft/legacy-upgrade", upgrade_legacy_instance);
   g_test_add_func ("/minecraft/component-dependencies", resolve_local_dependencies);
+  g_test_add_func ("/minecraft/loaders-and-component-order", loaders_and_component_order);
   g_test_add_func ("/minecraft/asset-projection", project_legacy_assets);
   return g_test_run ();
 }

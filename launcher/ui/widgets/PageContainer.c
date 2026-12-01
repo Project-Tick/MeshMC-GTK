@@ -73,7 +73,7 @@ show_icon (PageWidgets *view, Page *page, GtkImage *image)
       else if (page->icon)
         gtk_image_set_from_gicon (image, page->icon);
       else
-        gtk_image_set_from_icon_name (image, "text-x-generic-symbolic");
+        gtk_image_clear (image);
     }
   else if (page && page->icon)
     gtk_image_set_from_gicon (image, page->icon);
@@ -143,11 +143,14 @@ mesh_page_container_new (void)
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (view->sidebar), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (view->sidebar), TRUE);
   view->list = GTK_LIST_BOX (gtk_list_box_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->list), "pageList");
   gtk_widget_add_css_class (GTK_WIDGET (view->list), "navigation-sidebar");
+  gtk_widget_add_css_class (GTK_WIDGET (view->list), "mesh-page-list");
   gtk_list_box_set_selection_mode (view->list, GTK_SELECTION_SINGLE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->sidebar), GTK_WIDGET (view->list));
 
   view->header = GTK_LABEL (gtk_label_new (NULL));
+  gtk_widget_add_css_class (heading, "mesh-page-heading");
   gtk_widget_add_css_class (GTK_WIDGET (view->header), "title-3");
   gtk_label_set_xalign (view->header, 0.0f);
   gtk_widget_set_hexpand (GTK_WIDGET (view->header), TRUE);
@@ -171,6 +174,14 @@ mesh_page_container_new (void)
   g_object_set_data_full (G_OBJECT (container), "mesh-page-container", view, page_widgets_free);
   view->selection_handler = g_signal_connect_object (view->list, "row-selected", G_CALLBACK (row_selected), container, 0);
   return container;
+}
+
+void
+mesh_page_container_set_adaptive_size (GtkWidget *container)
+{
+  GtkStack *stack = page_widgets (container)->stack;
+  gtk_stack_set_hhomogeneous (stack, FALSE);
+  gtk_stack_set_vhomogeneous (stack, FALSE);
 }
 
 void

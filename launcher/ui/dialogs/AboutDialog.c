@@ -44,11 +44,7 @@ mesh_about_dialog_show (GtkWidget *parent)
   adw_about_dialog_set_comments (dialog, build->str);
   g_string_free (build, TRUE);
   const gchar *maintainer[] = { "Mehmet Samet Duman yongdohyun@projecttick.org", NULL };
-  const gchar *author[] = { "Andrew Okin forkk@forkk.net", NULL };
-  const gchar *upstream[] = { "Petr Mrázek peterix@gmail.com", NULL };
   adw_about_dialog_add_credit_section (dialog, mesh_tr ("MeshMC Maintainer"), maintainer);
-  adw_about_dialog_add_credit_section (dialog, mesh_tr ("MultiMC Author"), author);
-  adw_about_dialog_add_credit_section (dialog, mesh_tr ("MultiMC Maintainer"), upstream);
   g_autoptr (GBytes) bytes = g_resources_lookup_data ("/org/projecttick/MeshMC/COPYING.md", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
   if (bytes)
     {

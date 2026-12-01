@@ -253,7 +253,12 @@ apply (MeshThemeManager *self)
   if (self->style)
     adw_style_manager_set_color_scheme (self->style, system || high_contrast ? ADW_COLOR_SCHEME_DEFAULT :
       dark ? ADW_COLOR_SCHEME_FORCE_DARK : ADW_COLOR_SCHEME_FORCE_LIGHT);
-  g_autoptr (GString) css = g_string_new (NULL);
+  g_autoptr (GString) css = g_string_new (
+    ".mesh-instance-window .mesh-page-list { padding: 3px; }\n"
+    ".mesh-instance-window .mesh-page-list row { min-height: 26px; margin: 0; padding: 3px 6px; }\n"
+    ".mesh-instance-window .mesh-page-heading { padding: 6px 6px 0; }\n"
+    ".mesh-instance-window .mesh-instance-toolbar { padding: 0 6px 0 0; }\n"
+    ".mesh-instance-window .mesh-instance-toolbar button { min-height: 24px; padding: 2px 8px; }\n");
   g_autoptr (GString) variables = gtk_check_version (4, 16, 0) == NULL ? g_string_new (":root {\n") : NULL;
   if (!high_contrast && !system)
     {

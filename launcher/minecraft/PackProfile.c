@@ -72,6 +72,49 @@ index_of (GPtrArray *components, const gchar *uid)
   return -1;
 }
 
+static gboolean
+exclusive_loader (const gchar *uid)
+{
+  return g_str_equal (uid, "net.minecraftforge") || g_str_equal (uid, "net.neoforged") ||
+    g_str_equal (uid, "net.fabricmc.fabric-loader") || g_str_equal (uid, "org.quiltmc.quilt-loader");
+}
+
+gboolean
+mesh_pack_profile_check_loaders (GPtrArray *components, GError **error)
+{
+  const gchar *previous = NULL;
+  for (guint i = 0; i < components->len; ++i)
+    {
+      MeshComponent *component = components->pdata[i];
+      const gchar *uid = mesh_component_uid (component);
+      if (!mesh_component_enabled (component) || !exclusive_loader (uid))
+        continue;
+      if (previous)
+        {
+          g_set_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS, "Mod loaders %s and %s cannot be used together", previous, uid);
+          return FALSE;
+        }
+      previous = uid;
+    }
+  return TRUE;
+}
+
+gboolean
+mesh_pack_profile_can_install_loader (MeshPackProfile *profile, const gchar *uid)
+{
+  if (!exclusive_loader (uid))
+    return TRUE;
+  GListModel *model = mesh_pack_profile_model (profile);
+  for (guint i = 0; i < g_list_model_get_n_items (model); ++i)
+    {
+      g_autoptr (MeshComponent) component = g_list_model_get_item (model, i);
+      const gchar *installed = mesh_component_uid (component);
+      if (mesh_component_enabled (component) && exclusive_loader (installed) && !g_str_equal (installed, uid))
+        return FALSE;
+    }
+  return TRUE;
+}
+
 MeshComponent *
 mesh_pack_profile_lookup (MeshPackProfile *profile, const gchar *uid)
 {
@@ -411,6 +454,8 @@ mesh_pack_profile_set_version (MeshPackProfile *profile, const gchar *uid, const
       if (important)
         mesh_component_set_important (component, TRUE);
     }
+  if (exclusive_loader (uid) && !mesh_pack_profile_check_loaders (components, error))
+    return FALSE;
   return mesh_pack_profile_commit (profile, components, revision, TRUE, error);
 }
 
@@ -426,6 +471,8 @@ mesh_pack_profile_set_enabled (MeshPackProfile *profile, const gchar *uid, gbool
       return FALSE;
     }
   mesh_component_set_enabled (components->pdata[index], enabled);
+  if (enabled && exclusive_loader (uid) && !mesh_pack_profile_check_loaders (components, error))
+    return FALSE;
   return mesh_pack_profile_commit (profile, components, revision, TRUE, error);
 }
 
@@ -434,14 +481,16 @@ mesh_pack_profile_move (MeshPackProfile *profile, guint from, guint to, GError *
 {
   guint64 revision;
   g_autoptr (GPtrArray) components = mesh_pack_profile_snapshot (profile, &revision);
-  if (from >= components->len || to >= components->len ||
-      mesh_component_important (components->pdata[from]) || mesh_component_important (components->pdata[to]))
+  if (from >= components->len || to >= components->len)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "Invalid component move");
       return FALSE;
     }
-  gpointer component = g_ptr_array_steal_index (components, from);
-  g_ptr_array_insert (components, to, component);
+  if (from == to)
+    return TRUE;
+  gpointer component = components->pdata[from];
+  components->pdata[from] = components->pdata[to];
+  components->pdata[to] = component;
   return mesh_pack_profile_commit (profile, components, revision, TRUE, error);
 }
 

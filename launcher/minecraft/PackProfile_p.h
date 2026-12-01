@@ -2,6 +2,8 @@
 
 #include "PackProfile.h"
 
+gboolean mesh_pack_profile_check_loaders (GPtrArray *components, GError **error);
+
 G_BEGIN_DECLS
 
 gboolean mesh_pack_profile_attach_local_patch (MeshPackProfile *profile, MeshComponent *component, GError **error);

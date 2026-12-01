@@ -14,7 +14,7 @@ typedef struct
   GtkWidget *copy, *clear, *upload;
   void (*refresh) (GtkWidget *, gpointer);
   gpointer data;
-  gulong model_handler;
+  MeshLogModel *restored;
   gboolean initializing;
   gboolean initial;
 } LaunchLogPage;
@@ -36,6 +36,7 @@ free_view (gpointer data)
 {
   LaunchLogPage *view = data;
   g_object_unref (view->instance);
+  g_clear_object (&view->restored);
 #ifdef MESH_MINECRAFT_HTTP
   g_clear_object (&view->session);
 #endif
@@ -52,8 +53,46 @@ static gboolean
 visible (GtkWidget *page)
 {
   MeshLogModel *model = log_model (page);
-  return mesh_instance_is_running (view_for (page)->instance) ||
-    (model && g_list_model_get_n_items (mesh_log_model_items (model)));
+  MeshInstance *instance = view_for (page)->instance;
+  return mesh_instance_is_running (instance) || mesh_instance_last_launch (instance) > 0 || model != NULL;
+}
+
+static MeshLogModel *
+restore_latest_log (MeshInstance *instance)
+{
+  const gchar *directory = mesh_instance_path (instance, MESH_INSTANCE_LOG_ROOT);
+  if (!directory)
+    return NULL;
+  g_autofree gchar *path = g_build_filename (directory, "logs", "latest.log", NULL);
+  if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
+    return NULL;
+  g_autoptr (GFile) file = g_file_new_for_path (path);
+  g_autoptr (GFileInputStream) stream = g_file_read (file, NULL, NULL);
+  if (!stream)
+    return NULL;
+  const gsize cap = 1024 * 1024;
+  GSeekable *seek = G_SEEKABLE (stream);
+  if (!g_seekable_seek (seek, 0, G_SEEK_END, NULL, NULL))
+    return NULL;
+  const goffset start = MAX (0, g_seekable_tell (seek) - (goffset) cap);
+  if (!g_seekable_seek (seek, start, G_SEEK_SET, NULL, NULL))
+    return NULL;
+  g_autofree gchar *raw = g_malloc (cap);
+  gsize size = 0;
+  if (!g_input_stream_read_all (G_INPUT_STREAM (stream), raw, cap, &size, NULL, NULL) || !size)
+    return NULL;
+  g_autofree gchar *text = g_utf8_make_valid (raw, size);
+  g_auto (GStrv) lines = g_strsplit (text, "\n", -1);
+  MeshLogModel *model = mesh_log_model_new ();
+  guint limit = mesh_instance_console_limit (instance);
+  mesh_log_model_set_limit (model, limit ? limit : 100000, FALSE, NULL);
+  for (guint i = start > 0 ? 1 : 0; lines[i]; ++i)
+    {
+      g_strchomp (lines[i]);
+      if (lines[i + 1] || *lines[i])
+        mesh_log_model_append (model, mesh_instance_guess_level (instance, lines[i], MESH_LOG_MESSAGE), lines[i]);
+    }
+  return model;
 }
 
 static void
@@ -68,15 +107,6 @@ recheck (GtkWidget *page)
 #endif
   if (view->refresh)
     view->refresh (page, view->data);
-}
-
-static void
-model_changed (GListModel *items, guint position, guint removed, guint added, GtkWidget *page)
-{
-  if (g_list_model_get_n_items (items) == added || !g_list_model_get_n_items (items))
-    recheck (page);
-  (void) position;
-  (void) removed;
 }
 
 static void
@@ -101,13 +131,13 @@ launch_changed (MeshInstance *instance, MeshLaunchTask *task, GtkWidget *page)
   LaunchLogPage *view = view_for (page);
   MeshLogModel *old = log_model (page);
   MeshLogModel *model = mesh_instance_launch_log (instance);
+  if (!model)
+    model = view->restored;
   if (model == old)
     {
       recheck (page);
       return;
     }
-  if (old)
-    g_clear_signal_handler (&view->model_handler, mesh_log_model_items (old));
   mesh_log_view_set_model (view->search.view, model);
   if (model)
     {
@@ -119,7 +149,6 @@ launch_changed (MeshInstance *instance, MeshLaunchTask *task, GtkWidget *page)
           view->initializing = FALSE;
         }
       controls_changed (NULL, page);
-      view->model_handler = g_signal_connect_object (mesh_log_model_items (model), "items-changed", G_CALLBACK (model_changed), page, 0);
     }
   view->initial = FALSE;
   recheck (page);
@@ -253,6 +282,8 @@ mesh_log_page_new (MeshInstance *instance, MeshSettings *settings, SoupSession *
   view->refresh = refresh;
   view->data = data;
   view->initial = TRUE;
+  if (!mesh_instance_launch_log (instance))
+    view->restored = restore_latest_log (instance);
 #ifdef MESH_MINECRAFT_HTTP
   view->session = session ? g_object_ref (session) : NULL;
 #else

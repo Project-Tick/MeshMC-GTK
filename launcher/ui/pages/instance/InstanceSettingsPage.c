@@ -30,8 +30,8 @@ static const FieldSpec fields[FIELD_COUNT] = {
   [MEMORY_MAX] = { MEMORY, FIELD_INT, "MaxMemAlloc", "Maximum memory allocation:", 128, 65536 },
   [PERMGEN] = { MEMORY, FIELD_INT, "PermGen", "PermGen:", 64, 999999999 },
   [MAXIMIZED] = { WINDOW, FIELD_BOOL, "LaunchMaximized", "Start Minecraft maximized?", 0, 0 },
-  [HEIGHT] = { WINDOW, FIELD_INT, "MinecraftWinHeight", "Window height:", 1, 65536 },
   [WIDTH] = { WINDOW, FIELD_INT, "MinecraftWinWidth", "Window width:", 1, 65536 },
+  [HEIGHT] = { WINDOW, FIELD_INT, "MinecraftWinHeight", "Window height:", 1, 65536 },
   [SHOW_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsole", "Show console while the game is running?", 0, 0 },
   [CLOSE_CONSOLE] = { CONSOLE, FIELD_BOOL, "AutoCloseConsole", "Automatically close console when the game quits?", 0, 0 },
   [ERROR_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsoleOnError", "Show console when the game crashes?", 0, 0 },
@@ -475,15 +475,13 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   view->open_global = show_global;
   view->data = data;
   g_object_set_data_full (G_OBJECT (page), "mesh-instance-settings", view, free_view);
-  GtkBox *top = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
   view->tabs = GTK_STACK (gtk_stack_new ());
   GtkWidget *switcher = gtk_stack_switcher_new ();
   gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (switcher), view->tabs);
-  gtk_widget_set_hexpand (switcher, TRUE);
   gtk_widget_set_halign (switcher, GTK_ALIGN_START);
-  gtk_box_append (top, switcher);
-  view->global_button = button (top, "Open Global Settings", G_CALLBACK (open_global), page);
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (top));
+  view->global_button = button (GTK_BOX (page), "Open Global Settings", G_CALLBACK (open_global), page);
+  gtk_widget_set_halign (view->global_button, GTK_ALIGN_START);
+  gtk_box_append (GTK_BOX (page), switcher);
   gtk_widget_set_vexpand (GTK_WIDGET (view->tabs), TRUE);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
   GtkWidget *java = tab (view, "java", "Java", "java-settings", TRUE);

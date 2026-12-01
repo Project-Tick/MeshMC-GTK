@@ -63,6 +63,7 @@ typedef struct
 typedef struct _MeshThemeManager MeshThemeManager;
 
 GtkWidget *mesh_page_container_new (void);
+void mesh_page_container_set_adaptive_size (GtkWidget *container);
 void mesh_page_container_set_theme (GtkWidget *container, MeshThemeManager *themes);
 void mesh_page_container_add (GtkWidget *container, const MeshPageSpec *spec);
 gboolean mesh_page_container_select (GtkWidget *container, const gchar *id);
@@ -206,7 +207,7 @@ void mesh_theme_selection_widget_set_choice (GtkWidget *widget, const gchar *id,
 void mesh_theme_selection_widget_commit_custom (GtkWidget *widget, const GdkRGBA *color);
 void mesh_theme_selection_widget_set_callbacks (GtkWidget *widget, MeshThemeChoiceChanged changed, MeshThemeCustomAccentRequested custom, MeshThemeRowMenu menu, gpointer data);
 
-GtkWidget *mesh_wide_bar_new (void);
+GtkWidget *mesh_wide_bar_new_side (GtkBox *page, GtkWidget *content, const gchar *name);
 GtkWidget *mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_name, const gchar *tooltip, const gchar *detailed_action, gboolean toggle, GMenuModel *menu);
 void mesh_wide_bar_add_separator (GtkWidget *bar);
 void mesh_wide_bar_insert_spacer (GtkWidget *bar, GtkWidget *before);

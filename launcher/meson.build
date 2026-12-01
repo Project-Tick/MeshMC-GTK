@@ -374,18 +374,20 @@ applications_dir = get_option('datadir') / 'applications'
 app_icon_dir = get_option('datadir') / 'icons'
 if desktop_menu_supported
   install_data('../branding/org.projecttick.MeshMC.desktop', install_dir: applications_dir)
+  install_data('../branding/org.projecttick.MeshMC.metainfo.xml', install_dir: get_option('datadir') / 'metainfo')
+  gnome.post_install(gtk_update_icon_cache: true, update_desktop_database: true)
 endif
 install_data('../branding/logo.svg', rename: 'org.projecttick.MeshMC.svg', install_dir: app_icon_dir / 'hicolor' / 'scalable' / 'apps')
+install_data('../COPYING.md', install_dir: resource_dir)
 
 launcher = executable('meshmc', 'main.c', 'Application.c', 'LaunchController.c',
   dependencies: launcher_support_dep,
   install: true,
+  link_args: host_machine.system() == 'darwin' ? ['-Wl,-headerpad_max_install_names'] : [],
   c_args: http_defines + [
     '-DMESH_BUILD_BINARY="' + meson.current_build_dir().replace('\\', '/') + '"',
     '-DMESH_BUILD_RESOURCES="' + (meson.current_source_dir() / 'resources').replace('\\', '/') + '"',
     '-DMESH_INSTALLED_RESOURCES="' + (get_option('prefix') / resource_dir).replace('\\', '/') + '"',
-    '-DMESH_INSTALLED_THEMES="' + (get_option('prefix') / theme_install_dir).replace('\\', '/') + '"',
-    '-DMESH_APP_ICON_DIRECTORY="' + (get_option('prefix') / app_icon_dir).replace('\\', '/') + '"',
     '-DMESH_BUILD_CHECKER="' + java_check_jar.full_path().replace('\\', '/') + '"',
     '-DMESH_BUILD_LAUNCHER="' + java_launcher_jar.full_path().replace('\\', '/') + '"',
   ],
@@ -452,6 +454,10 @@ test('minecraft-mod-folder', mod_folder_test)
 
 skins_test = executable('skins-test', 'skins/SkinTypes_test.c', dependencies: launcher_support_dep)
 test('skins', skins_test)
+
+instance_ui_test = executable('instance-ui-test', 'ui/InstanceUi_test.c',
+  c_args: http_defines, dependencies: launcher_support_dep)
+test('instance-ui', instance_ui_test)
 
 if libsoup.found()
   imgur_test = executable('imgur-test', 'screenshots/ImgurUpload_test.c', dependencies: launcher_support_dep)

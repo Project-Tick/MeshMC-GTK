@@ -24,9 +24,9 @@ typedef struct
   GPtrArray *toolbar_items;
   GMenu *account_items, *launch_items, *offline_items, *export_items, *instance_items, *folders, *help;
   MeshInstance *instance;
-  gulong instance_changed;
+  gulong instance_changed, running_changed;
   GCancellable *cancel;
-  guint notification_index;
+  guint notification_index, playtime_timer;
   gboolean notifying, closed, zoom_sync;
 } MainWindow;
 
@@ -87,6 +87,8 @@ clear_instance (MainWindow *view)
 {
   if (view->instance_changed)
     g_clear_signal_handler (&view->instance_changed, view->instance);
+  if (view->running_changed)
+    g_clear_signal_handler (&view->running_changed, view->instance);
   g_clear_object (&view->instance);
 }
 
@@ -94,6 +96,7 @@ static void
 view_free (gpointer data)
 {
   MainWindow *view = data;
+  g_clear_handle_id (&view->playtime_timer, g_source_remove);
   g_cancellable_cancel (view->cancel);
   g_object_unref (view->cancel);
   clear_instance (view);
@@ -718,6 +721,32 @@ status_description (MainWindow *view)
 }
 
 static void
+refresh_playtime (MainWindow *view)
+{
+  g_autofree gchar *status = status_description (view);
+  gtk_label_set_text (view->status, status);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->status), status);
+
+  gint64 seconds = mesh_instance_list_total_playtime (view->services->instances);
+  MeshSettings *settings = view->services->settings;
+  gboolean hours = setting_boolean (settings, "ShowGameTimeHours");
+  g_autofree gchar *duration = hours ? mesh_time_format_hours (seconds) : mesh_time_format_duration (seconds);
+  g_autofree gchar *total = mesh_tr_format ("MainWindow|", hours ? "Total playtime: %1 hours" : "Total playtime: %1",
+    (const gchar *[]){ duration, NULL });
+  gtk_label_set_text (view->playtime, total);
+  gtk_widget_set_visible (GTK_WIDGET (view->playtime), setting_boolean (settings, "ShowGlobalGameTime"));
+}
+
+static gboolean
+playtime_tick (gpointer data)
+{
+  MainWindow *view = data;
+  if (gtk_widget_get_mapped (GTK_WIDGET (view->window)))
+    refresh_playtime (view);
+  return G_SOURCE_CONTINUE;
+}
+
+static void
 refresh_instance (MainWindow *view)
 {
   MeshInstance *instance = view->instance;
@@ -764,17 +793,7 @@ refresh_instance (MainWindow *view)
   g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (texture, scale, 150, 80);
   GtkPicture *picture = GTK_PICTURE (gtk_button_get_child (GTK_BUTTON (view->icon)));
   gtk_picture_set_paintable (picture, fitted);
-  g_autofree gchar *status = status_description (view);
-  gtk_label_set_text (view->status, status);
-
-  gint64 seconds = mesh_instance_list_total_playtime (view->services->instances);
-  MeshSettings *settings = view->services->settings;
-  gboolean hours = setting_boolean (settings, "ShowGameTimeHours");
-  g_autofree gchar *duration = hours ? mesh_time_format_hours (seconds) : mesh_time_format_duration (seconds);
-  g_autofree gchar *total = mesh_tr_format ("MainWindow|", hours ? "Total playtime: %1 hours" : "Total playtime: %1",
-    (const gchar *[]){ duration, NULL });
-  gtk_label_set_text (view->playtime, total);
-  gtk_widget_set_visible (GTK_WIDGET (view->playtime), setting_boolean (settings, "ShowGlobalGameTime"));
+  refresh_playtime (view);
   refresh_accounts (view);
 }
 
@@ -782,6 +801,14 @@ static void
 instance_changed (MeshInstance *instance, MainWindow *view)
 {
   (void) instance;
+  refresh_instance (view);
+}
+
+static void
+running_changed (MeshInstance *instance, gboolean running, MainWindow *view)
+{
+  (void) instance;
+  (void) running;
   refresh_instance (view);
 }
 
@@ -797,6 +824,7 @@ selected (GtkWidget *widget, MeshInstance *instance, gpointer data)
         {
           view->instance = g_object_ref (instance);
           view->instance_changed = g_signal_connect (instance, "properties-changed", G_CALLBACK (instance_changed), view);
+          view->running_changed = g_signal_connect (instance, "running-status-changed", G_CALLBACK (running_changed), view);
         }
     }
   write_setting (view->services->settings, "SelectedInstance", g_variant_new_string (instance ? mesh_instance_id (instance) : ""), NULL);
@@ -1112,7 +1140,8 @@ settings_changed (MeshSettings *settings, MeshSetting *setting, GVariant *value,
   const gchar *key = mesh_setting_id (setting);
   if (g_str_equal (key, "MacNativeMenuBar"))
     make_menu_bar (view_for (window));
-  else if (g_str_equal (key, "ShowGlobalGameTime") || g_str_equal (key, "ShowGameTimeHours") || g_str_equal (key, "InstSortMode"))
+  else if (g_str_equal (key, "ShowGlobalGameTime") || g_str_equal (key, "ShowGameTimeHours") ||
+           g_str_equal (key, "ShowGameTime") || g_str_equal (key, "InstSortMode"))
     mesh_main_window_refresh (window);
 }
 
@@ -1456,11 +1485,15 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   gtk_widget_set_name (status, "statusBar");
   gtk_widget_add_css_class (status, "mesh-statusbar");
   view->status = GTK_LABEL (gtk_label_new (NULL));
+  gtk_widget_set_name (GTK_WIDGET (view->status), "statusLeft");
   gtk_widget_set_hexpand (GTK_WIDGET (view->status), TRUE);
   gtk_label_set_xalign (view->status, 0);
   gtk_label_set_ellipsize (view->status, PANGO_ELLIPSIZE_END);
+  gtk_label_set_wrap (view->status, TRUE);
+  gtk_label_set_lines (view->status, 2);
   gtk_box_append (GTK_BOX (status), GTK_WIDGET (view->status));
   view->playtime = GTK_LABEL (gtk_label_new (NULL));
+  gtk_widget_set_name (GTK_WIDGET (view->playtime), "statusCenter");
   gtk_box_append (GTK_BOX (status), GTK_WIDGET (view->playtime));
   append_rule (GTK_BOX (status), GTK_ORIENTATION_VERTICAL);
   g_autofree gchar *version = mesh_build_config_printable_version ();
@@ -1494,6 +1527,7 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   g_autofree gchar *id = setting_string (services->settings, "SelectedInstance");
   mesh_main_window_select (window, id);
   mesh_main_window_refresh (window);
+  view->playtime_timer = g_timeout_add_seconds (1, playtime_tick, view);
 
   const gchar *const reload[] = { "F5", NULL };
   const gchar *const rename[] = { "F2", NULL };

@@ -14,6 +14,7 @@ MeshPackProfile *mesh_pack_profile_new (const gchar *root, MeshMetaIndex *metada
 GListModel *mesh_pack_profile_model (MeshPackProfile *profile);
 /* Returns an owned component. */
 MeshComponent *mesh_pack_profile_lookup (MeshPackProfile *profile, const gchar *uid);
+gboolean mesh_pack_profile_can_install_loader (MeshPackProfile *profile, const gchar *uid);
 gchar *mesh_pack_profile_patch_path (MeshPackProfile *profile, const gchar *uid);
 gboolean mesh_pack_profile_reload (MeshPackProfile *profile, GError **error);
 gboolean mesh_pack_profile_save (MeshPackProfile *profile, GError **error);

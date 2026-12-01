@@ -1,4 +1,7 @@
+#include "icons/FittedIconEngine.h"
+#include "ui/Ui.h"
 #include "ui/Widgets.h"
+#include "ui/Theme.h"
 
 typedef struct
 {
@@ -45,7 +48,14 @@ update_row (GtkListItem *item)
   else
     gtk_widget_remove_css_class (GTK_WIDGET (row->title), "heading");
   gtk_widget_set_opacity (row->content, installed && !checked && !gtk_list_item_get_selected (item) ? 0.55 : 1.0);
-  gtk_picture_set_paintable (row->icon, GDK_PAINTABLE (mesh_content_project_icon (project)));
+  GtkWidget *picture = GTK_WIDGET (row->icon);
+  gint scale = gtk_widget_get_scale_factor (picture);
+  GtkRoot *root = gtk_widget_get_root (picture);
+  MeshThemeManager *themes = GTK_IS_WINDOW (root) ? mesh_gui_window_theme (GTK_WINDOW (root)) : NULL;
+  GdkPaintable *image = GDK_PAINTABLE (mesh_content_project_icon (project));
+  g_autoptr (GdkPaintable) fallback = !image && themes ? mesh_theme_manager_lookup_icon (themes, "centralmods", 48, scale) : NULL;
+  g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (image ? image : fallback, scale, 48, 48);
+  gtk_picture_set_paintable (row->icon, fitted);
 
   g_auto (GStrv) words = g_strsplit_set (info->description ? info->description : "", " \n\t\r", -1);
   GString *description = g_string_new (NULL);
@@ -116,7 +126,7 @@ setup_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
 
   GtkWidget *picture = gtk_picture_new ();
   row->icon = GTK_PICTURE (picture);
-  gtk_picture_set_content_fit (row->icon, GTK_CONTENT_FIT_CONTAIN);
+  gtk_picture_set_content_fit (row->icon, GTK_CONTENT_FIT_SCALE_DOWN);
   gtk_widget_set_size_request (picture, 48, 48);
   gtk_widget_set_valign (picture, GTK_ALIGN_CENTER);
   gtk_box_append (GTK_BOX (row->content), picture);

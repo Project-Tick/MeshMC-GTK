@@ -242,6 +242,28 @@ opened (GtkWidget *page)
   search (page);
 }
 
+static gboolean
+balance_panes (GtkWidget *widget, GdkFrameClock *clock, gpointer data)
+{
+  (void) clock;
+  (void) data;
+  gint width = gtk_widget_get_width (widget);
+  if (!width)
+    return G_SOURCE_CONTINUE;
+  gtk_paned_set_position (GTK_PANED (widget), width / 2);
+  return G_SOURCE_REMOVE;
+}
+
+static GtkWidget *
+pack_panes_new (void)
+{
+  GtkWidget *paned = gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
+  gtk_paned_set_resize_start_child (GTK_PANED (paned), TRUE);
+  gtk_paned_set_resize_end_child (GTK_PANED (paned), TRUE);
+  gtk_widget_add_tick_callback (paned, balance_panes, NULL, NULL);
+  return paned;
+}
+
 static void
 closed (GtkWidget *page)
 {
@@ -276,11 +298,10 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   gtk_widget_set_visible (view->progress, FALSE);
   gtk_box_append (GTK_BOX (page), view->progress);
 
-  GtkWidget *paned = gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
-  gtk_paned_set_position (GTK_PANED (paned), 290);
+  GtkWidget *paned = pack_panes_new ();
   GtkWidget *scroll = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_widget_set_size_request (scroll, 200, -1);
+  gtk_scrolled_window_set_min_content_width (GTK_SCROLLED_WINDOW (scroll), 144);
   view->selection = gtk_single_selection_new (g_object_ref (mesh_content_provider_model_items (view->model)));
   gtk_single_selection_set_autoselect (view->selection, FALSE);
   gtk_single_selection_set_can_unselect (view->selection, TRUE);
@@ -334,11 +355,10 @@ mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHtt
   gtk_widget_set_visible (GTK_WIDGET (controls.busy), FALSE);
   gtk_box_append (GTK_BOX (controls.widget), GTK_WIDGET (controls.busy));
 
-  GtkWidget *paned = gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
-  gtk_paned_set_position (GTK_PANED (paned), 260);
+  GtkWidget *paned = pack_panes_new ();
   controls.scroll = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (controls.scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_widget_set_size_request (controls.scroll, 200, -1);
+  gtk_scrolled_window_set_min_content_width (GTK_SCROLLED_WINDOW (controls.scroll), 144);
   controls.selection = gtk_single_selection_new (g_object_ref (items));
   gtk_single_selection_set_autoselect (controls.selection, FALSE);
   gtk_single_selection_set_can_unselect (controls.selection, TRUE);

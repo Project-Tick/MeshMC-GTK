@@ -169,11 +169,10 @@ controls (GtkWidget *page)
   MeshVersionFile *patch = component ? mesh_component_patch (component) : NULL;
   gint position = uid ? source_position (view, uid) : -1;
   GListModel *all = mesh_pack_profile_model (view->profile);
-  g_autoptr (MeshComponent) before = position > 0 ? g_list_model_get_item (all, position - 1) : NULL;
-  g_autoptr (MeshComponent) after = position >= 0 ? g_list_model_get_item (all, position + 1) : NULL;
+  gint count = g_list_model_get_n_items (all);
   enable (view, "remove", modify && component && !important);
-  enable (view, "up", modify && component && !important && before && !mesh_component_important (before));
-  enable (view, "down", modify && component && !important && after && !mesh_component_important (after));
+  enable (view, "up", modify && position >= 0 && count > 1);
+  enable (view, "down", modify && position >= 0 && position + 1 < count);
   enable (view, "change", modify && view->metadata && component && !custom && requested && *requested);
   enable (view, "customize", modify && patch && !custom);
   enable (view, "revert", modify && custom && requested && *requested);
@@ -188,10 +187,10 @@ controls (GtkWidget *page)
   g_autoptr (GDateTime) neo = mesh_minecraft_version_date (MESH_MINECRAFT_NEOFORGE_START);
   g_autoptr (GDateTime) lite = mesh_minecraft_version_date (MESH_MINECRAFT_LITELOADER_END);
   gboolean modern = released && g_date_time_compare (released, fabric) >= 0;
-  enable (view, "forge", modify && view->metadata && minecraft);
-  enable (view, "neoforge", modify && view->metadata && released && g_date_time_compare (released, neo) >= 0);
-  enable (view, "fabric", modify && view->metadata && modern);
-  enable (view, "quilt", modify && view->metadata && modern);
+  const gboolean eligible[] = { minecraft != NULL, released && g_date_time_compare (released, neo) >= 0, modern, modern };
+  for (guint i = 0; i < G_N_ELEMENTS (eligible); ++i)
+    enable (view, loaders[i].action, modify && view->metadata && eligible[i] &&
+      mesh_pack_profile_can_install_loader (view->profile, loaders[i].uid));
   enable (view, "liteloader", modify && view->metadata && released && g_date_time_compare (released, lite) <= 0);
 
   GPtrArray *warnings = patch ? mesh_version_file_warnings (patch) : NULL;
@@ -505,7 +504,10 @@ apply_to_component (GtkWidget *page, const gchar *action)
     {
       gint from = source_position (view, uid);
       gint to = from + (g_str_equal (action, "up") ? -1 : 1);
-      if (from >= 0 && to >= 0)
+      gint count = g_list_model_get_n_items (mesh_pack_profile_model (view->profile));
+      if (to == -1)
+        to = count - 1;
+      if (from >= 0 && to >= 0 && to < count)
         mesh_pack_profile_move (view->profile, from, to, &error);
     }
   report (page, error);
@@ -669,18 +671,7 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
   gtk_widget_insert_action_group (page, "version-page", G_ACTION_GROUP (view->actions));
 
   GtkWidget *list_area = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
-  gtk_widget_set_hexpand (list_area, TRUE);
-  gtk_box_append (GTK_BOX (page), list_area);
-  view->toolbar = mesh_wide_bar_new ();
-  gtk_orientable_set_orientation (GTK_ORIENTABLE (view->toolbar), GTK_ORIENTATION_VERTICAL);
-  gtk_widget_set_name (view->toolbar, "versionToolBar");
-  gtk_widget_add_css_class (view->toolbar, "mesh-instance-toolbar");
-  gtk_box_set_spacing (GTK_BOX (view->toolbar), 1);
-  GtkWidget *toolbar_scroll = gtk_scrolled_window_new ();
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (toolbar_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (toolbar_scroll), TRUE);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (toolbar_scroll), view->toolbar);
-  gtk_box_append (GTK_BOX (page), toolbar_scroll);
+  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), list_area, "versionToolBar");
   tool (page, "change", "Change version", NULL);
   tool (page, "up", "Move up", "go-up-symbolic");
   tool (page, "down", "Move down", "go-down-symbolic");

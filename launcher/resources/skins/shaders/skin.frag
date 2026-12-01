@@ -1,11 +1,5 @@
 #version 150 core
 
-/* Copyright 2025 Petr Mrázek
- *
- * This source is subject to the Microsoft Permissive License (MS-PL).
- * Please see the COPYING.md file for more information.
- */
-
 in vec2 texCoord;
 flat in int texID;
 flat in int texTransparency;
@@ -14,47 +8,51 @@ out vec4 finalColor;
 
 uniform sampler2D skinTexture;
 uniform sampler2D capeTexture;
-// 0 = opaque pass, 1 = translucent pass
 uniform int renderPass;
 
-float epsilon = 1.0 / 255.0;
+const float ALPHA_UNIT = 1.0 / 255.0;
 
-void main() {
-    vec4 color;
+const int PASS_OPAQUE = 1;
+const int PASS_TRANSLUCENT = 2;
+
+int coverageMask(float alpha, bool solid)
+{
+    if (solid)
+        return PASS_OPAQUE | PASS_TRANSLUCENT;
+
+    if (alpha < ALPHA_UNIT)
+        return 0;
+
+    return alpha > 1.0 - ALPHA_UNIT
+        ? PASS_OPAQUE
+        : PASS_TRANSLUCENT;
+}
+
+void main()
+{
+    vec4 pixel;
+
     if (texID == 0)
-    {
-        color = texture(skinTexture, texCoord);
-    }
+        pixel = texture(skinTexture, texCoord);
     else
+        pixel = texture(capeTexture, texCoord);
+
+    bool solid = texTransparency == 0;
+
+    int activePass = renderPass == 0
+        ? PASS_OPAQUE
+        : PASS_TRANSLUCENT;
+
+    if ((coverageMask(pixel.a, solid) & activePass) == 0)
+        discard;
+
+    if (solid)
     {
-        color = texture(capeTexture, texCoord);
+        if (pixel.a < ALPHA_UNIT)
+            pixel.rgb = vec3(0.0);
+
+        pixel.a = 1.0;
     }
-    if(texTransparency == 0)
-    {
-        // replace transparency with black. TODO: verify this is correct
-        if(color.w < epsilon)
-        {
-            finalColor = vec4(0.0, 0.0, 0.0, 1.0);
-        }
-        else
-        {
-            finalColor = color;
-            finalColor.w = 1.0;
-        }
-    }
-    else
-    {
-        // full transparency -> discard
-        if(color.w < epsilon)
-        {
-            discard;
-        }
-        // fully opaque texels go in the opaque pass, partially transparent ones in the sorted translucent pass
-        bool opaque = color.w > 1.0 - epsilon;
-        if(opaque != (renderPass == 0))
-        {
-            discard;
-        }
-        finalColor = color;
-    }
+
+    finalColor = pixel;
 }

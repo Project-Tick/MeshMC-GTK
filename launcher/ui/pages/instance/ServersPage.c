@@ -634,7 +634,8 @@ context_menu (GtkGestureClick *gesture, gint presses, gdouble x, gdouble y, GtkW
 MeshPageSpec
 mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, gboolean, MeshQuickPlayTarget *, gpointer), gpointer data)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
   ServersPage *view = g_new0 (ServersPage, 1);
   view->instance = g_object_ref (instance);
   const gchar *game = mesh_instance_path (instance, MESH_INSTANCE_GAME_ROOT);
@@ -650,16 +651,14 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   view->actions = g_simple_action_group_new ();
   const gchar *labels[] = { "Add", "Remove", "Move Up", "Move Down", "Join" };
   const gchar *keys[] = { "add", "remove", "up", "down", "join" };
-  const gchar *icons[] = { "list-add-symbolic", "list-remove-symbolic", "go-up-symbolic", "go-down-symbolic", "media-playback-start-symbolic" };
-  view->toolbar = mesh_wide_bar_new ();
-  gtk_box_append (GTK_BOX (page), view->toolbar);
+  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), GTK_WIDGET (content), "serversToolBar");
   for (guint i = 0; i < G_N_ELEMENTS (labels); ++i)
     {
       g_autoptr (GSimpleAction) action = g_simple_action_new (keys[i], NULL);
       g_signal_connect_object (action, "activate", G_CALLBACK (server_action), page, 0);
       g_action_map_add_action (G_ACTION_MAP (view->actions), G_ACTION (action));
       g_autofree gchar *detailed = g_strconcat ("server-page.", keys[i], NULL);
-      GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, tr (labels[i]), icons[i], NULL, detailed, FALSE, NULL);
+      GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, tr (labels[i]), NULL, NULL, detailed, FALSE, NULL);
       gtk_widget_set_hexpand (button, FALSE);
     }
   gtk_widget_insert_action_group (page, "server-page", G_ACTION_GROUP (view->actions));
@@ -669,19 +668,26 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   GtkWidget *scroll = gtk_scrolled_window_new ();
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), view->table);
-  gtk_box_append (GTK_BOX (page), scroll);
-  GtkWidget *settings = adw_preferences_page_new ();
-  AdwPreferencesGroup *group = page_group (settings, NULL);
-  view->name = GTK_EDITABLE (page_entry (group, tr ("Name"), "", FALSE));
-  view->address = GTK_EDITABLE (page_entry (group, tr ("Address"), "", FALSE));
+  gtk_box_append (content, scroll);
+  GtkGrid *settings = GTK_GRID (gtk_grid_new ());
+  gtk_grid_set_row_spacing (settings, 6);
+  gtk_grid_set_column_spacing (settings, 8);
+  view->name = GTK_EDITABLE (gtk_entry_new ());
+  view->address = GTK_EDITABLE (gtk_entry_new ());
   view->resources = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){
     tr ("Ask to download"), tr ("Always download"), tr ("Never download"), NULL }));
-  GtkWidget *row = adw_action_row_new ();
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), tr ("Resources"));
-  gtk_widget_set_valign (GTK_WIDGET (view->resources), GTK_ALIGN_CENTER);
-  adw_action_row_add_suffix (ADW_ACTION_ROW (row), GTK_WIDGET (view->resources));
-  adw_preferences_group_add (group, row);
-  gtk_box_append (GTK_BOX (page), settings);
+  const gchar *field_names[] = { "Name", "Address", "Resources" };
+  GtkWidget *fields[] = { GTK_WIDGET (view->name), GTK_WIDGET (view->address), GTK_WIDGET (view->resources) };
+  for (guint i = 0; i < G_N_ELEMENTS (fields); ++i)
+    {
+      GtkWidget *label = gtk_label_new (tr (field_names[i]));
+      gtk_label_set_xalign (GTK_LABEL (label), 0);
+      gtk_label_set_mnemonic_widget (GTK_LABEL (label), fields[i]);
+      gtk_widget_set_hexpand (fields[i], TRUE);
+      gtk_grid_attach (settings, label, 0, i, 1, 1);
+      gtk_grid_attach (settings, fields[i], 1, i, 1, 1);
+    }
+  gtk_box_append (content, GTK_WIDGET (settings));
   g_signal_connect_object (view->selection, "notify::selected-item", G_CALLBACK (selection_changed), page, 0);
   g_signal_connect_object (view->name, "changed", G_CALLBACK (field_edited), page, 0);
   g_signal_connect_object (view->address, "changed", G_CALLBACK (field_edited), page, 0);

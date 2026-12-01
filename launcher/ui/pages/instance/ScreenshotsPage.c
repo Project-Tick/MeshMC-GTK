@@ -624,7 +624,7 @@ context_menu (GtkGestureClick *gesture, gint presses, gdouble x, gdouble y, GtkW
     }
   view->menu = GTK_POPOVER (gtk_popover_new ());
   GtkBox *list = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
-  GtkWidget *actions[] = { view->upload, view->remove, view->rename, view->copy_image, view->copy_files };
+  GtkWidget *actions[] = { view->upload, view->copy_image, view->copy_files, view->remove, view->rename };
   for (guint i = 0; i < G_N_ELEMENTS (actions); ++i)
     if (actions[i] && gtk_widget_get_sensitive (actions[i]))
       {
@@ -659,7 +659,8 @@ add_action (GtkBox *bar, const gchar *title, GCallback callback, GtkWidget *page
 MeshPageSpec
 mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *scroll = gtk_scrolled_window_new ();
   ScreenshotsPage *view = g_new0 (ScreenshotsPage, 1);
   view->directory = g_canonicalize_filename (folder, NULL);
   view->watcher = mesh_file_watcher_new ();
@@ -674,19 +675,16 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
   (void) session;
 #endif
   g_object_set_data_full (G_OBJECT (page), "mesh-screenshots", view, free_view);
-  GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  GtkBox *actions = GTK_BOX (mesh_wide_bar_new_side (GTK_BOX (page), scroll, "screenshotsToolBar"));
 #ifdef MESH_MINECRAFT_HTTP
   view->upload = add_action (actions, "Upload", G_CALLBACK (upload), page);
 #endif
-  view->remove = add_action (actions, "Delete", G_CALLBACK (delete_screenshots), page);
-  view->rename = add_action (actions, "Rename", G_CALLBACK (rename_screenshot), page);
   view->copy_image = add_action (actions, "Copy Image", G_CALLBACK (copy_image), page);
   view->copy_files = add_action (actions, "Copy File(s)", G_CALLBACK (copy_files), page);
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
-  gtk_box_append (actions, spacer);
-  add_action (actions, "View Folder", G_CALLBACK (open_folder), page);
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (actions));
+  view->remove = add_action (actions, "Delete", G_CALLBACK (delete_screenshots), page);
+  view->rename = add_action (actions, "Rename", G_CALLBACK (rename_screenshot), page);
+  GtkWidget *folder_action = add_action (actions, "View Folder", G_CALLBACK (open_folder), page);
+  mesh_wide_bar_insert_spacer (GTK_WIDGET (actions), folder_action);
 
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   g_signal_connect (factory, "setup", G_CALLBACK (item_setup), NULL);
@@ -708,10 +706,8 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
   g_signal_connect_object (click, "pressed", G_CALLBACK (context_menu), page, 0);
   gtk_widget_add_controller (view->grid, GTK_EVENT_CONTROLLER (click));
 
-  GtkWidget *scroll = gtk_scrolled_window_new ();
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), view->grid);
-  gtk_box_append (GTK_BOX (page), scroll);
   return (MeshPageSpec) { .id = "screenshots", .title = tr ("Screenshots"), .help = "Screenshots-management",
                           .content = page, .opened = opened, .closed = closed };
 }

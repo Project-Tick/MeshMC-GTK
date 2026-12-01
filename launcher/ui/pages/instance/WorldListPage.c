@@ -597,7 +597,8 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
                            MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache,
                            void (*launch) (MeshInstance *, gboolean, MeshQuickPlayTarget *, gpointer), gpointer data)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *scroll = gtk_scrolled_window_new ();
   WorldPage *view = g_new0 (WorldPage, 1);
   view->instance = g_object_ref (instance);
   view->worlds = g_object_ref (worlds);
@@ -623,24 +624,22 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   g_action_map_add_action_entries (G_ACTION_MAP (view->actions), entries, G_N_ELEMENTS (entries), page);
   gtk_widget_insert_action_group (page, "worlds", G_ACTION_GROUP (view->actions));
 
-  view->toolbar = mesh_wide_bar_new ();
-  GtkWidget *bar = gtk_scrolled_window_new ();
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (bar), GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (bar), view->toolbar);
-  gtk_box_append (GTK_BOX (page), bar);
-  tool (view, "Add", "add", "list-add-symbolic");
-  view->join = tool (view, "Join", "join", "media-playback-start-symbolic");
+  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), scroll, "worldToolBar");
+  tool (view, "Add", "add", NULL);
+  mesh_wide_bar_add_separator (view->toolbar);
+  view->join = tool (view, "Join", "join", NULL);
   view->join_offline = tool (view, "Join offline", "join-offline", NULL);
   tool (view, "Rename", "rename", NULL);
   tool (view, "Copy", "copy", NULL);
-  tool (view, "Remove", "remove", "list-remove-symbolic");
+  tool (view, "Remove", "remove", NULL);
   tool (view, "MCEdit", "edit", NULL);
-  tool (view, "Copy Seed", "seed", NULL);
-  tool (view, "Reset Icon", "reset", NULL);
   tool (view, "Datapacks", "datapacks", NULL);
-  GtkWidget *refresh = tool (view, "Refresh", "refresh", "view-refresh-symbolic");
+  tool (view, "Reset Icon", "reset", NULL);
+  mesh_wide_bar_add_separator (view->toolbar);
+  tool (view, "Copy Seed", "seed", NULL);
+  GtkWidget *refresh = tool (view, "Refresh", "refresh", NULL);
   mesh_wide_bar_insert_spacer (view->toolbar, refresh);
-  tool (view, "View Folder", "folder", "folder-open-symbolic");
+  tool (view, "View Folder", "folder", NULL);
 
   view->table = GTK_COLUMN_VIEW (gtk_column_view_new (NULL));
   GtkSortListModel *sorted = gtk_sort_list_model_new (g_object_ref (mesh_world_list_model (worlds)),
@@ -653,10 +652,8 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   const gchar *columns[] = { "Name", "Game Mode", "Days", "Last Played", "Folder" };
   for (guint i = 0; i < G_N_ELEMENTS (columns); ++i)
     add_column (view, i, mesh_tr_context ("WorldList|", columns[i]));
-  GtkWidget *scroll = gtk_scrolled_window_new ();
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (view->table));
-  gtk_box_append (GTK_BOX (page), scroll);
   g_signal_connect_object (view->selection, "notify::selected-item", G_CALLBACK (selection_changed), page, 0);
 
   GtkDropTarget *drop = gtk_drop_target_new (GDK_TYPE_FILE_LIST, GDK_ACTION_COPY);

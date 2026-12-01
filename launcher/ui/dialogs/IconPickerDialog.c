@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "DesktopServices.h"
 #include "icons/IconUtils.h"
 #include "ui/Dialogs.h"
@@ -98,6 +100,14 @@ select_key (AdwAlertDialog *dialog, const gchar *key)
 }
 
 static void
+focus_selection (GtkWidget *widget, AdwAlertDialog *dialog)
+{
+  guint position = gtk_single_selection_get_selected (picker (dialog)->selection);
+  if (position != GTK_INVALID_LIST_POSITION)
+    gtk_grid_view_scroll_to (GTK_GRID_VIEW (widget), position, GTK_LIST_SCROLL_FOCUS, NULL);
+}
+
+static void
 icon_renamed (MeshIconList *icons, const gchar *old_key, const gchar *key, AdwAlertDialog *dialog)
 {
   (void) icons;
@@ -110,8 +120,18 @@ install_icon (AdwAlertDialog *dialog, GFile *file)
 {
   g_autofree gchar *path = g_file_get_path (file);
   g_autoptr (GError) error = NULL;
-  if (path && !mesh_icon_list_install (picker (dialog)->icons, path, NULL, &error))
-    mesh_custom_message_box_show (GTK_WIDGET (dialog), tr ("Add Icon"), error->message);
+  if (!path)
+    return;
+  if (!mesh_icon_list_install (picker (dialog)->icons, path, NULL, &error))
+    {
+      mesh_custom_message_box_show (GTK_WIDGET (dialog), tr ("Add Icon"), error->message);
+      return;
+    }
+  g_autofree gchar *key = g_path_get_basename (path);
+  gchar *extension = strrchr (key, '.');
+  if (extension)
+    *extension = '\0';
+  select_key (dialog, key);
 }
 
 static void
@@ -240,8 +260,8 @@ activated (GtkGridView *grid, guint position, AdwAlertDialog *dialog)
   (void) grid;
   gtk_single_selection_set_selected (picker (dialog)->selection, position);
   GtkWidget *button = adw_dialog_get_default_widget (ADW_DIALOG (dialog));
-  if (button)
-    gtk_widget_activate (button);
+  if (GTK_IS_BUTTON (button) && gtk_widget_is_sensitive (button))
+    g_signal_emit_by_name (button, "clicked");
 }
 
 static void
@@ -262,10 +282,10 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static GtkWidget *
-button_new (GtkBox *buttons, const gchar *title, GCallback action, AdwAlertDialog *dialog)
+button_new (GtkFlowBox *buttons, const gchar *title, GCallback action, AdwAlertDialog *dialog)
 {
   GtkWidget *button = gtk_button_new_with_label (tr (title));
-  gtk_box_append (buttons, button);
+  gtk_flow_box_append (buttons, button);
   g_signal_connect_object (button, "clicked", action, dialog, 0);
   return button;
 }
@@ -286,7 +306,9 @@ mesh_icon_picker_dialog_choose (GtkWidget *parent, MeshIconList *icons, MeshSett
 
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   GtkWidget *scroll = gtk_scrolled_window_new ();
-  gtk_widget_set_size_request (scroll, -1, 300);
+  gtk_scrolled_window_set_min_content_height (GTK_SCROLLED_WINDOW (scroll), 144);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroll), 300);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroll), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   view->selection = gtk_single_selection_new (g_object_ref (mesh_icon_list_model (icons)));
   GtkListItemFactory *factory = mesh_icon_picker_model_factory (icons);
@@ -297,8 +319,12 @@ mesh_icon_picker_dialog_choose (GtkWidget *parent, MeshIconList *icons, MeshSett
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (view->grid));
   gtk_box_append (GTK_BOX (content), scroll);
   g_signal_connect_object (view->grid, "activate", G_CALLBACK (activated), dialog, 0);
+  g_signal_connect_object (view->grid, "map", G_CALLBACK (focus_selection), dialog, 0);
 
-  GtkBox *controls = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  GtkFlowBox *controls = GTK_FLOW_BOX (gtk_flow_box_new ());
+  gtk_flow_box_set_selection_mode (controls, GTK_SELECTION_NONE);
+  gtk_flow_box_set_column_spacing (controls, 6);
+  gtk_flow_box_set_row_spacing (controls, 4);
   button_new (controls, "Add Icon", G_CALLBACK (add_icons), dialog);
   view->remove = button_new (controls, "Remove Icon", G_CALLBACK (remove_icon), dialog);
   view->rename = button_new (controls, "Rename Icon", G_CALLBACK (rename_icon), dialog);

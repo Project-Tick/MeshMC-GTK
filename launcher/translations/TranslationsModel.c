@@ -143,7 +143,7 @@ gdouble
 mesh_language_completeness (MeshLanguage *language)
 {
   const guint64 count = total (language);
-  return count ? 100.0 * language->translated / count : 100.0;
+  return count ? 100.0 * language->translated / count : g_str_equal (language->key, MESH_DEFAULT_LANGUAGE) ? 100.0 : 0.0;
 }
 
 gchar *
@@ -490,7 +490,23 @@ mesh_translations_reload (MeshTranslationsModel *model, GError **error)
   gpointer entry;
   g_hash_table_iter_init (&it, languages);
   while (g_hash_table_iter_next (&it, NULL, &entry))
-    g_ptr_array_add (ordered, entry);
+    {
+      MeshLanguage *language = entry;
+      if (language->path && !total (language))
+        {
+          g_autoptr (GFile) file = g_file_new_for_path (language->path);
+          g_autoptr (GBytes) po = mesh_fs_read_limited (file, 8 * 1024 * 1024, NULL, NULL);
+          g_autoptr (MeshPoCatalog) catalog = po ? mesh_po_catalog_parse (po, NULL) : NULL;
+          if (catalog)
+            {
+              MeshPoStatistics stats = mesh_po_catalog_statistics (catalog);
+              language->translated = stats.translated;
+              language->fuzzy = stats.fuzzy;
+              language->untranslated = stats.untranslated;
+            }
+        }
+      g_ptr_array_add (ordered, language);
+    }
   g_ptr_array_sort (ordered, compare_languages);
   const guint old_count = g_list_model_get_n_items (mesh_translations_items (model));
   guint lead = 0, tail = 0;

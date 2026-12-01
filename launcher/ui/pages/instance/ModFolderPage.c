@@ -1176,7 +1176,8 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
                           const gchar *id, const gchar *title, const gchar *help, MeshContentType type,
                           MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkBox *list = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
   ModFolderPage *view = g_new0 (ModFolderPage, 1);
   view->instance = g_object_ref (instance);
   view->folder = g_object_ref (folder);
@@ -1209,37 +1210,35 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
   };
   g_action_map_add_action_entries (G_ACTION_MAP (view->actions), entries, G_N_ELEMENTS (entries), page);
   gtk_widget_insert_action_group (page, "mod-folder", G_ACTION_GROUP (view->actions));
-  view->toolbar = mesh_wide_bar_new ();
-  GtkWidget *toolbar_scroll = gtk_scrolled_window_new ();
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (toolbar_scroll), GTK_POLICY_AUTOMATIC, GTK_POLICY_NEVER);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (toolbar_scroll), view->toolbar);
-  gtk_box_append (GTK_BOX (page), toolbar_scroll);
-  tool (view, "Add", "add", "list-add-symbolic", NULL);
-  tool (view, "Remove", "remove", "list-remove-symbolic", NULL);
-  tool (view, "Enable", "enable", NULL, NULL);
-  tool (view, "Disable", "disable", NULL, NULL);
+  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), GTK_WIDGET (list), "actionsToolbar");
+  tool (view, "Add", "add", NULL, NULL);
 #ifdef MESH_MINECRAFT_HTTP
   if (view->supported)
     {
-      tool (view, "Download", "download", "folder-download-symbolic", NULL);
-      tool (view, "Change Version", "change", NULL, NULL);
+      tool (view, "Download", "download", NULL, NULL);
       g_autoptr (GMenu) menu = g_menu_new ();
       g_menu_append (menu, tr ("Check for Updates"), "mod-folder.update");
       if (type == MESH_CONTENT_MOD)
         g_menu_append (menu, tr ("Verify Dependencies"), "mod-folder.verify");
       g_menu_append (menu, tr ("Reset Metadata"), "mod-folder.reset");
       tool (view, "Check for Updates", "update", NULL, G_MENU_MODEL (menu));
+      tool (view, "Change Version", "change", NULL, NULL);
     }
 #endif
+  mesh_wide_bar_add_separator (view->toolbar);
+  tool (view, "Remove", "remove", NULL, NULL);
+  tool (view, "Enable", "enable", NULL, NULL);
+  tool (view, "Disable", "disable", NULL, NULL);
+  GtkWidget *folder_action = NULL;
+  if (g_str_equal (id, "mods") || g_str_equal (id, "coremods"))
+    folder_action = tool (view, "View Configs", "configs", NULL, NULL);
+  GtkWidget *open_folder = tool (view, "View Folder", "folder", NULL, NULL);
+  mesh_wide_bar_insert_spacer (view->toolbar, folder_action ? folder_action : open_folder);
   tool (view, "View Homepage", "home", NULL, NULL);
   tool (view, "Export List", "export", NULL, NULL);
-  if (g_str_equal (id, "mods") || g_str_equal (id, "coremods"))
-    tool (view, "View Configs", "configs", NULL, NULL);
-  tool (view, "View Folder", "folder", "folder-open-symbolic", NULL);
 
   GtkWidget *search = gtk_search_entry_new ();
   gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (search), tr ("Filter:"));
-  gtk_box_append (GTK_BOX (page), search);
   view->info = mesh_mc_mod_info_frame_new ();
   view->table = GTK_COLUMN_VIEW (gtk_column_view_new (NULL));
   view->filter = gtk_custom_filter_new (filter_match, view, NULL);
@@ -1254,8 +1253,9 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
   GtkWidget *scroller = gtk_scrolled_window_new ();
   gtk_widget_set_vexpand (scroller, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), GTK_WIDGET (view->table));
-  gtk_box_append (GTK_BOX (page), scroller);
-  gtk_box_append (GTK_BOX (page), view->info);
+  gtk_box_append (list, scroller);
+  gtk_box_append (list, view->info);
+  gtk_box_append (list, search);
 
   g_signal_connect (search, "search-changed", G_CALLBACK (search_edited), view);
   g_signal_connect_object (view->selection, "selection-changed", G_CALLBACK (selection_changed), page, 0);

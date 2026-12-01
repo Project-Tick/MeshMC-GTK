@@ -79,12 +79,21 @@ mesh_skin_decode (GBytes *bytes, GError **error)
   if (!decoded)
     return NULL;
   guint8 *pixels = gdk_pixbuf_get_pixels (decoded);
-  if (pixels[3] == 255)
+  const gint stride = gdk_pixbuf_get_rowstride (decoded);
+  const gint height = gdk_pixbuf_get_height (decoded);
+  gboolean opaque = TRUE;
+  for (gint y = 0; y < height && opaque; ++y)
+    for (gint x = 0; x < 64; ++x)
+      if (pixels[y * stride + x * 4 + 3] != 255)
+        {
+          opaque = FALSE;
+          break;
+        }
+  if (opaque)
     {
       guint8 mask[4];
       memcpy (mask, pixels, sizeof (mask));
-      const gint stride = gdk_pixbuf_get_rowstride (decoded);
-      for (gint y = 0; y < gdk_pixbuf_get_height (decoded); ++y)
+      for (gint y = 0; y < height; ++y)
         for (gint x = 0; x < 64; ++x)
           {
             guint8 *pixel = pixels + y * stride + x * 4;

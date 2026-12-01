@@ -153,8 +153,12 @@ mesh_minecraft_account_face (MeshMinecraftAccount *account)
     return NULL;
   g_autoptr (GdkPixbuf) head = gdk_pixbuf_new_subpixbuf (skin, 8, 8, 8, 8);
   g_autoptr (GdkPixbuf) cover = gdk_pixbuf_new_subpixbuf (skin, 40, 8, 8, 8);
-  GdkPixbuf *face = gdk_pixbuf_copy (head);
-  gdk_pixbuf_composite (cover, face, 0, 0, 8, 8, 0, 0, 1, 1, GDK_INTERP_NEAREST, 255);
+  GdkPixbuf *face = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 72, 72);
+  gdk_pixbuf_fill (face, 0);
+  g_autoptr (GdkPixbuf) background = gdk_pixbuf_new_subpixbuf (face, 4, 4, 64, 64);
+  gdk_pixbuf_fill (background, 0x000000ff);
+  gdk_pixbuf_composite (head, face, 4, 4, 64, 64, 4, 4, 8, 8, GDK_INTERP_NEAREST, 255);
+  gdk_pixbuf_composite (cover, face, 0, 0, 72, 72, 0, 0, 9, 9, GDK_INTERP_NEAREST, 255);
   return face;
 }
 

@@ -108,7 +108,9 @@ mesh_java_find_launch_jar (const gchar *launcher_binary_directory, const gchar *
     override = g_getenv ("MESH_JAVA_LAUNCH_JAR");
   if (override && g_path_is_absolute (override) && g_file_test (override, G_FILE_TEST_IS_REGULAR))
     return g_strdup (override);
-  static const gchar *const locations[] = { ".", "jars", "../jars", "../Resources/jars" };
+  static const gchar *const locations[] = {
+    ".", "jars", "../jars", "../Resources/jars", "../share/meshmc/jars", "../Resources/share/meshmc/jars"
+  };
   for (guint i = 0; launcher_binary_directory && *launcher_binary_directory && i < G_N_ELEMENTS (locations); ++i)
     {
       g_autofree gchar *path = g_build_filename (launcher_binary_directory, locations[i], name, NULL);

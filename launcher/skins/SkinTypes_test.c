@@ -2,6 +2,7 @@
 
 #include "FileSystem.h"
 #include "Json.h"
+#include "minecraft/auth/MinecraftAccount.h"
 #include "skins/CapesModel.h"
 #include "skins/SkinUtils.h"
 #include "skins/SkinsModel.h"
@@ -43,6 +44,48 @@ skins (void)
   g_clear_object (&model);
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
+}
+
+static void
+skin_face_layers (void)
+{
+  const guint32 base = 0x1166ccff, outer = 0xdd442280;
+  g_autoptr (GdkPixbuf) texture = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 64, 64);
+  gdk_pixbuf_fill (texture, 0);
+  g_autoptr (GdkPixbuf) head = gdk_pixbuf_new_subpixbuf (texture, 8, 8, 8, 8);
+  g_autoptr (GdkPixbuf) cover = gdk_pixbuf_new_subpixbuf (texture, 40, 8, 8, 1);
+  gdk_pixbuf_fill (head, base);
+  gdk_pixbuf_fill (cover, outer);
+  guint8 *pixels = gdk_pixbuf_get_pixels (texture);
+  const guint8 corner[] = { 0x11, 0x66, 0xcc, 0xff };
+  memcpy (pixels, corner, sizeof (corner));
+
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *png = NULL;
+  gsize length;
+  g_assert_true (gdk_pixbuf_save_to_buffer (texture, &png, &length, "png", &error, NULL));
+  g_assert_no_error (error);
+  g_autofree gchar *encoded = g_base64_encode ((const guint8 *) png, length);
+  g_autoptr (JsonObject) record = json_object_new ();
+  JsonObject *profile = json_object_new ();
+  JsonObject *skin = json_object_new ();
+  json_object_set_string_member (record, "type", "MSA");
+  json_object_set_string_member (skin, "data", encoded);
+  json_object_set_object_member (profile, "skin", skin);
+  json_object_set_object_member (record, "profile", profile);
+  g_autoptr (MeshMinecraftAccount) account = mesh_minecraft_account_read (record, &error);
+  g_assert_no_error (error);
+
+  g_autoptr (GdkPixbuf) face = mesh_minecraft_account_face (account);
+  g_assert_cmpint (gdk_pixbuf_get_width (face), ==, 72);
+  g_assert_cmpint (gdk_pixbuf_get_height (face), ==, 72);
+  const guint8 *rgba = gdk_pixbuf_read_pixels (face);
+  gint stride = gdk_pixbuf_get_rowstride (face);
+  g_assert_cmpint (rgba[3], ==, 128);
+  g_assert_cmpint (rgba[71 * stride + 3], ==, 0);
+  g_assert_cmpmem (rgba + 36 * stride + 36 * 4, 4, corner, sizeof (corner));
+  g_assert_cmpint (rgba[5 * stride + 36 * 4 + 3], ==, 255);
+  g_assert_cmpint (rgba[5 * stride + 36 * 4], >, 0x11);
 }
 
 static void
@@ -104,6 +147,7 @@ main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/skins/catalog", skins);
+  g_test_add_func ("/skins/face-layers", skin_face_layers);
   g_test_add_func ("/skins/legacy-cape-cache", capes);
   return g_test_run ();
 }

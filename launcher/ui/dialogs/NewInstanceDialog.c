@@ -252,7 +252,7 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
   gtk_window_set_title (window, tr ("New Instance"));
-  gtk_window_set_default_size (window, 780, 560);
+  gtk_window_set_default_size (window, 730, 520);
 
   NewInstanceDialog *view = g_new0 (NewInstanceDialog, 1);
   view->icons = g_object_ref (icons);
@@ -283,21 +283,23 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
           g_ptr_array_find_with_equal_func (roots, g_variant_get_string (previous, NULL), g_str_equal, &index))
         gtk_drop_down_set_selected (view->directory, index);
     }
-  GtkWidget *folder = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-  GtkWidget *label = gtk_label_new_with_mnemonic ("_Folder:");
-  gtk_label_set_mnemonic_widget (GTK_LABEL (label), GTK_WIDGET (view->directory));
-  gtk_widget_set_hexpand (GTK_WIDGET (view->directory), TRUE);
-  gtk_box_append (GTK_BOX (folder), label);
-  gtk_box_append (GTK_BOX (folder), GTK_WIDGET (view->directory));
-  gtk_widget_set_visible (folder, roots->len > 1);
-  gtk_box_append (GTK_BOX (box), folder);
-
   view->form = mesh_instance_identity_form_new (instances, icons, settings, "", initial_group, "default");
   mesh_instance_identity_before_icon_picker (view->form, before_picker, window);
+  if (roots->len > 1)
+    {
+      GtkWidget *label = gtk_label_new (tr ("Folder:"));
+      gtk_label_set_xalign (GTK_LABEL (label), 0);
+      gtk_label_set_mnemonic_widget (GTK_LABEL (label), GTK_WIDGET (view->directory));
+      gtk_grid_attach (GTK_GRID (view->form), label, 1, 2, 1, 1);
+    }
+  gtk_widget_set_visible (GTK_WIDGET (view->directory), roots->len > 1);
+  gtk_widget_set_hexpand (GTK_WIDGET (view->directory), TRUE);
+  gtk_grid_attach (GTK_GRID (view->form), GTK_WIDGET (view->directory), 2, 2, 2, 1);
   GtkWidget *reset = gtk_button_new_with_label (tr ("Reset"));
   gtk_grid_attach (GTK_GRID (view->form), reset, 3, 0, 1, 1);
   g_signal_connect_object (reset, "clicked", G_CALLBACK (reset_name), window, 0);
   gtk_box_append (GTK_BOX (box), view->form);
+  gtk_box_append (GTK_BOX (box), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
   GtkEditable *name = mesh_instance_identity_name_entry (view->form);
   g_signal_connect_object (name, "changed", G_CALLBACK (name_changed), window, 0);
   GtkEventController *focus = gtk_event_controller_focus_new ();
@@ -305,6 +307,7 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   gtk_widget_add_controller (GTK_WIDGET (name), focus);
 
   view->pages = mesh_page_container_new ();
+  mesh_page_container_set_adaptive_size (view->pages);
   MeshThemeManager *themes = mesh_gui_window_theme (parent);
   mesh_gui_set_window_theme (window, themes);
   mesh_page_container_set_theme (view->pages, themes);

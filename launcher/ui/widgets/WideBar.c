@@ -6,10 +6,19 @@
 #define SEPARATOR_KEY "mesh-wide-bar-separator"
 
 GtkWidget *
-mesh_wide_bar_new (void)
+mesh_wide_bar_new_side (GtkBox *page, GtkWidget *content, const gchar *name)
 {
-  GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 1);
+  gtk_widget_set_name (bar, name);
   gtk_widget_add_css_class (bar, "toolbar");
+  gtk_widget_add_css_class (bar, "mesh-instance-toolbar");
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (scroll), TRUE);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), bar);
+  gtk_widget_set_hexpand (content, TRUE);
+  gtk_box_append (page, content);
+  gtk_box_append (page, scroll);
   return bar;
 }
 
@@ -63,7 +72,7 @@ mesh_wide_bar_insert_spacer (GtkWidget *bar, GtkWidget *before)
   if (gtk_widget_get_parent (before) != bar)
     return;
   GtkWidget *space = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (space, TRUE);
+  gtk_widget_set_vexpand (space, TRUE);
   g_object_set_data (G_OBJECT (space), SEPARATOR_KEY, GINT_TO_POINTER (1));
   gtk_box_insert_child_after (GTK_BOX (bar), space, gtk_widget_get_prev_sibling (before));
 }

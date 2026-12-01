@@ -45,6 +45,9 @@ plural (void)
   g_assert_cmpstr (mesh_po_catalog_get_plural (catalog, "Test", "apple", "apples", 12), ==, "two");
   g_assert_cmpstr (mesh_po_catalog_get_plural (catalog, "Test", "apple", "apples", 5), ==, "many");
   g_assert_cmpstr (mesh_po_catalog_get (catalog, NULL, "fuzzy"), ==, "fuzzy");
+  MeshPoStatistics stats = mesh_po_catalog_statistics (catalog);
+  g_assert_cmpuint (stats.translated, ==, 2);
+  g_assert_cmpuint (stats.fuzzy, ==, 1);
   mesh_translation_set_active (catalog);
   g_autofree gchar *message = mesh_tr_format ("Test", "text %1 %2", (const gchar *const[]){ "A", "B", NULL });
   g_assert_cmpstr (message, ==, "B + A %n %s");
@@ -68,6 +71,8 @@ selection (void)
   g_assert_nonnull (language);
   g_assert_true (mesh_language_available (language));
   g_assert_cmpstr (mesh_language_name (language), ==, "Türkçe");
+  g_assert_cmpfloat (mesh_language_completeness (language), >, 0.0);
+  g_assert_cmpfloat (mesh_language_completeness (language), <, 100.0);
   g_assert_cmpstr (mesh_tr_context ("AboutDialog", "Close"), ==, "Kapat");
 
   g_autofree gchar *path = g_build_filename (directory, "tr.po", NULL);

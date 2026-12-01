@@ -325,6 +325,14 @@ initialize (MeshApplication *app, GError **error)
   s->checker_jar = app->checker_jar;
   s->ram = system_ram ();
   s->session = soup_session_new_with_options ("user-agent", mesh_build_config.user_agent, NULL);
+  g_autofree gchar *certificates = g_build_filename (app->resources, "ca-bundle.pem", NULL);
+  if (g_file_test (certificates, G_FILE_TEST_IS_REGULAR))
+    {
+      g_autoptr (GTlsDatabase) trust = g_tls_file_database_new (certificates, error);
+      if (!trust)
+        return FALSE;
+      g_object_set (s->session, "tls-database", trust, NULL);
+    }
   apply_proxy (s->settings, app);
   g_autofree gchar *cache_index = g_build_filename (app->directory, "metacache", "index.json", NULL);
   s->cache = mesh_http_cache_new (cache_index);
@@ -338,15 +346,20 @@ initialize (MeshApplication *app, GError **error)
   s->metadata = mesh_meta_index_new (source);
 
   g_autofree gchar *translations = g_build_filename (app->directory, "translations", NULL);
-  s->translations = mesh_translations_model_new (translations, NULL, s->settings, error);
+  gboolean in_build = g_str_equal (app->resources, MESH_BUILD_RESOURCES);
+  g_autofree gchar *locales = g_build_filename (app->resources, in_build ? "../locale" : "locale", NULL);
+  s->translations = mesh_translations_model_new (translations, locales, s->settings, error);
   if (!s->translations)
     return FALSE;
-  const gchar *themes = g_str_equal (app->resources, MESH_BUILD_RESOURCES) ? app->resources : MESH_INSTALLED_THEMES;
+  g_autofree gchar *themes = in_build ? g_strdup (app->resources) : g_build_filename (app->resources, "icons", NULL);
   s->themes = mesh_theme_manager_new (s->settings, app->directory, themes, gdk_display_get_default ());
   GdkDisplay *display = gdk_display_get_default ();
   GtkIconTheme *icons = display ? gtk_icon_theme_get_for_display (display) : NULL;
-  if (icons)
-    gtk_icon_theme_add_search_path (icons, MESH_APP_ICON_DIRECTORY);
+  if (icons && !in_build)
+    {
+      g_autofree gchar *app_icons = g_build_filename (app->resources, "..", "icons", NULL);
+      gtk_icon_theme_add_search_path (icons, app_icons);
+    }
   s->icons = mesh_icon_list_new (NULL, "icons", NULL, icons, s->settings, error);
   if (!s->icons)
     return FALSE;
@@ -806,6 +819,57 @@ root_path (const gchar *binary)
 }
 
 static gchar *
+resources_path (const gchar *binary)
+{
+  if (g_str_equal (binary, MESH_BUILD_BINARY))
+    return g_strdup (MESH_BUILD_RESOURCES);
+#ifdef __APPLE__
+  const gchar *relative = "../Resources/share/meshmc";
+#else
+  const gchar *relative = "../share/meshmc";
+#endif
+  g_autofree gchar *path = g_canonicalize_filename (relative, binary);
+  g_autofree gchar *icons = g_build_filename (path, "icons", NULL);
+  return g_file_test (icons, G_FILE_TEST_IS_DIR) ? g_steal_pointer (&path) : g_strdup (MESH_INSTALLED_RESOURCES);
+}
+
+static void
+set_packaged_runtime (MeshApplication *app)
+{
+  g_autofree gchar *template = g_build_filename (app->resources, "loaders.cache.in", NULL);
+  g_autofree gchar *cache = NULL;
+  if (!g_file_get_contents (template, &cache, NULL, NULL))
+    return;
+#ifdef __APPLE__
+  const gchar *relative_lib = "../Frameworks";
+#else
+  const gchar *relative_lib = "../lib";
+#endif
+  g_autofree gchar *libs = g_canonicalize_filename (relative_lib, app->binary);
+  g_autofree gchar *gio = g_build_filename (libs, "gio", "modules", NULL);
+  g_setenv ("GIO_EXTRA_MODULES", gio, FALSE);
+  g_autofree gchar *share = g_path_get_dirname (app->resources);
+  g_autofree gchar *schemas = g_build_filename (share, "glib-2.0", "schemas", NULL);
+  g_setenv ("GSETTINGS_SCHEMA_DIR", schemas, FALSE);
+  const gchar *system_share = g_getenv ("XDG_DATA_DIRS");
+  g_autofree gchar *data_dirs = system_share && *system_share ?
+    g_strjoin (G_SEARCHPATH_SEPARATOR_S, share, system_share, NULL) : g_strdup (share);
+  g_setenv ("XDG_DATA_DIRS", data_dirs, TRUE);
+  if (g_getenv ("GDK_PIXBUF_MODULE_FILE"))
+    return;
+  g_strdelimit (libs, "\\", '/');
+  g_autofree gchar *escaped = g_strescape (libs, NULL);
+  g_auto (GStrv) parts = g_strsplit (cache, "@MESH_LIB@", -1);
+  g_autofree gchar *modules = g_strjoinv (escaped, parts);
+  g_autofree gchar *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256, modules, -1);
+  g_autofree gchar *name = g_strconcat ("pixbuf-loaders-", hash, ".cache", NULL);
+  g_autofree gchar *path = g_build_filename (app->directory, "cache", name, NULL);
+  g_autoptr (GBytes) text = g_bytes_new_static (modules, strlen (modules));
+  if (mesh_fs_write (path, text, NULL))
+    g_setenv ("GDK_PIXBUF_MODULE_FILE", path, FALSE);
+}
+
+static gchar *
 data_directory (const gchar *argument_dir, const gchar *binary, const gchar *root)
 {
   if (argument_dir && *argument_dir)
@@ -920,7 +984,8 @@ mesh_application_run (gint argc, gchar **argv)
   app.binary = g_path_get_dirname (app.program);
   app.root = root_path (app.binary);
   app.directory = data_directory (argument (args, "dir"), app.binary, app.root);
-  app.resources = g_strdup (g_str_equal (app.binary, MESH_BUILD_BINARY) ? MESH_BUILD_RESOURCES : MESH_INSTALLED_RESOURCES);
+  app.resources = resources_path (app.binary);
+  set_packaged_runtime (&app);
   set_build_jar ("MESH_JAVA_CHECK_JAR", "JavaCheck.jar", MESH_BUILD_CHECKER, app.binary);
   set_build_jar ("MESH_JAVA_LAUNCH_JAR", "NewLaunch.jar", MESH_BUILD_LAUNCHER, app.binary);
   app.checker_jar = mesh_java_find_checker_jar (app.binary);

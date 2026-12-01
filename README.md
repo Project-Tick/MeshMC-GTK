@@ -16,9 +16,9 @@ Contributions are welcome from all. This repository is managed in [GNOME GitLab]
 * Is there a part of MeshMC that's not translated? See the [Crowdin](https://crowdin.com/project/projtlauncher) page.
 * If you get stuck or need help with anything at all, please use [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items) system.
 
-<!-- ### Building
+## Building and installing
 
-If you want to build the launcher yourself, check [this wiki page](https://projecttick.org/wiki/development/build-instructions) for build instructions. -->
+See the [Meson packaging instructions](tools/packaging/README.md) for the macOS app bundle, Windows installer, and Linux desktop installation.
 
 <!-- 
 ### Code formatting

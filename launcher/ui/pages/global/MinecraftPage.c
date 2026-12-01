@@ -9,7 +9,7 @@ static const gchar *const bool_keys[] = {
   "RecordGameTime",
   "ShowGameTimeHours",
 };
-static const gchar *const int_keys[] = { "MinecraftWinHeight", "MinecraftWinWidth" };
+static const gchar *const int_keys[] = { "MinecraftWinWidth", "MinecraftWinHeight" };
 static const gchar *const bool_labels[] = {
   "Start Minecraft maximized?",
   "Use system installation of GLFW",
@@ -62,8 +62,8 @@ mesh_minecraft_page_new (MeshSettings *settings)
     view->switches[i] = page_switch (i == 0 ? window : i < 3 ? native
                                                              : time,
                                      tr (bool_labels[i]), setting_boolean (settings, bool_keys[i]));
-  view->sizes[0] = page_spin (window, tr ("Window height"), 1, 65536, setting_integer (settings, int_keys[0]));
-  view->sizes[1] = page_spin (window, tr ("Window width"), 1, 65536, setting_integer (settings, int_keys[1]));
+  view->sizes[0] = page_spin (window, tr ("Window width"), 1, 65536, setting_integer (settings, int_keys[0]));
+  view->sizes[1] = page_spin (window, tr ("Window height"), 1, 65536, setting_integer (settings, int_keys[1]));
   for (guint i = 0; i < G_N_ELEMENTS (view->sizes); ++i)
     g_object_bind_property (view->switches[0], "active", view->sizes[i], "sensitive",
                             G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);

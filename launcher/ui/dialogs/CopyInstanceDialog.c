@@ -1,3 +1,4 @@
+#include "icons/FittedIconEngine.h"
 #include "ui/Dialogs.h"
 
 typedef struct
@@ -54,8 +55,9 @@ void
 mesh_instance_identity_set_icon_preview (GtkWidget *widget, GdkPaintable *icon)
 {
   IdentityForm *form = form_data (widget);
-  GtkWidget *image = gtk_picture_new_for_paintable (icon);
-  gtk_picture_set_content_fit (GTK_PICTURE (image), GTK_CONTENT_FIT_CONTAIN);
+  g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (icon, gtk_widget_get_scale_factor (widget), 80, 80);
+  GtkWidget *image = gtk_picture_new_for_paintable (fitted);
+  gtk_picture_set_content_fit (GTK_PICTURE (image), GTK_CONTENT_FIT_SCALE_DOWN);
   gtk_widget_set_size_request (image, 80, 80);
   gtk_button_set_child (form->icon, image);
 }

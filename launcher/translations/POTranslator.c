@@ -11,6 +11,7 @@ struct _MeshPoCatalog
   GHashTable *unambiguous;
   gchar *plural_rule;
   guint plural_count;
+  MeshPoStatistics statistics;
 };
 
 typedef struct
@@ -340,8 +341,6 @@ commit (MeshPoCatalog *catalog, Entry *entry)
         read_header (catalog, first->str);
       return TRUE;
     }
-  if (entry->fuzzy)
-    return TRUE;
   g_autoptr (GPtrArray) forms = g_ptr_array_new_with_free_func (g_free);
   gboolean translated = FALSE;
   for (guint i = 0; i < entry->forms->len; ++i)
@@ -352,8 +351,15 @@ commit (MeshPoCatalog *catalog, Entry *entry)
       translated |= form && form->len;
       g_ptr_array_add (forms, form && form->len ? g_strdup (form->str) : NULL);
     }
-  if (!translated)
-    return TRUE;
+  if (!translated || entry->fuzzy)
+    {
+      if (translated)
+        ++catalog->statistics.fuzzy;
+      else
+        ++catalog->statistics.untranslated;
+      return TRUE;
+    }
+  ++catalog->statistics.translated;
   if (!g_utf8_validate (entry->id->str, entry->id->len, NULL) ||
       (entry->context && !g_utf8_validate (entry->context->str, entry->context->len, NULL)))
     return FALSE;
@@ -494,6 +500,12 @@ mesh_po_catalog_read (const gchar *path, GError **error)
 {
   g_autoptr (GBytes) bytes = mesh_fs_read (path, error);
   return bytes ? mesh_po_catalog_parse (bytes, error) : NULL;
+}
+
+MeshPoStatistics
+mesh_po_catalog_statistics (MeshPoCatalog *catalog)
+{
+  return catalog->statistics;
 }
 
 MeshPoCatalog *

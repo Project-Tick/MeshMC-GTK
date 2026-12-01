@@ -1,7 +1,5 @@
 #version 150 core
 
-// vertex shader
-
 in vec3 position;
 in vec2 texcoords;
 in float texnr;
@@ -13,7 +11,8 @@ flat out int texTransparency;
 
 uniform mat4 worldToView;
 
-void main() {
+void main()
+{
     gl_Position = worldToView * vec4(position, 1.0);
     texCoord = texcoords;
     texID = int(texnr + 0.5);

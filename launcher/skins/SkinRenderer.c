@@ -357,7 +357,7 @@ mesh_skin_renderer_draw (MeshSkinRenderer *renderer, gint width, gint height, gi
       for (guint i = 0; i < 2; ++i)
         {
           glActiveTexture (GL_TEXTURE0 + i);
-          glBindTexture (GL_TEXTURE_2D, renderer->textures[i]);
+          glBindTexture (GL_TEXTURE_2D, renderer->width[i] ? renderer->textures[i] : renderer->textures[0]);
         }
       const GLint pass = glGetUniformLocation (renderer->program, "renderPass");
       glUniform1i (pass, 0);
@@ -380,7 +380,7 @@ mesh_skin_renderer_draw (MeshSkinRenderer *renderer, gint width, gint height, gi
       const gsize first = renderer->indices->len * sizeof (GLuint);
       glBufferSubData (GL_ELEMENT_ARRAY_BUFFER, first, sorted->len * sizeof (GLuint), sorted->data);
       glEnable (GL_BLEND);
-      glBlendFunc (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+      glBlendFuncSeparate (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
       glDepthMask (GL_FALSE);
       glUniform1i (pass, 1);
       glDrawElements (GL_TRIANGLES, sorted->len, GL_UNSIGNED_INT, (const void *) first);

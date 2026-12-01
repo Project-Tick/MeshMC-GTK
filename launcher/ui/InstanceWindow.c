@@ -113,7 +113,11 @@ static void
 navigate (GtkWidget *page, const gchar *id, gpointer data)
 {
   (void) page;
-  mesh_page_container_select (((InstanceWindow *) data)->pages, id);
+  GtkWidget *pages = ((InstanceWindow *) data)->pages;
+  if (id)
+    mesh_page_container_select (pages, id);
+  else
+    mesh_page_container_refresh (pages);
 }
 
 static void
@@ -239,6 +243,7 @@ GtkWindow *
 mesh_instance_window_new (MeshApplication *app, const MeshServices *services, MeshInstance *instance)
 {
   GtkWindow *window = GTK_WINDOW (adw_application_window_new (services->gtk));
+  gtk_widget_add_css_class (GTK_WIDGET (window), "mesh-instance-window");
   gtk_application_window_set_show_menubar (GTK_APPLICATION_WINDOW (window), FALSE);
   gtk_window_set_default_size (window, 850, 580);
   gtk_window_set_icon_name (window, mesh_desktop_application_id ());
@@ -259,6 +264,9 @@ mesh_instance_window_new (MeshApplication *app, const MeshServices *services, Me
   adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), view->pages);
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_margin_start (buttons, 6);
+  gtk_widget_set_margin_end (buttons, 6);
+  gtk_widget_set_margin_bottom (buttons, 6);
   GtkWidget *help = gtk_button_new_with_label (tr ("Help"));
   GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_hexpand (spacer, TRUE);

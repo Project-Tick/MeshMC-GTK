@@ -125,6 +125,18 @@ game_arguments (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, Gam
     }
   if (auth->demo)
     g_ptr_array_add (args, g_strdup ("--demo"));
+  if (include_target && !mesh_instance_setting_boolean (base, "LaunchMaximized"))
+    {
+      const gchar *const keys[] = { "MinecraftWinWidth", "MinecraftWinHeight" };
+      const gchar *const flags[] = { "--width", "--height" };
+      for (guint i = 0; i < G_N_ELEMENTS (keys); ++i)
+        if (!g_ptr_array_find_with_equal_func (args, flags[i], g_str_equal, NULL))
+          {
+            g_ptr_array_add (args, g_strdup (flags[i]));
+            g_ptr_array_add (args, g_strdup_printf ("%" G_GINT64_FORMAT,
+              CLAMP (mesh_instance_setting_integer (base, keys[i]), 1, 65536)));
+          }
+    }
   return g_steal_pointer (&args);
 }
 

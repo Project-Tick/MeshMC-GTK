@@ -144,6 +144,7 @@ mesh_instance_set_setting (MeshInstance *instance, const gchar *key, GVariant *v
       if (!settings->set (settings->data, key, owned, error))
         return FALSE;
       if (g_str_equal (key, "name") || g_str_equal (key, "iconKey") || g_str_equal (key, "lastLaunchTime") ||
+          g_str_equal (key, "ShowGameTime") || g_str_equal (key, "OverrideGameTime") ||
           g_str_equal (key, "GlobalDataPacksEnabled") || g_str_equal (key, "GlobalDataPacksPath"))
         g_signal_emit (instance, signals[PROPERTIES_CHANGED], 0);
       return TRUE;
@@ -293,6 +294,7 @@ mesh_instance_reset_playtime (MeshInstance *instance)
 {
   mesh_instance_set_setting (instance, "totalTimePlayed", NULL, NULL);
   mesh_instance_set_setting (instance, "lastTimePlayed", NULL, NULL);
+  g_signal_emit (instance, signals[PROPERTIES_CHANGED], 0);
 }
 
 gint64
