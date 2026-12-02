@@ -567,7 +567,7 @@ replace_answer (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
-accept (GtkButton *button, GtkWindow *window)
+confirm_shortcut (GtkButton *button, GtkWindow *window)
 {
   (void) button;
   ShortcutDialog *view = view_of (window);
@@ -793,7 +793,7 @@ mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   g_signal_connect_object (view->profile, "notify::selected", G_CALLBACK (selection_changed), window, 0);
   g_signal_connect_object (view->world, "notify::selected", G_CALLBACK (selection_changed), window, 0);
   g_signal_connect_object (cancel, "clicked", G_CALLBACK (gtk_window_close), window, G_CONNECT_SWAPPED);
-  g_signal_connect_object (view->ok, "clicked", G_CALLBACK (accept), window, 0);
+  g_signal_connect_object (view->ok, "clicked", G_CALLBACK (confirm_shortcut), window, 0);
   validate (window);
   return window;
 }
