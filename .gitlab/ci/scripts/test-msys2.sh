@@ -37,7 +37,10 @@ pacman --noconfirm -S --needed \
     ${MINGW_PACKAGE_PREFIX}-shaderc \
     ${MINGW_PACKAGE_PREFIX}-vulkan \
     ${MINGW_PACKAGE_PREFIX}-vulkan-headers \
-    ${MINGW_PACKAGE_PREFIX}-rust
+    ${MINGW_PACKAGE_PREFIX}-rust \
+    ${MINGW_PACKAGE_PREFIX}-nsis \
+    ${MINGW_PACKAGE_PREFIX}-librsvg \
+    ${MINGW_PACKAGE_PREFIX}-glib-networking
 
 mkdir -p _ccache
 export CCACHE_BASEDIR="$(pwd)"

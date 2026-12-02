@@ -1,9 +1,13 @@
 include:
-  - local: '.gitlab/ci/cache-paths.gitlab-ci.yml'
-  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
-  - local: '.gitlab/ci/fedora-distribution.gitlab-ci.yml'
-  - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
-  - local: '.gitlab/ci/mingw-defaults.gitlab-ci.yml'
+  - local: '.gitlab/ci/clang-format-check.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-container-job.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/gnome-os-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/macos-packaging.gitlab-ci.yml'
+  - local: '.gitlab/ci/macos-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/msys2-packaging.gitlab-ci.yml'
+  - local: '.gitlab/ci/msys2-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/release-build.gitlab-ci.yml'
   - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
     inputs:
       job-stage: "analysis"
@@ -20,6 +24,7 @@ stages:
   - check
   - build
   - analysis
+  - packaging-test
   # - docs
   # - android
   # - flatpak
@@ -54,165 +59,3 @@ default:
       - 'scheduler_failure'
       - 'api_failure'
   interruptible: true
-
-container:fedora:
-  extends:
-    - .container.fedora
-    - .fdo.container-build@fedora@x86_64
-  # DNS issues can cause this to fail
-  retry:
-    max: 2
-    exit_codes: 137
-  stage: prepare
-
-style-check-diff:
-  extends:
-    - .distribution.fedora
-  stage: check
-  when: manual
-  script:
-    - find . -type f \( -name "*.h" -o -name "*.c" \) -print0 | xargs -0 -r clang-format-22 -i && git diff --exit-code
-  needs: ['container:fedora']
-
-gnomeos-x86_64:
-  extends:
-    - .test-runner
-  needs: []
-  stage: build
-  image: "quay.io/gnome_infrastructure/gnome-build-meta:gnomeos-devel-nightly"
-  variables:
-    EXTRA_MESON_FLAGS: "--buildtype=debug"
-  before_script:
-    - mkdir -p "$HOME/.local/jdk17"
-    - curl -fsSL "https://api.adoptium.net/v3/binary/latest/17/ga/linux/x64/jdk/hotspot/normal/eclipse" -o /tmp/jdk17.tar.gz
-    - tar -xzf /tmp/jdk17.tar.gz -C "$HOME/.local/jdk17" --strip-components=1
-    - export JAVA_HOME="$HOME/.local/jdk17"
-    - export PATH="$JAVA_HOME/bin:$PATH"
-    - java -version
-    - javac -version
-  script:
-    - .gitlab/ci/scripts/show-info-linux.sh
-    - export PATH="$HOME/.local/bin:$PATH"
-    - meson setup
-            --prefix=/usr
-            --libdir=lib/$(gcc -print-multiarch)
-            ${EXTRA_MESON_FLAGS}
-            _build
-    - meson compile -C _build
-    - meson test -C _build --quiet --print-errorlogs
-
-fedora-x86_64:
-  extends:
-    - .test-runner
-    - .build-fedora-default
-  stage: build
-  needs: ["container:fedora"]
-  variables:
-    EXTRA_MESON_FLAGS: "--buildtype=debug"
-  script:
-    - .gitlab/ci/scripts/show-info-linux.sh
-    - export PATH="$HOME/.local/bin:$PATH"
-    - export CC_LD=mold
-    - meson setup ${EXTRA_MESON_FLAGS} _build
-    - meson compile -C _build
-    - meson test -C _build --quiet --print-errorlogs
-
-release-build:
-  extends:
-    - .test-runner
-    - .build-fedora-default
-  stage: build
-  needs: ['container:fedora']
-  variables:
-    EXTRA_MESON_FLAGS: "--buildtype=release"
-  script:
-    - .gitlab/ci/scripts/show-info-linux.sh
-    - mkdir _install
-    - git config --global --add safe.directory $CI_PROJECT_DIR
-    - meson setup --prefix=${CI_PROJECT_DIR}/_install ${EXTRA_MESON_FLAGS} _build
-    - meson compile -C _build
-    - meson install -C _build
-    - meson test -C _build --quiet --print-errorlogs
-    - meson dist -C _build --include-subprojects --no-tests
-
-fedora-clang:
-  extends:
-    - .test-runner
-    - .build-fedora-default
-  stage: build
-  needs: ["container:fedora"]
-  variables:
-    EXTRA_MESON_FLAGS: "--buildtype=release"
-  script:
-    - .gitlab/ci/scripts/show-info-linux.sh
-    - export PATH="$HOME/.local/bin:$PATH"
-    - export CC=clang
-    - export CC_LD=mold
-    - meson setup ${EXTRA_MESON_FLAGS} _build
-    - meson compile -C _build
-    - meson test -C _build --quiet --print-errorlogs
-
-msys2-ucrt64:
-  extends: .mingw-defaults
-  when: manual
-  needs: []
-  variables:
-    MSYSTEM: "UCRT64"
-    CHERE_INVOKING: "yes"
-  artifacts:
-    when: always
-    expose_as: 'Windows_DLL_MSYS2_UCRT64_toolchain'
-    paths:
-      - "${CI_PROJECT_DIR}/_build/meson-logs"
-
-msys2-clang64:
-  extends: .mingw-defaults
-  needs: []
-  variables:
-    MSYSTEM: "CLANG64"
-    CHERE_INVOKING: "yes"
-  artifacts:
-    when: always
-    expose_as: 'Windows_DLL_MSYS2_CLANG64_toolchain'
-    paths:
-      - "${CI_PROJECT_DIR}/_build/meson-logs"
-
-macos-arm64:
-  stage: build
-  tags:
-    - macos
-    - arm64
-  needs: []
-  cache:
-    - key: $CI_JOB_NAME_SLUG
-      paths:
-        - ccache
-  variables:
-    BACKEND_FLAGS: ""
-    EXTRA_MESON_FLAGS: ""
-    # additional settings
-    CCACHE_MAXSIZE: "250Mi"
-    CCACHE_DIR: $CI_PROJECT_DIR/ccache
-    ORKA_RUNNER: sequoia-8
-    PKG_CONFIG_PATH: $CI_PROJECT_DIR/.venv/lib/pkgconfig
-    SDKROOT: /opt/sdks/MacOSX11.3.sdk
-  before_script:
-    - .gitlab/ci/scripts/show-info-macos.sh
-    # Setup the virtual environment with meson and ninja. Add ccache to speed
-    # up the build.
-    - |
-      if [ ! -x /opt/homebrew/bin/brew ]; then
-        NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-      fi
-    - eval "$(/opt/homebrew/bin/brew shellenv)"
-    - brew install meson ninja pkgconf gtk4 libadwaita qrencode glib libarchive json-glib libsoup openjdk@17 libepoxy webp
-    - export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
-    - export PATH="$JAVA_HOME/bin:$PATH"
-    - export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
-  script:
-    - meson setup ${EXTRA_MESON_FLAGS} _build
-    - meson compile -C _build
-  artifacts:
-    when: always
-    paths:
-      - "${CI_PROJECT_DIR}/_build/meson-logs"

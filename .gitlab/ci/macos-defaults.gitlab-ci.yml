@@ -1,0 +1,25 @@
+.macos-defaults:
+  stage: build
+  tags:
+    - macos
+  needs: []
+  cache:
+    - key: $CI_JOB_NAME_SLUG
+      paths:
+        - ccache
+  variables:
+    BACKEND_FLAGS: ""
+    EXTRA_MESON_FLAGS: ""
+    CCACHE_MAXSIZE: "250Mi"
+    CCACHE_DIR: $CI_PROJECT_DIR/ccache
+    PKG_CONFIG_PATH: $CI_PROJECT_DIR/.venv/lib/pkgconfig
+  before_script:
+    - 'xcodebuild -version || :'
+    - if [ -z "$SDKROOT" ]; then xcodebuild -showsdks || :; else echo "SDKROOT = $SDKROOT"; fi
+    - 'system_profiler SPSoftwareDataType || :'
+    - if [ ! -x "$BREW_PREFIX/bin/brew" ]; then NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"; fi
+    - eval "$("$BREW_PREFIX/bin/brew" shellenv)"
+    - brew install meson ninja pkgconf gtk4 libadwaita qrencode adwaita-icon-theme librsvg glib-networking glib libarchive json-glib libsoup openjdk@17 libepoxy webp
+    - export JAVA_HOME="$(brew --prefix openjdk@17)/libexec/openjdk.jdk/Contents/Home"
+    - export PATH="$JAVA_HOME/bin:$PATH"
+    - export PKG_CONFIG_PATH="$(brew --prefix libarchive)/lib/pkgconfig:${PKG_CONFIG_PATH:-}"

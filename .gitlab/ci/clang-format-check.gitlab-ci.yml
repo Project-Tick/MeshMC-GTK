@@ -1,0 +1,11 @@
+include:
+  - local: '.gitlab/ci/fedora-distribution.gitlab-ci.yml'
+
+style-check-diff:
+  extends:
+    - .distribution.fedora
+  stage: check
+  when: manual
+  script:
+    - find . -type f \( -name "*.h" -o -name "*.c" \) -print0 | xargs -0 -r clang-format-22 -i && git diff --exit-code
+  needs: ['container:fedora']

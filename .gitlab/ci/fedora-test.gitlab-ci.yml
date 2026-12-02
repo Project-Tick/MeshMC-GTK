@@ -1,0 +1,36 @@
+include:
+  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
+
+fedora-x86_64:
+  extends:
+    - .test-runner
+    - .build-fedora-default
+  stage: build
+  needs: ["container:fedora"]
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=debug"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - export CC_LD=mold
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson test -C _build --quiet --print-errorlogs
+
+fedora-x86_64-clang:
+  extends:
+    - .test-runner
+    - .build-fedora-default
+  stage: build
+  needs: ["container:fedora"]
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=release"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - export CC=clang
+    - export CC_LD=mold
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson test -C _build --quiet --print-errorlogs

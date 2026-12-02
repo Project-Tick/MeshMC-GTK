@@ -10,6 +10,16 @@
     - C:\msys64\usr\bin\pacman --noconfirm -Syyuu
     - C:\msys64\usr\bin\bash -lc "update-ca-trust extract"
     - C:\msys64\usr\bin\bash -lc "curl -I https://repo.msys2.org/"
+    - 'Invoke-WebRequest -UseBasicParsing -Uri "https://api.adoptium.net/v3/binary/latest/17/ga/windows/x64/jdk/hotspot/normal/eclipse" -OutFile jdk.zip'
+    - Expand-Archive -Path jdk.zip -DestinationPath _jdk -Force
+    - '$env:JAVA_HOME = (Get-ChildItem _jdk -Directory | Select-Object -First 1).FullName'
+    - '$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"'
+    - '$env:MSYS2_PATH_TYPE = "inherit"'
+    - Remove-Item jdk.zip
+    - C:\msys64\usr\bin\bash -lc "java -version"
+    - C:\msys64\usr\bin\bash -lc "javac -version"
+    - C:\msys64\usr\bin\bash -lc "jar --version"
+    - C:\msys64\usr\bin\bash -lc "java -version && javac -version"
     - C:\msys64\usr\bin\bash -lc "bash -x ./.gitlab/ci/scripts/test-msys2.sh"
   cache:
     key: "$CI_JOB_NAME"

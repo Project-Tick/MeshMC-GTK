@@ -1,0 +1,21 @@
+include:
+  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
+
+release-build:
+  extends:
+    - .test-runner
+    - .build-fedora-default
+  stage: build
+  needs: ['container:fedora']
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=release"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - mkdir _install
+    - git config --global --add safe.directory $CI_PROJECT_DIR
+    - meson setup --prefix=${CI_PROJECT_DIR}/_install ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson install -C _build
+    - meson test -C _build --quiet --print-errorlogs
+    - meson dist -C _build --include-subprojects --no-tests

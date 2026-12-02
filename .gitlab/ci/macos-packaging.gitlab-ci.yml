@@ -1,0 +1,22 @@
+include:
+  - local: '.gitlab/ci/macos-defaults.gitlab-ci.yml'
+
+macos-arm64-packaging:
+  extends: .macos-defaults
+  stage: packaging-test
+  tags:
+    - macos
+    - arm64
+  variables:
+    ORKA_RUNNER: sequoia-8
+    SDKROOT: /opt/sdks/MacOSX11.3.sdk
+    BREW_PREFIX: /opt/homebrew
+  script:
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - meson compile -C _build package-macos
+  artifacts:
+    when: always
+    paths:
+      - "${CI_PROJECT_DIR}/_build/meson-logs"
+      - "${CI_PROJECT_DIR}/_build/packages"
