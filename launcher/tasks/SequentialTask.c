@@ -26,7 +26,7 @@ finished (MeshTask *child, MeshSequentialTask *sequence)
 static void
 forward_progress (MeshTask *child, gint64 current, gint64 total, MeshSequentialTask *sequence)
 {
-  mesh_task_set_progress (MESH_TASK (sequence), total == 0 ? 0 : current, total == 0 ? 100 : total);
+  mesh_task_set_progress (MESH_TASK (sequence), current, total);
   mesh_task_report_step (MESH_TASK (sequence), child);
 }
 
@@ -44,7 +44,7 @@ next (MeshSequentialTask *sequence)
   g_signal_connect_object (child, "progress", G_CALLBACK (forward_progress), sequence, G_CONNECT_DEFAULT);
   g_signal_connect_object (child, "status", G_CALLBACK (mesh_task_set_status), sequence, G_CONNECT_SWAPPED);
   g_signal_connect_object (child, "details", G_CALLBACK (mesh_task_set_details), sequence, G_CONNECT_SWAPPED);
-  g_signal_connect_object (child, "step-progress", G_CALLBACK (mesh_task_report_step), sequence, G_CONNECT_SWAPPED);
+  g_signal_connect_object (child, "step-progress", G_CALLBACK (mesh_task_update_step), sequence, G_CONNECT_SWAPPED);
   if (!mesh_task_start (child))
     {
       g_signal_handlers_disconnect_by_data (child, sequence);

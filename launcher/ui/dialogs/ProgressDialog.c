@@ -50,7 +50,9 @@ static void
 show_details (MeshTask *task, const gchar *details, AdwDialog *dialog)
 {
   (void) task;
-  gtk_label_set_text (progress_dialog (dialog)->details, details ? details : "");
+  GtkLabel *label = progress_dialog (dialog)->details;
+  gtk_label_set_text (label, details ? details : "");
+  gtk_widget_set_visible (GTK_WIDGET (label), details && *details);
 }
 
 static void
@@ -83,22 +85,15 @@ show_step (ProgressDialog *view, const MeshTaskStepProgress *step)
           g_hash_table_insert (view->rows, g_strdup (step->id), row);
         }
       mesh_task_step_progress_bar_set_step (row, step);
+      gtk_widget_set_visible (view->step_scroll, TRUE);
     }
-  gtk_widget_set_visible (view->step_scroll, g_hash_table_size (view->rows) > 0);
 }
 
 static void
-step_progress (MeshTask *task, MeshTask *child, AdwDialog *dialog)
+step_progress (MeshTask *task, const MeshTaskStepProgress *step, AdwDialog *dialog)
 {
   (void) task;
-  MeshTaskStepProgress step = {
-    .id = (gchar *) mesh_task_id (child),
-    .status = (gchar *) mesh_task_status (child),
-    .details = (gchar *) mesh_task_details (child),
-    .state = mesh_task_state (child),
-  };
-  mesh_task_progress (child, &step.current, &step.total);
-  show_step (progress_dialog (dialog), &step);
+  show_step (progress_dialog (dialog), step);
 }
 
 static void
@@ -169,11 +164,19 @@ key_pressed (GtkEventControllerKey *controller, guint key, guint code, GdkModifi
 {
   (void) controller;
   (void) code;
-  (void) state;
-  if (key != GDK_KEY_Escape || !progress_dialog (dialog)->skip)
-    return FALSE;
-  skip_task (NULL, dialog);
-  return TRUE;
+  ProgressDialog *view = progress_dialog (dialog);
+  if (key == GDK_KEY_Escape)
+    {
+      skip_task (NULL, dialog);
+      return TRUE;
+    }
+  if (key == GDK_KEY_Tab && !(state & gtk_accelerator_get_default_mod_mask ()) && !adw_dialog_get_default_widget (dialog))
+    {
+      adw_dialog_set_default_widget (dialog, view->skip);
+      gtk_widget_grab_focus (view->skip);
+      return TRUE;
+    }
+  return FALSE;
 }
 
 static GtkLabel *
@@ -199,37 +202,53 @@ mesh_progress_dialog_run_async (GtkWidget *parent, MeshTask *task, const gchar *
     }
 
   AdwDialog *dialog = adw_dialog_new ();
-  adw_dialog_set_title (dialog, mesh_tr ("Progress"));
+  adw_dialog_set_title (dialog, mesh_tr_context ("ProgressDialog|", "Please wait..."));
   adw_dialog_set_content_width (dialog, 480);
-  adw_dialog_set_follows_content_size (dialog, TRUE);
   adw_dialog_set_can_close (dialog, FALSE);
 
   GtkWidget *toolbar = adw_toolbar_view_new ();
   GtkWidget *header = adw_header_bar_new ();
+  adw_header_bar_set_show_start_title_buttons (ADW_HEADER_BAR (header), FALSE);
+  adw_header_bar_set_show_end_title_buttons (ADW_HEADER_BAR (header), FALSE);
   adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), header);
   adw_dialog_set_child (dialog, toolbar);
 
-  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
-  gtk_widget_set_margin_start (GTK_WIDGET (box), 16);
-  gtk_widget_set_margin_end (GTK_WIDGET (box), 16);
+  GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
+  gtk_widget_set_margin_start (GTK_WIDGET (box), 12);
+  gtk_widget_set_margin_end (GTK_WIDGET (box), 12);
   gtk_widget_set_margin_top (GTK_WIDGET (box), 12);
-  gtk_widget_set_margin_bottom (GTK_WIDGET (box), 16);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (box), 12);
   adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (box));
 
   ProgressDialog *view = g_new0 (ProgressDialog, 1);
   view->completion = g_steal_pointer (&completion);
   view->task = g_object_ref (task);
-  view->status = add_label (box);
-  view->details = add_label (box);
-  gtk_widget_add_css_class (GTK_WIDGET (view->details), "dim-label");
+  GtkBox *labels = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
+  gtk_box_append (box, GTK_WIDGET (labels));
+  view->status = add_label (labels);
+  gtk_label_set_wrap_mode (view->status, PANGO_WRAP_WORD_CHAR);
+  gtk_widget_set_hexpand (GTK_WIDGET (view->status), TRUE);
+  view->details = add_label (labels);
+  gtk_label_set_wrap_mode (view->details, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_xalign (view->details, 1.0f);
+  gtk_label_set_justify (view->details, GTK_JUSTIFY_RIGHT);
+  gtk_label_set_max_width_chars (view->details, 26);
   view->progress = GTK_PROGRESS_BAR (gtk_progress_bar_new ());
+  gtk_widget_set_size_request (GTK_WIDGET (view->progress), -1, 24);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->progress), GTK_ACCESSIBLE_RELATION_LABELLED_BY, view->status, NULL, -1);
   gtk_box_append (box, GTK_WIDGET (view->progress));
   view->step_scroll = gtk_scrolled_window_new ();
+  gtk_scrolled_window_set_has_frame (GTK_SCROLLED_WINDOW (view->step_scroll), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (view->step_scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_min_content_height (GTK_SCROLLED_WINDOW (view->step_scroll), 100);
   gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (view->step_scroll), 240);
   gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (view->step_scroll), TRUE);
-  view->steps = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
+  gtk_widget_set_vexpand (view->step_scroll, TRUE);
+  view->steps = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 2));
+  gtk_widget_set_margin_start (GTK_WIDGET (view->steps), 8);
+  gtk_widget_set_margin_end (GTK_WIDGET (view->steps), 8);
+  gtk_widget_set_margin_top (GTK_WIDGET (view->steps), 8);
+  gtk_widget_set_margin_bottom (GTK_WIDGET (view->steps), 8);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->step_scroll), GTK_WIDGET (view->steps));
   gtk_widget_set_visible (view->step_scroll, FALSE);
   gtk_box_append (box, view->step_scroll);
@@ -239,12 +258,14 @@ mesh_progress_dialog_run_async (GtkWidget *parent, MeshTask *task, const gchar *
   if (skip_label)
     {
       view->skip = gtk_button_new_with_label (skip_label);
-      gtk_widget_set_halign (view->skip, GTK_ALIGN_END);
       gtk_box_append (box, view->skip);
       g_signal_connect_object (view->skip, "clicked", G_CALLBACK (skip_task), dialog, 0);
       GtkEventController *keys = gtk_event_controller_key_new ();
+      gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
       g_signal_connect_object (keys, "key-pressed", G_CALLBACK (key_pressed), dialog, 0);
       gtk_widget_add_controller (GTK_WIDGET (dialog), keys);
+      gtk_widget_set_focusable (GTK_WIDGET (view->status), TRUE);
+      adw_dialog_set_focus (dialog, GTK_WIDGET (view->status));
     }
 
   g_signal_connect_object (task, "status", G_CALLBACK (show_status), dialog, 0);
@@ -252,12 +273,14 @@ mesh_progress_dialog_run_async (GtkWidget *parent, MeshTask *task, const gchar *
   g_signal_connect_object (task, "progress", G_CALLBACK (show_progress), dialog, 0);
   g_signal_connect_object (task, "step-progress", G_CALLBACK (step_progress), dialog, 0);
   g_signal_connect_object (task, "finished", G_CALLBACK (task_finished), dialog, 0);
-  show_status (task, mesh_task_status (task), dialog);
+  const gchar *status = mesh_task_status (task);
+  show_status (task, *status ? status : mesh_tr_context ("ProgressDialog|", "Task Status..."), dialog);
   show_details (task, mesh_task_details (task), dialog);
   gint64 current = 0, total = 0;
   mesh_task_progress (task, &current, &total);
   show_progress (task, current, total, dialog);
   g_autoptr (GPtrArray) steps = mesh_task_steps (task);
+  gtk_widget_set_visible (view->step_scroll, mesh_task_has_steps (task));
   for (guint i = 0; i < steps->len; ++i)
     show_step (view, steps->pdata[i]);
   if (cancellable)
@@ -266,8 +289,11 @@ mesh_progress_dialog_run_async (GtkWidget *parent, MeshTask *task, const gchar *
       g_source_set_callback (view->cancel_source, G_SOURCE_FUNC (cancel_dialog), dialog, NULL);
       g_source_attach (view->cancel_source, g_task_get_context (view->completion));
     }
+  g_autoptr (GMainContext) context = g_main_context_ref (g_task_get_context (view->completion));
+  g_autoptr (GSource) start = g_idle_source_new ();
+  g_source_set_callback (start, start_task, g_object_ref (dialog), g_object_unref);
   adw_dialog_present (dialog, parent);
-  g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, start_task, g_object_ref (dialog), g_object_unref);
+  g_source_attach (start, context);
 }
 
 gboolean

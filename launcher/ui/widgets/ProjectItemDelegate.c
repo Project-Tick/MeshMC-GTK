@@ -6,6 +6,8 @@
 typedef struct
 {
   MeshContentProviderModel *model;
+  SoupSession *session;
+  gchar *fallback_icon;
   void (*toggle) (MeshContentProject *, gboolean, gpointer);
   gpointer user_data;
 } ProjectFactory;
@@ -17,6 +19,8 @@ typedef struct
   GtkLabel *title;
   GtkLabel *description;
   GtkWidget *content;
+  MeshContentProject *project;
+  gulong icon_handler;
   gboolean updating;
 } ProjectRow;
 
@@ -25,7 +29,43 @@ factory_free (gpointer data)
 {
   ProjectFactory *factory = data;
   g_clear_object (&factory->model);
+  g_clear_object (&factory->session);
+  g_free (factory->fallback_icon);
   g_free (factory);
+}
+
+static void
+clear_project (ProjectRow *row)
+{
+  if (row->project)
+    {
+      if (g_signal_handler_is_connected (row->project, row->icon_handler))
+        g_signal_handler_disconnect (row->project, row->icon_handler);
+      g_clear_object (&row->project);
+    }
+}
+
+static void
+row_free (gpointer data)
+{
+  ProjectRow *row = data;
+  clear_project (row);
+  g_free (row);
+}
+
+static void
+update_icon (MeshContentProject *project, GtkListItem *item)
+{
+  ProjectFactory *factory = g_object_get_data (G_OBJECT (item), "mesh-project-factory");
+  ProjectRow *row = g_object_get_data (G_OBJECT (item), "mesh-project-row");
+  GtkWidget *picture = GTK_WIDGET (row->icon);
+  gint scale = gtk_widget_get_scale_factor (picture);
+  GtkRoot *root = gtk_widget_get_root (picture);
+  MeshThemeManager *themes = GTK_IS_WINDOW (root) ? mesh_gui_window_theme (GTK_WINDOW (root)) : NULL;
+  GdkPaintable *image = GDK_PAINTABLE (mesh_content_project_icon (project));
+  g_autoptr (GdkPaintable) fallback = !image && themes ? mesh_theme_manager_lookup_icon (themes, factory->fallback_icon, 48, scale) : NULL;
+  g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (image ? image : fallback, scale, 48, 48);
+  gtk_picture_set_paintable (row->icon, fitted);
 }
 
 static void
@@ -48,14 +88,6 @@ update_row (GtkListItem *item)
   else
     gtk_widget_remove_css_class (GTK_WIDGET (row->title), "heading");
   gtk_widget_set_opacity (row->content, installed && !checked && !gtk_list_item_get_selected (item) ? 0.55 : 1.0);
-  GtkWidget *picture = GTK_WIDGET (row->icon);
-  gint scale = gtk_widget_get_scale_factor (picture);
-  GtkRoot *root = gtk_widget_get_root (picture);
-  MeshThemeManager *themes = GTK_IS_WINDOW (root) ? mesh_gui_window_theme (GTK_WINDOW (root)) : NULL;
-  GdkPaintable *image = GDK_PAINTABLE (mesh_content_project_icon (project));
-  g_autoptr (GdkPaintable) fallback = !image && themes ? mesh_theme_manager_lookup_icon (themes, "centralmods", 48, scale) : NULL;
-  g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (image ? image : fallback, scale, 48, 48);
-  gtk_picture_set_paintable (row->icon, fitted);
 
   g_auto (GStrv) words = g_strsplit_set (info->description ? info->description : "", " \n\t\r", -1);
   GString *description = g_string_new (NULL);
@@ -108,7 +140,7 @@ setup_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
   ProjectFactory *config = data;
   ProjectRow *row = g_new0 (ProjectRow, 1);
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-  g_object_set_data_full (G_OBJECT (item), "mesh-project-row", row, g_free);
+  g_object_set_data_full (G_OBJECT (item), "mesh-project-row", row, row_free);
   g_object_set_data_full (G_OBJECT (item), "mesh-project-factory-owner", g_object_ref (factory), g_object_unref);
   g_object_set_data (G_OBJECT (item), "mesh-project-factory", config);
 
@@ -162,22 +194,42 @@ bind_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
   (void) factory;
   (void) data;
   ProjectFactory *config = g_object_get_data (G_OBJECT (item), "mesh-project-factory");
+  ProjectRow *row = g_object_get_data (G_OBJECT (item), "mesh-project-row");
   MeshContentProject *project = gtk_list_item_get_item (item);
-  if (project && config->model)
+  if (!project)
+    return;
+  row->project = g_object_ref (project);
+  row->icon_handler = g_signal_connect_object (project, "icon-changed", G_CALLBACK (update_icon), item, 0);
+  update_icon (project, item);
+  if (config->model)
     mesh_content_provider_model_load_icon (config->model, project);
+  else
+    mesh_content_project_load_icon (project, config->session, NULL);
   update_row (item);
 }
 
+static void
+unbind_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
+{
+  (void) factory;
+  (void) data;
+  ProjectRow *row = g_object_get_data (G_OBJECT (item), "mesh-project-row");
+  clear_project (row);
+  gtk_picture_set_paintable (row->icon, NULL);
+}
+
 GtkListItemFactory *
-mesh_project_item_delegate_new (MeshContentProviderModel *model,
+mesh_project_item_delegate_new (MeshContentProviderModel *model, SoupSession *session, const gchar *fallback_icon,
                                 void (*toggle) (MeshContentProject *, gboolean, gpointer),
                                 gpointer data)
 {
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   ProjectFactory *config = g_new (ProjectFactory, 1);
-  *config = (ProjectFactory){ model ? g_object_ref (model) : NULL, toggle, data };
+  *config = (ProjectFactory){ model ? g_object_ref (model) : NULL, session ? g_object_ref (session) : NULL,
+                              g_strdup (fallback_icon), toggle, data };
   g_object_set_data_full (G_OBJECT (factory), "mesh-project-factory", config, factory_free);
   g_signal_connect (factory, "setup", G_CALLBACK (setup_row), config);
   g_signal_connect (factory, "bind", G_CALLBACK (bind_row), NULL);
+  g_signal_connect (factory, "unbind", G_CALLBACK (unbind_row), NULL);
   return factory;
 }

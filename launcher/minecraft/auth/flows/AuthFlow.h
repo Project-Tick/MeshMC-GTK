@@ -11,6 +11,8 @@ struct _MeshAuthFlow
   const gchar *cape_id;
   gboolean slim_skin;
   gboolean interactive;
+  gboolean use_xbox_token_exchange;
+  gboolean use_store_entitlements;
   gchar *device_code;
   gchar *user_code;
   gchar *verification_uri;

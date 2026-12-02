@@ -7,6 +7,8 @@
 
 G_BEGIN_DECLS
 
+typedef struct _SoupSession SoupSession;
+
 #define MESH_TYPE_CONTENT_PROJECT (mesh_content_project_get_type ())
 G_DECLARE_FINAL_TYPE (MeshContentProject, mesh_content_project, MESH, CONTENT_PROJECT, GObject)
 
@@ -28,6 +30,8 @@ gboolean mesh_content_project_selected (MeshContentProject *project);
 const GPtrArray *mesh_content_project_versions (MeshContentProject *project);
 const gchar *mesh_content_project_body (MeshContentProject *project);
 GdkTexture *mesh_content_project_icon (MeshContentProject *project);
+/* Emits icon-changed on the project when the image is ready. */
+void mesh_content_project_load_icon (MeshContentProject *project, SoupSession *session, GCancellable *cancel);
 
 typedef struct
 {
@@ -38,8 +42,6 @@ void mesh_content_category_free (MeshContentCategory *category);
 
 #define MESH_TYPE_CONTENT_PROVIDER_MODEL (mesh_content_provider_model_get_type ())
 G_DECLARE_FINAL_TYPE (MeshContentProviderModel, mesh_content_provider_model, MESH, CONTENT_PROVIDER_MODEL, GObject)
-
-typedef struct _SoupSession SoupSession;
 
 /* Signals: changed (), request-failed (GError). */
 MeshContentProviderModel *mesh_content_provider_model_new (SoupSession *session, MeshContentProvider provider, MeshContentType type);

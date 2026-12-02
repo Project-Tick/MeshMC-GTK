@@ -61,7 +61,8 @@ MeshPageSpec mesh_servers_page_new (MeshInstance *instance,
                                      void (*launch) (MeshInstance *, gboolean, MeshQuickPlayTarget *, gpointer), gpointer data);
 
 MeshPageSpec mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, MeshMetaIndex *metadata,
-                                     MeshAccountList *accounts, void (*navigate) (GtkWidget *, const gchar *, gpointer), gpointer data);
+                                    MeshAccountList *accounts, MeshThemeManager *themes,
+                                    void (*navigate) (GtkWidget *, const gchar *, gpointer), gpointer data);
 
 MeshPageSpec mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances, SoupSession *session, MeshHttpCache *cache,
                                          void (*updated) (GtkWidget *, gpointer), gpointer data);

@@ -624,7 +624,7 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   view->selection = gtk_single_selection_new (g_object_ref (mesh_content_provider_model_items (view->model)));
   gtk_single_selection_set_autoselect (view->selection, FALSE);
   gtk_single_selection_set_can_unselect (view->selection, TRUE);
-  GtkListItemFactory *factory = mesh_project_item_delegate_new (view->model, toggle_project, view);
+  GtkListItemFactory *factory = mesh_project_item_delegate_new (view->model, NULL, "centralmods", toggle_project, view);
   view->list = GTK_LIST_VIEW (gtk_list_view_new (GTK_SELECTION_MODEL (view->selection), factory));
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->list_panel), GTK_WIDGET (view->list));
   gtk_paned_set_start_child (GTK_PANED (paned), view->list_panel);

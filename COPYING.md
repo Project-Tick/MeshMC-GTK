@@ -1,6 +1,105 @@
-# MeshMC
+# MeshMC GTK (Current version)
 
-The port is not yet complete; Qt code still remains within it. Therefore, for files that contain a header, the license specified therein applies. For those without a header, the license has yet to be determined, though I guarantee it will be an OSI-approved license. Should anyone claim otherwise, they are welcome to knock on my door with a court order.
+Please see: https://gitlab.gnome.org/YongDo-Hyun/MeshMC
+
+    MeshMC - Minecraft Launcher
+    Copyright (C) 2026 Project Tick
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License along
+    with this program; if not, write to the Free Software Foundation, Inc.,
+    51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+
+# MeshMC Qt (Other version)
+
+Please see: https://github.com/Project-Tick/MeshMC
+
+Portions are licensed under Apache 2.0 License:
+
+    Copyright 2012-2026 MultiMC Contributors
+    Copyright 2025-2026 Project Tick
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+
+Portions are licensed under MS-PL:
+
+    This license governs use of the accompanying software. If you use the
+    software, you accept this license. If you do not accept the license,
+    do not use the software.
+
+    1. Definitions
+    The terms "reproduce," "reproduction," "derivative works," and
+    "distribution" have the same meaning here as under U.S. copyright law.
+
+    A "contribution" is the original software, or any additions or
+    changes to the software.
+
+    A "contributor" is any person that distributes its contribution
+    under this license.
+
+    "Licensed patents" are a contributor's patent claims that read
+    directly on its contribution.
+
+    2. Grant of Rights
+
+    (A) Copyright Grant- Subject to the terms of this license,
+    including the license conditions and limitations in section 3,
+    each contributor grants you a non-exclusive, worldwide, royalty-free
+    copyright license to reproduce its contribution, prepare derivative
+    works of its contribution, and distribute its contribution or any
+    derivative works that you create.
+
+    (B) Patent Grant- Subject to the terms of this license, including
+    the license conditions and limitations in section 3, each contributor
+    grants you a non-exclusive, worldwide, royalty-free license under its
+    licensed patents to make, have made, use, sell, offer for sale, import,
+    and/or otherwise dispose of its contribution in the software or derivative
+    works of the contribution in the software.
+
+    3. Conditions and Limitations
+
+    (A) No Trademark License- This license does not grant you rights to
+    use any contributors' name, logo, or trademarks.
+
+    (B) If you bring a patent claim against any contributor over patents
+    that you claim are infringed by the software, your patent license
+    from such contributor to the software ends automatically.
+
+    (C) If you distribute any portion of the software, you must retain all
+    copyright, patent, trademark, and attribution notices that are present
+    in the software.
+
+    (D) If you distribute any portion of the software in source code form,
+    you may do so only under this license by including a complete copy of
+    this license with your distribution. If you distribute any portion of
+    the software in compiled or object code form, you may only do so under
+    a license that complies with this license.
+
+    (E) The software is licensed "as-is." You bear the risk of using it.
+    The contributors give no express warranties, guarantees or conditions.
+    You may have additional consumer rights under your local laws which
+    this license cannot change. To the extent permitted under your local
+    laws, the contributors exclude the implied warranties of merchantability,
+    fitness for a particular purpose and non-infringement.
 
 # Mojang assets
 
@@ -317,3 +416,33 @@ The port is not yet complete; Qt code still remains within it. Therefore, for fi
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
     See the License for the specific language governing permissions and
     limitations under the License.
+
+# Legal regulations and judicial precedents regarding rewriting
+
+## Statutory and International Authorities
+
+Republic of Türkiye, Law No. 5846 on Intellectual and Artistic Works, Articles 2 and 6.
+https://mevzuat.adalet.gov.tr/mevzuat/104458
+
+Agreement on Trade-Related Aspects of Intellectual Property Rights (TRIPS), Article 9(2).
+https://www.wto.org/english/docs_e/legal_e/trips_e.htm
+
+WIPO Copyright Treaty (1996), Article 2.
+https://www.wipo.int/edocs/mdocs/diplconf/en/crnr_dc/crnr_dc_94.html
+
+Directive 2009/24/EC on the legal protection of computer programs, Article 1(2) and Recital 11.
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32009L0024
+
+United States Copyright Act, 17 U.S.C. § 102(b).
+https://www.law.cornell.edu/uscode/text/17/102
+
+## Relevant Case Law
+
+SAS Institute Inc. v. World Programming Ltd., Case C-406/10, ECLI:EU:C:2012:259, Judgment of 2 May 2012, paragraphs 39–46 and 65–70.
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62010CJ0406
+
+Bezpečnostní softwarová asociace v. Ministerstvo kultury, Case C-393/09, ECLI:EU:C:2010:816, Judgment of 22 December 2010, paragraphs 38–51.
+https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62009CJ0393
+
+Computer Associates International, Inc. v. Altai, Inc., 982 F.2d 693, 706–711 (2d Cir. 1992).
+https://law.justia.com/cases/federal/appellate-courts/F2/982/693/137252/

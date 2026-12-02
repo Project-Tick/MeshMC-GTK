@@ -8,7 +8,7 @@ request (MeshAuthFlow *flow, GError **error)
 {
   const gchar *api = MESH_MOJANG_SERVICES "/minecraft/profile/skins";
   if (!flow->skin || g_bytes_get_size (flow->skin) == 0)
-    return mesh_auth_step_bearer (flow, "DELETE", api, NULL);
+    return mesh_auth_step_bearer (flow, "DELETE", MESH_MOJANG_SERVICES "/minecraft/profile/skins/active", NULL);
 
   g_autoptr (GdkPixbuf) skin = mesh_skin_decode (flow->skin, error);
   if (!skin)

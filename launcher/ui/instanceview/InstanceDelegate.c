@@ -102,7 +102,7 @@ refresh_card (MeshInstance *instance, GtkWidget *widget)
     {
       g_autofree gchar *key = mesh_instance_icon (instance);
       gint scale = gtk_widget_get_scale_factor (widget);
-      g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup (card->icons, key, card->size, scale);
+      g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup_local (card->icons, key, mesh_instance_root (instance), card->size, scale);
       g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (icon, scale, card->size, card->size);
       gtk_picture_set_paintable (card->picture, fitted);
     }

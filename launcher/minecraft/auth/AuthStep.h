@@ -11,6 +11,7 @@ typedef enum
 {
   MESH_AUTH_STEP_DONE,
   MESH_AUTH_STEP_WAIT,
+  MESH_AUTH_STEP_RETRY,
   MESH_AUTH_STEP_ERROR
 } MeshAuthStepResult;
 

@@ -25,7 +25,9 @@ typedef struct
   AtlCatalogueFilter query;
   gboolean open, loaded, changing;
   gchar *logo;
-  GCancellable *fetch, *image;
+  MeshContentProject *project;
+  gulong icon_handler;
+  GCancellable *fetch;
 } AtlPage;
 
 static const gchar *
@@ -49,16 +51,24 @@ cancel (GCancellable **slot)
 }
 
 static void
+clear_logo (AtlPage *view)
+{
+  if (view->project && g_signal_handler_is_connected (view->project, view->icon_handler))
+    g_signal_handler_disconnect (view->project, view->icon_handler);
+  g_clear_object (&view->project);
+  if (view->logo)
+    g_unlink (view->logo);
+  g_clear_pointer (&view->logo, g_free);
+}
+
+static void
 free_view (gpointer data)
 {
   AtlPage *view = data;
   cancel (&view->fetch);
-  cancel (&view->image);
+  clear_logo (view);
   if (view->dialog)
     g_object_remove_weak_pointer (G_OBJECT (view->dialog), (gpointer *) &view->dialog);
-  if (view->logo)
-    g_unlink (view->logo);
-  g_free (view->logo);
   g_free (view->query.term);
   g_clear_object (&view->metadata);
   g_object_unref (view->rows);
@@ -261,21 +271,15 @@ request_free (Request *request)
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (Request, request_free)
 
+#endif
+
 static void
-logo_ready (GObject *source, GAsyncResult *result, gpointer data)
+logo_ready (MeshContentProject *project, GtkWidget *page)
 {
-  g_autoptr (Request) request = data;
-  g_autoptr (MeshNetResponse) response = mesh_net_action_run_finish (MESH_NET_ACTION (source), result, NULL);
-  g_autoptr (GtkWidget) page = g_weak_ref_get (&request->page);
-  if (!page)
-    return;
   AtlPage *view = view_for (page);
-  if (view->image != request->request)
+  if (project != view->project || view->logo)
     return;
-  g_clear_object (&view->image);
-  if (!response)
-    return;
-  g_autoptr (GdkTexture) texture = gdk_texture_new_from_bytes (response->body, NULL);
+  GdkTexture *texture = mesh_content_project_icon (project);
   MeshAtlPack *pack = selected_pack (view);
   if (!texture || !pack)
     return;
@@ -293,21 +297,7 @@ logo_ready (GObject *source, GAsyncResult *result, gpointer data)
     }
 }
 
-static void
-fetch_logo (GtkWidget *page, MeshAtlPack *pack)
-{
-  AtlPage *view = view_for (page);
-  if (!view->session)
-    return;
-  g_autofree gchar *key = g_ascii_strdown (pack->safe_name, -1);
-  g_autofree gchar *uri = g_strconcat (mesh_build_config.atl_download_server_url, "launcher/images/", key, ".png", NULL);
-  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS,
-    .validation = { .has_maximum_size = TRUE, .maximum_size = 4 * 1024 * 1024 } };
-  g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
-  Request *request = request_new (page, &view->image);
-  mesh_net_action_run_async (action, request->request, NULL, NULL, logo_ready, request);
-}
-
+#ifdef MESH_MINECRAFT_HTTP
 static void
 catalogue_ready (GObject *source, GAsyncResult *result, gpointer data)
 {
@@ -382,13 +372,10 @@ version_selected (GtkDropDown *dropdown, GParamSpec *property, AtlPage *view)
 static void
 pack_selected (GtkSingleSelection *selection, GParamSpec *property, GtkWidget *page)
 {
-  (void) selection;
   (void) property;
   AtlPage *view = view_for (page);
-  cancel (&view->image);
-  if (view->logo)
-    g_unlink (view->logo);
-  g_clear_pointer (&view->logo, g_free);
+  clear_logo (view);
+  MeshContentProject *project = gtk_single_selection_get_selected_item (selection);
   MeshAtlPack *pack = selected_pack (view);
   g_autoptr (GtkStringList) versions = gtk_string_list_new (NULL);
   for (guint i = 0; pack && i < pack->versions->len; ++i)
@@ -398,10 +385,15 @@ pack_selected (GtkSingleSelection *selection, GParamSpec *property, GtkWidget *p
   view->changing = FALSE;
   mesh_pack_catalog_message (&view->controls, pack ? pack->description : "");
   suggest (view);
+  if (project)
+    {
+      view->project = g_object_ref (project);
+      view->icon_handler = g_signal_connect_object (project, "icon-changed", G_CALLBACK (logo_ready), page, 0);
+      logo_ready (project, page);
 #ifdef MESH_MINECRAFT_HTTP
-  if (pack)
-    fetch_logo (page, pack);
+      mesh_content_project_load_icon (project, view->session, NULL);
 #endif
+    }
 }
 
 static void

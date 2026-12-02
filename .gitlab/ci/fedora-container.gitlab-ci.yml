@@ -1,6 +1,6 @@
 .container.fedora:
   variables:
-    BASE_TAG: '2026-12-11.0'
+    BASE_TAG: '2026-12-11.1'
     FDO_DISTRIBUTION_VERSION: 45
     FDO_DISTRIBUTION_TAG: "x86_64-${BASE_TAG}"
     FDO_DISTRIBUTION_PACKAGES:
@@ -26,22 +26,10 @@
       libxml2-devel
       qrencode-devel
       gdk-pixbuf2-devel
+      libwebp-devel
       libepoxy-devel
       meson
       mold
-      mingw64-filesystem
-      mingw64-gcc
-      mingw64-binutils
-      mingw64-cairo
-      mingw64-gdk-pixbuf
-      mingw64-gstreamer1-plugins-bad-free
-      mingw64-glib2
-      mingw64-json-glib
-      mingw64-libsoup3
-      mingw64-libepoxy
-      mingw64-pango
-      mingw64-libarchive
-      mingw64-gdk-pixbuf
       python-devel
       python3-jinja2
       python3-markdown

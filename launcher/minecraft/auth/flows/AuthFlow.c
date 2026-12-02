@@ -10,4 +10,6 @@ mesh_auth_flow_clear (MeshAuthFlow *flow)
   flow->expires_in = 0;
   flow->deadline = 0;
   flow->poll_interval = 0;
+  flow->use_xbox_token_exchange = FALSE;
+  flow->use_store_entitlements = FALSE;
 }

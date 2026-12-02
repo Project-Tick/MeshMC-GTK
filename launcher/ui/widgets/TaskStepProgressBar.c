@@ -54,12 +54,20 @@ mesh_task_step_progress_bar_new (void)
   step->status = GTK_LABEL (gtk_label_new (NULL));
   gtk_label_set_xalign (step->status, 0.0f);
   gtk_label_set_wrap (step->status, TRUE);
+  gtk_label_set_wrap_mode (step->status, PANGO_WRAP_WORD_CHAR);
   gtk_label_set_selectable (step->status, TRUE);
+  gtk_widget_add_css_class (GTK_WIDGET (step->status), "caption");
   gtk_widget_set_hexpand (GTK_WIDGET (step->status), TRUE);
   gtk_box_append (GTK_BOX (labels), GTK_WIDGET (step->status));
 
   step->details = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (step->details, 1.0f);
+  gtk_label_set_justify (step->details, GTK_JUSTIFY_RIGHT);
+  gtk_label_set_wrap (step->details, TRUE);
+  gtk_label_set_wrap_mode (step->details, PANGO_WRAP_WORD_CHAR);
+  gtk_label_set_max_width_chars (step->details, 26);
   gtk_label_set_selectable (step->details, TRUE);
+  gtk_widget_add_css_class (GTK_WIDGET (step->details), "caption");
   gtk_box_append (GTK_BOX (labels), GTK_WIDGET (step->details));
 
   step->bar = GTK_PROGRESS_BAR (gtk_progress_bar_new ());
@@ -78,6 +86,7 @@ mesh_task_step_progress_bar_set_step (GtkWidget *widget, const MeshTaskStepProgr
   StepWidgets *row = g_object_get_data (G_OBJECT (widget), "mesh-task-step");
   gtk_label_set_text (row->status, step->status ? step->status : "");
   gtk_label_set_text (row->details, step->details ? step->details : "");
+  gtk_widget_set_visible (GTK_WIDGET (row->details), step->details && *step->details);
   gtk_progress_bar_set_show_text (row->bar, step->total > 0);
   mesh_task_progress_bar_update (row->bar, step->current, step->total,
                                  step->total <= 0 && step->state == MESH_TASK_RUNNING);

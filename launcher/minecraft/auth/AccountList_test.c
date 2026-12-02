@@ -3,8 +3,13 @@
 
 #ifdef MESH_MINECRAFT_HTTP
 #include "flows/AuthFlow.h"
+#include "flows/MSA.h"
+#include "steps/EntitlementsStep.h"
+#include "steps/LauncherLoginStep.h"
 #include "steps/MSAStep.h"
+#include "steps/SetCapeStep.h"
 #include "steps/SetSkinStep.h"
+#include "steps/XboxProfileStep.h"
 #include "steps/XboxUserStep.h"
 #endif
 
@@ -199,6 +204,63 @@ fake_auth (SoupServer *server, SoupServerMessage *message, const gchar *path, GH
 }
 
 static void
+method_not_allowed (void)
+{
+  g_autoptr (GError) error = NULL;
+  MeshAuthFlow flow = { .record = object ("{}") };
+  MeshAuthReply rejected = reply (SOUP_STATUS_METHOD_NOT_ALLOWED, "{}");
+  g_autoptr (SoupMessage) initial_login = mesh_launcher_login_step.request (&flow, &error);
+  g_assert_cmpstr (g_uri_get_path (soup_message_get_uri (initial_login)), ==, "/launcher/login");
+  g_assert_cmpint (mesh_launcher_login_step.accept (&flow, &rejected, &error), ==, MESH_AUTH_STEP_RETRY);
+  g_assert_no_error (error);
+  g_autoptr (SoupMessage) alternate_login = mesh_launcher_login_step.request (&flow, &error);
+  g_assert_cmpstr (soup_message_get_method (alternate_login), ==, "POST");
+  g_assert_cmpstr (g_uri_get_path (soup_message_get_uri (alternate_login)), ==, "/authentication/login_with_xbox");
+  g_assert_cmpint (mesh_launcher_login_step.accept (&flow, &rejected, &error), ==, MESH_AUTH_STEP_ERROR);
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_FAILED);
+  g_clear_error (&error);
+
+  g_autoptr (SoupMessage) initial_license = mesh_entitlements_step.request (&flow, &error);
+  g_assert_cmpstr (g_uri_get_path (soup_message_get_uri (initial_license)), ==, "/entitlements/license");
+  g_assert_cmpint (mesh_entitlements_step.accept (&flow, &rejected, &error), ==, MESH_AUTH_STEP_RETRY);
+  g_assert_no_error (error);
+  g_autoptr (SoupMessage) alternate_license = mesh_entitlements_step.request (&flow, &error);
+  g_assert_cmpstr (soup_message_get_method (alternate_license), ==, "GET");
+  g_assert_cmpstr (g_uri_get_path (soup_message_get_uri (alternate_license)), ==, "/entitlements/mcstore");
+  MeshAuthReply empty_store = reply (SOUP_STATUS_OK, "{\"items\":[]}");
+  g_assert_cmpint (mesh_entitlements_step.accept (&flow, &empty_store, &error), ==, MESH_AUTH_STEP_DONE);
+  g_bytes_unref (empty_store.body);
+  g_assert_false (mesh_account_data_can_play (flow.record));
+  g_assert_cmpint (mesh_xbox_profile_step.accept (&flow, &rejected, &error), ==, MESH_AUTH_STEP_DONE);
+  g_assert_no_error (error);
+  g_bytes_unref (rejected.body);
+  mesh_auth_flow_clear (&flow);
+}
+
+static void
+appearance_requests (void)
+{
+  g_autoptr (JsonObject) saved = object ("{\"profile\":{\"cape\":\"old-cape\"}}");
+  const MeshAccountOptions change_cape = { .operation = MESH_ACCOUNT_CHANGE_APPEARANCE, .cape_id = "new-cape" };
+  g_autoptr (GPtrArray) cape_steps = mesh_msa_steps (&change_cape, saved);
+  g_assert_true (g_ptr_array_find (cape_steps, &mesh_set_cape_step, NULL));
+  g_assert_false (g_ptr_array_find (cape_steps, &mesh_set_skin_step, NULL));
+
+  g_autoptr (GBytes) reset = g_bytes_new_static ("", 0);
+  const MeshAccountOptions reset_skin = { .operation = MESH_ACCOUNT_CHANGE_APPEARANCE, .skin = reset };
+  g_autoptr (GPtrArray) reset_steps = mesh_msa_steps (&reset_skin, saved);
+  g_assert_true (g_ptr_array_find (reset_steps, &mesh_set_skin_step, NULL));
+  g_assert_false (g_ptr_array_find (reset_steps, &mesh_set_cape_step, NULL));
+  MeshAuthFlow flow = { .record = json_object_ref (saved), .skin = reset };
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupMessage) message = mesh_set_skin_step.request (&flow, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (soup_message_get_method (message), ==, "DELETE");
+  g_assert_cmpstr (g_uri_get_path (soup_message_get_uri (message)), ==, "/minecraft/profile/skins/active");
+  mesh_auth_flow_clear (&flow);
+}
+
+static void
 auth_transport (void)
 {
   g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
@@ -259,6 +321,8 @@ main (int argc, char **argv)
   g_test_add_func ("/minecraft-auth/response-parsers", account_parsers);
 #ifdef MESH_MINECRAFT_HTTP
   g_test_add_func ("/minecraft-auth/device-flow-messages", device_flow_messages);
+  g_test_add_func ("/minecraft-auth/method-not-allowed", method_not_allowed);
+  g_test_add_func ("/minecraft-auth/appearance-requests", appearance_requests);
   g_test_add_func ("/minecraft-auth/http-transport", auth_transport);
 #endif
   return g_test_run ();

@@ -73,7 +73,12 @@ objects_progress (guint index, MeshNetPartState state, guint attempt, guint64 re
   (void) total;
   MeshAssetUpdateTask *task = data;
   if (state == MESH_NET_PART_SUCCEEDED)
-    mesh_task_set_progress (MESH_TASK (task), ++task->completed, task->planned);
+    {
+      ++task->completed;
+      g_autofree gchar *details = mesh_net_file_count_details (task->completed, task->planned);
+      mesh_task_set_details (MESH_TASK (task), details);
+      mesh_task_set_progress (MESH_TASK (task), task->completed, task->planned);
+    }
 }
 
 static void
@@ -99,8 +104,10 @@ index_done (GObject *source, GAsyncResult *result, gpointer data)
   mesh_task_set_status (task, "Downloading Minecraft assets");
   self->completed = 0;
   self->planned = actions->len;
+  g_autofree gchar *details = mesh_net_file_count_details (0, actions->len);
+  mesh_task_set_details (task, details);
   mesh_task_set_progress (task, 0, actions->len);
-  mesh_net_job_run_async ("Minecraft assets", actions, mesh_task_cancellable (task),
+  mesh_net_job_run_with_steps_async (task, "Minecraft assets", actions, mesh_task_cancellable (task),
                           objects_progress, self, objects_done, g_object_ref (task));
 }
 

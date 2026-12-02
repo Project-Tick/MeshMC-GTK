@@ -128,7 +128,7 @@ execute (MeshInstanceTask *task, GCancellable *cancellable, GError **error)
       if (!mesh_fs_remove (path, error))
         return FALSE;
     }
-  return mesh_instance_task_write_config (task, "OneSix", FALSE, error);
+  return mesh_instance_task_write_config (task, "OneSix", MESH_INSTANCE_CONFIG_NONE, error);
 }
 
 static void

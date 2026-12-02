@@ -2,34 +2,15 @@
 
 This folder has third-party or otherwise external libraries needed for other parts to work.
 
-## classparser
-A simplistic parser for Java class files.
-
-This library has served as a base for some (much more full-featured and advanced) work under NDA for AVG. It, however, should NOT be confused with that work.
-
-Copyright belongs to Petr Mrázek, unless explicitly stated otherwise in the source files. Available under the Apache 2.0 license.
-
 ## hoedown
 Hoedown is a revived fork of Sundown, the Markdown parser based on the original code of the Upskirt library by Natacha Porté.
 
 See [github repo](https://github.com/hoedown/hoedown).
 
-## iconfix
-This was originally part of the razor-qt project and the Qt toolkit, respecitvely. Its sole purpose is to reimplement Qt's icon loading logic to prevent it from using any platform plugins that could break icon loading.
-
-Licensed under LGPL 2.1
-
 ## javacheck
 Simple Java tool that prints the JVM details - version and platform bitness.
 
 Do what you want with it. It is so trivial that noone cares.
-
-## Katabasis
-Oauth2 library customized for Microsoft authentication.
-
-This is a fork of the [O2 library](https://github.com/pipacs/o2).
-
-MIT licensed.
 
 ## launcher
 Java launcher part for Minecraft.
@@ -127,60 +108,6 @@ launcher onesix
 
 Available under the Apache 2.0 license.
 
-## libnbtplusplus
-libnbt++ is a free C++ library for Minecraft's file format Named Binary Tag (NBT). It can read and write compressed and uncompressed NBT files and provides a code interface for working with NBT data.
-
-See [github repo](https://github.com/ljfa-ag/libnbtplusplus).
-
-Available either under LGPL version 3 or later.
-
-## LocalPeer
-Library for making only one instance of the application run at all times.
-
-BSD licensed, derived from [QtSingleApplication](https://github.com/qtproject/qt-solutions/tree/master/qtsingleapplication).
-
-Changes are made to make the code more generic and useful in less usual conditions.
-
-## monocypher
-A small cryptography library. Used to check the Ed25519 signatures of update manifests, with the standard Ed25519 from its optional `monocypher-ed25519.c` (not Monocypher's default EdDSA with BLAKE2b).
-
-Version 4.0.3, unmodified: `src/monocypher.c`, `src/optional/monocypher-ed25519.c` and their headers from the release tarball, checked against its SHA-512 and BLAKE2b checksums and the GitHub mirror's `4.0.3` tag. See [monocypher.org](https://monocypher.org/).
-
-Dual-licensed under the 2-clause BSD licence and CC-0, see `LICENCE.md`.
-
-## optional-bare
-
-A simple single-file header-only version of a C++17-like optional for default-constructible, copyable types, for C++98 and later.
-
-Imported from: https://github.com/martinmoene/optional-bare/commit/0bb1d183bcee1e854c4ea196b533252c51f98b81
-
-Boost Software License - Version 1.0
-
-## qt-qrcodegenerator
-
-A simple library for generating QR codes
-
-Imported from https://github.com/alex-spataru/Qt-QrCodeGenerator/commit/40c941bf1b03ad26a2e45021ef1a30213c10f91d
-
-MIT
-
-## quazip
-
-A zip manipulation library, forked for MultiMC's use.
-
-LGPL 2.1
-
-## rainbow
-Color functions extracted from [KGuiAddons](https://inqlude.org/libraries/kguiaddons.html). Used for adaptive text coloring.
-
-Available either under LGPL version 2.1 or later.
-
-## systeminfo
-
-A MultiMC-specific library for probing system information.
-
-Apache 2.0
-
 ## tomlc99
 
 A TOML language parser. Used by Forge 1.14+ to store mod metadata.
@@ -188,9 +115,3 @@ A TOML language parser. Used by Forge 1.14+ to store mod metadata.
 See [github repo](https://github.com/cktan/tomlc99).
 
 Licenced under the MIT licence.
-
-## xz-embedded
-
-Tiny implementation of LZMA2 de/compression. This format is only used by Forge to save bandwidth.
-
-Public domain.

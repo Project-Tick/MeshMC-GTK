@@ -3,6 +3,7 @@
 #include "MMCZip.h"
 #include "meta/JsonFormat.h"
 #include "minecraft/PackProfile.h"
+#include "translations/POTranslator.h"
 
 static void
 file_free (gpointer data)
@@ -121,6 +122,32 @@ typedef struct
   gchar *manual_downloads;
 } Install;
 
+typedef struct
+{
+  MeshDownloadItem *item;
+  gchar *folder;
+} ResolvedFile;
+
+static void
+resolved_file_free (gpointer data)
+{
+  ResolvedFile *file = data;
+  if (file)
+    {
+      mesh_download_item_free (file->item);
+      g_free (file->folder);
+      g_free (file);
+    }
+}
+
+static gboolean
+official_download (const gchar *host)
+{
+  g_autofree gchar *lower = host ? g_ascii_strdown (host, -1) : NULL;
+  return lower && (g_str_equal (lower, "www.curseforge.com") ||
+                   g_str_equal (lower, "forgecdn.net") || g_str_has_suffix (lower, ".forgecdn.net"));
+}
+
 static void
 free_install (gpointer data)
 {
@@ -141,10 +168,11 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   if (g_str_has_prefix (options->archive, "https://"))
     {
       archive = g_build_filename (stage, ".curseforge.zip", NULL);
-      if (!mesh_pack_download_file (options->archive, NULL, archive, NULL, cancel, error))
+      if (!mesh_pack_download_archive (task, options->archive, archive, cancel, error))
         return FALSE;
     }
   const gchar *source = archive ? archive : options->archive;
+  mesh_pack_report_progress (task, mesh_tr_context ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
   g_autoptr (GBytes) bytes = mesh_zip_read_file (source, "manifest.json", 16 * 1024 * 1024, NULL, error);
   g_autoptr (MeshFlameManifest) pack = bytes ? mesh_flame_manifest_parse (bytes, error) : NULL;
   if (!pack || !mesh_pack_write_profile (task, pack->components, error))
@@ -152,25 +180,86 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   g_autofree gchar *game = g_build_filename (stage, ".minecraft", NULL);
   g_autofree gchar *prefix = g_strconcat (pack->overrides, "/", NULL);
   g_autoptr (GPtrArray) overrides = mesh_zip_extract (source, prefix, game, G_GINT64_CONSTANT (16) << 30, cancel, NULL, NULL, error);
-  if (!overrides || !mesh_pack_check_shipped_mods (game, options->allow_shipped, error))
+  if (!overrides)
     return FALSE;
-  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
-  g_autoptr (GHashTable) indexes = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+  g_autoptr (GPtrArray) untrusted = g_ptr_array_new_with_free_func (g_free);
+  if (!options->allow_shipped && !mesh_pack_collect_shipped_mods (game, untrusted, error))
+    return FALSE;
+  g_autoptr (GPtrArray) resolved = g_ptr_array_new_with_free_func (resolved_file_free);
+  g_ptr_array_set_size (resolved, pack->files->len);
+  g_autoptr (GArray) blocked = g_array_new (FALSE, FALSE, sizeof (MeshBlockedMod));
+  const gchar *downloads = options->manual_downloads && *options->manual_downloads ? options->manual_downloads :
+    g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD);
+  g_autofree gchar *default_downloads = downloads ? NULL : g_build_filename (g_get_home_dir (), "Downloads", NULL);
+  if (!downloads)
+    downloads = default_downloads;
+  guint count = 0;
+  const gchar *resolving = mesh_tr_context ("Flame::FileResolvingTask|", "Resolving mod IDs...");
+  if (pack->files->len)
+    mesh_pack_report_progress (task, resolving, NULL, 0, 0);
   for (guint i = 0; i < pack->files->len; ++i)
     {
       const MeshFlameManifestFile *file = pack->files->pdata[i];
       if (!file->required && !options->optional)
         continue;
-      g_autofree gchar *raw_folder = NULL;
-      g_autoptr (MeshDownloadItem) entry = mesh_flame_resolve_file (file, &raw_folder, cancel, error);
-      if (!entry)
+      ++count;
+      ResolvedFile *resolved_file = g_new0 (ResolvedFile, 1);
+      resolved->pdata[i] = resolved_file;
+      resolved_file->item = mesh_flame_resolve_file (file, &resolved_file->folder, cancel, error);
+      if (!resolved_file->item)
         return FALSE;
-      MeshModOrigin *origin = entry->origin;
+      MeshModOrigin *origin = resolved_file->item->origin;
       if (!mesh_meta_valid_segment (origin->filename))
         {
           g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_FILENAME, "Invalid CurseForge filename");
           return FALSE;
         }
+      if (resolved_file->item->browser_download_only)
+        {
+          g_autofree gchar *path = g_build_filename (downloads, origin->filename, NULL);
+          if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
+            {
+              MeshBlockedMod row = { origin->filename, file->project, file->file };
+              g_array_append_val (blocked, row);
+            }
+        }
+      else if (!options->allow_external && origin->download_url)
+        {
+          g_autoptr (GUri) uri = g_uri_parse (origin->download_url, G_URI_FLAGS_PARSE_RELAXED, NULL);
+          const gchar *host = uri ? g_uri_get_host (uri) : NULL;
+          if (host && g_strcmp0 (g_uri_get_scheme (uri), "https") == 0 && !g_uri_get_userinfo (uri) && !official_download (host))
+            g_ptr_array_add (untrusted, g_strdup_printf ("%s (%s)", origin->filename, host));
+        }
+    }
+  gboolean approved = untrusted->len > 0;
+  if (approved)
+    {
+      g_ptr_array_add (untrusted, NULL);
+      MeshPackPrompt prompt = { .untrusted = (const gchar *const *) untrusted->pdata };
+      if (!mesh_pack_prompt (task, &prompt, cancel, error))
+        return FALSE;
+    }
+  if (blocked->len)
+    {
+      MeshPackPrompt prompt = { .blocked = (const MeshBlockedMod *) blocked->data, .blocked_count = blocked->len, .downloads = downloads };
+      if (!mesh_pack_prompt (task, &prompt, cancel, error))
+        return FALSE;
+    }
+  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_autoptr (GHashTable) indexes = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
+  guint completed = 0;
+  const gchar *downloading = mesh_tr_context ("InstanceImportTask|", "Downloading CurseForge files");
+  if (count)
+    mesh_pack_report_files (task, downloading, 0, count);
+  for (guint i = 0; i < pack->files->len; ++i)
+    {
+      const MeshFlameManifestFile *file = pack->files->pdata[i];
+      ResolvedFile *loaded = resolved->pdata[i];
+      if (!loaded)
+        continue;
+      MeshDownloadItem *entry = loaded->item;
+      const gchar *raw_folder = loaded->folder;
+      MeshModOrigin *origin = entry->origin;
       g_autofree gchar *folder = g_strcmp0 (raw_folder, ".") == 0 || !raw_folder || !*raw_folder
                                      ? g_strdup ("")
                                      : mesh_pack_contents_normalize (raw_folder);
@@ -198,10 +287,8 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         }
       if (entry->browser_download_only)
         {
-          g_autofree gchar *manual = options->manual_downloads && *options->manual_downloads
-                                         ? g_build_filename (options->manual_downloads, origin->filename, NULL)
-                                         : NULL;
-          if (!manual || !g_file_test (manual, G_FILE_TEST_IS_REGULAR))
+          g_autofree gchar *manual = g_build_filename (downloads, origin->filename, NULL);
+          if (!g_file_test (manual, G_FILE_TEST_IS_REGULAR))
             {
               g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, "Manual download required for %s (%s)", origin->filename, origin->download_url);
               return FALSE;
@@ -225,21 +312,19 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         }
       else
         {
-          g_autoptr (GUri) uri = g_uri_parse (origin->download_url, G_URI_FLAGS_PARSE_RELAXED, NULL);
+          g_autoptr (GUri) uri = origin->download_url ? g_uri_parse (origin->download_url, G_URI_FLAGS_PARSE_RELAXED, NULL) : NULL;
           const gchar *host = uri ? g_uri_get_host (uri) : NULL;
           if (!host || !*host || g_strcmp0 (g_uri_get_scheme (uri), "https") != 0 || g_uri_get_userinfo (uri))
             {
               g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Invalid CurseForge download for %s", origin->filename);
               return FALSE;
             }
-          g_autofree gchar *lower = g_ascii_strdown (host, -1);
-          if (!options->allow_external && !g_str_equal (lower, "www.curseforge.com") &&
-              !g_str_equal (lower, "forgecdn.net") && !g_str_has_suffix (lower, ".forgecdn.net"))
+          if (!options->allow_external && !approved && !official_download (host))
             {
               g_set_error (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "%s downloads from an unapproved host: %s", origin->filename, host);
               return FALSE;
             }
-          if (!mesh_pack_download_file (origin->download_url, NULL, path, &validation, cancel, error))
+          if (!mesh_pack_download_tracked (task, origin->filename, origin->download_url, NULL, path, &validation, cancel, error))
             return FALSE;
         }
       MeshModMetadataIndex *index = g_hash_table_lookup (indexes, directory);
@@ -255,6 +340,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         }
       if (!mesh_mod_metadata_index_put (index, origin, error))
         return FALSE;
+      mesh_pack_report_files (task, downloading, ++completed, count);
     }
   g_autofree gchar *game_jars = g_build_filename (game, "jarmods", NULL);
   if (g_file_test (game_jars, G_FILE_TEST_IS_DIR))

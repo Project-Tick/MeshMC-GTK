@@ -128,7 +128,7 @@ install_icon (AdwAlertDialog *dialog, GFile *file)
       return;
     }
   g_autofree gchar *key = g_path_get_basename (path);
-  gchar *extension = strrchr (key, '.');
+  gchar *extension = strchr (key, '.');
   if (extension)
     *extension = '\0';
   select_key (dialog, key);

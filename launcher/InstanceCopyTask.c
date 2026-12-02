@@ -20,7 +20,8 @@ copy_instance (MeshInstanceTask *task, GCancellable *cancellable, GError **error
   const MeshInstanceTaskOptions *options = mesh_instance_task_options (task);
   return mesh_fs_copy (copy->source, options->staging_path, FALSE, copy->saves ? mesh_path_matcher_filter : NULL, copy->saves, error) &&
          !g_cancellable_set_error_if_cancelled (cancellable, error) &&
-         mesh_instance_task_write_config (task, NULL, !copy->keep_playtime, error);
+         mesh_instance_task_write_config (task, NULL,
+           copy->keep_playtime ? MESH_INSTANCE_CONFIG_NONE : MESH_INSTANCE_CONFIG_RESET_PLAYTIME, error);
 }
 
 static void

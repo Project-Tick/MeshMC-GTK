@@ -4,13 +4,14 @@ gtk4 = dependency('gtk4', version: '>=4.12')
 adwaita = dependency('libadwaita-1', version: '>=1.5')
 epoxy = dependency('epoxy')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0')
+webp = dependency('libwebp')
 glib = dependency('glib-2.0')
 gio = dependency('gio-2.0')
 libarchive = dependency('libarchive')
 libxml = dependency('libxml-2.0')
 json_glib = dependency('json-glib-1.0', version: '>=1.10')
 libsoup = dependency('libsoup-3.0', version: '>=3.4')
-launcher_dependencies = [glib, gio, gtk4, adwaita, epoxy, gdk_pixbuf, json_glib, libarchive, libxml, math, build_config_dep, tomlc99_dep, hoedown_dep]
+launcher_dependencies = [glib, gio, gtk4, adwaita, epoxy, gdk_pixbuf, webp, json_glib, libarchive, libxml, math, build_config_dep, tomlc99_dep, hoedown_dep]
 if host_machine.system() == 'windows'
   launcher_dependencies += [cc.find_library('advapi32'), cc.find_library('ole32'), cc.find_library('uuid')]
 endif
@@ -457,7 +458,7 @@ test('skins', skins_test)
 
 instance_ui_test = executable('instance-ui-test', 'ui/InstanceUi_test.c',
   c_args: http_defines, dependencies: launcher_support_dep)
-test('instance-ui', instance_ui_test)
+test('instance-ui', instance_ui_test, env: ['MESH_TEST_ICON_DIR=' + meson.current_source_dir() / 'resources'])
 
 if libsoup.found()
   imgur_test = executable('imgur-test', 'screenshots/ImgurUpload_test.c', dependencies: launcher_support_dep)

@@ -789,7 +789,8 @@ refresh_instance (MainWindow *view)
   gtk_label_set_text (view->rename, name ? name : tr ("Rename Instance"));
   g_autofree gchar *icon = instance ? mesh_instance_icon (instance) : g_strdup ("logo");
   gint scale = gtk_widget_get_scale_factor (view->view);
-  g_autoptr (GdkPaintable) texture = mesh_icon_list_lookup (view->services->icons, icon, 80, scale);
+  g_autoptr (GdkPaintable) texture = mesh_icon_list_lookup_local (view->services->icons, icon,
+    instance ? mesh_instance_root (instance) : NULL, 80, scale);
   g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (texture, scale, 150, 80);
   GtkPicture *picture = GTK_PICTURE (gtk_button_get_child (GTK_BUTTON (view->icon)));
   gtk_picture_set_paintable (picture, fitted);

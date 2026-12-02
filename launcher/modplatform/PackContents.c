@@ -2,7 +2,9 @@
 #include "Json.h"
 #include "MMCZip.h"
 #include "minecraft/PackProfile.h"
+#include "net/NetJob.h"
 #include "settings/INIFile.h"
+#include "translations/POTranslator.h"
 
 #ifdef MESH_MODPLATFORM_HTTP
 #include "flame/FlameApi.h"
@@ -192,6 +194,205 @@ mesh_pack_install_task_new (MeshPackInstaller install, gpointer data, GDestroyNo
   return MESH_INSTANCE_TASK (task);
 }
 
+typedef struct
+{
+  GMainContext *context;
+  MeshPackPromptFunc callback;
+  gpointer data;
+  GDestroyNotify destroy;
+} PromptHandler;
+
+static void
+prompt_handler_free (gpointer data)
+{
+  PromptHandler *handler = data;
+  if (handler->destroy)
+    handler->destroy (handler->data);
+  g_main_context_unref (handler->context);
+  g_free (handler);
+}
+
+void
+mesh_pack_set_prompt (MeshInstanceTask *task, MeshPackPromptFunc callback, gpointer data, GDestroyNotify destroy)
+{
+  PromptHandler *handler = g_new (PromptHandler, 1);
+  *handler = (PromptHandler){ g_main_context_ref_thread_default (), callback, data, destroy };
+  g_object_set_data_full (G_OBJECT (task), "mesh-pack-prompt-handler", handler, prompt_handler_free);
+}
+
+void
+mesh_pack_inherit_prompt (MeshInstanceTask *child, MeshInstanceTask *parent)
+{
+  g_object_set_data_full (G_OBJECT (child), "mesh-pack-prompt-parent", g_object_ref (parent), g_object_unref);
+}
+
+static MeshInstanceTask *
+pack_owner (MeshInstanceTask *task)
+{
+  MeshInstanceTask *parent = g_object_get_data (G_OBJECT (task), "mesh-pack-prompt-parent");
+  return parent ? parent : task;
+}
+
+static PromptHandler *
+prompt_handler (MeshInstanceTask *task)
+{
+  return g_object_get_data (G_OBJECT (pack_owner (task)), "mesh-pack-prompt-handler");
+}
+
+gboolean
+mesh_pack_has_prompt (MeshInstanceTask *task)
+{
+  return prompt_handler (task) != NULL;
+}
+
+typedef struct
+{
+  GMainContext *context;
+  GWeakRef owner;
+} PackProgress;
+
+typedef struct
+{
+  MeshTask *owner;
+  MeshTaskStepProgress step;
+} ProgressReport;
+
+static void
+pack_progress_free (gpointer data)
+{
+  PackProgress *progress = data;
+  g_main_context_unref (progress->context);
+  g_weak_ref_clear (&progress->owner);
+  g_free (progress);
+}
+
+void
+mesh_pack_set_progress_task (MeshInstanceTask *task, MeshTask *owner)
+{
+  PackProgress *progress = g_new0 (PackProgress, 1);
+  progress->context = g_main_context_ref_thread_default ();
+  g_weak_ref_init (&progress->owner, owner);
+  g_object_set_data_full (G_OBJECT (task), "mesh-pack-progress", progress, pack_progress_free);
+}
+
+static void
+progress_report_free (gpointer data)
+{
+  ProgressReport *report = data;
+  g_object_unref (report->owner);
+  g_free (report->step.id);
+  g_free (report->step.status);
+  g_free (report->step.details);
+  g_free (report);
+}
+
+static gboolean
+deliver_progress (gpointer data)
+{
+  ProgressReport *report = data;
+  MeshTask *owner = report->owner;
+  const MeshTaskStepProgress *step = &report->step;
+  if (mesh_task_state (owner) == MESH_TASK_RUNNING)
+    {
+      if (step->id)
+        mesh_task_update_step (owner, step);
+      else
+        {
+          if (step->status)
+            mesh_task_set_status (owner, step->status);
+          mesh_task_set_details (owner, step->details);
+          mesh_task_set_progress (owner, step->current, step->total);
+        }
+    }
+  return G_SOURCE_REMOVE;
+}
+
+static void
+post_progress (MeshInstanceTask *task, const gchar *id, const gchar *status, const gchar *details, gint64 current, gint64 total, MeshTaskState state)
+{
+  PackProgress *progress = g_object_get_data (G_OBJECT (pack_owner (task)), "mesh-pack-progress");
+  if (!progress)
+    return;
+  MeshTask *owner = g_weak_ref_get (&progress->owner);
+  if (!owner)
+    return;
+  ProgressReport *report = g_new (ProgressReport, 1);
+  *report = (ProgressReport){ owner, { g_strdup (id), g_strdup (status), g_strdup (details), state, current, total } };
+  g_autoptr (GSource) source = g_idle_source_new ();
+  g_source_set_priority (source, G_PRIORITY_DEFAULT);
+  g_source_set_callback (source, deliver_progress, report, progress_report_free);
+  g_source_attach (source, progress->context);
+}
+
+void
+mesh_pack_report_progress (MeshInstanceTask *task, const gchar *status, const gchar *details, gint64 current, gint64 total)
+{
+  post_progress (task, NULL, status, details, current, total, MESH_TASK_RUNNING);
+}
+
+void
+mesh_pack_report_files (MeshInstanceTask *task, const gchar *status, guint completed, guint total)
+{
+  g_autofree gchar *details = mesh_net_file_count_details (completed, total);
+  mesh_pack_report_progress (task, status, details, completed, total);
+}
+
+typedef struct
+{
+  PromptHandler *handler;
+  const MeshPackPrompt *prompt;
+  GMainLoop *loop;
+  GError *error;
+  gboolean approved;
+} PromptRequest;
+
+static gboolean
+present_prompt (gpointer data)
+{
+  GTask *reply = data;
+  PromptRequest *request = g_task_get_task_data (reply);
+  if (!g_task_return_error_if_cancelled (reply))
+    request->handler->callback (request->prompt, reply, request->handler->data);
+  return G_SOURCE_REMOVE;
+}
+
+static void
+prompt_completed (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  PromptRequest *request = data;
+  request->approved = g_task_propagate_boolean (G_TASK (result), &request->error);
+  g_main_loop_quit (request->loop);
+}
+
+gboolean
+mesh_pack_prompt (MeshInstanceTask *task, const MeshPackPrompt *prompt, GCancellable *cancel, GError **error)
+{
+  PromptHandler *handler = prompt_handler (task);
+  if (!handler)
+    {
+      if (prompt->untrusted)
+        g_set_error (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "Pack contains an unapproved file: %s", prompt->untrusted[0]);
+      else
+        g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, "Manual download required for %s", prompt->blocked[0].filename);
+      return FALSE;
+    }
+  g_autoptr (GMainContext) context = g_main_context_new ();
+  g_autoptr (GMainLoop) loop = g_main_loop_new (context, FALSE);
+  PromptRequest request = { .handler = handler, .prompt = prompt, .loop = loop };
+  g_main_context_push_thread_default (context);
+  g_autoptr (GTask) reply = g_task_new (NULL, cancel, prompt_completed, &request);
+  g_task_set_task_data (reply, &request, NULL);
+  g_main_context_invoke_full (handler->context, G_PRIORITY_DEFAULT, present_prompt, g_object_ref (reply), g_object_unref);
+  g_main_loop_run (loop);
+  g_main_context_pop_thread_default (context);
+  if (request.error)
+    g_propagate_error (error, request.error);
+  else if (!request.approved)
+    g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Modpack installation cancelled");
+  return request.approved;
+}
+
 gboolean
 mesh_pack_write_profile (MeshInstanceTask *task, GHashTable *components, GError **error)
 {
@@ -211,7 +412,7 @@ mesh_pack_write_profile (MeshInstanceTask *task, GHashTable *components, GError 
     if (!g_str_equal (uid->data, "net.minecraft") &&
         !mesh_pack_profile_set_version (profile, uid->data, g_hash_table_lookup (components, uid->data), TRUE, error))
       return FALSE;
-  return mesh_pack_profile_save (profile, error) && mesh_instance_task_write_config (task, "OneSix", FALSE, error);
+  return mesh_pack_profile_save (profile, error) && mesh_instance_task_write_config (task, "OneSix", MESH_INSTANCE_CONFIG_NONE, error);
 }
 
 gboolean
@@ -252,9 +453,9 @@ mesh_pack_record_contents (MeshInstanceTask *task, GError **error)
 }
 
 gboolean
-mesh_pack_check_shipped_mods (const gchar *game, gboolean approved, GError **error)
+mesh_pack_collect_shipped_mods (const gchar *game, GPtrArray *untrusted, GError **error)
 {
-  if (approved || !g_file_test (game, G_FILE_TEST_IS_DIR))
+  if (!g_file_test (game, G_FILE_TEST_IS_DIR))
     return TRUE;
   const gchar *const folders[] = { "mods", "coremods", "jarmods", "plugins" };
   for (guint i = 0; i < G_N_ELEMENTS (folders); ++i)
@@ -270,9 +471,7 @@ mesh_pack_check_shipped_mods (const gchar *game, gboolean approved, GError **err
           g_autofree gchar *path = g_build_filename (folder, files->pdata[j], NULL);
           if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
             continue;
-          g_set_error (error, G_IO_ERROR, G_IO_ERROR_PERMISSION_DENIED, "Pack contains an unapproved file: %s/%s",
-                       folders[i], (const gchar *) files->pdata[j]);
-          return FALSE;
+          g_ptr_array_add (untrusted, g_build_filename (folders[i], files->pdata[j], NULL));
         }
     }
   return TRUE;
@@ -295,7 +494,7 @@ fetch_finished (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static MeshNetResponse *
-fetch (const MeshDownloadOptions *options, gboolean curseforge, GCancellable *cancel, GError **error)
+fetch (const MeshDownloadOptions *options, gboolean curseforge, MeshNetProgress progress, gpointer data, GCancellable *cancel, GError **error)
 {
   g_autoptr (GMainContext) context = g_main_context_new ();
   g_main_context_push_thread_default (context);
@@ -303,17 +502,41 @@ fetch (const MeshDownloadOptions *options, gboolean curseforge, GCancellable *ca
   g_autoptr (SoupSession) session = soup_session_new ();
   g_autoptr (MeshNetAction) action = curseforge ? mesh_curseforge_get (session, options->uri) : mesh_download_new (session, options);
   Fetch request = { .loop = loop };
-  mesh_net_action_run_async (action, cancel, NULL, NULL, fetch_finished, &request);
+  mesh_net_action_run_async (action, cancel, progress, data, fetch_finished, &request);
   g_main_loop_run (loop);
   g_main_context_pop_thread_default (context);
   if (request.error)
     g_propagate_error (error, request.error);
   return request.response;
 }
+
+typedef struct
+{
+  MeshInstanceTask *task;
+  const gchar *id, *name;
+  gint64 last_report;
+  gboolean overall;
+} PackTransfer;
+
+static void
+transfer_progress (guint64 current, gint64 total, gpointer data)
+{
+  PackTransfer *transfer = data;
+  gint64 now = g_get_monotonic_time ();
+  if (current && current != (guint64) total && now - transfer->last_report < 100 * G_TIME_SPAN_MILLISECOND)
+    return;
+  transfer->last_report = now;
+  g_autofree gchar *details = mesh_net_transfer_details (current, total);
+  post_progress (transfer->task, transfer->id, transfer->name, details,
+                 (gint64) MIN (current, (guint64) G_MAXINT64), total, MESH_TASK_RUNNING);
+  if (transfer->overall)
+    mesh_pack_report_progress (transfer->task, NULL, NULL, (gint64) MIN (current, (guint64) G_MAXINT64), total);
+}
 #endif
 
-gboolean
-mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error)
+static gboolean
+download_file (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors,
+               const gchar *destination, const MeshNetValidation *check, gboolean overall, GCancellable *cancel, GError **error)
 {
   if (!uri || !*uri)
     {
@@ -327,9 +550,19 @@ mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gc
     .explicit_mirrors = mirrors,
     .validation = check ? *check : (MeshNetValidation){ 0 },
   };
-  g_autoptr (MeshNetResponse) result = fetch (&options, FALSE, cancel, error);
+  gboolean tracked = task && g_object_get_data (G_OBJECT (pack_owner (task)), "mesh-pack-progress");
+  g_autofree gchar *id = tracked ? g_uuid_string_random () : NULL;
+  PackTransfer transfer = { .task = task, .id = id, .name = name, .overall = overall };
+  if (tracked)
+    transfer_progress (0, -1, &transfer);
+  g_autoptr (MeshNetResponse) result = fetch (&options, FALSE, tracked ? transfer_progress : NULL, &transfer, cancel, error);
+  if (tracked)
+    post_progress (task, id, name, NULL, 0, 0, result ? MESH_TASK_SUCCEEDED : MESH_TASK_FAILED);
   return result != NULL;
 #else
+  (void) task;
+  (void) name;
+  (void) overall;
   (void) mirrors;
   (void) destination;
   (void) check;
@@ -337,6 +570,27 @@ mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gc
   g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, "Pack downloads require HTTP support");
   return FALSE;
 #endif
+}
+
+gboolean
+mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error)
+{
+  return download_file (NULL, NULL, uri, mirrors, destination, check, FALSE, cancel, error);
+}
+
+gboolean
+mesh_pack_download_tracked (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors,
+                            const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error)
+{
+  return download_file (task, name, uri, mirrors, destination, check, FALSE, cancel, error);
+}
+
+gboolean
+mesh_pack_download_archive (MeshInstanceTask *task, const gchar *uri, const gchar *destination, GCancellable *cancel, GError **error)
+{
+  g_autofree gchar *status = mesh_tr_format ("InstanceImportTask|", "Downloading modpack:\n%1", (const gchar *const[]){ uri, NULL });
+  mesh_pack_report_progress (task, status, NULL, 0, 0);
+  return download_file (task, mesh_tr_context ("InstanceImportTask|", "Modpack download"), uri, NULL, destination, NULL, TRUE, cancel, error);
 }
 
 GBytes *
@@ -347,7 +601,7 @@ mesh_pack_fetch_bytes (const gchar *uri, gboolean curseforge, GCancellable *canc
     .uri = uri,
     .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 },
   };
-  g_autoptr (MeshNetResponse) result = fetch (&options, curseforge, cancel, error);
+  g_autoptr (MeshNetResponse) result = fetch (&options, curseforge, NULL, NULL, cancel, error);
   return result ? g_steal_pointer (&result->body) : NULL;
 #else
   (void) uri;

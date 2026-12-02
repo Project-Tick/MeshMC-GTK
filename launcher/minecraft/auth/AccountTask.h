@@ -24,6 +24,7 @@ typedef struct
   MeshAccountOperation operation;
   const gchar *client_id;
   const gchar *profile_name;
+  /* NULL leaves the skin unchanged. Empty bytes explicitly reset it. */
   GBytes *skin;
   gboolean slim_skin;
   const gchar *cape_id;

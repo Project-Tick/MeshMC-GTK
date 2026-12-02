@@ -20,6 +20,9 @@ mesh_modrinth_parse_project (JsonObject *object)
   if (!id || !*id || !name || !*name)
     return NULL;
   const gchar *slug = field (object, "slug");
+  const gchar *icon = field (object, "icon_url");
+  if (!icon || !*icon)
+    icon = field (object, "raw_icon_url");
   g_autofree gchar *site = mesh_modrinth_project_page_uri (slug && *slug ? slug : id);
   const MeshContentProjectInfo info = {
     id,
@@ -28,7 +31,7 @@ mesh_modrinth_parse_project (JsonObject *object)
     field (object, "description"),
     field (object, "author"),
     site,
-    field (object, "icon_url"),
+    icon,
   };
   return mesh_content_project_new (&info);
 }

@@ -123,7 +123,7 @@ MeshContentFilters mesh_content_filter_widget_search (GtkWidget *widget);
 gboolean mesh_content_filter_widget_allows_channel (GtkWidget *widget, const gchar *channel);
 gboolean mesh_content_filter_widget_hides_installed (GtkWidget *widget);
 
-GtkListItemFactory *mesh_project_item_delegate_new (MeshContentProviderModel *model,
+GtkListItemFactory *mesh_project_item_delegate_new (MeshContentProviderModel *model, SoupSession *session, const gchar *fallback_icon,
                                                     void (*toggle) (MeshContentProject *, gboolean, gpointer),
                                                     gpointer data);
 
@@ -209,6 +209,7 @@ void mesh_theme_selection_widget_set_callbacks (GtkWidget *widget, MeshThemeChoi
 
 GtkWidget *mesh_wide_bar_new_side (GtkBox *page, GtkWidget *content, const gchar *name);
 GtkWidget *mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_name, const gchar *tooltip, const gchar *detailed_action, gboolean toggle, GMenuModel *menu);
+void mesh_wide_bar_set_action_icon (GtkWidget *button, GIcon *icon);
 void mesh_wide_bar_add_separator (GtkWidget *bar);
 void mesh_wide_bar_insert_spacer (GtkWidget *bar, GtkWidget *before);
 GMenuModel *mesh_wide_bar_create_context_menu (GtkWidget *bar);

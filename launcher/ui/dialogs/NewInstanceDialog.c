@@ -107,12 +107,13 @@ import_icon (GtkWindow *window)
   if (!view->suggested_icon_file)
     return TRUE;
   g_autoptr (GError) error = NULL;
-  if (!mesh_icon_list_install (view->icons, view->suggested_icon_file, view->suggested_icon_name, &error))
+  g_autofree gchar *key = mesh_icon_list_install_unique (view->icons, view->suggested_icon_file, view->suggested_icon_name, &error);
+  if (!key)
     {
       mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("IconPickerDialog|", "Add Icon"), error->message);
       return FALSE;
     }
-  mesh_instance_identity_set_icon (view->form, view->suggested_icon_name);
+  mesh_instance_identity_set_icon (view->form, key);
   g_clear_pointer (&view->suggested_icon_file, g_free);
   g_clear_pointer (&view->suggested_icon_name, g_free);
   return TRUE;

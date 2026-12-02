@@ -164,7 +164,8 @@ static void
 refresh_icon (GtkWindow *window)
 {
   ShortcutDialog *view = view_of (window);
-  g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup (view->icons, view->icon_key, 48, gtk_widget_get_scale_factor (GTK_WIDGET (window)));
+  g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup_local (view->icons, view->icon_key,
+    mesh_instance_root (view->instance), 48, gtk_widget_get_scale_factor (GTK_WIDGET (window)));
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_box_append (GTK_BOX (content), gtk_image_new_from_paintable (icon));
   gtk_box_append (GTK_BOX (content), gtk_label_new (tr ("Choose Shortcut Icon…")));
@@ -502,7 +503,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
 
   g_autofree gchar *name = g_path_get_basename (path);
   name[strlen (name) - strlen (extension (view))] = '\0';
-  g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup (view->icons, view->icon_key, 128, 1);
+  g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup_local (view->icons, view->icon_key, mesh_instance_root (view->instance), 128, 1);
 #if defined(__APPLE__)
   return write_app (path, name, command, icon, error);
 #else

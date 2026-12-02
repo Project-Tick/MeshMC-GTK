@@ -147,7 +147,8 @@ grid_label (GtkGrid *grid, gint column, gint row, const gchar *text, gboolean ma
 }
 
 void
-mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
+mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count,
+                               const gchar *directory, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
@@ -187,7 +188,8 @@ mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gc
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "continue");
   adw_alert_dialog_set_response_appearance (dialog, "continue", ADW_RESPONSE_SUGGESTED);
-  const gchar *directory = g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD);
+  if (!directory)
+    directory = g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD);
   if (directory)
     {
       view->downloads = g_file_new_for_path (directory);

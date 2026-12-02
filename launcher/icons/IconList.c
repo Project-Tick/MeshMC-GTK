@@ -423,6 +423,19 @@ mesh_icon_list_lookup (MeshIconList *list, const gchar *key, gint size, gint sca
   return logo ? mesh_icon_paintable (logo, list->theme, size, scale) : NULL;
 }
 
+GdkPaintable *
+mesh_icon_list_lookup_local (MeshIconList *list, const gchar *key, const gchar *directory, gint size, gint scale)
+{
+  if (directory && key && *key && !g_str_equal (key, "default"))
+    {
+      g_autofree gchar *path = mesh_icon_find_best (directory, key);
+      GdkPaintable *embedded = path ? mesh_icon_from_file (path) : NULL;
+      if (embedded)
+        return embedded;
+    }
+  return mesh_icon_list_lookup (list, key, size, scale);
+}
+
 gboolean
 mesh_icon_list_has_file (MeshIconList *list, const gchar *key)
 {
@@ -528,4 +541,39 @@ mesh_icon_list_save (MeshIconList *list, const gchar *key, const gchar *path, co
 {
   g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup (list, key, 128, 1);
   return mesh_icon_save_square (icon, path, format, error);
+}
+
+gchar *
+mesh_icon_list_install_unique (MeshIconList *list, const gchar *source, const gchar *key, GError **error)
+{
+  if (!valid_key (key, error))
+    return NULL;
+  g_autoptr (GFile) incoming = g_file_new_for_path (source);
+  g_autoptr (GBytes) pixels = mesh_fs_read_limited (incoming, 8 * 1024 * 1024, NULL, NULL);
+  for (guint index = 1; index > 0; ++index)
+    {
+      g_autofree gchar *candidate = index == 1 ? g_strdup (key) : g_strdup_printf ("%s_%u", key, index);
+      g_autoptr (MeshIcon) existing = mesh_icon_list_find (list, candidate);
+      const gchar *path = existing ? mesh_icon_path (existing) : NULL;
+      if (path)
+        {
+          g_autoptr (GFile) stored = g_file_new_for_path (path);
+          g_autoptr (GBytes) previous = pixels ? mesh_fs_read_limited (stored, 8 * 1024 * 1024, NULL, NULL) : NULL;
+          if (previous && g_bytes_equal (pixels, previous))
+            return g_steal_pointer (&candidate);
+          continue;
+        }
+      if (existing)
+        continue;
+      g_autoptr (GError) problem = NULL;
+      if (mesh_icon_list_install (list, source, candidate, &problem))
+        return g_steal_pointer (&candidate);
+      if (!g_error_matches (problem, G_IO_ERROR, G_IO_ERROR_EXISTS))
+        {
+          g_propagate_error (error, g_steal_pointer (&problem));
+          return NULL;
+        }
+    }
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NO_SPACE, "No unused icon name is available");
+  return NULL;
 }

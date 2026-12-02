@@ -331,6 +331,58 @@ instance_stage_task_init (InstanceStageTask *self)
 }
 
 static void
+trust_prompt_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GTask) reply = data;
+  g_autoptr (GError) error = NULL;
+  gboolean approved = mesh_untrusted_mods_dialog_finish (result, &error);
+  if (error)
+    g_task_return_error (reply, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (reply, approved);
+}
+
+static void
+downloads_prompt_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GTask) reply = data;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GPtrArray) downloaded = mesh_blocked_mods_dialog_finish (result, &error);
+  if (error)
+    g_task_return_error (reply, g_steal_pointer (&error));
+  else
+    g_task_return_boolean (reply, downloaded != NULL);
+}
+
+static void
+present_pack_prompt (const MeshPackPrompt *prompt, GTask *reply, gpointer data)
+{
+  g_autoptr (GtkWidget) parent = g_weak_ref_get (data);
+  if (!parent || !gtk_widget_get_root (parent))
+    {
+      g_task_return_new_error (reply, G_IO_ERROR, G_IO_ERROR_CANCELLED, "Modpack window was closed");
+      return;
+    }
+  GCancellable *cancel = g_task_get_cancellable (reply);
+  if (prompt->untrusted)
+    mesh_untrusted_mods_dialog_choose (parent, prompt->untrusted, cancel, trust_prompt_finished, g_object_ref (reply));
+  else
+    mesh_blocked_mods_dialog_choose (parent, mesh_tr_context ("InstanceImportTask|", "Restricted Mods"),
+      mesh_tr_context ("InstanceImportTask|", "Download the restricted files in your browser, then click Continue to import them."),
+      prompt->blocked, prompt->blocked_count, prompt->downloads, cancel, downloads_prompt_finished, g_object_ref (reply));
+}
+
+static void
+prompt_parent_free (gpointer data)
+{
+  GWeakRef *parent = data;
+  g_weak_ref_clear (parent);
+  g_free (parent);
+}
+
+static void
 stage_dialog_done (GObject *source, GAsyncResult *result, gpointer data)
 {
   (void) source;
@@ -352,6 +404,10 @@ mesh_gui_run_instance_task_async (GtkWidget *parent, MeshInstanceList *instances
   task->instances = g_object_ref (instances);
   task->child = g_object_ref (child);
   task->status = g_strdup (status);
+  GWeakRef *prompt_parent = g_new0 (GWeakRef, 1);
+  g_weak_ref_init (prompt_parent, parent);
+  mesh_pack_set_prompt (child, present_pack_prompt, prompt_parent, prompt_parent_free);
+  mesh_pack_set_progress_task (child, MESH_TASK (task));
   g_task_set_task_data (operation, task, g_object_unref);
   mesh_progress_dialog_run_async (parent, MESH_TASK (task), abort_label, NULL, stage_dialog_done, g_steal_pointer (&operation));
 }

@@ -125,13 +125,20 @@ response (GObject *source, GAsyncResult *result, gpointer data)
           advance (self);
           return;
         }
+      g_prefix_error (&error, "%s: ", step->description);
       failed (self, error);
       return;
     }
   MeshAuthStepResult action = step->accept (&self->flow, reply, &error);
   if (action == MESH_AUTH_STEP_ERROR)
     {
+      g_prefix_error (&error, "%s: ", step->description);
       failed (self, error);
+      return;
+    }
+  if (action == MESH_AUTH_STEP_RETRY)
+    {
+      advance (self);
       return;
     }
   if (!self->code_visible && self->flow.user_code)
@@ -177,6 +184,7 @@ advance (MeshAccountTask *self)
       g_autoptr (SoupMessage) message = step->request (&self->flow, &error);
       if (error)
         {
+          g_prefix_error (&error, "%s: ", step->description);
           failed (self, error);
           return;
         }

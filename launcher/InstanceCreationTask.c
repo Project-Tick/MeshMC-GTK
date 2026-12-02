@@ -32,7 +32,7 @@ create_instance (MeshInstanceTask *task, GCancellable *cancellable, GError **err
   g_autoptr (JsonNode) document = json_node_new (JSON_NODE_OBJECT);
   json_node_take_object (document, profile);
   g_autofree gchar *path = g_build_filename (options->staging_path, "mmc-pack.json", NULL);
-  return mesh_json_write (document, path, error) && mesh_instance_task_write_config (task, "OneSix", FALSE, error);
+  return mesh_json_write (document, path, error) && mesh_instance_task_write_config (task, "OneSix", MESH_INSTANCE_CONFIG_NONE, error);
 }
 
 static void

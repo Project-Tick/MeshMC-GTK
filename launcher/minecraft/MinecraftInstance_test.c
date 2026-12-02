@@ -305,6 +305,11 @@ loaders_and_component_order (void)
   g_assert_false (mesh_pack_profile_set_version (profile, neo, "47.1.106", FALSE, &error));
   g_assert_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS);
   g_clear_error (&error);
+  g_assert_false (mesh_pack_profile_install_empty (profile, neo, "NeoForge", &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_EXISTS);
+  g_clear_error (&error);
+  g_autofree gchar *conflicting_patch = mesh_pack_profile_patch_path (profile, neo);
+  g_assert_false (g_file_test (conflicting_patch, G_FILE_TEST_EXISTS));
   g_assert_true (mesh_pack_profile_set_version (profile, "example.third", "1", FALSE, &error));
   g_assert_true (mesh_pack_profile_move (profile, 0, 2, &error));
   g_assert_true (mesh_pack_profile_reload (profile, &error));

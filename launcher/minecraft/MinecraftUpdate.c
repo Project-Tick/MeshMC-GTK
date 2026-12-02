@@ -15,6 +15,8 @@ struct _MeshMinecraftUpdate
   MeshTask *child;
   gboolean online;
   gboolean assets_started;
+  guint libraries_downloaded;
+  guint library_count;
 };
 
 G_DEFINE_FINAL_TYPE (MeshMinecraftUpdate, mesh_minecraft_update, MESH_TYPE_TASK)
@@ -63,12 +65,31 @@ run_child (MeshMinecraftUpdate *self, MeshTask *child)
   self->child = child;
   g_signal_connect_object (child, "progress", G_CALLBACK (child_progress), self, 0);
   g_signal_connect_object (child, "status", G_CALLBACK (child_status), self, 0);
+  g_signal_connect_object (child, "details", G_CALLBACK (mesh_task_set_details), self, G_CONNECT_SWAPPED);
+  g_signal_connect_object (child, "step-progress", G_CALLBACK (mesh_task_update_step), self, G_CONNECT_SWAPPED);
   g_signal_connect_object (child, "finished", G_CALLBACK (child_finished), self, 0);
-  mesh_task_report_step (MESH_TASK (self), child);
+  mesh_task_set_details (MESH_TASK (self), "");
   mesh_task_start (child);
 }
 
 #ifdef MESH_MINECRAFT_HTTP
+static void
+libraries_progress (guint index, MeshNetPartState state, guint attempt, guint64 received, gint64 total, gpointer data)
+{
+  (void) index;
+  (void) attempt;
+  (void) received;
+  (void) total;
+  MeshMinecraftUpdate *self = data;
+  if (state == MESH_NET_PART_SUCCEEDED)
+    {
+      ++self->libraries_downloaded;
+      g_autofree gchar *details = mesh_net_file_count_details (self->libraries_downloaded, self->library_count);
+      mesh_task_set_details (MESH_TASK (self), details);
+      mesh_task_set_progress (MESH_TASK (self), self->libraries_downloaded, self->library_count);
+    }
+}
+
 static void
 libraries_done (GObject *source, GAsyncResult *result, gpointer data)
 {
@@ -129,9 +150,15 @@ child_finished (MeshTask *child, MeshMinecraftUpdate *self)
       return;
     }
   mesh_minecraft_queue_fml (self->instance, launch, downloads);
-  mesh_task_set_status (MESH_TASK (self), "Downloading Minecraft libraries");
-  mesh_net_job_run_async ("Minecraft libraries", downloads, mesh_task_cancellable (MESH_TASK (self)), NULL, NULL,
-                          libraries_done, g_object_ref (self));
+  MeshTask *task = MESH_TASK (self);
+  self->libraries_downloaded = 0;
+  self->library_count = downloads->len;
+  mesh_task_set_status (task, "Downloading Minecraft libraries");
+  g_autofree gchar *details = downloads->len ? mesh_net_file_count_details (0, downloads->len) : NULL;
+  mesh_task_set_details (task, details);
+  mesh_task_set_progress (task, 0, self->library_count);
+  mesh_net_job_run_with_steps_async (task, "Minecraft libraries", downloads, mesh_task_cancellable (task),
+                                     libraries_progress, self, libraries_done, g_object_ref (self));
 #else
   mesh_task_fail_message (MESH_TASK (self), "Minecraft downloads require HTTP support");
 #endif

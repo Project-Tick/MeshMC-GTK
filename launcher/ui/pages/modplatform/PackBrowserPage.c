@@ -16,6 +16,7 @@ typedef struct
   GtkDropDown *sort, *versions;
   GtkWidget *description, *progress;
   MeshContentProject *project;
+  gulong icon_handler;
   const GPtrArray *loaded;
   const gchar *body;
   const gchar *context;
@@ -40,9 +41,54 @@ free_view (gpointer data)
     g_unlink (view->icon_file);
   g_free (view->icon_file);
   g_clear_object (&view->current_icon);
+  if (view->project && g_signal_handler_is_connected (view->project, view->icon_handler))
+    g_signal_handler_disconnect (view->project, view->icon_handler);
   g_clear_object (&view->project);
   g_object_unref (view->model);
   g_free (view);
+}
+
+static void
+suggest_icon (Browser *view, MeshContentProject *project)
+{
+  GdkTexture *texture = mesh_content_project_icon (project);
+  if (texture != view->current_icon)
+    {
+      g_set_object (&view->current_icon, texture);
+      if (view->icon_file)
+        {
+          mesh_new_instance_dialog_suggest_icon (view->dialog, "default");
+          g_unlink (view->icon_file);
+        }
+      g_clear_pointer (&view->icon_file, g_free);
+      if (texture)
+        {
+          gint descriptor = g_file_open_tmp ("mesh-pack-icon-XXXXXX.png", &view->icon_file, NULL);
+          if (descriptor >= 0)
+            {
+              g_close (descriptor, NULL);
+              if (!gdk_texture_save_to_png (texture, view->icon_file))
+                {
+                  g_unlink (view->icon_file);
+                  g_clear_pointer (&view->icon_file, g_free);
+                }
+            }
+        }
+    }
+  if (view->icon_file)
+    {
+      const MeshContentProjectInfo *info = mesh_content_project_info (project);
+      g_autofree gchar *key = g_strconcat (mesh_content_provider_id (view->provider), "-", info->id, NULL);
+      mesh_new_instance_dialog_suggest_icon_file (view->dialog, view->icon_file, key);
+    }
+}
+
+static void
+selected_icon_changed (MeshContentProject *project, GtkWidget *page)
+{
+  Browser *view = view_for (page);
+  if (view->open && view->dialog && gtk_single_selection_get_selected_item (view->selection) == project)
+    suggest_icon (view, project);
 }
 
 static void
@@ -75,32 +121,7 @@ suggest (Browser *view)
   g_autoptr (MeshInstanceTask) task = mesh_instance_import_task_new (&options);
   g_autofree gchar *name = view->provider == MESH_CONTENT_MODRINTH ? g_strconcat (info->name, " ", label, NULL) : NULL;
   mesh_new_instance_dialog_suggest (view->dialog, name ? name : info->name, task);
-  GdkTexture *texture = mesh_content_project_icon (project);
-  if (texture != view->current_icon)
-    {
-      g_set_object (&view->current_icon, texture);
-      if (view->icon_file)
-        g_unlink (view->icon_file);
-      g_clear_pointer (&view->icon_file, g_free);
-      if (texture)
-        {
-          gint descriptor = g_file_open_tmp ("mesh-pack-icon-XXXXXX.png", &view->icon_file, NULL);
-          if (descriptor >= 0)
-            {
-              g_close (descriptor, NULL);
-              if (!gdk_texture_save_to_png (texture, view->icon_file))
-                {
-                  g_unlink (view->icon_file);
-                  g_clear_pointer (&view->icon_file, g_free);
-                }
-            }
-        }
-    }
-  if (view->icon_file)
-    {
-      g_autofree gchar *key = g_strconcat (mesh_content_provider_id (view->provider), "-", info->id, NULL);
-      mesh_new_instance_dialog_suggest_icon_file (view->dialog, view->icon_file, key);
-    }
+  suggest_icon (view, project);
 }
 
 static void
@@ -161,7 +182,14 @@ changed (MeshContentProviderModel *model, GtkWidget *page)
       gtk_drop_down_set_selected (view->versions, preferred == GTK_INVALID_LIST_POSITION && versions && versions->len ? 0 : preferred);
       view->setting_versions = FALSE;
     }
-  g_set_object (&view->project, project);
+  if (project != view->project)
+    {
+      if (view->project)
+        g_signal_handler_disconnect (view->project, view->icon_handler);
+      g_set_object (&view->project, project);
+      if (project)
+        view->icon_handler = g_signal_connect_object (project, "icon-changed", G_CALLBACK (selected_icon_changed), page, 0);
+    }
   view->loaded = versions;
   view->body = body;
   suggest (view);
@@ -305,7 +333,7 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   view->selection = gtk_single_selection_new (g_object_ref (mesh_content_provider_model_items (view->model)));
   gtk_single_selection_set_autoselect (view->selection, FALSE);
   gtk_single_selection_set_can_unselect (view->selection, TRUE);
-  GtkWidget *list = gtk_list_view_new (GTK_SELECTION_MODEL (view->selection), mesh_project_item_delegate_new (view->model, NULL, NULL));
+  GtkWidget *list = gtk_list_view_new (GTK_SELECTION_MODEL (view->selection), mesh_project_item_delegate_new (view->model, NULL, "screenshot-placeholder", NULL, NULL));
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), list);
   gtk_paned_set_start_child (GTK_PANED (paned), scroll);
   view->description = mesh_project_description_page_new (session, cache);
@@ -363,7 +391,8 @@ mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHtt
   gtk_single_selection_set_autoselect (controls.selection, FALSE);
   gtk_single_selection_set_can_unselect (controls.selection, TRUE);
   gtk_single_selection_set_selected (controls.selection, GTK_INVALID_LIST_POSITION);
-  GtkWidget *list = gtk_list_view_new (GTK_SELECTION_MODEL (controls.selection), mesh_project_item_delegate_new (NULL, NULL, NULL));
+  const gchar *fallback = g_strcmp0 (bucket, "ATLauncherPacks") == 0 ? "atlauncher-placeholder" : "screenshot-placeholder";
+  GtkWidget *list = gtk_list_view_new (GTK_SELECTION_MODEL (controls.selection), mesh_project_item_delegate_new (NULL, session, fallback, NULL, NULL));
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (controls.scroll), list);
   gtk_paned_set_start_child (GTK_PANED (paned), controls.scroll);
   controls.details = mesh_project_description_page_new (session, cache);

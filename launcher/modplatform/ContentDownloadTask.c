@@ -349,6 +349,8 @@ progress (guint index, MeshNetPartState state, guint attempt, guint64 received, 
     self->install_error = g_steal_pointer (&error);
   else
     mesh_task_add_warning (task, error->message);
+  g_autofree gchar *details = mesh_net_file_count_details (self->completed, self->total);
+  mesh_task_set_details (task, details);
   mesh_task_set_progress (task, self->completed, self->total);
 }
 
@@ -539,10 +541,13 @@ execute (MeshTask *task)
   if (self->items->len && !g_cancellable_is_cancelled (mesh_task_cancellable (task)) &&
       prepare (self, actions, &error))
     {
+      g_autofree gchar *details = mesh_net_file_count_details (self->completed, self->total);
+      mesh_task_set_details (task, details);
       mesh_task_set_progress (task, self->completed, self->total);
       if (actions->len)
         {
-          mesh_net_job_run_async ("ContentDownload", actions, mesh_task_cancellable (task), progress, self, downloaded, g_object_ref (task));
+          mesh_net_job_run_with_steps_async (task, mesh_task_status (task), actions, mesh_task_cancellable (task),
+                                             progress, self, downloaded, g_object_ref (task));
           return;
         }
     }

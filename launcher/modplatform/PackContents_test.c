@@ -1,6 +1,8 @@
 #include "FileSystem.h"
 #include "FileIgnoreProxy.h"
 #include "InstanceImportTask.h"
+#include "icons/IconList.h"
+#include "icons/CappedIconEngine.h"
 #include "modplatform/PackContents.h"
 #include "modplatform/atlauncher/ATLPackManifest.h"
 #include "modplatform/flame/FlameFingerprint.h"
@@ -146,12 +148,15 @@ imported (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
-run_import (const gchar *archive, const gchar *stage, gboolean trust, GError **error)
+run_import_with_prompt (const gchar *archive, const gchar *stage, gboolean trust, MeshPackPromptFunc prompt,
+                        gpointer data, GError **error)
 {
   const MeshInstanceImportOptions options = { .source = archive, .trusted_source = trust };
   g_autoptr (MeshInstanceTask) task = mesh_instance_import_task_new (&options);
-  const MeshInstanceTaskOptions target = { .staging_path = stage, .name = "Fixture" };
+  const MeshInstanceTaskOptions target = { .staging_path = stage, .name = "Fixture", .icon = "default" };
   mesh_instance_task_configure (task, &target);
+  if (prompt)
+    mesh_pack_set_prompt (task, prompt, data, NULL);
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   ImportResult state = { .loop = loop };
   mesh_instance_task_run_async (task, NULL, imported, &state);
@@ -161,6 +166,12 @@ run_import (const gchar *archive, const gchar *stage, gboolean trust, GError **e
       g_assert_nonnull (state.error);
       g_propagate_error (error, state.error);
     }
+}
+
+static void
+run_import (const gchar *archive, const gchar *stage, gboolean trust, GError **error)
+{
+  run_import_with_prompt (archive, stage, trust, NULL, NULL, error);
 }
 
 static void
@@ -211,13 +222,23 @@ native_round_trip (void)
     "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"},"
     "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}";
   put (source, "mmc-pack.json", profile);
-  put (source, "instance.cfg", "InstanceType=OneSix\nname=Original\nlastTimePlayed=100\ntotalTimePlayed=1000\nOverrideMemory=true\nMaxMemAlloc=3072\n");
+  put (source, "instance.cfg", "InstanceType=OneSix\nname=Original\nlastTimePlayed=100\ntotalTimePlayed=1000\n"
+    "OverrideMemory=true\nMaxMemAlloc=3072\niconKey=archived\n");
   put (source, ".minecraft/config/custom.txt", "included");
   put (source, ".minecraft/options.txt", "excluded");
   g_autoptr (MeshFileIgnore) filter = mesh_file_ignore_new (source);
   mesh_file_ignore_set_blocked (filter, (const gchar *const[]){ ".minecraft/options.txt", NULL });
-  g_assert_true (mesh_zip_compress_directory (zip, source, "Wrapped Instance", mesh_file_ignore_path, filter, &error));
+  g_autoptr (GdkPixbuf) icon = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 16, 16);
+  gdk_pixbuf_fill (icon, 0xaa3355ff);
+  g_autofree gchar *external_icon = g_build_filename (root, "archived.png", NULL);
+  g_assert_true (gdk_pixbuf_save (icon, external_icon, "png", &error, NULL));
   g_assert_no_error (error);
+  const MeshZipEntry extra = { .name = "archived.png", .source = external_icon };
+  g_assert_true (mesh_zip_compress_directory_with_files (zip, source, "Wrapped Instance", mesh_file_ignore_path,
+                                                       filter, &extra, 1, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *source_icon = g_build_filename (source, "archived.png", NULL);
+  g_assert_false (g_file_test (source_icon, G_FILE_TEST_EXISTS));
   run_import (zip, destination, FALSE, &error);
   g_assert_no_error (error);
   assert_contents (destination, "mmc-pack.json", profile);
@@ -231,7 +252,19 @@ native_round_trip (void)
   g_assert_cmpstr (g_hash_table_lookup (entry, "InstanceType"), ==, "OneSix");
   g_assert_cmpstr (g_hash_table_lookup (entry, "OverrideMemory"), ==, "true");
   g_assert_cmpstr (g_hash_table_lookup (entry, "MaxMemAlloc"), ==, "3072");
+  g_assert_cmpstr (g_hash_table_lookup (entry, "iconKey"), ==, "archived");
   g_assert_false (g_hash_table_contains (entry, "totalTimePlayed"));
+  g_autofree gchar *global = g_build_filename (root, "global-icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, global, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
+  g_autoptr (GdkPaintable) displayed = mesh_icon_list_lookup_local (icons, "archived", destination, 48, 1);
+  g_assert_true (MESH_IS_FILE_ICON (displayed));
+  g_autoptr (GdkPixbuf) displayed_pixels = mesh_file_icon_pixels (MESH_FILE_ICON (displayed), 48, 48);
+  g_assert_nonnull (displayed_pixels);
+  const guint8 *pixel = gdk_pixbuf_read_pixels (displayed_pixels);
+  g_assert_cmpuint (pixel[0], ==, 0xaa);
+  g_assert_cmpuint (pixel[1], ==, 0x33);
+  g_assert_false (mesh_icon_list_has_file (icons, "archived"));
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
 }
@@ -312,6 +345,57 @@ provider_round_trip (void)
       g_assert_cmpstr (g_hash_table_lookup (versions, "net.minecraft"), ==, "1.21");
       g_assert_cmpstr (g_hash_table_lookup (versions, "net.fabricmc.fabric-loader"), ==, "0.16.0");
       g_assert_cmpuint (g_hash_table_size (versions), ==, 2);
+    }
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+respond_to_embedded_mod (const MeshPackPrompt *prompt, GTask *reply, gpointer data)
+{
+  gboolean *allow = data;
+  g_assert_true (g_main_context_is_owner (g_main_context_default ()));
+  g_assert_nonnull (prompt->untrusted);
+  g_assert_cmpstr (prompt->untrusted[0], ==, "mods/embedded.jar");
+  g_assert_null (prompt->untrusted[1]);
+  g_assert_cmpuint (prompt->blocked_count, ==, 0);
+  g_task_return_boolean (reply, *allow);
+}
+
+static void
+provider_trust_prompt (void)
+{
+  const gchar *const names[] = { "modrinth.index.json", "manifest.json" };
+  const gchar *const manifests[] = {
+    "{\"formatVersion\":1,\"game\":\"minecraft\",\"name\":\"Embedded\",\"versionId\":\"1\","
+    "\"dependencies\":{\"minecraft\":\"1.20.1\"},\"files\":[]}",
+    "{\"manifestType\":\"minecraftModpack\",\"manifestVersion\":1,\"name\":\"Embedded\","
+    "\"minecraft\":{\"version\":\"1.20.1\",\"modLoaders\":[]},\"files\":[]}",
+  };
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-pack-trust-XXXXXX", &error);
+  g_assert_no_error (error);
+  for (guint i = 0; i < G_N_ELEMENTS (names); ++i)
+    {
+      g_autofree gchar *archive = g_strdup_printf ("%s/pack-%u.zip", root, i);
+      g_autofree gchar *declined = g_strdup_printf ("%s/declined-%u", root, i);
+      g_autofree gchar *approved = g_strdup_printf ("%s/approved-%u", root, i);
+      g_autoptr (GBytes) metadata = g_bytes_new_static (manifests[i], strlen (manifests[i]));
+      g_autoptr (GBytes) fixture = g_bytes_new_static ("fixture", 7);
+      const MeshZipEntry entries[] = {
+        { .name = names[i], .contents = metadata },
+        { .name = "overrides/mods/embedded.jar", .contents = fixture },
+      };
+      g_assert_true (mesh_zip_write (archive, entries, G_N_ELEMENTS (entries), NULL, NULL, NULL, &error));
+      g_assert_no_error (error);
+      gboolean allow = FALSE;
+      run_import_with_prompt (archive, declined, TRUE, respond_to_embedded_mod, &allow, &error);
+      g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+      g_clear_error (&error);
+      allow = TRUE;
+      run_import_with_prompt (archive, approved, FALSE, respond_to_embedded_mod, &allow, &error);
+      g_assert_no_error (error);
+      assert_contents (approved, ".minecraft/mods/embedded.jar", "fixture");
     }
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
@@ -408,6 +492,7 @@ main (gint argc, gchar **argv)
   g_test_add_func ("/pack-contents/normalize", normalize);
   g_test_add_func ("/pack-contents/stale", stale);
   g_test_add_func ("/pack-contents/provider-round-trip", provider_round_trip);
+  g_test_add_func ("/pack-contents/provider-trust-prompt", provider_trust_prompt);
   g_test_add_func ("/pack-contents/native-round-trip", native_round_trip);
   g_test_add_func ("/pack-contents/incompatible-provider-loaders", incompatible_provider_loaders);
   g_test_add_func ("/pack-contents/technic-archive", technic_archive);

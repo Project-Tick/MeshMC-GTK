@@ -1,24 +1,25 @@
 #include "DesktopServices.h"
 #include "minecraft/VersionFilterData.h"
 #include "ui/Dialogs.h"
+#include "ui/Theme.h"
 #include "ui/pages/SettingsPage.h"
 
 typedef struct
 {
-  const gchar *action, *uid, *button, *title, *empty, *error;
+  const gchar *action, *uid, *icon, *button, *title, *empty, *error;
   gboolean filter_parent;
 } LoaderChoice;
 
 static const LoaderChoice loaders[] = {
-  { "forge", "net.minecraftforge", "Install Forge", "Select Forge version",
+  { "forge", "net.minecraftforge", "forge", "Install Forge", "Select Forge version",
     "No Forge versions are currently available for Minecraft ", "Couldn't load or download the Forge version lists!", TRUE },
-  { "neoforge", "net.neoforged", "Install NeoForge", "Select NeoForge version",
+  { "neoforge", "net.neoforged", "neoforged", "Install NeoForge", "Select NeoForge version",
     "No NeoForge versions are currently available for Minecraft ", "Couldn't load or download the NeoForge version lists!", TRUE },
-  { "fabric", "net.fabricmc.fabric-loader", "Install Fabric", "Select Fabric Loader version",
+  { "fabric", "net.fabricmc.fabric-loader", "fabricmc", "Install Fabric", "Select Fabric Loader version",
     "No Fabric Loader versions are currently available.", "Couldn't load or download the Fabric Loader version lists!", FALSE },
-  { "quilt", "org.quiltmc.quilt-loader", "Install Quilt", "Select Quilt Loader version",
+  { "quilt", "org.quiltmc.quilt-loader", "quiltmc", "Install Quilt", "Select Quilt Loader version",
     "No Quilt Loader versions are currently available.", "Couldn't load or download the Quilt Loader version lists!", FALSE },
-  { "liteloader", "com.mumfrey.liteloader", "Install LiteLoader", "Select LiteLoader version",
+  { "liteloader", "com.mumfrey.liteloader", "liteloader", "Install LiteLoader", "Select LiteLoader version",
     "No LiteLoader versions are currently available for Minecraft ", "Couldn't load or download the LiteLoader version lists!", TRUE },
 };
 
@@ -32,6 +33,7 @@ typedef struct
   GtkCustomFilter *filter;
   GSimpleActionGroup *actions;
   GtkWidget *toolbar, *list, *problems;
+  GtkWidget *loader_buttons[G_N_ELEMENTS (loaders)], *install_mods;
   GtkPopover *menu;
   gchar *query;
   gboolean running_task;
@@ -641,7 +643,7 @@ closed (GtkWidget *page)
     gtk_popover_popdown (view->menu);
 }
 
-static void
+static GtkWidget *
 tool (GtkWidget *page, const gchar *name, const gchar *label, const gchar *icon)
 {
   VersionPage *view = view_for (page);
@@ -651,11 +653,26 @@ tool (GtkWidget *page, const gchar *name, const gchar *label, const gchar *icon)
   g_autofree gchar *detailed = g_strconcat ("version-page.", name, NULL);
   GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, tr (label), icon, NULL, detailed, FALSE, NULL);
   gtk_widget_set_hexpand (button, FALSE);
+  return button;
+}
+
+static void
+install_icons (MeshThemeManager *themes, GtkWidget *page)
+{
+  VersionPage *view = view_for (page);
+  g_autoptr (GIcon) mods = mesh_theme_manager_icon (themes, "loadermods");
+  mesh_wide_bar_set_action_icon (view->install_mods, G_IS_FILE_ICON (mods) ? mods : NULL);
+  for (guint i = 0; i < G_N_ELEMENTS (loaders); ++i)
+    {
+      g_autoptr (GIcon) icon = mesh_theme_manager_icon (themes, loaders[i].icon);
+      mesh_wide_bar_set_action_icon (view->loader_buttons[i], G_IS_FILE_ICON (icon) ? icon : G_IS_FILE_ICON (mods) ? mods : NULL);
+    }
 }
 
 MeshPageSpec
 mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, MeshMetaIndex *metadata,
-                       MeshAccountList *accounts, void (*navigate) (GtkWidget *, const gchar *, gpointer), gpointer data)
+                       MeshAccountList *accounts, MeshThemeManager *themes,
+                       void (*navigate) (GtkWidget *, const gchar *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
   VersionPage *view = g_new0 (VersionPage, 1);
@@ -682,8 +699,13 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
   tool (page, "revert", "Revert", NULL);
   mesh_wide_bar_add_separator (view->toolbar);
   for (guint i = 0; i < G_N_ELEMENTS (loaders); ++i)
-    tool (page, loaders[i].action, loaders[i].button, NULL);
-  tool (page, "mods", "Install mods", NULL);
+    view->loader_buttons[i] = tool (page, loaders[i].action, loaders[i].button, NULL);
+  view->install_mods = tool (page, "mods", "Install mods", NULL);
+  if (themes)
+    {
+      install_icons (themes, page);
+      g_signal_connect_object (themes, "applied", G_CALLBACK (install_icons), page, 0);
+    }
   mesh_wide_bar_add_separator (view->toolbar);
   tool (page, "jar-add", "Add to Minecraft.jar", NULL);
   tool (page, "jar-replace", "Replace Minecraft.jar", NULL);

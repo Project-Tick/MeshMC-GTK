@@ -14,6 +14,7 @@ typedef struct
   gint64 current;
   gint64 total;
   gboolean completing;
+  gboolean has_steps;
 } MeshTaskPrivate;
 
 enum
@@ -69,7 +70,7 @@ mesh_task_class_init (MeshTaskClass *klass)
                                     G_TYPE_NONE, 2, G_TYPE_INT64, G_TYPE_INT64);
   signals[STATUS] = g_signal_new ("status", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_STRING);
   signals[DETAILS] = g_signal_new ("details", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_STRING);
-  signals[STEP_PROGRESS] = g_signal_new ("step-progress", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 1, type);
+  signals[STEP_PROGRESS] = g_signal_new ("step-progress", type, G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 1, G_TYPE_POINTER);
 }
 
 static void
@@ -91,6 +92,7 @@ mesh_task_start (MeshTask *task)
   g_autoptr (MeshTask) guard = g_object_ref (task);
   g_clear_error (&data->error);
   g_ptr_array_set_size (data->steps, 0);
+  data->has_steps = FALSE;
   g_ptr_array_set_size (data->warnings, 0);
   g_clear_object (&data->cancellable);
   data->cancellable = g_cancellable_new ();
@@ -201,34 +203,61 @@ mesh_task_set_progress (MeshTask *task, gint64 current, gint64 total)
   data->total = total;
   g_signal_emit (task, signals[PROGRESS], 0, current, total);
 }
+static void
+publish_step (MeshTask *task, const MeshTaskStepProgress *step, gboolean keep_finished)
+{
+  MeshTaskPrivate *data = mesh_task_get_instance_private (task);
+  guint i = 0;
+  for (; i < data->steps->len; ++i)
+    if (g_str_equal (((MeshTaskStepProgress *) data->steps->pdata[i])->id, step->id))
+      break;
+  if (step->state == MESH_TASK_RUNNING || keep_finished)
+    {
+      if (i == data->steps->len)
+        {
+          MeshTaskStepProgress *snapshot = g_new0 (MeshTaskStepProgress, 1);
+          snapshot->id = g_strdup (step->id);
+          g_ptr_array_add (data->steps, snapshot);
+        }
+      MeshTaskStepProgress *snapshot = data->steps->pdata[i];
+      snapshot->state = step->state;
+      snapshot->current = step->current;
+      snapshot->total = step->total;
+      mesh_strings_set (&snapshot->status, step->status);
+      mesh_strings_set (&snapshot->details, step->details);
+    }
+  else if (i < data->steps->len)
+    g_ptr_array_remove_index (data->steps, i);
+  data->has_steps |= step->state == MESH_TASK_RUNNING;
+  g_signal_emit (task, signals[STEP_PROGRESS], 0, step);
+}
+
 void
 mesh_task_report_step (MeshTask *task, MeshTask *child)
 {
   if (task == child)
     return;
+  MeshTaskStepProgress step = {
+    .id = (gchar *) mesh_task_id (child),
+    .status = (gchar *) mesh_task_status (child),
+    .details = (gchar *) mesh_task_details (child),
+    .state = mesh_task_state (child),
+  };
+  mesh_task_progress (child, &step.current, &step.total);
+  publish_step (task, &step, TRUE);
+}
+
+void
+mesh_task_update_step (MeshTask *task, const MeshTaskStepProgress *step)
+{
+  publish_step (task, step, FALSE);
+}
+
+gboolean
+mesh_task_has_steps (MeshTask *task)
+{
   MeshTaskPrivate *data = mesh_task_get_instance_private (task);
-  const gchar *id = mesh_task_id (child);
-  MeshTaskStepProgress *snapshot = NULL;
-  for (guint i = 0; i < data->steps->len; ++i)
-    {
-      MeshTaskStepProgress *candidate = data->steps->pdata[i];
-      if (g_str_equal (candidate->id, id))
-        {
-          snapshot = candidate;
-          break;
-        }
-    }
-  if (!snapshot)
-    {
-      snapshot = g_new0 (MeshTaskStepProgress, 1);
-      snapshot->id = g_strdup (id);
-      g_ptr_array_add (data->steps, snapshot);
-    }
-  snapshot->state = mesh_task_state (child);
-  mesh_task_progress (child, &snapshot->current, &snapshot->total);
-  mesh_strings_set (&snapshot->status, mesh_task_status (child));
-  mesh_strings_set (&snapshot->details, mesh_task_details (child));
-  g_signal_emit (task, signals[STEP_PROGRESS], 0, child);
+  return data->has_steps;
 }
 GPtrArray *
 mesh_task_steps (MeshTask *task)

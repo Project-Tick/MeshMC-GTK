@@ -6,6 +6,7 @@
 #include "modplatform/modrinth/ModrinthPackManifest.h"
 #include "modplatform/technic/SingleZipPackInstallTask.h"
 #include "settings/INIFile.h"
+#include "translations/POTranslator.h"
 
 typedef struct
 {
@@ -73,7 +74,7 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   if (g_str_has_prefix (archive, "https://") || g_str_has_prefix (archive, "http://"))
     {
       download = g_build_filename (stage->staging_path, ".import.zip", NULL);
-      if (!mesh_pack_download_file (archive, NULL, download, NULL, cancel, error))
+      if (!mesh_pack_download_archive (task, archive, download, cancel, error))
         return FALSE;
       archive = download;
     }
@@ -84,6 +85,7 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         return FALSE;
       archive = local;
     }
+  mesh_pack_report_progress (task, mesh_tr_context ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
   g_autoptr (GPtrArray) files = mesh_zip_list_entries (archive, error);
   if (!files)
     return FALSE;
@@ -93,7 +95,8 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
     {
       g_autoptr (GPtrArray) extracted = mesh_zip_extract (archive, native, stage->staging_path, limit, cancel, NULL, NULL, error);
       return extracted && (!download || mesh_fs_remove (download, error)) &&
-             mesh_instance_task_write_config (task, NULL, TRUE, error);
+             mesh_instance_task_write_config (task, NULL,
+                MESH_INSTANCE_CONFIG_RESET_PLAYTIME | MESH_INSTANCE_CONFIG_KEEP_ARCHIVE_ICON, error);
     }
   g_autofree gchar *rinth = archive_root (files, "modrinth.index.json");
   g_autofree gchar *flame = rinth ? NULL : archive_root (files, "manifest.json");
@@ -117,9 +120,11 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         return FALSE;
       archive = inner;
     }
-  g_autoptr (MeshInstanceTask) child = technic ? mesh_technic_zip_install_new (archive, NULL) : rinth ? mesh_modrinth_pack_install_new (archive, options->pack_id, options->version_id, options->allow_external_files, options->allow_external_files || options->trusted_source)
-                                                                                                      : mesh_flame_pack_install_new (archive, options->pack_id, options->version_id, options->include_optional, options->trusted_source || options->allow_external_files, options->allow_external_files, options->manual_downloads);
+  gboolean allow_shipped = options->allow_external_files || (options->trusted_source && !mesh_pack_has_prompt (task));
+  g_autoptr (MeshInstanceTask) child = technic ? mesh_technic_zip_install_new (archive, NULL) : rinth ? mesh_modrinth_pack_install_new (archive, options->pack_id, options->version_id, options->allow_external_files, allow_shipped)
+                                                                                                      : mesh_flame_pack_install_new (archive, options->pack_id, options->version_id, options->include_optional, allow_shipped, options->allow_external_files, options->manual_downloads);
   mesh_instance_task_configure (child, stage);
+  mesh_pack_inherit_prompt (child, task);
   return MESH_INSTANCE_TASK_GET_CLASS (child)->execute (child, cancel, error) &&
          (!inner || mesh_fs_remove (inner, error)) && (!download || mesh_fs_remove (download, error)) &&
          apply_source (options, stage->staging_path, error);

@@ -183,7 +183,7 @@ add_pages (InstanceWindow *view)
   if (MESH_IS_MINECRAFT_INSTANCE (instance))
     {
       MeshMinecraftInstance *minecraft = MESH_MINECRAFT_INSTANCE (instance);
-      add (view, mesh_version_page_new (minecraft, s->settings, s->metadata, s->accounts, navigate, view));
+      add (view, mesh_version_page_new (minecraft, s->settings, s->metadata, s->accounts, s->themes, navigate, view));
       add (view, mesh_managed_pack_page_new (instance, s->instances, s->session, s->cache, refresh, view));
       const struct { MeshMinecraftPath path; const gchar *id, *title, *help; MeshContentType type; } mods[] = {
         { MESH_MINECRAFT_MODS, "mods", "Loader mods", "Loader-mods", MESH_CONTENT_MOD },

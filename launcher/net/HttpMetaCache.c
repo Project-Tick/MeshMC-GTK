@@ -27,6 +27,7 @@ struct _MeshHttpCache
   GMainContext *context;
   GSource *save_timer;
   gchar *index_path;
+  gchar *legacy_index_path;
   gboolean dirty;
 };
 
@@ -83,6 +84,7 @@ cache_finalize (GObject *object)
   g_hash_table_unref (cache->bases);
   g_main_context_unref (cache->context);
   g_free (cache->index_path);
+  g_free (cache->legacy_index_path);
   G_OBJECT_CLASS (mesh_http_cache_parent_class)->finalize (object);
 }
 
@@ -104,6 +106,22 @@ mesh_http_cache_new (const gchar *index_path)
 {
   MeshHttpCache *cache = g_object_new (MESH_TYPE_HTTP_CACHE, NULL);
   cache->index_path = index_path && *index_path ? mesh_fs_absolute (index_path) : NULL;
+  return cache;
+}
+
+MeshHttpCache *
+mesh_http_cache_new_for_data_dir (const gchar *directory)
+{
+  g_autofree gchar *legacy = g_build_filename (directory, "metacache", NULL);
+  if (!g_file_test (legacy, G_FILE_TEST_IS_REGULAR))
+    {
+      g_autofree gchar *index = g_build_filename (legacy, "index.json", NULL);
+      return mesh_http_cache_new (index);
+    }
+
+  g_autofree gchar *index = g_build_filename (directory, "cache", "http-index.json", NULL);
+  MeshHttpCache *cache = mesh_http_cache_new (index);
+  cache->legacy_index_path = mesh_fs_absolute (legacy);
   return cache;
 }
 
@@ -307,6 +325,11 @@ mesh_http_cache_load (MeshHttpCache *cache, GError **error)
     return TRUE;
   g_autoptr (GError) failure = NULL;
   g_autoptr (JsonNode) node = mesh_json_read (cache->index_path, TRUE, &failure);
+  if (!node && cache->legacy_index_path && g_error_matches (failure, G_FILE_ERROR, G_FILE_ERROR_NOENT))
+    {
+      g_clear_error (&failure);
+      node = mesh_json_read (cache->legacy_index_path, TRUE, &failure);
+    }
   if (!node)
     {
       if (g_error_matches (failure, G_FILE_ERROR, G_FILE_ERROR_NOENT))

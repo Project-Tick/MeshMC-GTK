@@ -10,6 +10,7 @@ G_DECLARE_FINAL_TYPE (MeshHttpCache, mesh_http_cache, MESH, HTTP_CACHE, GObject)
 typedef struct _MeshCacheEntry MeshCacheEntry;
 
 MeshHttpCache *mesh_http_cache_new (const gchar *index_path);
+MeshHttpCache *mesh_http_cache_new_for_data_dir (const gchar *directory);
 void mesh_http_cache_add_base (MeshHttpCache *cache, const gchar *base, const gchar *directory);
 const gchar *mesh_http_cache_base_path (MeshHttpCache *cache, const gchar *base);
 MeshCacheEntry *mesh_http_cache_get (MeshHttpCache *cache, const gchar *base, const gchar *resource);

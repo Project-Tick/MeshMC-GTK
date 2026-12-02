@@ -570,6 +570,12 @@ install_patch (MeshPackProfile *profile, const gchar *uid, JsonObject *object, G
   g_autofree gchar *path = mesh_pack_profile_patch_path (profile, uid);
   if (!patch)
     return FALSE;
+  mesh_component_set_patch (component, patch, TRUE);
+  if (index >= 0)
+    g_ptr_array_remove_index (components, index);
+  g_ptr_array_add (components, g_steal_pointer (&component));
+  if (exclusive_loader (uid) && !mesh_pack_profile_check_loaders (components, error))
+    return FALSE;
   g_autoptr (GBytes) original = NULL;
   if (g_file_test (path, G_FILE_TEST_EXISTS))
     {
@@ -579,10 +585,6 @@ install_patch (MeshPackProfile *profile, const gchar *uid, JsonObject *object, G
     }
   if (!mesh_profile_write_patch (path, patch, error))
     return FALSE;
-  mesh_component_set_patch (component, patch, TRUE);
-  if (index >= 0)
-    g_ptr_array_remove_index (components, index);
-  g_ptr_array_add (components, g_steal_pointer (&component));
   if (mesh_pack_profile_commit (profile, components, revision, TRUE, error))
     return TRUE;
   if (original)

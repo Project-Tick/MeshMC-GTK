@@ -128,9 +128,12 @@ append_config (GString *contents, const gchar *key, const gchar *value)
 }
 
 gboolean
-mesh_instance_task_write_config (MeshInstanceTask *task, const gchar *type, gboolean reset_playtime, GError **error)
+mesh_instance_task_write_config (MeshInstanceTask *task, const gchar *type, MeshInstanceConfigFlags flags, GError **error)
 {
   const MeshInstanceTaskOptions *options = mesh_instance_task_options (task);
+  const gchar *icon = options->icon;
+  if ((flags & MESH_INSTANCE_CONFIG_KEEP_ARCHIVE_ICON) && g_strcmp0 (icon, "default") == 0)
+    icon = NULL;
   g_autofree gchar *path = g_build_filename (options->staging_path, "instance.cfg", NULL);
   g_autofree gchar *original = NULL;
   g_autoptr (GError) read_error = NULL;
@@ -152,17 +155,17 @@ mesh_instance_task_write_config (MeshInstanceTask *task, const gchar *type, gboo
         {
           g_autofree gchar *key = g_strndup (*line, equals - *line);
           g_strstrip (key);
-          const gboolean modified_playtime = reset_playtime &&
+          const gboolean modified_playtime = (flags & MESH_INSTANCE_CONFIG_RESET_PLAYTIME) &&
                                              (g_str_equal (key, "totalTimePlayed") || g_str_equal (key, "lastTimePlayed"));
           if (modified_playtime || (options->name && g_str_equal (key, "name")) ||
-              (options->icon && g_str_equal (key, "iconKey")) || (type && g_str_equal (key, "InstanceType")))
+              (icon && g_str_equal (key, "iconKey")) || (type && g_str_equal (key, "InstanceType")))
             continue;
         }
       g_string_append_printf (contents, "%s\n", *line);
     }
   append_config (contents, "InstanceType", type);
   append_config (contents, "name", options->name);
-  append_config (contents, "iconKey", options->icon);
+  append_config (contents, "iconKey", icon);
   g_autoptr (GBytes) bytes = g_bytes_new_static (contents->str, contents->len);
   return mesh_fs_write (path, bytes, error);
 }

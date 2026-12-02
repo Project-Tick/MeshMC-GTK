@@ -1,3 +1,4 @@
+#include "BuildConfig.h"
 #include "modplatform/atlauncher/ATLPackIndex.h"
 #include "ui/pages/modplatform/atlauncher/AtlPages.h"
 
@@ -20,7 +21,9 @@ mesh_atl_list_model_parse (GBytes *bytes, GError **error)
             mesh_atl_pack_free (pack);
           continue;
         }
-      const MeshContentProjectInfo info = { .id = pack->safe_name, .name = pack->name, .description = pack->description };
+      g_autofree gchar *key = g_ascii_strdown (pack->safe_name, -1);
+      g_autofree gchar *icon = *key ? g_strconcat (mesh_build_config.atl_download_server_url, "launcher/images/", key, ".png", NULL) : NULL;
+      const MeshContentProjectInfo info = { .id = pack->safe_name, .name = pack->name, .description = pack->description, .icon = icon };
       MeshContentProject *row = mesh_content_project_new (&info);
       g_object_set_data_full (G_OBJECT (row), "mesh-atl-pack", pack, (GDestroyNotify) mesh_atl_pack_free);
       g_ptr_array_add (packs, row);

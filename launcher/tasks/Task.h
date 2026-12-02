@@ -34,7 +34,7 @@ struct _MeshTaskClass
 };
 
 /* Signals: started, finished, succeeded, failed (GError), progress (int64, int64),
- * status (string), details (string), step-progress (task). */
+ * status (string), details (string), step-progress (const MeshTaskStepProgress *). */
 gboolean mesh_task_start (MeshTask *task);
 gboolean mesh_task_can_abort (MeshTask *task);
 gboolean mesh_task_abort (MeshTask *task);
@@ -49,6 +49,9 @@ void mesh_task_set_status (MeshTask *task, const gchar *status);
 void mesh_task_set_details (MeshTask *task, const gchar *details);
 void mesh_task_set_progress (MeshTask *task, gint64 current, gint64 total);
 void mesh_task_report_step (MeshTask *task, MeshTask *child);
+/* Publish a transient step. Only running steps are kept for late subscribers. */
+void mesh_task_update_step (MeshTask *task, const MeshTaskStepProgress *step);
+gboolean mesh_task_has_steps (MeshTask *task);
 /* Returns copies in reporting order. Each snapshot has a stable task ID. */
 GPtrArray *mesh_task_steps (MeshTask *task);
 void mesh_task_add_warning (MeshTask *task, const gchar *message);

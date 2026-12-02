@@ -334,8 +334,7 @@ initialize (MeshApplication *app, GError **error)
       g_object_set (s->session, "tls-database", trust, NULL);
     }
   apply_proxy (s->settings, app);
-  g_autofree gchar *cache_index = g_build_filename (app->directory, "metacache", "index.json", NULL);
-  s->cache = mesh_http_cache_new (cache_index);
+  s->cache = mesh_http_cache_new_for_data_dir (app->directory);
   add_cache_bases (app);
   g_autoptr (GError) cache_error = NULL;
   if (!mesh_http_cache_load (s->cache, &cache_error) && cache_error)

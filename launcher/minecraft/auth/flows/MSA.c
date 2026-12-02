@@ -29,7 +29,8 @@ mesh_msa_steps (const MeshAccountOptions *options, JsonObject *previous)
     g_ptr_array_add (steps, (gpointer) &mesh_minecraft_profile_create_step);
   if (options->operation == MESH_ACCOUNT_CHANGE_APPEARANCE)
     {
-      g_ptr_array_add (steps, (gpointer) &mesh_set_skin_step);
+      if (options->skin)
+        g_ptr_array_add (steps, (gpointer) &mesh_set_skin_step);
       const gchar *current = mesh_account_json_string (mesh_account_json_object (previous, "profile"), "cape");
       if (options->cape_id && g_strcmp0 (options->cape_id, current) != 0)
         g_ptr_array_add (steps, (gpointer) &mesh_set_cape_step);

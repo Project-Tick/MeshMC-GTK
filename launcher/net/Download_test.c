@@ -3,6 +3,53 @@
 #include "net/HttpMetaCache.h"
 #include "net/Mirrors.h"
 #include "net/NetJob.h"
+#include "tasks/SequentialTask.h"
+
+static void
+legacy_http_cache (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-legacy-cache-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *legacy = g_build_filename (root, "metacache", NULL);
+  g_autoptr (MeshHttpCache) cache = mesh_http_cache_new (legacy);
+  mesh_http_cache_add_base (cache, "general", root);
+  g_autoptr (MeshCacheEntry) entry = mesh_http_cache_resolve (cache, "general", "payload", NULL);
+  g_autoptr (GBytes) body = g_bytes_new_static ("test", 4);
+  g_assert_true (mesh_fs_write (mesh_cache_entry_path (entry), body, &error));
+  g_autofree gchar *md5 = g_compute_checksum_for_bytes (G_CHECKSUM_MD5, body);
+  g_assert_true (mesh_http_cache_update (cache, entry, md5, "qt", NULL));
+  g_assert_true (mesh_http_cache_save (cache, &error));
+  g_assert_no_error (error);
+  g_clear_pointer (&entry, mesh_cache_entry_unref);
+  g_clear_object (&cache);
+
+  cache = mesh_http_cache_new_for_data_dir (root);
+  mesh_http_cache_add_base (cache, "general", root);
+  g_assert_true (mesh_http_cache_load (cache, &error));
+  g_assert_no_error (error);
+  entry = mesh_http_cache_resolve (cache, "general", "payload", "qt");
+  g_assert_false (mesh_cache_entry_is_stale (entry));
+  g_assert_true (mesh_http_cache_update (cache, entry, md5, "gtk", NULL));
+  g_assert_true (mesh_http_cache_save (cache, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *updated = g_build_filename (root, "cache", "http-index.json", NULL);
+  g_assert_true (g_file_test (updated, G_FILE_TEST_IS_REGULAR));
+  g_clear_object (&cache);
+  cache = mesh_http_cache_new_for_data_dir (root);
+  mesh_http_cache_add_base (cache, "general", root);
+  g_assert_true (mesh_http_cache_load (cache, &error));
+  g_autoptr (MeshCacheEntry) gtk = mesh_http_cache_get (cache, "general", "payload");
+  g_assert_cmpstr (mesh_cache_entry_etag (gtk), ==, "gtk");
+
+  g_autoptr (MeshHttpCache) original = mesh_http_cache_new (legacy);
+  mesh_http_cache_add_base (original, "general", root);
+  g_assert_true (mesh_http_cache_load (original, &error));
+  g_autoptr (MeshCacheEntry) qt = mesh_http_cache_get (original, "general", "payload");
+  g_assert_cmpstr (mesh_cache_entry_etag (qt), ==, "qt");
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
 
 static void
 assert_bytes (GBytes *bytes, const gchar *expected)
@@ -138,6 +185,8 @@ typedef struct
   gchar **failed;
   guint concurrent;
   guint peak;
+  guint running_steps;
+  guint finished_steps;
 } BatchResult;
 
 typedef struct
@@ -210,6 +259,22 @@ batch_done (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
+batch_step (MeshTask *task, const MeshTaskStepProgress *step, BatchResult *batch)
+{
+  g_autoptr (GPtrArray) steps = mesh_task_steps (task);
+  g_assert_cmpuint (steps->len, <=, 6);
+  g_assert_cmpstr (step->status, ==, "test-action");
+  if (step->state == MESH_TASK_RUNNING && step->total > 0)
+    {
+      g_assert_cmpint (step->current, ==, 1);
+      g_assert_cmpstr (step->details, ==, "1 bytes of 2 bytes");
+      ++batch->running_steps;
+    }
+  else if (step->state != MESH_TASK_RUNNING)
+    ++batch->finished_steps;
+}
+
+static void
 batch (void)
 {
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
@@ -222,10 +287,16 @@ batch (void)
       action->failures = i ? 0 : 3;
       g_ptr_array_add (actions, action);
     }
-  mesh_net_job_run_async ("test downloads", actions, NULL, NULL, NULL, batch_done, &result);
+  g_autoptr (MeshSequentialTask) owner = mesh_sequential_task_new ();
+  g_signal_connect (owner, "step-progress", G_CALLBACK (batch_step), &result);
+  mesh_net_job_run_with_steps_async (MESH_TASK (owner), "test downloads", actions, NULL, NULL, NULL, batch_done, &result);
   g_main_loop_run (loop);
   g_assert_no_error (result.error);
   g_assert_cmpuint (result.peak, ==, 6);
+  g_assert_cmpuint (result.running_steps, ==, 11);
+  g_assert_cmpuint (result.finished_steps, ==, 11);
+  g_autoptr (GPtrArray) remaining = mesh_task_steps (MESH_TASK (owner));
+  g_assert_cmpuint (remaining->len, ==, 0);
   g_assert_cmpuint (((TestAction *) actions->pdata[0])->times, ==, 4);
   g_assert_cmpuint (result.responses->len, ==, actions->len);
   for (guint i = 0; i < result.responses->len; ++i)
@@ -571,6 +642,7 @@ main (gint argc, gchar **argv)
   g_test_add_func ("/net/mirrors", mirrors);
   g_test_add_func ("/net/atomic-file-sink", file_sink);
   g_test_add_func ("/net/http-cache", http_cache);
+  g_test_add_func ("/net/legacy-http-cache", legacy_http_cache);
   g_test_add_func ("/net/batch", batch);
 #ifdef MESH_TEST_HTTP
   g_test_add_func ("/net/http/basic", http_basic);

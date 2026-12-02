@@ -1,6 +1,7 @@
 #include "IconUtils.h"
 
 #include <string.h>
+#include <webp/decode.h>
 
 #include "CappedIconEngine.h"
 #include "FittedIconEngine.h"
@@ -56,6 +57,32 @@ mesh_icon_from_file (const gchar *path)
 {
   MeshFileIcon *icon = mesh_file_icon_new (path);
   return icon ? GDK_PAINTABLE (icon) : NULL;
+}
+
+GdkTexture *
+mesh_icon_texture_from_bytes (GBytes *bytes, GError **error)
+{
+  gsize size;
+  const guint8 *data = g_bytes_get_data (bytes, &size);
+  if (size < 12 || memcmp (data, "RIFF", 4) || memcmp (data + 8, "WEBP", 4))
+    return gdk_texture_new_from_bytes (bytes, error);
+
+  gint width, height;
+  if (!WebPGetInfo (data, size, &width, &height) || width > 4096 || height > 4096)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Invalid WebP icon dimensions");
+      return NULL;
+    }
+  const gint stride = width * 4;
+  const gsize length = (gsize) stride * height;
+  g_autofree guint8 *pixels = g_malloc (length);
+  if (!WebPDecodeRGBAInto (data, size, pixels, length, stride))
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Could not decode WebP icon");
+      return NULL;
+    }
+  g_autoptr (GBytes) rgba = g_bytes_new_take (g_steal_pointer (&pixels), length);
+  return gdk_memory_texture_new (width, height, GDK_MEMORY_R8G8B8A8, rgba, stride);
 }
 
 gboolean

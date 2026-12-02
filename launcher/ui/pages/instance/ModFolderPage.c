@@ -564,7 +564,7 @@ offer_manual (DownloadFlow *flow)
     }
   mesh_blocked_mods_dialog_choose (flow->page, tr ("Restricted Downloads"),
     tr ("The authors of these files have blocked downloads outside the CurseForge website, and fetching them through it did not work.\nClick Download next to each one to open its page in your browser. Once the files are in your Downloads folder, click Continue and they will be copied into place."),
-    (const MeshBlockedMod *) blocked->data, blocked->len, NULL, manual_found, flow);
+    (const MeshBlockedMod *) blocked->data, blocked->len, NULL, NULL, manual_found, flow);
 }
 
 static void

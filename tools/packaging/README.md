@@ -8,7 +8,7 @@ Build on macOS with the Xcode Command Line Tools and Homebrew. Install the build
 
 ```sh
 brew install meson ninja pkgconf openjdk gtk4 libadwaita libepoxy json-glib \
-  libarchive libsoup qrencode glib-networking librsvg adwaita-icon-theme ca-certificates
+  libarchive libsoup qrencode glib-networking librsvg adwaita-icon-theme ca-certificates webp
 meson setup build --buildtype=release
 meson compile -C build package-macos
 ```
@@ -20,7 +20,7 @@ The target creates `build/packages/MeshMC.app` for the build machine's architect
 Build on 64-bit Windows from the **MSYS2 UCRT64** shell. Put a native Windows JDK on `PATH` and check that `javac -version` works. Install the UCRT64 packages in that shell.
 
 ```sh
-pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,binutils,meson,ninja,pkgconf,gtk4,libadwaita,libepoxy,json-glib,libarchive,libxml2,libsoup3,qrencode,glib-networking,librsvg,adwaita-icon-theme,nsis}
+pacman -S --needed mingw-w64-ucrt-x86_64-{gcc,binutils,meson,ninja,pkgconf,gtk4,libadwaita,libepoxy,json-glib,libarchive,libxml2,libsoup3,qrencode,glib-networking,librsvg,adwaita-icon-theme,libwebp,nsis}
 meson setup build --buildtype=release
 meson compile -C build package-windows
 ```
@@ -29,7 +29,7 @@ The target stages the Meson installation and gathers the DLLs and GTK runtime da
 
 ## Linux
 
-Install the development packages for GTK 4 ≥ 4.12, libadwaita ≥ 1.5, GLib, GdkPixbuf, libepoxy, json-glib ≥ 1.10, libarchive, libxml2, libsoup 3 ≥ 3.4, and libqrencode. Install glib-networking for HTTPS and desktop-file-utils for the desktop database.
+Install the development packages for GTK 4 ≥ 4.12, libadwaita ≥ 1.5, GLib, GdkPixbuf, libwebp, libepoxy, json-glib ≥ 1.10, libarchive, libxml2, libsoup 3 ≥ 3.4, and libqrencode. Install glib-networking for HTTPS and desktop-file-utils for the desktop database.
 
 ```sh
 meson setup build --buildtype=release --prefix="$HOME/.local"

@@ -1,6 +1,7 @@
 #include "BuildConfig.h"
 #include "JavaCommon.h"
 #include "LauncherRuntime.h"
+#include "icons/IconUtils.h"
 #include "launch/steps/TextPrint.h"
 #include "ui/pages/SettingsPage.h"
 
@@ -135,12 +136,16 @@ write_launch_icons (MeshLaunchController *self)
   if (!game || !mesh_fs_ensure_directory (game, NULL))
     return;
   g_autofree gchar *id = mesh_instance_icon (self->instance);
+  g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup_local (self->services->icons, id,
+    mesh_instance_root (self->instance), 128, 1);
+  if (!icon)
+    return;
   g_autofree gchar *png = g_build_filename (game, "icon.png", NULL);
-  mesh_icon_list_save (self->services->icons, id, png, "png", NULL);
+  mesh_icon_save_square (icon, png, "png", NULL);
 #ifdef G_OS_WIN32
   g_autofree gchar *ico = g_build_filename (game, "icon.ico", NULL);
   if (g_file_test (ico, G_FILE_TEST_IS_REGULAR))
-    mesh_icon_list_save (self->services->icons, id, ico, "ico", NULL);
+    mesh_icon_save_square (icon, ico, "ico", NULL);
 #endif
 }
 

@@ -3,6 +3,7 @@
 #include "MMCZip.h"
 #include "ModrinthApi.h"
 #include "minecraft/mod/ModMetadataIndex.h"
+#include "translations/POTranslator.h"
 
 #define MAX_INDEX_SIZE (16 * 1024 * 1024)
 #define MAX_EXPANDED_SIZE (G_GINT64_CONSTANT (16) * 1024 * 1024 * 1024)
@@ -125,8 +126,15 @@ write_origin (const gchar *game, const gchar *path, GPtrArray *urls, JsonObject 
   return TRUE;
 }
 
+static const gchar *
+client_environment (JsonObject *file)
+{
+  JsonObject *env = mesh_json_require_object (json_object_get_member (file, "env"), "file environment", NULL);
+  return env ? json_object_get_string_member_with_default (env, "client", "required") : "required";
+}
+
 static gboolean
-download_file (JsonObject *file, const gchar *game, gboolean outside, GHashTable *seen, GCancellable *cancel, GError **error)
+download_file (MeshInstanceTask *task, JsonObject *file, const gchar *game, gboolean outside, GHashTable *seen, GCancellable *cancel, GError **error)
 {
   const gchar *raw = mesh_json_require_string (json_object_get_member (file, "path"), "file path", error);
   if (!raw)
@@ -137,8 +145,7 @@ download_file (JsonObject *file, const gchar *game, gboolean outside, GHashTable
       g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_FILENAME, "Invalid Modrinth pack path: %s", raw);
       return FALSE;
     }
-  JsonObject *env = mesh_json_require_object (json_object_get_member (file, "env"), "file environment", NULL);
-  const gchar *client = env ? json_object_get_string_member_with_default (env, "client", "required") : "required";
+  const gchar *client = client_environment (file);
   if (g_str_equal (client, "unsupported"))
     return TRUE;
   if (g_str_equal (client, "optional"))
@@ -189,7 +196,8 @@ download_file (JsonObject *file, const gchar *game, gboolean outside, GHashTable
   g_autoptr (GPtrArray) urls = file_mirrors (file, outside, path, error);
   if (!urls)
     return FALSE;
-  return mesh_pack_download_file (urls->pdata[0], (const gchar *const *) urls->pdata, destination, &check, cancel, error) &&
+  g_autofree gchar *name = g_path_get_basename (raw);
+  return mesh_pack_download_tracked (task, name, urls->pdata[0], (const gchar *const *) urls->pdata, destination, &check, cancel, error) &&
          write_origin (game, path, urls, hashes, &check, error);
 }
 
@@ -202,10 +210,11 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   if (g_str_has_prefix (pack->archive, "https://"))
     {
       archive = g_build_filename (stage, ".mesh-import.mrpack", NULL);
-      if (!mesh_pack_download_file (pack->archive, NULL, archive, NULL, cancel, error))
+      if (!mesh_pack_download_archive (task, pack->archive, archive, cancel, error))
         return FALSE;
     }
   const gchar *source = archive ? archive : pack->archive;
+  mesh_pack_report_progress (task, mesh_tr_context ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
   g_autoptr (GBytes) contents = mesh_zip_read_file (source, "modrinth.index.json", MAX_INDEX_SIZE, NULL, error);
   g_autoptr (JsonNode) document = contents ? mesh_json_parse (contents, TRUE, error) : NULL;
   JsonObject *index = document ? mesh_json_require_object (document, "Modrinth pack", error) : NULL;
@@ -230,14 +239,55 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   if (!overrides)
     return FALSE;
   g_autoptr (GPtrArray) client = mesh_zip_extract (source, "client-overrides/", game, MAX_EXPANDED_SIZE, cancel, NULL, NULL, error);
-  if (!client || !mesh_pack_check_shipped_mods (game, pack->shipped, error))
+  if (!client)
     return FALSE;
-  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  g_autoptr (GPtrArray) untrusted = g_ptr_array_new_with_free_func (g_free);
+  if (!pack->shipped && !mesh_pack_collect_shipped_mods (game, untrusted, error))
+    return FALSE;
+  guint count = 0;
   for (guint i = 0; i < json_array_get_length (files); ++i)
     {
       JsonObject *file = mesh_json_require_object (json_array_get_element (files, i), "pack file", error);
-      if (!file || !download_file (file, game, pack->external, seen, cancel, error))
+      const gchar *path = file ? mesh_json_require_string (json_object_get_member (file, "path"), "pack path", error) : NULL;
+      if (!path)
         return FALSE;
+      if (g_str_equal (client_environment (file), "unsupported"))
+        continue;
+      ++count;
+      if (!pack->external)
+        {
+          g_autoptr (GPtrArray) urls = file_mirrors (file, TRUE, path, error);
+          if (!urls)
+            return FALSE;
+          for (guint j = 0; j + 1 < urls->len; ++j)
+            {
+              g_autoptr (GUri) uri = g_uri_parse (urls->pdata[j], G_URI_FLAGS_PARSE_RELAXED, NULL);
+              const gchar *host = uri ? g_uri_get_host (uri) : NULL;
+              if (host && !mesh_modrinth_is_mrpack_host (host))
+                g_ptr_array_add (untrusted, g_strdup_printf ("%s (%s)", path, host));
+            }
+        }
+    }
+  gboolean approved = untrusted->len > 0;
+  if (approved)
+    {
+      g_ptr_array_add (untrusted, NULL);
+      MeshPackPrompt prompt = { .untrusted = (const gchar *const *) untrusted->pdata };
+      if (!mesh_pack_prompt (task, &prompt, cancel, error))
+        return FALSE;
+    }
+  g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
+  guint completed = 0;
+  const gchar *downloading = mesh_tr_context ("InstanceImportTask|", "Downloading mods...");
+  if (count)
+    mesh_pack_report_files (task, downloading, 0, count);
+  for (guint i = 0; i < json_array_get_length (files); ++i)
+    {
+      JsonObject *file = mesh_json_require_object (json_array_get_element (files, i), "pack file", error);
+      if (!file || !download_file (task, file, game, pack->external || approved, seen, cancel, error))
+        return FALSE;
+      if (!g_str_equal (client_environment (file), "unsupported"))
+        mesh_pack_report_files (task, downloading, ++completed, count);
     }
   if (archive && !mesh_fs_remove (archive, error))
     return FALSE;

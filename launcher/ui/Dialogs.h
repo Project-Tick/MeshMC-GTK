@@ -9,6 +9,7 @@
 #include "minecraft/auth/AccountList.h"
 #include "modplatform/ContentListExport.h"
 #include "modplatform/DependencyResolver.h"
+#include "modplatform/PackContents.h"
 #include "news/NewsChecker.h"
 #include "notifications/NotificationChecker.h"
 #include "skins/SkinsModel.h"
@@ -103,13 +104,8 @@ void mesh_new_instance_dialog_suggest_icon_file (GtkWindow *window, const gchar 
 void mesh_new_instance_dialog_choose (GtkWindow *window, const gchar *page, GAsyncReadyCallback callback, gpointer data);
 MeshInstanceTask *mesh_new_instance_dialog_finish (GAsyncResult *result, GError **error);
 
-typedef struct
-{
-  const gchar *filename;
-  const gchar *project_id;
-  const gchar *file_id;
-} MeshBlockedMod;
-void mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
+void mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count,
+                                     const gchar *directory, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 /* The array owns GFiles in the order supplied to the dialog. */
 GPtrArray *mesh_blocked_mods_dialog_finish (GAsyncResult *result, GError **error);
 void mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, MeshModMetadataIndex *installed, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);

@@ -86,7 +86,7 @@ next (MeshLaunchTask *launch)
   g_signal_connect_object (step, "progress", G_CALLBACK (progress), launch, G_CONNECT_DEFAULT);
   g_signal_connect_object (step, "status", G_CALLBACK (mesh_task_set_status), launch, G_CONNECT_SWAPPED);
   g_signal_connect_object (step, "details", G_CALLBACK (mesh_task_set_details), launch, G_CONNECT_SWAPPED);
-  g_signal_connect_object (step, "step-progress", G_CALLBACK (mesh_task_report_step), launch, G_CONNECT_SWAPPED);
+  g_signal_connect_object (step, "step-progress", G_CALLBACK (mesh_task_update_step), launch, G_CONNECT_SWAPPED);
   if (!mesh_task_start (MESH_TASK (step)))
     {
       g_signal_handlers_disconnect_by_data (step, launch);

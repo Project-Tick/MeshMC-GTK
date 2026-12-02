@@ -25,6 +25,7 @@ pacman --noconfirm -S --needed \
     ${MINGW_PACKAGE_PREFIX}-libsoup3 \
     ${MINGW_PACKAGE_PREFIX}-directx-headers \
     ${MINGW_PACKAGE_PREFIX}-gdk-pixbuf2 \
+    ${MINGW_PACKAGE_PREFIX}-libwebp \
     ${MINGW_PACKAGE_PREFIX}-glib2 \
     ${MINGW_PACKAGE_PREFIX}-graphene \
     ${MINGW_PACKAGE_PREFIX}-json-glib \

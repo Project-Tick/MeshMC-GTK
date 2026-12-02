@@ -18,6 +18,9 @@ static MeshAuthStepResult
 accept (MeshAuthFlow *flow, const MeshAuthReply *reply, GError **error)
 {
   (void) flow;
+  /* The launcher already has the Xbox identity from the XSTS response. */
+  if (reply->status == SOUP_STATUS_METHOD_NOT_ALLOWED)
+    return MESH_AUTH_STEP_DONE;
   return mesh_auth_step_success (reply, error) ? MESH_AUTH_STEP_DONE : MESH_AUTH_STEP_ERROR;
 }
 

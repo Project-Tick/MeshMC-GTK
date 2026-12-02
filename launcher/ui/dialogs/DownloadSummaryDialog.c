@@ -203,6 +203,16 @@ dependency_by_name (gconstpointer a, gconstpointer b)
   return g_ascii_strcasecmp (left->name ? left->name : "", right->name ? right->name : "");
 }
 
+static GPtrArray *
+sorted_view (const GPtrArray *items, GCompareFunc compare)
+{
+  GPtrArray *ordered = g_ptr_array_sized_new (items ? items->len : 0);
+  for (guint i = 0; items && i < items->len; ++i)
+    g_ptr_array_add (ordered, items->pdata[i]);
+  g_ptr_array_sort (ordered, compare);
+  return ordered;
+}
+
 static void
 answer (GObject *source, GAsyncResult *result, gpointer data)
 {
@@ -270,13 +280,10 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);
 
-  g_autoptr (GPtrArray) ordered = selected ? g_ptr_array_copy ((GPtrArray *) selected, NULL, NULL) : g_ptr_array_new ();
-  g_ptr_array_sort (ordered, download_by_name);
-  for (guint i = 0; i < ordered->len; ++i)
-    append_download (dialog, ordered->pdata[i], NULL, TRUE);
-  g_clear_pointer (&ordered, g_ptr_array_unref);
-  ordered = dependencies ? g_ptr_array_copy ((GPtrArray *) dependencies, NULL, NULL) : g_ptr_array_new ();
-  g_ptr_array_sort (ordered, dependency_by_name);
+  g_autoptr (GPtrArray) downloads = sorted_view (selected, download_by_name);
+  for (guint i = 0; i < downloads->len; ++i)
+    append_download (dialog, downloads->pdata[i], NULL, TRUE);
+  g_autoptr (GPtrArray) ordered = sorted_view (dependencies, dependency_by_name);
   for (guint i = 0; i < ordered->len; ++i)
     {
       const MeshResolvedDependency *dependency = ordered->pdata[i];

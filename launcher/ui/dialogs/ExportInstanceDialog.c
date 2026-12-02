@@ -20,6 +20,7 @@ typedef struct
   gchar *output;
   gchar *name;
   gchar *icon;
+  gchar *icon_name;
 } ZipExport;
 
 static const gchar *
@@ -54,6 +55,7 @@ zip_export_free (gpointer data)
   g_free (job->output);
   g_free (job->name);
   g_free (job->icon);
+  g_free (job->icon_name);
   g_free (job);
 }
 
@@ -201,17 +203,9 @@ zip_worker (GTask *task, gpointer source, gpointer data, GCancellable *cancel)
   (void) cancel;
   ZipExport *job = data;
   g_autoptr (GError) error = NULL;
-  if (job->icon)
-    {
-      g_autofree gchar *basename = g_path_get_basename (job->icon);
-      g_autofree gchar *destination = g_build_filename (job->root, basename, NULL);
-      if (!g_file_test (destination, G_FILE_TEST_EXISTS) && !mesh_fs_copy (job->icon, destination, FALSE, NULL, NULL, &error))
-        {
-          g_task_return_error (task, g_steal_pointer (&error));
-          return;
-        }
-    }
-  if (mesh_zip_compress_directory (job->output, job->root, job->name, mesh_file_ignore_path, job->filter, &error))
+  const MeshZipEntry icon = { .name = job->icon_name, .source = job->icon };
+  if (mesh_zip_compress_directory_with_files (job->output, job->root, job->name, mesh_file_ignore_path,
+                                              job->filter, &icon, job->icon ? 1 : 0, &error))
     g_task_return_boolean (task, TRUE);
   else
     g_task_return_error (task, g_steal_pointer (&error));
@@ -260,7 +254,16 @@ save_chosen (GObject *source, GAsyncResult *result, gpointer data)
       g_autofree gchar *key = mesh_instance_icon (view->instance);
       g_autoptr (MeshIcon) icon = mesh_icon_list_find (view->icons, key);
       if (icon && !mesh_icon_is_builtin (icon))
-        job->icon = g_strdup (mesh_icon_path (icon));
+        {
+          const gchar *path = mesh_icon_path (icon);
+          g_autofree gchar *filename = g_path_get_basename (path);
+          const gchar *ext = strrchr (filename, '.');
+          if (ext)
+            {
+              job->icon = g_strdup (path);
+              job->icon_name = g_strconcat (mesh_icon_key (icon), ext, NULL);
+            }
+        }
     }
   gtk_widget_set_sensitive (GTK_WIDGET (view->view), FALSE);
   g_autoptr (GTask) task = g_task_new (window, NULL, zip_done, NULL);

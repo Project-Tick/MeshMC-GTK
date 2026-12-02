@@ -3,6 +3,7 @@
 #include "flame/FlameApi.h"
 #include "flame/FlameContentModel.h"
 #include "flame/FlamePackIndex.h"
+#include "icons/IconUtils.h"
 #include "modrinth/ModrinthApi.h"
 #include "modrinth/ModrinthContentModel.h"
 
@@ -25,6 +26,7 @@ struct _MeshContentProject
   gboolean icon_loading;
 };
 G_DEFINE_FINAL_TYPE (MeshContentProject, mesh_content_project, G_TYPE_OBJECT)
+static guint icon_changed;
 
 static void
 mesh_content_project_finalize (GObject *object)
@@ -48,6 +50,8 @@ static void
 mesh_content_project_class_init (MeshContentProjectClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = mesh_content_project_finalize;
+  icon_changed = g_signal_new ("icon-changed", G_TYPE_FROM_CLASS (klass), G_SIGNAL_RUN_LAST, 0,
+                               NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void
@@ -102,6 +106,53 @@ GdkTexture *
 mesh_content_project_icon (MeshContentProject *self)
 {
   return self->icon;
+}
+
+#ifdef MESH_MODPLATFORM_HTTP
+static void
+icon_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  GWeakRef *target = data;
+  g_autoptr (MeshContentProject) row = g_weak_ref_get (target);
+  g_weak_ref_clear (target);
+  g_free (target);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshNetResponse) response = mesh_net_action_run_finish (MESH_NET_ACTION (source), result, &error);
+  if (!row)
+    return;
+  row->icon_loading = FALSE;
+  if (response)
+    row->icon = mesh_icon_texture_from_bytes (response->body, &error);
+  if (row->icon)
+    g_signal_emit (row, icon_changed, 0);
+  else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
+    g_debug ("Could not load icon for %s: %s", row->info.id, error->message);
+}
+#endif
+
+void
+mesh_content_project_load_icon (MeshContentProject *row, SoupSession *session, GCancellable *cancel)
+{
+#ifdef MESH_MODPLATFORM_HTTP
+  if (!session || row->icon || row->icon_loading || !row->info.icon)
+    return;
+  g_autoptr (GUri) uri = g_uri_parse (row->info.icon, G_URI_FLAGS_PARSE_RELAXED, NULL);
+  if (!uri || g_strcmp0 (g_uri_get_scheme (uri), "https") || !g_uri_get_host (uri) || g_uri_get_userinfo (uri))
+    return;
+  const MeshDownloadOptions options = {
+    .uri = row->info.icon, .flags = MESH_DOWNLOAD_NO_MIRRORS,
+    .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 },
+  };
+  g_autoptr (MeshNetAction) action = mesh_download_new (session, &options);
+  GWeakRef *target = g_new0 (GWeakRef, 1);
+  g_weak_ref_init (target, row);
+  row->icon_loading = TRUE;
+  mesh_net_action_run_async (action, cancel, NULL, NULL, icon_finished, target);
+#else
+  (void) row;
+  (void) session;
+  (void) cancel;
+#endif
 }
 
 void
@@ -318,8 +369,7 @@ typedef enum
   SINGLE,
   VERSIONS,
   BODY,
-  CATEGORIES,
-  ICON
+  CATEGORIES
 } RequestKind;
 typedef struct
 {
@@ -450,12 +500,7 @@ finished (GObject *source, GAsyncResult *result, gpointer data)
     request->row->versions_loading = FALSE;
   else if (kind == BODY)
     request->row->body_loading = FALSE;
-  else if (kind == ICON)
-    request->row->icon_loading = FALSE;
-
-  if (response && kind == ICON)
-    request->row->icon = gdk_texture_new_from_bytes (response->body, &error);
-  else if (response)
+  if (response)
     {
       g_autoptr (JsonNode) root = mesh_json_parse (response->body, TRUE, &error);
       if (root && kind <= SINGLE)
@@ -467,7 +512,7 @@ finished (GObject *source, GAsyncResult *result, gpointer data)
     }
   if (kind == VERSIONS && !request->row->versions)
     request->row->versions = g_ptr_array_new_with_free_func ((GDestroyNotify) mesh_download_item_free);
-  if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) && kind != ICON)
+  if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     g_signal_emit (self, signals[FAILED], 0, error);
   if (kind <= SINGLE)
     publish (self);
@@ -484,9 +529,9 @@ start (MeshContentProviderModel *self, RequestKind kind, MeshContentProject *row
   request->row = row ? g_object_ref (row) : NULL;
   request->cancel = kind == CATEGORIES ? NULL : g_object_ref (self->search_cancel);
   const MeshDownloadOptions options = {
-    .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = kind == ICON ? 8 * 1024 * 1024 : 32 * 1024 * 1024 }
+    .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 }
   };
-  g_autoptr (MeshNetAction) action = self->provider == MESH_CONTENT_CURSEFORGE && kind != ICON ? mesh_curseforge_get (self->session, uri) : mesh_download_new (self->session, &options);
+  g_autoptr (MeshNetAction) action = self->provider == MESH_CONTENT_CURSEFORGE ? mesh_curseforge_get (self->session, uri) : mesh_download_new (self->session, &options);
   mesh_net_action_run_async (action, request->cancel, NULL, NULL, finished, request);
 }
 #endif
@@ -567,17 +612,8 @@ mesh_content_provider_model_search_project (MeshContentProviderModel *self, cons
 void
 mesh_content_provider_model_load_icon (MeshContentProviderModel *self, MeshContentProject *row)
 {
-#ifdef MESH_MODPLATFORM_HTTP
-  if (self->session && self->search_cancel && !row->icon && !row->icon_loading &&
-      row->info.icon && g_str_has_prefix (row->info.icon, "https://"))
-    {
-      row->icon_loading = TRUE;
-      start (self, ICON, row, row->info.icon);
-    }
-#else
-  (void) self;
-  (void) row;
-#endif
+  if (self->search_cancel)
+    mesh_content_project_load_icon (row, self->session, self->search_cancel);
 }
 
 void
