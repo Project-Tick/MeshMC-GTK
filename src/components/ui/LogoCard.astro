@@ -4,14 +4,16 @@ import Card from "./Card.astro";
 interface Props {
 	src: string;
 	alt: string;
+	/** brand rule: some logos (e.g. Crowdin) require a white background */
+	light?: boolean;
 }
 
-const { src, alt } = Astro.props;
+const { src, alt, light = false } = Astro.props;
 ---
 
 <Card
 	variant="foreground"
-	class="flex justify-center items-center gap-4 bg-meshmc-background-light! border-black/10!"
+	class:list={["flex justify-center items-center gap-4", light && "bg-white!"]}
 >
 	<img class="rounded-md w-full" src={src} alt={alt} />
 </Card>

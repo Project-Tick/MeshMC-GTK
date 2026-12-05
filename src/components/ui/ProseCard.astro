@@ -1,6 +1,4 @@
 ---
-import Card from "./Card.astro";
-
 interface Props {
 	class?: string;
 }
@@ -8,8 +6,9 @@ interface Props {
 const { class: className = "" } = Astro.props;
 ---
 
-<Card
-	class={`prose dark:prose-invert prose-img:rounded-lg prose-video:rounded-lg max-w-none overflow-hidden ${className}`}
+<!-- apps.gnome.org content flows directly on the page, no card chrome -->
+<div
+	class={`prose prose-img:rounded-lg prose-video:rounded-lg max-w-none ${className}`}
 >
 	<slot />
-</Card>
+</div>

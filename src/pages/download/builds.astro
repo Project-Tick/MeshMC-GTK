@@ -14,7 +14,7 @@ const archive = "https://github.com/Project-Tick/MeshMC-Archive/releases";
 		<p class="mb-4"><a class="underline" href={archive}>View on GitHub</a></p>
 		<div class="overflow-x-auto">
 			<table class="w-full border-collapse text-left text-sm">
-				<thead class="border-b border-black/15 dark:border-white/20">
+				<thead class="border-b border-black/10 dark:border-white/15">
 					<tr>
 						<th class="p-2" scope="col">Build</th>
 						<th class="p-2" scope="col">Channel</th>
@@ -46,9 +46,11 @@ const archive = "https://github.com/Project-Tick/MeshMC-Archive/releases";
 
 <style>
 	button {
-		padding: 0.35rem 0.75rem;
-		border: 1px solid currentColor;
-		border-radius: 0.375rem;
+		padding: 0.35rem 1.2rem;
+		border: none;
+		border-radius: 500px;
+		background-color: var(--btn-bg);
+		color: var(--btn-fg);
 	}
 	button:disabled {
 		opacity: 0.4;
@@ -68,7 +70,11 @@ const archive = "https://github.com/Project-Tick/MeshMC-Archive/releases";
 		["win32-5.15.2.zip", "win32-5.15.2"],
 		["win32-Setup.exe", "win32-installer"],
 		["win32.zip", "win32"],
+		["win64-qt6-Setup.exe", "win64-qt6-installer"],
+		["win64-qt6.zip", "win64-qt6"],
+		["osx-universal-qt6.tar.gz", "osx-universal-qt6"],
 		["osx64-5.15.2.tar.gz", "osx64-5.15.2"],
+		["lin64-qt6.tar.gz", "lin64-qt6"],
 		["lin64.tar.gz", "lin64"],
 		["lin32.tar.gz", "lin32"],
 	] as const;

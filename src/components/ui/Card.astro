@@ -6,16 +6,19 @@ interface Props {
 
 const { variant = "background", class: className = "" } = Astro.props;
 
+/*
+ * apps.gnome.org style cards: transparent tiles that fill with the
+ * hover color on interaction
+ */
 const cardVariants = {
 	background:
-		"bg-meshmc-background-light/90 dark:bg-meshmc-background-dark/90 md:rounded-lg backdrop-blur-md",
-	foreground:
-		"bg-meshmc-background-light dark:bg-meshmc-background-dark rounded-lg border border-black/10 dark:border-white/10",
+		"rounded-[7px] hover:bg-tile-hover transition-colors duration-200",
+	foreground: "bg-black/5 dark:bg-white/10 rounded-[7px]",
 } as const;
 
 const Element = variant === "foreground" ? "article" : "section";
 ---
 
-<Element class={`${cardVariants[variant]} px-4 py-6 sm:px-6 ${className}`}>
+<Element class={`${cardVariants[variant]} p-4 sm:p-6 ${className}`}>
 	<slot />
 </Element>

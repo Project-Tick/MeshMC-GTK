@@ -24,11 +24,14 @@ const {
 } = Astro.props;
 ---
 
-<MainLayout title={`${title} - News`} description={description}>
+<MainLayout
+	title={`${title} - News`}
+	heroTitle={title}
+	description={description}
+>
 	<ProseCard>
 		<header class="not-prose mb-8">
 			<Breadcrumb href="/news" text="News" class="mb-3" />
-			<h1 class="heading-1 mb-6">{title}</h1>
 			<PostMeta
 				date={date}
 				readingTime={`${Math.ceil((await Astro.slots.render("default")).split(/\s+/).length / 200)} min`}

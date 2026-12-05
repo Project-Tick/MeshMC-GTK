@@ -1,23 +1,17 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import ProseCard from "../components/ui/ProseCard.astro";
-import PersonCard from "../components/ui/PersonCard.astro";
-import developersData from "../data/developers.json";
-import moderatorsData from "../data/moderators.json";
-import contributorsData from "../data/contributors.json";
-
-const developers = developersData.users as [string, string, string][];
-const moderators = moderatorsData.users as [string, string, string][];
-const contributors = contributorsData.users as [string, string][];
 ---
 
-<MainLayout title="About" description="Some information behind MeshMC">
+<MainLayout
+	title="About"
+	heroTitle="About"
+	description="Some information behind MeshMC"
+>
 	<ProseCard>
-		<h1>About</h1>
-
 		<p>
-			MeshMC is a custom launcher for Minecraft. It allows the creation
-			and management of multiple installations of the game, each having separate
+			MeshMC is a custom launcher for Minecraft. It allows the creation and
+			management of multiple installations of the game, each having separate
 			mods, resource packs, settings, and more.
 		</p>
 
@@ -64,50 +58,18 @@ const contributors = contributorsData.users as [string, string][];
 				> easily.
 			</li>
 			<li>
-				Built with QT, making the launcher very performant and light on
+				Built with Qt, making the launcher very performant and light on
 				resources.
+			</li>
+			<li>
+				A <a href="/gtk">GTK edition</a> in active development, following the GNOME
+				human interface guidelines for GTK-based desktops.
 			</li>
 			<li>A vast amount of settings to customize your experience.</li>
 			<li>Theming features to change the look and feel of the launcher.</li>
 			<li>And much more!</li>
 		</ul>
-	</ProseCard>
-	<ProseCard>
-		<h2>Team</h2>
-		<h3>Maintainers</h3>
-		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 not-prose">
-			{developers.map(([username]) => <PersonCard username={username} />)}
-		</div>
-		<h3>Moderators</h3>
-		<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 not-prose">
-			{moderators.map(([username]) => <PersonCard username={username} />)}
-		</div>
-	</ProseCard>
-	<ProseCard>
-		<h2>Contributors</h2>
-		<div class="flex flex-wrap gap-2 not-prose">
-			{
-				contributors.map(([avatarUrl, profileUrl]) => {
-					const username = profileUrl.split("/").pop();
-					return (
-						<a
-							href={profileUrl}
-							target="_blank"
-							class="block hover:scale-110"
-							title={username}
-						>
-							<img
-								class="rounded-full w-12 h-12 border border-black/10 dark:border-white/10"
-								src={`${avatarUrl}&size=48`}
-								srcset={`${avatarUrl}&size=48 1x, ${avatarUrl}&size=96 2x`}
-								alt={`${username}'s GitHub avatar`}
-								loading="lazy"
-							/>
-						</a>
-					);
-				})
-			}
-		</div>
+
 		<p>
 			Want to contribute? Check out our <a
 				href="https://github.com/Project-Tick/MeshMC"

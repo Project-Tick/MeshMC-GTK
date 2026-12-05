@@ -4,29 +4,32 @@ import { Icon } from "astro-icon/components";
 import { SOCIAL_LINKS } from "../data/social";
 ---
 
-<footer class="max-w-none text-center font-medium p-4">
-	<!-- logo -->
-	<Logo class="mb-4" />
+<!-- apps.gnome.org style black footer -->
+<footer class="w-full bg-footer-bg text-secondary-fg mt-[70px]">
+	<div
+		class="max-w-[790px] mx-auto px-4 sm:px-[30px] pt-6 pb-8 flex flex-col items-center gap-4 text-center"
+	>
+		<Logo theme="dark" class="mb-2" />
 
-	<!-- social links -->
-	<div class="flex justify-center items-center gap-4 mb-4">
-		{
-			SOCIAL_LINKS.map((social) => (
-				<a
-					href={social.href}
-					aria-label={social.label}
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					<Icon name={social.icon} size="24" />
-				</a>
-			))
-		}
+		<div class="flex justify-center items-center gap-3">
+			{
+				SOCIAL_LINKS.map((social) => (
+					<a
+						href={social.href}
+						aria-label={social.label}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="opacity-60 hover:opacity-100 transition-opacity"
+					>
+						<Icon name={social.icon} size="24" />
+					</a>
+				))
+			}
+		</div>
+
+		<p class="text-sm opacity-80">Not affiliated with Mojang or Microsoft</p>
+		<p class="text-xs opacity-60">
+			© 2025-{new Date().getFullYear()} Project Tick
+		</p>
 	</div>
-
-	<!-- footer text -->
-	<p class="text-sm mb-2">Not affiliated with Mojang or Microsoft</p>
-	<p class="text-xs">
-		© 2025-{new Date().getFullYear()} Project Tick
-	</p>
 </footer>

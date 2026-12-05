@@ -1,21 +1,21 @@
 @import "@fontsource-variable/inter";
 
-/* starlight customization */
+/* starlight customization — GNOME website palette (apps.gnome.org) */
 :root {
 	--sl-font: "Inter Variable", Inter, system-ui, sans-serif;
-	--sl-color-accent-low: #ffffff;
-	--sl-color-accent: hsl(350, 66%, 63%);
-	--sl-color-accent-high: hsl(350, 66%, 63%);
-	--sl-color-white: #15191e;
-	--sl-color-text: #15191e;
+	--sl-color-accent-low: #99c1f1;
+	--sl-color-accent: #1c71d8;
+	--sl-color-accent-high: #1a5fb4;
+	--sl-color-white: #3d3846;
+	--sl-color-text: #3d3846;
 	--sl-color-bg: #ffffff;
 }
 
 :root[data-theme="dark"] {
-	--sl-color-accent-low: #ffffff;
-	--sl-color-accent: hsl(350, 66%, 63%);
-	--sl-color-accent-high: hsl(350, 66%, 63%);
-	--sl-color-white: #ffffff;
-	--sl-color-text: #ffffff;
-	--sl-color-bg: #15181c;
+	--sl-color-accent-low: #1a5fb4;
+	--sl-color-accent: #62a0ea;
+	--sl-color-accent-high: #99c1f1;
+	--sl-color-white: #deddda;
+	--sl-color-text: #deddda;
+	--sl-color-bg: #2d283c;
 }

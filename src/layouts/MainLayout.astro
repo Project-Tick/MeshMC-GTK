@@ -6,33 +6,68 @@ import Footer from "../components/Footer.astro";
 interface Props {
 	title: string;
 	description?: string;
+	/** compact page title shown on the page background */
+	heroTitle?: string;
 }
 
 const {
 	title,
+	heroTitle,
 	description = "An open-source Minecraft launcher focused on user freedom and free redistributability.",
 } = Astro.props;
+
+const hasAppHeader = Astro.slots.has("app-header");
 ---
 
-<html
-	lang="en"
-	class="lg:text-lg text-meshmc-text-light dark:text-meshmc-text-dark"
->
+<html lang="en">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<title>
-			{title === "MeshMC" ? title : `${title} - MeshMC`}
-		</title>
+		<title>{title === "MeshMC" ? title : `${title} - MeshMC`}</title>
 		<link rel="icon" type="image/png" href="/img/favicon.png" />
 		<link rel="sitemap" href="/sitemap-index.xml" />
+		<script is:inline>
+			// apply the theme before first paint to avoid a flash of the wrong mode
+			let stored;
+			try {
+				stored = localStorage.getItem("theme");
+			} catch {
+				stored = null;
+			}
+			const theme =
+				stored ??
+				(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+			document.documentElement.classList.toggle("dark", theme === "dark");
+		</script>
 	</head>
 	<body
-		class="flex flex-col min-h-screen max-w-4xl min-[128rem]:max-w-6xl mx-auto gap-4 sm:pb-4 bg-center bg-cover bg-fixed bg-[rgb(239,239,239)] dark:bg-[rgb(9,10,12)] bg-[url('/img/background/MeshMC-background-l.svg')] dark:bg-[url('/img/background/MeshMC-background.svg')]"
+		class="flex flex-col min-h-screen bg-page-bg text-fg font-sans antialiased"
 	>
-		<Header />
-		<main class="flex-1 flex flex-col gap-4">
+		<!-- branded app page header with the nav bar inside, like apps.gnome.org's
+         app pages; plain pages get the standalone dark top bar instead -->
+		{
+			hasAppHeader ? (
+				<header class="app-header">
+					<Header variant="app" />
+					<slot name="app-header" />
+				</header>
+			) : (
+				<Header />
+			)
+		}
+
+		{
+			!hasAppHeader && heroTitle && (
+				<h1 class="w-full max-w-[790px] mx-auto px-4 sm:px-[30px] pt-10 text-center text-[1.8rem] font-extrabold">
+					{heroTitle}
+				</h1>
+			)
+		}
+
+		<main
+			class="flex-1 w-full max-w-[790px] mx-auto px-4 sm:px-[30px] pt-8 pb-12 flex flex-col gap-10"
+		>
 			<slot />
 		</main>
 		<Footer />

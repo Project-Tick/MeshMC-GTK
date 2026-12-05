@@ -1,0 +1,132 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import HeroSection from "../components/HeroSection.astro";
+import TextButton from "../components/ui/TextButton.astro";
+import Callout from "../components/ui/Callout.astro";
+
+const REPOSITORY = "https://gitlab.gnome.org/YongDo-Hyun/MeshMC";
+
+const KEYWORDS = [
+	"GTK4",
+	"libadwaita",
+	"GNOME",
+	"Minecraft",
+	"Launcher",
+	"Free Software",
+];
+---
+
+<!-- GNOME blue brand color for the GTK edition, like apps.gnome.org does per app -->
+<style is:global>
+	:root {
+		--primary-color: #3584e4;
+	}
+
+	.dark {
+		--primary-color: #1c71d8;
+	}
+</style>
+
+<MainLayout
+	title="GTK"
+	description="MeshMC for GTK — a port of the MeshMC launcher following the GNOME human interface guidelines, in active development."
+>
+	<HeroSection slot="app-header" title="MeshMC for GTK" />
+
+	<!-- apps.gnome.org app summary -->
+	<section class="max-w-[690px]">
+		<h3 class="font-normal">
+			A port of the MeshMC launcher to GTK, following the GNOME human interface
+			guidelines.
+		</h3>
+		<p>
+			MeshMC for GTK brings the same freedom-focused launcher to GTK-based
+			desktops with a fully native look and feel. It is the edition to use on
+			GNOME, Cinnamon, Xfce, LXDE and any other GTK-based desktop environment or
+			window manager — and on macOS.
+		</p>
+		<p>
+			On Windows, the GTK edition is not guaranteed to work. If you use KDE
+			Plasma, LXQt or Windows, the <a href="/download">Qt edition</a> is the recommended
+			choice. On macOS, both editions are supported.
+		</p>
+	</section>
+
+	<section>
+		<h2>Development status</h2>
+		<p>
+			The port is at an early stage: a rough, working port is complete, and
+			effort is currently going into polishing the finer details. Until it
+			stabilizes, expect regressions along the way; a redesign pass to fully
+			align the interface with the GNOME HIG is planned after that.
+		</p>
+		<Callout type="warn">
+			<p class="m-0">
+				The GTK edition is still in development and not recommended for daily
+				use yet. For a stable experience, use the{" "}
+				<a href="/download">Qt edition</a> in the meantime.
+			</p>
+		</Callout>
+	</section>
+
+	<section>
+		<h2>Availability</h2>
+		<p>
+			There are no official prebuilt downloads for the GTK edition, and none are
+			planned. Packaging is best left to distributions and their package
+			managers — if it is not in your distribution's repositories yet, you can
+			build it from source.
+		</p>
+		<p>
+			The <a href="/download">Qt edition</a> continues to provide official prebuilt
+			downloads for Windows, macOS, and Linux.
+		</p>
+	</section>
+
+	<section>
+		<h2>Get involved</h2>
+		<div
+			class="not-prose grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]"
+		>
+			<TextButton
+				href={REPOSITORY}
+				title="Source repository"
+				description="Browse the code and follow development on GNOME GitLab."
+				icon="simple-icons:gitlab"
+			/>
+			<TextButton
+				href={`${REPOSITORY}/-/issues`}
+				title="Give feedback"
+				description="Contribute your ideas or report issues on the issue tracker."
+				icon="lucide:bug"
+			/>
+			<TextButton
+				href="/download"
+				title="Qt edition downloads"
+				description="Get the stable Qt edition for KDE Plasma, LXQt, Windows and macOS."
+				icon="simple-icons:qt"
+			/>
+			<TextButton
+				href={`${REPOSITORY}/-/blob/main/README.md`}
+				title="Contribute"
+				description="Learn how you can contribute code, designs or translations."
+				icon="lucide:heart-handshake"
+			/>
+		</div>
+	</section>
+
+	<section>
+		<h2>Keywords</h2>
+		<ul
+			class="not-prose list-none flex flex-wrap gap-1 m-0 text-[0.85em] font-bold"
+		>
+			{
+				KEYWORDS.map((keyword) => (
+					<li class="rounded-full bg-[var(--primary-color)] text-white leading-[1.8em] px-[0.8em]">
+						{`#${keyword}`}
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</MainLayout>

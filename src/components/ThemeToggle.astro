@@ -1,0 +1,49 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<button
+	type="button"
+	data-theme-toggle
+	aria-label="Toggle dark mode"
+	title="Toggle dark mode"
+	class="inline-flex items-center justify-center rounded-full size-9 hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+>
+	<Icon name="lucide:sun" size="18" class="hidden dark:block" />
+	<Icon name="lucide:moon" size="18" class="dark:hidden" />
+</button>
+
+<script>
+	const root = document.documentElement;
+	const media = matchMedia("(prefers-color-scheme: dark)");
+
+	// localStorage access can throw in some privacy modes
+	const savedTheme = () => {
+		try {
+			return localStorage.getItem("theme");
+		} catch {
+			return null;
+		}
+	};
+	const saveTheme = (theme: string) => {
+		try {
+			localStorage.setItem("theme", theme);
+		} catch {}
+	};
+
+	for (const button of document.querySelectorAll<HTMLButtonElement>(
+		"[data-theme-toggle]",
+	)) {
+		button.addEventListener("click", () => {
+			const theme = root.classList.contains("dark") ? "light" : "dark";
+			root.classList.toggle("dark", theme === "dark");
+			saveTheme(theme);
+		});
+	}
+
+	// follow the system preference until the visitor picks a theme themselves
+	media.addEventListener("change", () => {
+		if (savedTheme()) return;
+		root.classList.toggle("dark", media.matches);
+	});
+</script>

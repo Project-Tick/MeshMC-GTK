@@ -1,0 +1,28 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+	href: string;
+	title: string;
+	description: string;
+	icon: string;
+}
+
+const { href, title, description, icon } = Astro.props;
+---
+
+<!-- apps.gnome.org style info/link box (.text-button) -->
+<a
+	href={href}
+	class="flex items-center gap-5 p-4 rounded-[7px] bg-page-bg hover:bg-tile-hover text-fg no-underline transition-colors duration-300"
+>
+	<span
+		class="flex justify-center items-center shrink-0 size-11 rounded-full bg-[var(--primary-color)] p-2.5"
+	>
+		<Icon name={icon} size="24" class="text-white" />
+	</span>
+	<span>
+		<h4 class="m-0 mb-1">{title}</h4>
+		<p class="m-0 text-sm">{description}</p>
+	</span>
+</a>

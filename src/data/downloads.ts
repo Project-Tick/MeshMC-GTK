@@ -60,6 +60,25 @@ export const DOWNLOADS = {
 				},
 			],
 		},
+		{
+			title: "Stable WIN64 Qt6",
+			downloads: [
+				{
+					title: "Installer - Windows 10 and later",
+					href: `https://github.com/Project-Tick/MeshMC/releases/download/stable/MeshMC-stable-win64-qt6-Setup.exe`,
+					type: "primary" as const,
+					icon: "simple-icons:windows10",
+					secondaryIcon: "lucide:download",
+				},
+				{
+					title: "Archive - Windows 10 and later",
+					href: `https://github.com/Project-Tick/MeshMC/releases/download/stable/MeshMC-stable-win64-qt6.zip`,
+					type: "secondary" as const,
+					icon: "simple-icons:windows10",
+					secondaryIcon: "lucide:download",
+				},
+			],
+		},
 	],
 	linux: [
 		{
@@ -107,6 +126,13 @@ export const DOWNLOADS = {
 					icon: "lucide:package",
 					secondaryIcon: "lucide:download",
 				},
+				{
+					title: "Qt6 Binary Tarball (64-bit)",
+					href: `https://github.com/Project-Tick/MeshMC/releases/download/stable/MeshMC-stable-lin64-qt6.tar.gz`,
+					type: "secondary" as const,
+					icon: "lucide:package",
+					secondaryIcon: "lucide:download",
+				},
 			],
 		},
 	],
@@ -117,6 +143,18 @@ export const DOWNLOADS = {
 				{
 					title: "64-bit Archive",
 					href: `https://github.com/Project-Tick/MeshMC/releases/download/stable/MeshMC-stable-osx64-5.15.2.tar.gz`,
+					type: "primary" as const,
+					icon: "simple-icons:apple",
+					secondaryIcon: "lucide:download",
+				},
+			],
+		},
+		{
+			title: "macOS Mojave or later",
+			downloads: [
+				{
+					title: "Universal Archive Qt6",
+					href: `https://github.com/Project-Tick/MeshMC/releases/download/stable/MeshMC-stable-osx-universal-qt6.tar.gz`,
 					type: "primary" as const,
 					icon: "simple-icons:apple",
 					secondaryIcon: "lucide:download",

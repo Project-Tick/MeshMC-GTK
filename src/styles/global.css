@@ -2,103 +2,290 @@
 @plugin "@tailwindcss/typography";
 @import "@fontsource-variable/inter";
 
-@theme {
+/* class-based dark mode, toggled by the theme switcher in the header */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design language ported from apps.gnome.org
+ * https://gitlab.gnome.org/Teams/Websites/apps.gnome.org
+ */
+
+/* GNOME palette — https://developer.gnome.org/hig/reference/palette.html */
+:root {
+	color-scheme: light;
+
+	--blue1: #99c1f1;
+	--blue2: #62a0ea;
+	--blue3: #3584e4;
+	--blue4: #1c71d8;
+	--blue5: #1a5fb4;
+	--green1: #8ff0a4;
+	--green2: #57e389;
+	--green3: #33d17a;
+	--green4: #2ec27e;
+	--green5: #26a269;
+	--yellow1: #f9f06b;
+	--yellow2: #f8e45c;
+	--yellow3: #f6d32d;
+	--yellow4: #f5c211;
+	--yellow5: #e5a50a;
+	--orange1: #ffbe6f;
+	--orange2: #ffa348;
+	--orange3: #ff7800;
+	--orange4: #e66100;
+	--orange5: #c64600;
+	--red1: #f66151;
+	--red2: #ed333b;
+	--red3: #e01b24;
+	--red4: #c01c28;
+	--red5: #a51d2d;
+	--purple1: #dc8add;
+	--purple2: #c061cb;
+	--purple3: #9141ac;
+	--purple4: #813d9c;
+	--purple5: #613583;
+	--light1: #ffffff;
+	--light2: #f6f5f4;
+	--light3: #deddda;
+	--light4: #c0bfbc;
+	--light5: #9a9996;
+	--dark1: #77767b;
+	--dark2: #5e5c64;
+	--dark3: #3d3846;
+	--dark4: #241f31;
+	--dark5: #000000;
+
+	/* apps.gnome.org page chrome */
+	--page-bg: #ffffff;
+	--fg: #3d3846;
+	--link: #4a86cf;
+	--tile-hover: #f6f5f4;
+	--secondary-fg: #deddda;
+	--topbar-bg: #241f31;
+	--topbar-hover: #3d3846;
+	--btn-bg: rgba(0, 0, 0, 0.1);
+	--btn-fg: #000000;
+	--footer-bg: #000000;
+
+	/*
+	 * App header brand color, overridden per page like apps.gnome.org
+	 * does for each application
+	 */
+	--primary-color: #df6277;
+	--secondary-color: #ffffff;
+
+	/* state colors */
+	--info: #9141ac;
+	--success: #1b8553;
+	--warn: #cd9309;
+	--danger: #c01c28;
+}
+
+.dark {
+	color-scheme: dark;
+
+	--page-bg: #2d283c;
+	--fg: #deddda;
+	--link: #99c1f1;
+	--tile-hover: #241f31;
+	--btn-bg: rgba(255, 255, 255, 0.12);
+	--btn-fg: #ffffff;
+}
+
+@theme inline {
 	/* fonts */
 	--font-sans: "Inter Variable", Inter, system-ui, sans-serif;
 
-	/* https://projecttick.org/wiki/branding */
-	/* colors */
-	--color-meshmc-primary: hsl(240, 66%, 63%);
-	--color-meshmc-primary-dark: hsl(240, 66%, 55%);
-	--color-meshmc-primary-light: hsl(240, 66%, 70%);
+	/* apps.gnome.org page chrome */
+	--color-page-bg: var(--page-bg);
+	--color-fg: var(--fg);
+	--color-link: var(--link);
+	--color-tile-hover: var(--tile-hover);
+	--color-secondary-fg: var(--secondary-fg);
+	--color-topbar-bg: var(--topbar-bg);
+	--color-topbar-hover: var(--topbar-hover);
+	--color-btn-bg: var(--btn-bg);
+	--color-btn-fg: var(--btn-fg);
+	--color-footer-bg: var(--footer-bg);
 
-	--color-meshmc-link: hsl(214, 46%, 52%);
-	--color-meshmc-link-dark: hsl(214, 46%, 42%);
-	--color-meshmc-link-light: hsl(214, 46%, 67%);
+	/* accent */
+	--color-accent: #3584e4;
+	--color-accent-fg: #ffffff;
 
-	--color-meshmc-info: hsl(274, 32%, 42%);
-	--color-meshmc-info-dark: hsl(274, 32%, 32%);
-	--color-meshmc-info-light: hsl(274, 32%, 56%);
+	/* state colors */
+	--color-info: var(--info);
+	--color-success: var(--success);
+	--color-warn: var(--warn);
+	--color-danger: var(--danger);
+}
 
-	--color-meshmc-success: hsl(145, 27%, 59%);
-	--color-meshmc-success-dark: hsl(145, 27%, 49%);
-	--color-meshmc-success-light: hsl(145, 27%, 67%);
+@layer base {
+	html {
+		/* apps.gnome.org uses a 17px base */
+		font-size: 106.25%;
+		font-feature-settings:
+			"liga" 1,
+			"calt" 1,
+			"cv05" 1;
+		scroll-behavior: smooth;
+	}
 
-	--color-meshmc-warn: hsl(49, 85%, 69%);
-	--color-meshmc-warn-dark: hsl(49, 85%, 60%);
-	--color-meshmc-warn-light: hsl(49, 85%, 79%);
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-weight: 800;
+		line-height: 1.25;
+		margin: 0.6rem 0 1rem;
+	}
 
-	--color-meshmc-danger: hsl(17, 95%, 70%);
-	--color-meshmc-danger-dark: hsl(17, 95%, 65%);
-	--color-meshmc-danger-light: hsl(17, 95%, 80%);
+	/* restore content flow outside of prose containers */
+	p {
+		margin: 1rem 0;
+	}
 
-	/* backgrounds and surfaces */
-	--color-meshmc-background-dark: #15181c;
-	--color-meshmc-background-light: #ffffff;
-	--color-meshmc-accent-dark: #21242b;
-	--color-meshmc-accent-light: #e0e0e0;
-	--color-meshmc-accent-light-bright: #d0d0d0;
-	--color-meshmc-accent-dark-bright: #313540;
+	.prose h1,
+	.prose h2,
+	.prose h3,
+	.prose h4,
+	.prose h5,
+	.prose h6 {
+		font-weight: 800;
+	}
 
-	/* text colors */
-	--color-meshmc-text-dark: #ffffff;
-	--color-meshmc-text-light: #15191e;
-	--color-meshmc-code-background: #313540;
+	.prose a:hover {
+		text-decoration: underline;
+	}
+}
 
-	/* colors from the logo */
-	--color-meshmc-grass-green: #99cd61;
-	--color-meshmc-dirt-light-brown: #7a573b;
-	--color-meshmc-dirt-dark-brown: #4d3f33;
-	--color-meshmc-rainbow-red: #df6277;
-	--color-meshmc-rainbow-orange: #fb9168;
-	--color-meshmc-rainbow-yellow: #f3db6c;
-	--color-meshmc-rainbow-green: #7ab392;
-	--color-meshmc-rainbow-blue: #4b7cbc;
-	--color-meshmc-rainbow-purple: #6f488c;
-	--color-meshmc-top-white: #ffffff;
-	--color-meshmc-right-white: #d6d2d2;
-	--color-meshmc-left-white: #dfdfdf;
+@layer components {
+	/* pill buttons */
+	.btn {
+		position: relative;
+		z-index: 0;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4em;
+		min-width: 4rem;
+		max-width: 20rem;
+		padding: 0.6rem 1.5rem;
+		border-radius: 500px;
+		font-weight: 600;
+		font-variation-settings: "wght" 600;
+		color: var(--btn-fg);
+		fill: var(--btn-fg);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.btn::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background-color: var(--btn-bg);
+		transition: transform 200ms cubic-bezier(0.17, 0.89, 0.32, 1.28);
+	}
+
+	.btn:hover::after {
+		transform: scale(1.05);
+	}
+
+	.btn.suggested {
+		color: var(--light1);
+		font-weight: 700;
+		font-variation-settings: "wght" 700;
+	}
+
+	.btn.suggested::after {
+		background-color: var(--blue3);
+	}
+
+	/*
+	 * Branded app page header, ported from apps.gnome.org's header.app:
+	 * a gradient built from the brand color with a faint pattern overlay
+	 */
+	.app-header {
+		position: relative;
+		overflow: hidden;
+		color: var(--secondary-color);
+		background: linear-gradient(
+			-25deg,
+			var(--primary-color),
+			var(--primary-color)
+		);
+	}
+
+	@supports (color: hsl(from red h s calc(l + 1))) {
+		.app-header {
+			background: linear-gradient(
+				-25deg,
+				hsl(from var(--primary-color) h s calc(l + 6)),
+				hsl(from var(--primary-color) h s calc(l + 6)),
+				hsl(from var(--primary-color) h s calc(l - 3)),
+				hsl(from var(--primary-color) h s calc(l - 3))
+			);
+		}
+	}
+
+	.app-header::before {
+		content: "";
+		position: absolute;
+		left: -10%;
+		right: -10%;
+		top: -150%;
+		height: 400%;
+		transform: rotate(-10deg);
+		background-image: url("/img/header-pattern.svg");
+		background-position: center;
+		opacity: 0.04;
+	}
+
+	.dark .app-header::before {
+		filter: invert(100%);
+	}
 }
 
 /* prose styling for typography */
 @utility prose {
-	--tw-prose-body: var(--color-meshmc-text-light);
-	--tw-prose-links: var(--color-meshmc-link);
-	--tw-prose-headings: var(--color-meshmc-text-light);
-	--tw-prose-bold: var(--color-meshmc-text-light);
-	--tw-prose-quote-borders: var(--color-meshmc-text-light);
-	--tw-prose-quotes: var(--color-meshmc-text-light);
-	--tw-prose-code: var(--color-meshmc-text-light);
-	--tw-prose-invert-body: var(--color-meshmc-text-dark);
-	--tw-prose-invert-links: var(--color-meshmc-link);
-	--tw-prose-invert-headings: var(--color-meshmc-text-dark);
-	--tw-prose-invert-bold: var(--color-meshmc-text-dark);
-	--tw-prose-invert-quote-borders: var(--color-meshmc-text-dark);
-	--tw-prose-invert-quotes: var(--color-meshmc-text-dark);
-	--tw-prose-invert-code: var(--color-meshmc-text-dark);
+	--tw-prose-body: var(--fg);
+	--tw-prose-links: var(--link);
+	--tw-prose-headings: var(--fg);
+	--tw-prose-bold: var(--fg);
+	--tw-prose-quote-borders: var(--blue3);
+	--tw-prose-quotes: var(--fg);
+	--tw-prose-code: var(--fg);
+	--tw-prose-captions: var(--dark1);
+	--tw-prose-th-borders: var(--tile-hover);
+	--tw-prose-td-borders: var(--tile-hover);
+	--tw-prose-hr: var(--tile-hover);
 }
 
 /* heading classes */
 .heading-1 {
-	@apply text-4xl font-bold;
+	@apply text-4xl font-extrabold;
 }
 
 .heading-2 {
-	@apply text-2xl font-semibold;
+	@apply text-3xl font-extrabold;
 }
 
 .heading-3 {
-	@apply text-xl font-semibold;
+	@apply text-2xl font-extrabold;
 }
 
 .heading-4 {
-	@apply text-lg font-semibold;
+	@apply text-xl font-bold;
 }
 
 .heading-5 {
-	@apply text-base font-medium;
+	@apply text-lg font-bold;
 }
 
 .heading-6 {
-	@apply text-sm font-medium;
+	@apply text-base font-semibold;
 }

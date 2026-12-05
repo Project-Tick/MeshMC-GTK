@@ -1,14 +1,21 @@
 ---
-import { Image, Picture } from "astro:assets";
+import { Picture } from "astro:assets";
 import MainLayout from "../layouts/MainLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
 import ProseCard from "../components/ui/ProseCard.astro";
+import DownloadButton from "../components/ui/DownloadButton.astro";
 import LogoCard from "../components/ui/LogoCard.astro";
-import DownloadLink from "../components/ui/DownloadLink.astro";
-import { SOCIAL_LINKS } from "../data/social.ts";
-import { Icon } from "astro-icon/components";
 import Card from "../components/ui/Card.astro";
+import Button from "../components/ui/Button.astro";
+import TextButton from "../components/ui/TextButton.astro";
+import { Icon } from "astro-icon/components";
 
+import linuxLight from "../assets/screenshots/landing/linux_light.png";
+import linuxDark from "../assets/screenshots/landing/linux_dark.png";
+import macosLight from "../assets/screenshots/landing/macos_light.png";
+import macosDark from "../assets/screenshots/landing/macos_dark.png";
+import windowsLight from "../assets/screenshots/landing/windows_light.png";
+import windowsDark from "../assets/screenshots/landing/windows_dark.png";
 import packInstallLight from "../assets/screenshots/landing/pack-install_light.png";
 import packInstallDark from "../assets/screenshots/landing/pack-install_dark.png";
 import packUpdateLight from "../assets/screenshots/landing/pack-update_light.png";
@@ -19,213 +26,352 @@ import modUpdateLight from "../assets/screenshots/landing/mod-update_light.png";
 import modUpdateDark from "../assets/screenshots/landing/mod-update_dark.png";
 import instanceSettingsLight from "../assets/screenshots/landing/instance-settings_light.png";
 import instanceSettingsDark from "../assets/screenshots/landing/instance-settings_dark.png";
-import PluginManagementLight from "../assets/screenshots/landing/plugin-management_light.png";
-import PluginManagementDark from "../assets/screenshots/landing/plugin-management_dark.png";
 import themesDark from "../assets/screenshots/landing/themes_dark.png";
+
+const KEYWORDS = [
+	"Qt",
+	"Qt6",
+	"Minecraft",
+	"Launcher",
+	"Modpacks",
+	"Modrinth",
+	"CurseForge",
+	"Free Software",
+];
 ---
 
 <MainLayout
 	title="Home"
 	description="An open source Minecraft launcher with the ability to manage multiple instances, accounts and mods. Focused on user freedom and free redistributability."
 >
-	<HeroSection />
-	<ProseCard>
-		<h2>Features</h2>
+	<!-- MeshMC brand color banderole (#df6277, the default primary color) -->
+	<HeroSection slot="app-header" title="MeshMC" />
 
-		<h3>Plugin Management</h3>
+	<!-- apps.gnome.org app summary -->
+	<section class="max-w-[690px]">
+		<h3 class="font-normal">
+			An open-source Minecraft launcher, focused on user freedom and free
+			redistributability.
+		</h3>
 		<p>
-			MeshMC allows you to write plugins directly with the SDK. It supports
-			adding virtually everything, from authentication mechanisms to instance
-			management.
+			MeshMC manages multiple instances, accounts and mods, and installs
+			modpacks and individual mods from CurseForge and Modrinth. It comes in two
+			editions, so it can feel at home on any desktop.
 		</p>
-		<Picture
-			src={PluginManagementLight}
-			formats={["avif", "webp"]}
-			alt="MeshMC screenshot showing the instance management user-interface"
-			class="mx-auto not-prose"
-			pictureAttributes={{
-				class: "dark:hidden",
-			}}
-		/>
-		<Picture
-			src={PluginManagementDark}
-			formats={["avif", "webp"]}
-			alt="MeshMC screenshot showing the instance management user-interface"
-			class="mx-auto not-prose"
-			pictureAttributes={{
-				class: "hidden dark:block",
-			}}
-		/>
-
-		<h3>Instance Management</h3>
-		<p>
-			MeshMC allows you to create and manage multiple instances of
-			Minecraft, each with its own settings, mods, and configurations. This
-			means you can easily switch between different setups without any issues.
-		</p>
-		<Picture
-			src={instanceSettingsLight}
-			formats={["avif", "webp"]}
-			alt="MeshMC screenshot showing the instance management user-interface"
-			class="mx-auto not-prose"
-			pictureAttributes={{
-				class: "dark:hidden",
-			}}
-		/>
-		<Picture
-			src={instanceSettingsDark}
-			formats={["avif", "webp"]}
-			alt="MeshMC screenshot showing the instance management user-interface"
-			class="mx-auto not-prose"
-			pictureAttributes={{
-				class: "hidden dark:block",
-			}}
-		/>
-
-		<h3>Lightweight and Customizable</h3>
-		<p>
-			You don't need an embedded web browser as a game launcher. MeshMC
-			is built with the Qt toolkit, requiring very few system resources to run.
-			It also lets you customize the menu and supports custom themes.
-		</p>
-		<Picture
-			src={themesDark}
-			formats={["avif", "webp"]}
-			alt="MeshMC screenshot showing a themed user-interface"
-			class="mx-auto not-prose"
-		/>
-
-		<h3>Modpack Management</h3>
-		<p>
-			MeshMC makes it easier to install and launch modpacks, while
-			keeping them clean. You no longer need to manually install and update
-			modpacks as MeshMC can do this for you.
-		</p>
-		<div class="mx-auto not-prose grid grid-cols-1 gap-4 sm:grid-cols-2">
-			<Picture
-				src={packInstallLight}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the modpack installation user-interface"
-				pictureAttributes={{
-					class: "dark:hidden",
-				}}
-			/>
-			<Picture
-				src={packInstallDark}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the modpack installation user-interface"
-				pictureAttributes={{
-					class: "hidden dark:block",
-				}}
-			/>
-			<Picture
-				src={packUpdateLight}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the modpack updating user-interface"
-				pictureAttributes={{
-					class: "dark:hidden",
-				}}
-			/>
-			<Picture
-				src={packUpdateDark}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the modpack updating user-interface"
-				pictureAttributes={{
-					class: "hidden dark:block",
-				}}
-			/>
+		<div class="not-prose flex flex-wrap gap-3 mt-6">
+			<DownloadButton size="lg" />
+			<Button href="/gtk" variant="secondary" size="lg">GTK edition</Button>
 		</div>
+	</section>
 
-		<h3>Mod Management</h3>
-		<p>
-			Sick of constantly finding and re-adding that one mod you need? MeshMC
-			Launcher interfaces directly with Modrinth and CurseForge, allowing you to
-			update or install individual mods easily.
-		</p>
-		<div class="mx-auto not-prose grid grid-cols-1 gap-4 sm:grid-cols-2">
-			<Picture
-				src={modInstallLight}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the mod installation user-interface"
-				pictureAttributes={{
-					class: "dark:hidden",
-				}}
-			/>
-			<Picture
-				src={modInstallDark}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the mod installation user-interface"
-				pictureAttributes={{
-					class: "hidden dark:block",
-				}}
-			/>
-			<Picture
-				src={modUpdateLight}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the mod updating user-interface"
-				pictureAttributes={{
-					class: "dark:hidden",
-				}}
-			/>
-			<Picture
-				src={modUpdateDark}
-				formats={["avif", "webp"]}
-				alt="MeshMC screenshot showing the mod updating user-interface"
-				pictureAttributes={{
-					class: "hidden dark:block",
-				}}
-			/>
+	<section>
+		<h2>Explore the interface</h2>
+		<div class="not-prose max-w-3xl mx-auto">
+			<!-- linux image is enabled by default for visitors without javascript, macos/windows are enabled with javascript -->
+			<div class="rounded-xl overflow-hidden shadow-lg bg-tile-hover">
+				<Picture
+					src={linuxLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-linux", class: "dark:hidden" }}
+				/>
+				<Picture
+					src={linuxDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{
+						id: "hero-linux_dark",
+						class: "hidden dark:block",
+					}}
+				/>
+				<Picture
+					src={macosLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-macos", class: "hidden dark:hidden" }}
+				/>
+				<Picture
+					src={macosDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-macos_dark", class: "hidden" }}
+				/>
+				<Picture
+					src={windowsLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{
+						id: "hero-windows",
+						class: "hidden dark:hidden",
+					}}
+				/>
+				<Picture
+					src={windowsDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing off various different modpacks and instances"
+					pictureAttributes={{ id: "hero-windows_dark", class: "hidden" }}
+				/>
+			</div>
 		</div>
+	</section>
 
-		<h3>Extensive Support</h3>
-		<p>
-			MeshMC is a launcher written in Qt. It supports Qt5 and Qt6, but we recommend
-			using the version compiled with Qt6. While some launchers only support one
-			framework, we aim to be more predictable and less prone to breaking by
-			supporting more.
-		</p>
+	<!-- alternating text and image sections -->
+	<div class="flex flex-col gap-12">
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start md:order-2">
+				<h2>Instance Management</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					MeshMC allows you to create and manage multiple instances of
+					Minecraft, each with its own settings, mods, and configurations. This
+					means you can easily switch between different setups without any
+					issues.
+				</p>
+			</div>
+			<div class="not-prose rounded-xl overflow-hidden shadow-lg md:order-1">
+				<Picture
+					src={instanceSettingsLight}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing the instance management user-interface"
+					pictureAttributes={{ class: "dark:hidden" }}
+				/>
+				<Picture
+					src={instanceSettingsDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing the instance management user-interface"
+					pictureAttributes={{ class: "hidden dark:block" }}
+				/>
+			</div>
+		</section>
 
-		<h2>I want that!</h2>
-		<p>
-			You can install MeshMC on Windows, MacOS, and Linux. See the{" "}
-			<DownloadLink>Download page</DownloadLink> for more information. You can also
-			find community packages there.
-		</p>
-	</ProseCard>
-	<ProseCard>
-		<h2 id="get-involved">Get Involved</h2>
-		<div class="flex flex-wrap justify-center items-center gap-4 mb-4">
-			{
-				SOCIAL_LINKS.map((social) => (
-					<a
-						href={social.href}
-						aria-label={social.label}
-						class="text-meshmc-text-light dark:text-meshmc-text-dark"
-						target="_blank"
-						rel="noopener noreferrer"
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start">
+				<h2>Lightweight and Customizable</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					You don't need an embedded web browser as a game launcher. MeshMC is
+					built with the Qt toolkit, requiring very few system resources to run.
+					It also lets you customize the menu and supports custom themes.
+				</p>
+			</div>
+			<div class="not-prose rounded-xl overflow-hidden shadow-lg">
+				<Picture
+					src={themesDark}
+					formats={["avif", "webp"]}
+					alt="MeshMC screenshot showing a themed user-interface"
+				/>
+			</div>
+		</section>
+
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start md:order-2">
+				<h2>Modpack Management</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					MeshMC makes it easier to install and launch modpacks, while keeping
+					them clean. You no longer need to manually install and update modpacks
+					as MeshMC can do this for you.
+				</p>
+			</div>
+			<div class="not-prose grid grid-cols-2 gap-4 md:order-1">
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={packInstallLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack installation user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={packInstallDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack installation user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={packUpdateLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack updating user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={packUpdateDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the modpack updating user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="grid gap-6 md:grid-cols-2 md:gap-12 items-center">
+			<div class="text-center md:text-start">
+				<h2>Mod Management</h2>
+				<p class="max-w-prose mx-auto md:mx-0">
+					Sick of constantly finding and re-adding that one mod you need? MeshMC
+					Launcher interfaces directly with Modrinth and CurseForge, allowing
+					you to update or install individual mods easily.
+				</p>
+			</div>
+			<div class="not-prose grid grid-cols-2 gap-4">
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={modInstallLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod installation user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={modInstallDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod installation user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+				<div class="rounded-xl overflow-hidden shadow-lg">
+					<Picture
+						src={modUpdateLight}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod updating user-interface"
+						pictureAttributes={{ class: "dark:hidden" }}
+					/>
+					<Picture
+						src={modUpdateDark}
+						formats={["avif", "webp"]}
+						alt="MeshMC screenshot showing the mod updating user-interface"
+						pictureAttributes={{ class: "hidden dark:block" }}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="text-center">
+			<h2>Extensive Support</h2>
+			<p class="max-w-full sm:max-w-[60%] mx-auto">
+				MeshMC is developed in two editions: the original launcher written in
+				Qt, and a <a href="/gtk">GTK edition</a> following the GNOME human interface
+				guidelines. The Qt edition supports both Qt5 and Qt6, but we recommend using
+				the version compiled with Qt6. While some launchers only support one framework,
+				we aim to be more predictable and less prone to breaking by supporting more.
+			</p>
+		</section>
+	</div>
+
+	<!-- choose your edition, apps.gnome.org style cards -->
+	<section>
+		<h2>Choose your edition</h2>
+		<div class="not-prose grid gap-5 md:grid-cols-2">
+			<Card class="flex flex-col gap-3">
+				<div class="flex items-center gap-3">
+					<Icon name="simple-icons:qt" size="28" class="text-accent" />
+					<h3 class="m-0">Qt edition</h3>
+				</div>
+				<p class="m-0 text-sm">
+					The original, stable edition with Qt5 and Qt6 support. Recommended on
+					KDE Plasma, LXQt, Windows, and macOS. Available from the{" "}
+					<a href="/download" class="text-link">download page</a>, including
+					community packages.
+				</p>
+				<Button href="/download" variant="primary" class="mt-auto self-start">
+					Get the Qt edition
+				</Button>
+			</Card>
+			<Card class="flex flex-col gap-3">
+				<div class="flex items-center gap-3 flex-wrap">
+					<Icon name="simple-icons:gtk" size="28" class="text-accent" />
+					<h3 class="m-0">GTK edition</h3>
+					<span
+						class="rounded-full bg-[var(--primary-color)] text-white text-[0.85em] font-bold leading-[1.8em] px-[0.8em]"
 					>
-						<Card
-							variant="foreground"
-							class="size-18 flex justify-center items-center"
-						>
-							<Icon name={social.icon} size="36" />
-						</Card>
-					</a>
+						In development
+					</span>
+				</div>
+				<p class="m-0 text-sm">
+					A port following the GNOME human interface guidelines. Designed for
+					GNOME, Cinnamon, Xfce, LXDE and other GTK-based desktops and window
+					managers, and on macOS. Not yet guaranteed on Windows.
+				</p>
+				<div class="mt-auto flex flex-wrap gap-2">
+					<Button href="/gtk" variant="secondary">Learn more</Button>
+					<Button
+						href="https://gitlab.gnome.org/YongDo-Hyun/MeshMC"
+						variant="accent"
+					>
+						Source
+					</Button>
+				</div>
+			</Card>
+		</div>
+	</section>
+
+	<!-- get involved, like the GTK page's app detail layout -->
+	<section>
+		<h2 id="get-involved">Get involved</h2>
+		<p>
+			MeshMC is an open-source project and we welcome contributions from the
+			community.
+		</p>
+		<div
+			class="not-prose grid gap-5 grid-cols-[repeat(auto-fill,minmax(280px,1fr))]"
+		>
+			<TextButton
+				href="https://github.com/Project-Tick/MeshMC"
+				title="Source repository"
+				description="Browse the code and follow development on GitHub."
+				icon="simple-icons:github"
+			/>
+			<TextButton
+				href="https://github.com/Project-Tick/MeshMC/issues"
+				title="Give feedback"
+				description="Contribute your ideas or report issues on the issue tracker."
+				icon="lucide:bug"
+			/>
+			<TextButton
+				href="https://discord.gg/PMxPTqwEwj"
+				title="Get in touch"
+				description="Chat with other people on our Discord server."
+				icon="simple-icons:discord"
+			/>
+			<TextButton
+				href="mailto:projecttick@projecttick.org"
+				title="Write to us"
+				description="Send an email to the team at projecttick@projecttick.org."
+				icon="lucide:mail"
+			/>
+			<TextButton
+				href="/wiki"
+				title="Read the documentation"
+				description="Guides, help pages and development docs on the wiki."
+				icon="lucide:book-open"
+			/>
+			<TextButton
+				href="https://patreon.com/MeshMC"
+				title="Donate money"
+				description="Support MeshMC and its development by becoming a backer."
+				icon="lucide:heart"
+			/>
+		</div>
+	</section>
+
+	<section>
+		<h2>Keywords</h2>
+		<ul
+			class="not-prose list-none flex flex-wrap gap-1 m-0 text-[0.85em] font-bold"
+		>
+			{
+				KEYWORDS.map((keyword) => (
+					<li class="rounded-full bg-[var(--primary-color)] text-white leading-[1.8em] px-[0.8em]">
+						{`#${keyword}`}
+					</li>
 				))
 			}
-		</div>
-		<p>
-			MeshMC is an open-source project and we welcome contributions from
-			the community. You can find the source code on <a
-				href="https://github.com/Project-Tick/MeshMC">GitHub</a
-			>. Join our <a href="https://discord.gg/PMxPTqwEwj">Discord server</a> to chat
-			with other people.
-		</p>
+		</ul>
+	</section>
+
+	<ProseCard>
 		<h2>Sponsors</h2>
 		<p>
 			We thank all the wonderful backers over at Patreon! Support MeshMC
-			Launcher and it's development by <a
-				href="https://patreon.com/MeshMC">becoming a backer</a
+			Launcher and it's development by <a href="https://patreon.com/MeshMC"
+				>becoming a backer</a
 			>.
 		</p>
 		<p>
@@ -237,19 +383,18 @@ import themesDark from "../assets/screenshots/landing/themes_dark.png";
 				alt="JetBrains"
 			/> -->
 			<LogoCard
+				light
 				src="https://support.crowdin.com/assets/logos/core-logo/png/crowdin-core-logo-cDark.png"
 				alt="Crowdin"
 			/>
 		</div>
 		<h2>Other Information</h2>
 		<p>
-			MeshMC is <a href="https://github.com/Project-Tick/MeshMC"
-				>open-source</a
-			> and licensed under Apache 2.0.
+			MeshMC is <a href="https://github.com/Project-Tick/MeshMC">open-source</a> and
+			Qt edition licensed under Apache 2.0 and Microsoft Public License. But GTK edition
+			licensed under GNU General Public License version 2.0 or later.
 		</p>
-		<p>
-			MeshMC's logo and related assets are licensed under CC BY-NC-ND 4.0.
-		</p>
+		<p>MeshMC's logo and related assets are licensed under CC BY-NC-ND 4.0.</p>
 		<p>
 			This website is powered by <a href="https://astro.build">Astro</a>. The <a
 				href="https://github.com/Project-Tick/projecttick.org">source code</a
@@ -257,3 +402,25 @@ import themesDark from "../assets/screenshots/landing/themes_dark.png";
 		</p>
 	</ProseCard>
 </MainLayout>
+
+<script>
+	import { detectOS } from "../scripts/detectOS";
+
+	const detected = detectOS();
+	const platforms = ["linux", "macos", "windows"] as const;
+	const os = platforms.includes(detected as any) ? detected : "linux";
+
+	/* TODO: theres probably a better way to do this */
+	platforms.forEach((platform) => {
+		const light = document.getElementById(`hero-${platform}`);
+		const dark = document.getElementById(`hero-${platform}_dark`);
+
+		if (platform === os) {
+			light?.classList.remove("hidden");
+			dark?.classList.add("dark:block");
+		} else {
+			light?.remove();
+			dark?.remove();
+		}
+	});
+</script>

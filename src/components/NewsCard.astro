@@ -11,7 +11,7 @@ interface Props {
 const { post } = Astro.props;
 ---
 
-<Card variant="foreground">
+<Card>
 	<PostMeta
 		class="mb-3"
 		date={post.data.date}
@@ -23,7 +23,7 @@ const { post } = Astro.props;
 	<h3 class="heading-3 mb-3">
 		<a
 			href={`/news/${post.data.slug || post.slug}`}
-			class="text-meshmc-link hover:underline"
+			class="text-link hover:underline"
 		>
 			{post.data.title}
 		</a>

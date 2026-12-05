@@ -6,16 +6,17 @@ interface Props {
 
 const { type = "info", class: className = "" } = Astro.props;
 
+/* GNOME/libadwaita state colors */
 const variants = {
-	info: "border-meshmc-info bg-meshmc-info/10",
-	success: "border-meshmc-success bg-meshmc-success/10",
-	warn: "border-meshmc-warn bg-meshmc-warn/10",
-	danger: "border-meshmc-danger bg-meshmc-danger/10",
+	info: "border-info bg-info/10",
+	success: "border-success bg-success/10",
+	warn: "border-warn bg-warn/10",
+	danger: "border-danger bg-danger/10",
 } as const;
 ---
 
 <div
-	class={`rounded-md border border-l-5 px-6 my-6 ${variants[type]} ${className}`}
+	class={`rounded-lg border border-l-4 px-6 my-6 ${variants[type]} ${className}`}
 >
 	<slot />
 </div>

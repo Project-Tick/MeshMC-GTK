@@ -1,7 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import MainLayout from "./MainLayout.astro";
-import Card from "../components/ui/Card.astro";
+import HeroSection from "../components/HeroSection.astro";
 import ProseCard from "../components/ui/ProseCard.astro";
 import DownloadCard from "../components/ui/DownloadCard.astro";
 import { Icon } from "astro-icon/components";
@@ -39,9 +39,12 @@ const images = {
 ---
 
 <MainLayout title={title} description={description}>
-	<Card>
+	<!-- MeshMC brand color banderole -->
+	<HeroSection slot="app-header" title={title} />
+
+	<div>
 		<div
-			class="not-prose flex flex-wrap rounded-lg p-1 mb-6 bg-meshmc-accent-light dark:bg-meshmc-accent-dark"
+			class="not-prose flex flex-wrap rounded-[7px] p-1 mb-6 bg-black/10 dark:bg-white/10"
 		>
 			{
 				PLATFORMS.map((platformItem) => (
@@ -49,9 +52,8 @@ const images = {
 						href={platformItem.path}
 						class:list={[
 							"flex flex-col items-center justify-center gap-1",
-							"grow basis-0 px-2 py-2 text-center text-sm font-medium rounded-md",
-							platform === platformItem.key &&
-								"bg-meshmc-background-light dark:bg-meshmc-background-dark border border-black/10 dark:border-white/10",
+							"grow basis-0 px-2 py-2 text-center text-sm font-medium rounded-[7px]",
+							platform === platformItem.key && "bg-page-bg shadow-sm",
 						]}
 					>
 						<Icon size="24" name={platformItem.icon} />
@@ -60,9 +62,10 @@ const images = {
 				))
 			}
 		</div>
-		<h1 class="heading-1 mb-6">{title}</h1>
+
 		<p class="mb-6">
 			<a class="underline" href="/download/builds">Build archive</a>
+			· <a class="underline" href="/gtk">GTK edition (in development)</a>
 		</p>
 
 		<div class="flex flex-col md:flex-row gap-6">
@@ -96,10 +99,8 @@ const images = {
 								<Picture
 									src={images.light}
 									formats={["avif", "webp"]}
-									alt={
-										screenshotAlt || `MeshMC screenshot on ${platform}`
-									}
-									class="not-prose w-full"
+									alt={screenshotAlt || `MeshMC screenshot on ${platform}`}
+									class="not-prose w-full rounded-lg"
 									pictureAttributes={{
 										class: "dark:hidden",
 									}}
@@ -107,10 +108,8 @@ const images = {
 								<Picture
 									src={images.dark}
 									formats={["avif", "webp"]}
-									alt={
-										screenshotAlt || `MeshMC screenshot on ${platform}`
-									}
-									class="not-prose w-full"
+									alt={screenshotAlt || `MeshMC screenshot on ${platform}`}
+									class="not-prose w-full rounded-lg"
 									pictureAttributes={{
 										class: "hidden dark:block",
 									}}
@@ -121,7 +120,7 @@ const images = {
 				)
 			}
 		</div>
-	</Card>
+	</div>
 
 	<!-- markdown content goes here -->
 	<ProseCard>
