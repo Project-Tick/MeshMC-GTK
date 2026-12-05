@@ -1,0 +1,5105 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the meshmc package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: meshmc\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 21:25+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/mesh-about-dialog.c:47
+msgid "MeshMC Maintainer"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:188
+msgctxt "AccountsDialog|"
+msgid "Add Microsoft Account"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:317
+msgctxt "AccountsDialog|"
+msgid ""
+"Scan the QR code or open the link, then enter this code on Microsoft's page: "
+"%1"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:513 src/mesh-accounts-dialog.c:526
+#: src/mesh-accounts-dialog.c:575 src/mesh-accounts-dialog.c:591
+#: src/mesh-application.c:535 src/mesh-application.c:566
+#: src/mesh-application.c:576 src/mesh-application.c:649
+#: src/mesh-blocked-mods-dialog.c:96 src/mesh-download-content-dialog.c:292
+#: src/mesh-ftb-legacy-page.c:273 src/mesh-instance-window.c:30
+#: src/mesh-instance-window.c:103 src/mesh-mod-folder-page.c:208
+#: src/mesh-new-instance-dialog.c:174 src/mesh-new-instance-dialog.c:189
+#: src/mesh-new-instance-dialog.c:225 src/mesh-news-viewer-dialog.c:48
+#: src/mesh-page-dialog.c:27 src/mesh-servers-page.c:344
+#: src/mesh-setup-wizard.c:99 src/mesh-setup-wizard.c:118
+#: src/mesh-world-list-page.c:78
+msgid "Error"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:647 src/mesh-accounts-dialog.c:687
+msgctxt "AccountsDialog|"
+msgid "Failed to check name availability."
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:713
+msgctxt "AccountsDialog|"
+msgid "Name is too short - must be between 3 and 16 characters long."
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:862
+msgctxt "AccountsDialog|"
+msgid "Skins"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:864
+msgctxt "AccountsDialog|"
+msgid "Capes"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:871
+msgctxt "AccountsDialog|"
+msgid "Model"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:872
+msgctxt "AccountsDialog|"
+msgid "Classic"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:873
+msgctxt "AccountsDialog|"
+msgid "Slim"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:880
+msgctxt "AccountsDialog|"
+msgid "Open Skins Folder"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:881
+msgctxt "AccountsDialog|"
+msgid "Save Skin To File"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:882
+msgctxt "AccountsDialog|"
+msgid "Reset Changes"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:883
+msgctxt "AccountsDialog|"
+msgid "Apply Changes"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:914
+msgctxt "AccountsDialog|"
+msgid "Get Fresh Code"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:916
+msgctxt "AccountsDialog|"
+msgid "Copy Code"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:917
+msgctxt "AccountsDialog|"
+msgid "Copy Link"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:946
+msgctxt "AccountsDialog|"
+msgid "Minecraft Accounts"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:999
+msgctxt "AccountsDialog|"
+msgid "Set as Default"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1000
+msgctxt "AccountsDialog|"
+msgid "Refresh Account"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1001
+msgctxt "AccountsDialog|"
+msgid "Sign Out"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1012
+msgctxt "AccountsDialog|"
+msgid ""
+"You just need to take one more step to be able to play Minecraft on this "
+"account."
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1018
+msgctxt "AccountsDialog|"
+msgid "Create Profile"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1024
+msgctxt "AccountsDialog|"
+msgid ""
+"This account's authentication tokens have expired and it needs to be signed "
+"in into again."
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1025
+msgctxt "AccountsDialog|"
+msgid "Remove and Sign In Again"
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1028
+msgctxt "AccountsDialog|"
+msgid ""
+"This account doesn't own Minecraft yet. Without purchasing the game, you can "
+"only play the demo."
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:1029
+msgctxt "AccountsDialog|"
+msgid "Get Minecraft"
+msgstr ""
+
+#: src/mesh-application.c:471 src/mesh-main-window.c:421
+#: src/mesh-main-window.c:1104
+msgctxt "MainWindow|"
+msgid "Preferences"
+msgstr ""
+
+#: src/mesh-application.c:574
+msgctxt "MainWindow|"
+msgid "Account '%1' could not be found."
+msgstr ""
+
+#: src/mesh-application.c:647
+msgctxt "MainWindow|"
+msgid "Instance '%1' could not be found."
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:141
+msgctxt "AtlOptionalModListModel|"
+msgid "Are you sure that you want to enable this mod?"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:142
+msgid "Warning"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:143 src/mesh-create-shortcut-dialog.c:586
+#: src/mesh-download-content-dialog.c:273 src/mesh-export-pack-dialog.c:194
+#: src/mesh-ftb-legacy-page.c:314 src/mesh-java-download-dialog.c:417
+#: src/mesh-java-settings-widget.c:366 src/mesh-launcher-page.c:205
+#: src/mesh-log-page.c:214 src/mesh-log-pages.h:77
+#: src/mesh-managed-pack-page.c:511 src/mesh-managed-pack-page.c:555
+#: src/mesh-mod-folder-page.c:430 src/mesh-screenshots-page.c:182
+#: src/mesh-screenshots-page.c:434 src/mesh-world-list-page.c:409
+#: src/mesh-world-list-page.c:419
+msgid "No"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:143 src/mesh-create-shortcut-dialog.c:586
+#: src/mesh-download-content-dialog.c:273 src/mesh-export-pack-dialog.c:194
+#: src/mesh-ftb-legacy-page.c:314 src/mesh-java-download-dialog.c:417
+#: src/mesh-java-settings-widget.c:366 src/mesh-launcher-page.c:205
+#: src/mesh-log-page.c:214 src/mesh-log-pages.h:77
+#: src/mesh-managed-pack-page.c:511 src/mesh-managed-pack-page.c:555
+#: src/mesh-mod-folder-page.c:430 src/mesh-screenshots-page.c:182
+#: src/mesh-screenshots-page.c:434 src/mesh-world-list-page.c:409
+#: src/mesh-world-list-page.c:419
+msgid "Yes"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:250
+msgctxt "AtlOptionalModDialog|"
+msgid "Optional Mods"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:280
+msgctxt "AtlOptionalModDialog|"
+msgid "Select Recommended"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:282
+msgctxt "AtlOptionalModDialog|"
+msgid "Clear All"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:295 src/mesh-blocked-mods-dialog.c:181
+#: src/mesh-copy-instance-dialog.c:263 src/mesh-create-shortcut-dialog.c:771
+#: src/mesh-download-content-dialog.c:346 src/mesh-export-instance-dialog.c:339
+#: src/mesh-ftb-legacy-page.c:418 src/mesh-icon-picker-dialog.c:331
+#: src/mesh-java-page.c:287 src/mesh-launch-controller.c:100
+#: src/mesh-launch-controller.c:238 src/mesh-launch-controller.c:310
+#: src/mesh-launch-controller.c:563 src/mesh-main-window.c:283
+#: src/mesh-main-window.c:374 src/mesh-mod-folder-page.c:865
+#: src/mesh-mod-update-dialog.c:124 src/mesh-modrinth-export-dialog.c:345
+#: src/mesh-new-component-dialog.c:108 src/mesh-new-instance-dialog.c:316
+#: src/mesh-offline-name-dialog.c:44 src/mesh-other-logs-page.c:312
+#: src/mesh-profile-select-dialog.c:115 src/mesh-screenshots-page.c:227
+#: src/mesh-untrusted-mods-dialog.c:78 src/mesh-version-select-dialog.c:56
+#: src/mesh-world-list-page.c:313
+msgid "Cancel"
+msgstr ""
+
+#: src/mesh-atl-optional-mod-dialog.c:295
+msgctxt "AtlOptionalModDialog|"
+msgid "Install"
+msgstr ""
+
+#: src/mesh-atl-page.c:217
+msgctxt "AtlPage|"
+msgid "No versions are currently available"
+msgstr ""
+
+#: src/mesh-atl-page.c:218
+msgctxt "AtlPage|"
+msgid "No versions are currently available for Minecraft %1"
+msgstr ""
+
+#: src/mesh-atl-page.c:219
+msgid "Choose Version"
+msgstr ""
+
+#: src/mesh-atl-page.c:220
+msgctxt "AtlPage|"
+msgid "Couldn't load or download the version lists!"
+msgstr ""
+
+#: src/mesh-atl-page.c:456
+msgctxt "Atl::FilterModel|"
+msgid "Sort by popularity"
+msgstr ""
+
+#: src/mesh-atl-page.c:456
+msgctxt "Atl::FilterModel|"
+msgid "Sort by name"
+msgstr ""
+
+#: src/mesh-atl-page.c:457
+msgctxt "Atl::FilterModel|"
+msgid "Sort by game version"
+msgstr ""
+
+#: src/mesh-atl-page.c:461
+msgctxt "AtlPage|"
+msgid ""
+"Warning: This is still a work in progress. If you run into issues with the "
+"imported modpack, it may be a bug."
+msgstr ""
+
+#: src/mesh-atl-page.c:470
+msgctxt "AtlPage|"
+msgid "ATLauncher"
+msgstr ""
+
+#: src/mesh-base-external-tool.c:28
+msgctxt "QObject|"
+msgid "Path is empty"
+msgstr ""
+
+#: src/mesh-base-external-tool.c:33
+msgctxt "QObject|"
+msgid "Path does not exist"
+msgstr ""
+
+#: src/mesh-base-instance.c:592
+msgid "Unknown instance type"
+msgstr ""
+
+#: src/mesh-base-profiler.c:79 src/mesh-base-profiler.c:157
+msgctxt "BaseProfiler|"
+msgid "Profiler aborted"
+msgstr ""
+
+#: src/mesh-base-profiler.c:92
+msgid "The game process is not running"
+msgstr ""
+
+#: src/mesh-base-profiler.c:113 src/mesh-logged-process.c:233
+msgid "The process failed to start."
+msgstr ""
+
+#: src/mesh-blocked-mods-dialog.c:62
+msgctxt "BlockedModsDialog|"
+msgid "Found"
+msgstr ""
+
+#: src/mesh-blocked-mods-dialog.c:63 src/mesh-blocked-mods-dialog.c:119
+#: src/mesh-blocked-mods-dialog.c:172
+msgctxt "BlockedModsDialog|"
+msgid "Missing"
+msgstr ""
+
+#: src/mesh-blocked-mods-dialog.c:159
+msgctxt "BlockedModsDialog|"
+msgid "<b>Mod</b>"
+msgstr ""
+
+#: src/mesh-blocked-mods-dialog.c:160
+msgctxt "BlockedModsDialog|"
+msgid "<b>Status</b>"
+msgstr ""
+
+#: src/mesh-blocked-mods-dialog.c:173
+msgctxt "BlockedModsDialog|"
+msgid "Download"
+msgstr ""
+
+#: src/mesh-blocked-mods-dialog.c:181
+msgctxt "BlockedModsDialog|"
+msgid "Continue"
+msgstr ""
+
+#: src/mesh-capes-model.c:45
+msgctxt "CapesModel|"
+msgid "Nothing"
+msgstr ""
+
+#: src/mesh-content-download-task.c:537
+msgctxt "ContentDownloadTask|"
+msgid "Downloading %1 file(s)..."
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:207 src/mesh-content-filter-widget.c:298
+msgctxt "ContentFilterWidget|"
+msgid "All Versions"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:258
+msgctxt "ContentFilterWidget|"
+msgid "Loaders"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:262
+msgctxt "ContentFilterWidget|"
+msgid "NeoForge"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:262
+msgctxt "ContentFilterWidget|"
+msgid "Forge"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:262
+msgctxt "ContentFilterWidget|"
+msgid "Fabric"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:262
+msgctxt "ContentFilterWidget|"
+msgid "Quilt"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:262
+msgctxt "ContentFilterWidget|"
+msgid "LiteLoader"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:262
+msgctxt "ContentFilterWidget|"
+msgid "Babric"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:263
+msgctxt "ContentFilterWidget|"
+msgid "BTA (Babric)"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:263
+msgctxt "ContentFilterWidget|"
+msgid "Legacy Fabric"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:263
+msgctxt "ContentFilterWidget|"
+msgid "Ornithe"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:263
+msgctxt "ContentFilterWidget|"
+msgid "Rift"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:267
+msgctxt "ContentFilterWidget|"
+msgid "Show More"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:285
+msgctxt "ContentFilterWidget|"
+msgid "Categories"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:292
+msgctxt "ContentFilterWidget|"
+msgid "Versions"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:293
+msgctxt "ContentFilterWidget|"
+msgid "Show all versions"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:295
+msgctxt "ContentFilterWidget|"
+msgid "Also offer snapshots and other pre-release versions."
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:299
+msgctxt "ContentFilterWidget|"
+msgid ""
+"Tick every Minecraft version the search should cover. With none ticked, "
+"every version is searched."
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:306
+msgctxt "ContentFilterWidget|"
+msgid ""
+"Which Minecraft version to search for. \"All Versions\" is how a project "
+"that has not been updated yet is found."
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:313
+msgctxt "ContentFilterWidget|"
+msgid "Environments"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:314
+msgctxt "ContentFilterWidget|"
+msgid "Client"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:315
+msgctxt "ContentFilterWidget|"
+msgid "Server"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:317
+msgctxt "ContentFilterWidget|"
+msgid "Hide installed items"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:318
+msgctxt "ContentFilterWidget|"
+msgid "Leave out results that are already in this instance."
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:321
+msgctxt "ContentFilterWidget|"
+msgid "Open source only"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:322
+msgctxt "ContentFilterWidget|"
+msgid ""
+"Only show projects published under a licence the provider recognises as open "
+"source."
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:324
+msgctxt "ContentFilterWidget|"
+msgid "Release type"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:325
+msgctxt "ContentFilterWidget|"
+msgid "Release"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:326
+msgctxt "ContentFilterWidget|"
+msgid "Beta"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:327
+msgctxt "ContentFilterWidget|"
+msgid "Alpha"
+msgstr ""
+
+#: src/mesh-content-filter-widget.c:328
+msgctxt "ContentFilterWidget|"
+msgid "Unknown"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:80
+msgctxt "ContentProviderPage|"
+msgid "Reinstall"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:84
+msgctxt "ContentProviderPage|"
+msgid "Loading versions..."
+msgstr ""
+
+#: src/mesh-content-provider-page.c:86
+msgctxt "ContentProviderPage|"
+msgid "Cannot select invalid version :("
+msgstr ""
+
+#: src/mesh-content-provider-page.c:89
+msgctxt "ContentProviderPage|"
+msgid "Deselect %1 for download"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:116
+msgctxt "ContentProviderPage|"
+msgid "by %1"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:148
+msgctxt "ContentProviderPage|"
+msgid " [installed]"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:157
+msgctxt "ContentProviderPage|"
+msgid "No valid version found."
+msgstr ""
+
+#: src/mesh-content-provider-page.c:208
+msgctxt "ContentProviderPage|"
+msgid "No versions available"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:279
+msgctxt "ContentProviderPage|"
+msgid "The resource was not found"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:533
+msgctxt "ContentProviderPage|"
+msgid "Search for %1..."
+msgstr ""
+
+#: src/mesh-content-provider-page.c:589
+msgctxt "ContentProviderPage|"
+msgid "Filter options"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:632
+msgctxt "ContentProviderPage|"
+msgid "Version selected:"
+msgstr ""
+
+#: src/mesh-content-provider-page.c:638
+msgctxt "ContentProviderPage|"
+msgid "Cancel"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:131 src/mesh-copy-instance-dialog.c:159
+msgctxt "CopyInstanceDialog|"
+msgid "No group"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:152 src/mesh-icon-picker-dialog.c:293
+msgctxt "IconPickerDialog|"
+msgid "Pick icon"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:157
+msgctxt "CopyInstanceDialog|"
+msgid "Name"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:158 src/mesh-copy-instance-dialog.c:164
+msgid "Group"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:246
+msgctxt "CopyInstanceDialog|"
+msgid "Copy Instance"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:253
+msgctxt "CopyInstanceDialog|"
+msgid "Copy saves"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:254
+msgctxt "CopyInstanceDialog|"
+msgid "Keep play time"
+msgstr ""
+
+#: src/mesh-copy-instance-dialog.c:263 src/mesh-create-shortcut-dialog.c:772
+#: src/mesh-custom-message-box.c:29 src/mesh-export-instance-dialog.c:340
+#: src/mesh-ftb-legacy-page.c:418 src/mesh-gui-util.c:224
+#: src/mesh-icon-picker-dialog.c:331 src/mesh-launch-controller.c:238
+#: src/mesh-main-window.c:374 src/mesh-mod-folder-page.c:865
+#: src/mesh-modrinth-export-dialog.c:259 src/mesh-modrinth-export-dialog.c:345
+#: src/mesh-new-component-dialog.c:108 src/mesh-new-instance-dialog.c:317
+#: src/mesh-offline-name-dialog.c:44 src/mesh-other-logs-page.c:312
+#: src/mesh-profile-select-dialog.c:115 src/mesh-screenshots-page.c:389
+#: src/mesh-version-select-dialog.c:56 src/mesh-version-select-widget.c:88
+#: src/mesh-world-list-page.c:313
+msgid "OK"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:165
+msgctxt "CreateShortcutDialog|"
+msgid "Choose Shortcut Icon…"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:349
+msgctxt "CreateShortcutDialog|"
+msgid ""
+"The command contains characters a batch file cannot represent. Use a Windows "
+"shortcut instead."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:459
+msgctxt "CreateShortcutDialog|"
+msgid ""
+"MeshMC is running from a temporary location or disk image. Move it to "
+"Applications first."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:475
+msgctxt "CreateShortcutDialog|"
+msgid "Could not locate the original AppImage."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:532
+msgctxt "CreateShortcutDialog|"
+msgid "Could not write the shortcut to %1."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:534 src/mesh-create-shortcut-dialog.c:540
+#: src/mesh-create-shortcut-dialog.c:579 src/mesh-create-shortcut-dialog.c:617
+#: src/mesh-create-shortcut-dialog.c:685
+msgctxt "CreateShortcutDialog|"
+msgid "Create Shortcut"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:541
+msgctxt "CreateShortcutDialog|"
+msgid ""
+"The shortcut was created, but it could not be registered for automatic "
+"removal."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:577
+msgctxt "CreateShortcutDialog|"
+msgid "A folder or symbolic link already exists at %1."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:583
+msgctxt "CreateShortcutDialog|"
+msgid "Replace the existing file at %1?"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:585
+msgctxt "CreateShortcutDialog|"
+msgid "Replace Shortcut"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:616
+msgctxt "CreateShortcutDialog|"
+msgid "Could not open %1."
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:626
+msgctxt "CreateShortcutDialog|"
+msgid "Select shortcut path"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:713
+msgctxt "CreateShortcutDialog|"
+msgid "Shortcut path:"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:714
+msgctxt "CreateShortcutDialog|"
+msgid "Browse"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:720
+msgctxt "CreateShortcutDialog|"
+msgid "Applications folder…"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:726
+msgctxt "CreateShortcutDialog|"
+msgid "Use specific profile:"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:743
+msgctxt "CreateShortcutDialog|"
+msgid "Launch in offline mode"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:745
+msgctxt "CreateShortcutDialog|"
+msgid "Set offline mode username:"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:749
+msgctxt "CreateShortcutDialog|"
+msgid "Join world on launch:"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:751
+msgctxt "CreateShortcutDialog|"
+msgid "Server address:"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:754
+msgctxt "CreateShortcutDialog|"
+msgid "Singleplayer world:"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:763
+msgctxt "CreateShortcutDialog|"
+msgid "Create a .command script instead of an app"
+msgstr ""
+
+#: src/mesh-create-shortcut-dialog.c:765
+msgctxt "CreateShortcutDialog|"
+msgid "Create script instead of shortcut"
+msgstr ""
+
+#: src/mesh-custom-commands-page.c:20
+msgctxt "CustomCommandsPage|"
+msgid "Custom Commands"
+msgstr ""
+
+#: src/mesh-custom-commands.c:30
+msgctxt "CustomCommands|"
+msgid ""
+"<html><head/><body><p>Pre-launch command runs before the instance launches "
+"and post-exit command runs after it exits.</p><p>Both will be run in the "
+"launcher's working folder with extra environment variables:</"
+"p><ul><li>$INST_NAME - Name of the instance</li><li>$INST_ID - ID of the "
+"instance (its folder name)</li><li>$INST_DIR - absolute path of the "
+"instance</li><li>$INST_MC_DIR - absolute path of minecraft</"
+"li><li>$INST_JAVA - java binary used for launch</li><li>$INST_JAVA_ARGS - "
+"command-line parameters used for launch</li></ul><p>Wrapper command allows "
+"launching using an extra wrapper program (like 'optirun' on Linux)</p></"
+"body></html>"
+msgstr ""
+
+#: src/mesh-custom-commands.c:59
+msgctxt "CustomCommands|"
+msgid "Cus&tom Commands"
+msgstr ""
+
+#: src/mesh-data-pack-page.c:22
+msgctxt "DataPackPage|"
+msgid "Data packs"
+msgstr ""
+
+#: src/mesh-desktop-integration-linux.c:80
+msgid "This copy of MeshMC is in a temporary folder."
+msgstr ""
+
+#: src/mesh-desktop-integration-linux.c:84
+msgctxt "QObject|"
+msgid "This copy of MeshMC has no start script (%1)."
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:172
+msgctxt "DownloadContentDialog|"
+msgid "Change %1 version"
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:270
+msgctxt "DownloadContentDialog|"
+msgid ""
+"You have %1 selected %2.\n"
+"Are you sure you want to close this dialog?"
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:272
+msgctxt "DownloadContentDialog|"
+msgid "Confirmation Needed"
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:317
+msgctxt "DownloadContentDialog|"
+msgid "Download %1"
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:343 src/mesh-new-instance-dialog.c:313
+#: src/mesh-page-dialog.c:119
+msgid "Help"
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:347
+msgctxt "DownloadContentDialog|"
+msgid "Review and confirm"
+msgstr ""
+
+#: src/mesh-download-content-dialog.c:351
+msgctxt "DownloadContentDialog|"
+msgid ""
+"Close this window and review the %1 you picked before anything is "
+"downloaded. Shortcut: Ctrl+Return"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:144
+msgctxt "DownloadSummaryDialog|"
+msgid ""
+"Unticked because a version of this is already installed. Tick it to replace "
+"that version."
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:153
+msgctxt "DownloadSummaryDialog|"
+msgid "Filename: %1"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:157
+msgctxt "DownloadSummaryDialog|"
+msgid "Provider: %1"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:159
+msgctxt "DownloadSummaryDialog|"
+msgid "Required by: %1"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:162
+msgctxt "DownloadSummaryDialog|"
+msgid "Required by:"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:167
+msgctxt "DownloadSummaryDialog|"
+msgid "Version type: %1"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:170
+msgctxt "DownloadSummaryDialog|"
+msgid ""
+"The author has blocked third-party downloads for this file. It will be "
+"fetched through the website instead, which does not always work."
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:240
+msgctxt "DownloadSummaryDialog|"
+msgid "Confirm %1 selection"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:241
+msgctxt "DownloadSummaryDialog|"
+msgid "You're about to download the following %1:"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:265
+msgctxt "DownloadSummaryDialog|"
+msgid "Toggle Dependencies"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:268
+msgctxt "DownloadSummaryDialog|"
+msgid "Only %1 with a check will be downloaded!"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:272
+msgctxt "DownloadSummaryDialog|"
+msgid "Cancel"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:272
+msgctxt "DownloadSummaryDialog|"
+msgid "OK"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:291
+msgctxt "DownloadSummaryDialog|"
+msgid "not found"
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:292
+msgctxt "DownloadSummaryDialog|"
+msgid ""
+"No compatible version of this dependency could be found on either provider. "
+"The %1 that needs it may not work."
+msgstr ""
+
+#: src/mesh-error-frame.c:36 src/mesh-java-common.c:43
+#: src/mesh-java-settings-widget.c:229 src/mesh-news-viewer-dialog.c:188
+#: src/mesh-page-dialog.c:28 src/mesh-page-dialog.c:120
+msgid "Close"
+msgstr ""
+
+#: src/mesh-export-instance-dialog.c:87
+msgctxt "ExportInstanceDialog|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-export-instance-dialog.c:221
+msgctxt "ExportInstanceDialog|"
+msgid "Unable to export instance"
+msgstr ""
+
+#: src/mesh-export-instance-dialog.c:280
+msgctxt "ExportInstanceDialog|"
+msgid "Export %1"
+msgstr ""
+
+#: src/mesh-export-instance-dialog.c:310
+msgctxt "ExportInstanceDialog|"
+msgid "Export Instance"
+msgstr ""
+
+#: src/mesh-export-instance-dialog.c:363 src/mesh-export-pack-dialog.c:313
+msgid "Name"
+msgstr ""
+
+#: src/mesh-export-instance-dialog.c:372
+msgid "Size"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:171
+msgctxt "ExportListDialog|"
+msgid "Could not save the exported list"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:186
+msgctxt "ExportListDialog|"
+msgid "Export %1"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:196
+msgctxt "ExportListDialog|"
+msgid "File"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:232
+msgctxt "ExportListDialog|"
+msgid "Export Pack to ModList"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:260
+msgctxt "ExportListDialog|"
+msgid "Format"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:262
+msgctxt "ExportListDialog|"
+msgid "HTML"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:262
+msgctxt "ExportListDialog|"
+msgid "Markdown"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:262
+msgctxt "ExportListDialog|"
+msgid "Plaintext"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:262
+msgctxt "ExportListDialog|"
+msgid "JSON"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:262
+msgctxt "ExportListDialog|"
+msgid "CSV"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:262
+msgctxt "ExportListDialog|"
+msgid "Custom"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:270
+msgctxt "ExportListDialog|"
+msgid ""
+"This text supports the following placeholders:\n"
+"{name}     - Mod name\n"
+"{mod_id}   - Mod ID\n"
+"{url}      - Mod URL\n"
+"{version}  - Mod version\n"
+"{authors}  - Mod authors"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:272
+msgctxt "ExportListDialog|"
+msgid "Template"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:278
+msgctxt "ExportListDialog|"
+msgid "Version"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:278
+msgctxt "ExportListDialog|"
+msgid "Authors"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:278
+msgctxt "ExportListDialog|"
+msgid "URL"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:278
+msgctxt "ExportListDialog|"
+msgid "Filename"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:289
+msgctxt "ExportListDialog|"
+msgid "Optional Info"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:302
+msgctxt "ExportListDialog|"
+msgid "Result"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:307
+msgctxt "ExportListDialog|"
+msgid ""
+"This depends on the mods' metadata. To ensure it is available, run an update "
+"on the instance. Installing the updates isn't necessary."
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:313
+msgctxt "ExportListDialog|"
+msgid "Copy"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:316
+msgctxt "ExportListDialog|"
+msgid "Cancel"
+msgstr ""
+
+#: src/mesh-export-list-dialog.c:317
+msgctxt "ExportListDialog|"
+msgid "Save"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:111
+msgctxt "ExportPackDialog|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:145
+msgctxt "ExportPackDialog|"
+msgid "Abort"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:192
+msgid "Overwrite?"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:193
+msgid "This file already exists. Do you want to overwrite it?"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:215
+msgctxt "ExportPackDialog|"
+msgid "Export %1"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:224
+msgctxt "ExportPackDialog|"
+msgid "Modrinth pack"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:224
+msgctxt "ExportPackDialog|"
+msgid "CurseForge pack"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:283
+msgctxt "ExportPackDialog|"
+msgid "Export Modrinth Pack"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:283
+msgctxt "ExportPackDialog|"
+msgid "Export CurseForge Pack"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:316 src/mesh-version-proxy-model.c:255
+msgid "Version"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:322
+msgid "Summary"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:335
+msgid "Author"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:341
+msgid "Recommended Memory:"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:357
+msgid "Mark disabled files as optional"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:363
+msgctxt "ExportPackDialog|"
+msgid "Cancel"
+msgstr ""
+
+#: src/mesh-export-pack-dialog.c:364
+msgctxt "ExportPackDialog|"
+msgid "OK"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:16
+msgctxt "ExternalToolsPage|"
+msgid "JProfiler"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:16
+msgctxt "ExternalToolsPage|"
+msgid "JProfiler Folder"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:17
+msgctxt "ExternalToolsPage|"
+msgid ""
+"Error while checking JProfiler install:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:17
+msgctxt "ExternalToolsPage|"
+msgid "JProfiler setup seems to be OK"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:18
+msgctxt "ExternalToolsPage|"
+msgid "JVisualVM"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:18
+msgctxt "ExternalToolsPage|"
+msgid "JVisualVM Executable"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:19
+msgctxt "ExternalToolsPage|"
+msgid ""
+"Error while checking JVisualVM install:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:19
+msgctxt "ExternalToolsPage|"
+msgid "JVisualVM setup seems to be OK"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:20
+msgctxt "ExternalToolsPage|"
+msgid "MCEdit"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:22
+msgctxt "ExternalToolsPage|"
+msgid "MCEdit Application"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:22 src/mesh-external-tools-page.c:24
+msgctxt "ExternalToolsPage|"
+msgid ""
+"Error while checking MCEdit install:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:22 src/mesh-external-tools-page.c:24
+msgctxt "ExternalToolsPage|"
+msgid "MCEdit setup seems to be OK"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:24
+msgctxt "ExternalToolsPage|"
+msgid "MCEdit Folder"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:27
+msgctxt "ExternalToolsPage|"
+msgid "External Editors (leave empty for system default)"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:27
+msgctxt "ExternalToolsPage|"
+msgid "JSON Editor"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:28
+msgctxt "ExternalToolsPage|"
+msgid "The file chosen does not seem to be an executable"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:49
+msgctxt "ExternalToolsPage|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:49
+msgctxt "ExternalToolsPage|"
+msgid "Invalid"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:52
+msgctxt "ExternalToolsPage|"
+msgid "OK"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:140
+msgctxt "ExternalToolsPage|"
+msgid "Text Editor:"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:150
+msgctxt "ExternalToolsPage|"
+msgid "Check"
+msgstr ""
+
+#: src/mesh-external-tools-page.c:161
+msgctxt "ExternalToolsPage|"
+msgid "External Tools"
+msgstr ""
+
+#: src/mesh-flame-pack-manifest.c:175 src/mesh-instance-import-task.c:88
+#: src/mesh-modrinth-pack-manifest.c:217
+msgctxt "InstanceImportTask|"
+msgid "Extracting modpack"
+msgstr ""
+
+#: src/mesh-flame-pack-manifest.c:197
+msgctxt "Flame::FileResolvingTask|"
+msgid "Resolving mod IDs..."
+msgstr ""
+
+#: src/mesh-flame-pack-manifest.c:251
+msgctxt "InstanceImportTask|"
+msgid "Downloading CurseForge files"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:332
+msgctxt "LegacyFTB::Page|"
+msgid "Are you sure you want to remove pack %1?"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:334
+msgctxt "LegacyFTB::Page|"
+msgid "Remove pack"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:362
+msgctxt "LegacyFTB::Page|"
+msgid ""
+"Failed to download pack information for code %1.\n"
+"Should it be removed now?"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:363
+msgctxt "LegacyFTB::Page|"
+msgid "FTB private packs"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:414
+msgctxt "LegacyFTB::Page|"
+msgid "Add FTB pack"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:414
+msgctxt "LegacyFTB::Page|"
+msgid "Enter pack code:"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:474
+msgctxt "LegacyFTB::FilterModel|"
+msgid "Sort by game version"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:475
+msgctxt "LegacyFTB::FilterModel|"
+msgid "Sort by name"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:484
+msgctxt "LegacyFTB::Page|"
+msgid "Public"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:484
+msgctxt "LegacyFTB::Page|"
+msgid "3rd Party"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:484
+msgctxt "LegacyFTB::Page|"
+msgid "Private"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:498
+msgctxt "LegacyFTB::Page|"
+msgid "Add pack"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:499
+msgctxt "LegacyFTB::Page|"
+msgid "Remove selected pack"
+msgstr ""
+
+#: src/mesh-ftb-legacy-page.c:507
+msgctxt "LegacyFTB::Page|"
+msgid "FTB Legacy"
+msgstr ""
+
+#: src/mesh-ftba-model.c:172
+msgctxt "QObject|"
+msgid "Description is missing in the FTB App instance."
+msgstr ""
+
+#: src/mesh-ftba-page.c:115
+msgctxt "ImportFTB::FTBAPage|"
+msgid "FTB App Import"
+msgstr ""
+
+#: src/mesh-game-options-page.c:50
+msgctxt "GameOptionsModel|"
+msgid "Key"
+msgstr ""
+
+#: src/mesh-game-options-page.c:51
+msgctxt "GameOptionsModel|"
+msgid "Value"
+msgstr ""
+
+#: src/mesh-game-options-page.c:54
+msgctxt "GameOptionsPage|"
+msgid "Game Options"
+msgstr ""
+
+#: src/mesh-gui-util.c:159
+msgid "Uploading log..."
+msgstr ""
+
+#: src/mesh-gui-util.c:213 src/mesh-gui-util.c:244
+msgid "Upload failed"
+msgstr ""
+
+#: src/mesh-gui-util.c:223
+msgid "Upload finished"
+msgstr ""
+
+#: src/mesh-gui-util.c:243
+msgid "The log file is too big. You'll have to upload it manually."
+msgstr ""
+
+#: src/mesh-gui-util.c:372
+msgctxt "InstanceImportTask|"
+msgid "Restricted Mods"
+msgstr ""
+
+#: src/mesh-gui-util.c:373
+msgctxt "InstanceImportTask|"
+msgid ""
+"Download the restricted files in your browser, then click Continue to import "
+"them."
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:121 src/mesh-icon-picker-dialog.c:322
+#: src/mesh-new-instance-dialog.c:107
+msgctxt "IconPickerDialog|"
+msgid "Add Icon"
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:153
+msgctxt "IconPickerDialog|"
+msgid "Select Icons"
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:190 src/mesh-icon-picker-dialog.c:323
+msgctxt "IconPickerDialog|"
+msgid "Remove Icon"
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:217 src/mesh-icon-picker-dialog.c:325
+msgctxt "IconPickerDialog|"
+msgid "Set as Default"
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:230 src/mesh-icon-picker-dialog.c:327
+msgctxt "IconPickerDialog|"
+msgid "Open Folder"
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:324
+msgctxt "IconPickerDialog|"
+msgid "Rename Icon"
+msgstr ""
+
+#: src/mesh-icon-picker-dialog.c:326
+msgctxt "IconPickerDialog|"
+msgid ""
+"Show this icon for new instances, and for instances without an icon of their "
+"own."
+msgstr ""
+
+#: src/mesh-icon-picker-model.c:85
+msgctxt "IconPickerDialog|"
+msgid "Can't rename the icon"
+msgstr ""
+
+#: src/mesh-import-page.c:120
+msgctxt "ImportPage|"
+msgid "Choose modpack"
+msgstr ""
+
+#: src/mesh-import-page.c:122
+msgctxt "ImportPage|"
+msgid "Zip (*.zip *.mrpack)"
+msgstr ""
+
+#: src/mesh-import-page.c:143
+msgctxt "ImportPage|"
+msgid "Local file or link to a direct download:"
+msgstr ""
+
+#: src/mesh-import-page.c:153
+msgctxt "ImportPage|"
+msgid "Browse"
+msgstr ""
+
+#: src/mesh-import-page.c:163
+msgctxt "ImportPage|"
+msgid "Import from zip"
+msgstr ""
+
+#: src/mesh-instance-delegate.c:96
+msgid "Running"
+msgstr ""
+
+#: src/mesh-instance-delegate.c:96
+msgid "Broken"
+msgstr ""
+
+#: src/mesh-instance-delegate.c:97 src/mesh-mod-install-conflict-analyzer.c:44
+msgid "Update available"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:27
+msgctxt "InstanceSettingsPage|"
+msgid "Java path:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:28 src/mesh-instance-settings-page.c:50
+msgctxt "InstanceSettingsPage|"
+msgid "Java arguments"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:29
+msgctxt "InstanceSettingsPage|"
+msgid "Minimum memory allocation:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:30
+msgctxt "InstanceSettingsPage|"
+msgid "Maximum memory allocation:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:31
+msgctxt "InstanceSettingsPage|"
+msgid "PermGen:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:32
+msgctxt "InstanceSettingsPage|"
+msgid "Start Minecraft maximized?"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:33
+msgctxt "InstanceSettingsPage|"
+msgid "Window width:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:34
+msgctxt "InstanceSettingsPage|"
+msgid "Window height:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:35
+msgctxt "InstanceSettingsPage|"
+msgid "Show console while the game is running?"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:36
+msgctxt "InstanceSettingsPage|"
+msgid "Automatically close console when the game quits?"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:37
+msgctxt "InstanceSettingsPage|"
+msgid "Show console when the game crashes?"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:38
+msgctxt "InstanceSettingsPage|"
+msgid "Use system installation of GLFW"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:39
+msgctxt "InstanceSettingsPage|"
+msgid "Use system installation of OpenAL"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:40
+msgctxt "InstanceSettingsPage|"
+msgid "Show time spent playing this instance"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:41
+msgctxt "InstanceSettingsPage|"
+msgid "Record time spent playing this instance"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:42
+msgctxt "InstanceSettingsPage|"
+msgid "Folder (relative to .minecraft):"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:50
+msgctxt "InstanceSettingsPage|"
+msgid "Java installation"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:50
+msgctxt "InstanceSettingsPage|"
+msgid "Memory"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:50
+msgctxt "InstanceSettingsPage|"
+msgid "Game Window"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:50
+msgctxt "InstanceSettingsPage|"
+msgid "Console Settings"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:50
+msgctxt "InstanceSettingsPage|"
+msgid "Native libraries"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:51
+msgctxt "InstanceSettingsPage|"
+msgid "Override global game time settings"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:51
+msgctxt "InstanceSettingsPage|"
+msgid "Set a world to join on launch"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:51
+msgctxt "InstanceSettingsPage|"
+msgid "Global data packs folder"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:333
+msgctxt "InstanceSettingsPage|"
+msgid "Select a Java version"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:356
+msgctxt "InstanceSettingsPage|"
+msgid "Find Java executable"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:379 src/mesh-java-common.c:88
+#: src/mesh-java-common.c:91 src/mesh-java-common.c:123
+#: src/mesh-java-common.c:151 src/mesh-java-page.c:140
+#: src/mesh-java-settings-widget.c:227
+msgid "Java test failure"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:379 src/mesh-java-page.c:140
+msgid "Java executable or checker JAR is missing"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:424 src/mesh-instance-settings-page.c:545
+msgctxt "InstanceSettingsPage|"
+msgid "Settings"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:476
+msgctxt "InstanceSettingsPage|"
+msgid "Open Global Settings"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:481
+msgctxt "InstanceSettingsPage|"
+msgid "Java"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:482
+msgctxt "InstanceSettingsPage|"
+msgid "Game windows"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:483
+msgctxt "InstanceSettingsPage|"
+msgid "Custom commands"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:484
+msgctxt "InstanceSettingsPage|"
+msgid "Workarounds"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:485
+msgctxt "InstanceSettingsPage|"
+msgid "Miscellaneous"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:500
+msgctxt "InstanceSettingsPage|"
+msgid "The amount of memory Minecraft is started with."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:501
+msgctxt "InstanceSettingsPage|"
+msgid "The maximum amount of memory Minecraft is allowed to use."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:502
+msgctxt "InstanceSettingsPage|"
+msgid "The amount of memory available to store loaded Java classes."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:513
+msgctxt "InstanceSettingsPage|"
+msgid ""
+"Manage one data pack folder shared by every world. Minecraft only reads data "
+"packs from each world's own folder, so this needs a loader such as Paxi or "
+"OpenLoader to have any effect. Use the Worlds page to manage a single "
+"world's data packs."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:516
+msgctxt "InstanceSettingsPage|"
+msgid "Note: Permgen is set automatically by Java 8 and later"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:520
+msgctxt "InstanceSettingsPage|"
+msgid "Auto-detect..."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:521
+msgctxt "InstanceSettingsPage|"
+msgid "Browse..."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:524
+msgctxt "InstanceSettingsPage|"
+msgid "Test Java Settings"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:525
+msgctxt "InstanceSettingsPage|"
+msgid ""
+"Test Java with the settings this instance would use, including the global "
+"ones it doesn't override."
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:529 src/mesh-instance-settings-page.c:533
+msgctxt "InstanceSettingsPage|"
+msgid "Server address:"
+msgstr ""
+
+#: src/mesh-instance-settings-page.c:530
+msgctxt "InstanceSettingsPage|"
+msgid "Singleplayer world:"
+msgstr ""
+
+#: src/mesh-instance-window.c:41
+msgctxt "InstanceWindow|"
+msgid "Console window for "
+msgstr ""
+
+#: src/mesh-instance-window.c:45
+msgctxt "InstanceWindow|"
+msgid "Kill"
+msgstr ""
+
+#: src/mesh-instance-window.c:45
+msgctxt "InstanceWindow|"
+msgid "Launch"
+msgstr ""
+
+#: src/mesh-instance-window.c:46
+msgctxt "InstanceWindow|"
+msgid "Kill the running instance"
+msgstr ""
+
+#: src/mesh-instance-window.c:46
+msgctxt "InstanceWindow|"
+msgid "Launch the instance"
+msgstr ""
+
+#: src/mesh-instance-window.c:255
+msgctxt "InstanceWindow|"
+msgid "Help"
+msgstr ""
+
+#: src/mesh-instance-window.c:259
+msgctxt "InstanceWindow|"
+msgid "Launch Offline"
+msgstr ""
+
+#: src/mesh-instance-window.c:260
+msgctxt "InstanceWindow|"
+msgid "Close"
+msgstr ""
+
+#: src/mesh-java-common.c:57
+msgid ""
+"You tried to manually set a JVM memory option (using \"-XX:PermSize\", \"-XX-"
+"MaxHeapSize\", \"-XX:InitialHeapSize\", \"-Xmx\" or \"-Xms\").\n"
+"There are dedicated boxes for these in the settings (Java tab, in the Memory "
+"group at the top).\n"
+"This message will be displayed until you remove them from the JVM arguments."
+msgstr ""
+
+#: src/mesh-java-common.c:62
+msgid ""
+"You tried to pass a required Java version argument to the JVM. This is not "
+"safe and will not be allowed.\n"
+"Remove the argument to run the Java test."
+msgstr ""
+
+#: src/mesh-java-common.c:73
+msgid "JVM arguments warning"
+msgstr ""
+
+#: src/mesh-java-common.c:83
+msgctxt "JavaCommon"
+msgid ""
+"Java test succeeded!\n"
+"Platform reported: %1\n"
+"Java version reported: %2\n"
+"Java vendor reported: %3"
+msgstr ""
+
+#: src/mesh-java-common.c:85
+msgid "Java test success"
+msgstr ""
+
+#: src/mesh-java-common.c:89
+msgid "The specified Java binary didn't work with the arguments you provided:"
+msgstr ""
+
+#: src/mesh-java-common.c:92
+msgid ""
+"The specified Java binary didn't work. Use auto-detect or set the path to "
+"the Java executable."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:36
+msgctxt "JavaDownloadDialog|"
+msgid "Loading runtime details..."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:36
+msgctxt "JavaDownloadDialog|"
+msgid "Downloading Java..."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:36
+msgctxt "JavaDownloadDialog|"
+msgid "Installing Java..."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:188
+msgctxt "JavaDownloadDialog|"
+msgid "Yes (%1)"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:190
+msgctxt "JavaDownloadDialog|"
+msgid "None"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:191
+msgctxt "JavaDownloadDialog|"
+msgid ""
+"Ready to download: %1\n"
+"Version: %2\n"
+"Platform: %3\n"
+"Checksum: %4"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:208
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to load runtime details: %1"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:208
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to load versions: %1"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:218
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to parse runtime details."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:218
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to parse version list."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:220
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to parse runtime details: %1"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:220
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to parse version list: %1"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:241
+msgctxt "JavaDownloadDialog|"
+msgid "No builds available for your platform (%1)."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:254
+msgctxt "JavaDownloadDialog|"
+msgid "Select a version."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:254
+msgctxt "JavaDownloadDialog|"
+msgid "No versions available for this provider."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:271
+msgctxt "JavaDownloadDialog|"
+msgid "Invalid version in Java metadata."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:276
+msgctxt "JavaDownloadDialog|"
+msgid "Invalid checksum in Java metadata."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:306
+msgctxt "JavaDownloadDialog|"
+msgid "Loading builds for %1..."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:323
+msgctxt "JavaDownloadDialog|"
+msgid "Loading versions for %1..."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:358
+msgctxt "JavaDownloadDialog|"
+msgid "Java Download Failed"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:370
+msgctxt "JavaDownloadDialog|"
+msgid "Stop"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:397
+msgctxt "JavaDownloadDialog|"
+msgid "Java Download"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:397
+msgctxt "JavaDownloadDialog|"
+msgid "Invalid Java runtime name or vendor."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:414
+msgctxt "JavaDownloadDialog|"
+msgid "Reinstall the Java runtime at %1?"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:416
+msgctxt "JavaDownloadDialog|"
+msgid "Already Installed"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:459
+msgctxt "JavaDownloadDialog|"
+msgid "Download Java"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:479
+msgctxt "JavaDownloadDialog|"
+msgid "Provider"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:480
+msgctxt "JavaDownloadDialog|"
+msgid "Version"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:481
+msgctxt "JavaDownloadDialog|"
+msgid "Build"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:485
+msgctxt "JavaDownloadDialog|"
+msgid "Select a Java provider, version, and build to download."
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:491
+msgctxt "JavaDownloadDialog|"
+msgid "Cancel"
+msgstr ""
+
+#: src/mesh-java-download-dialog.c:492
+msgctxt "JavaDownloadDialog|"
+msgid "Download"
+msgstr ""
+
+#: src/mesh-java-page.c:97
+msgctxt "JavaPage|"
+msgid "Select a Java version"
+msgstr ""
+
+#: src/mesh-java-page.c:116 src/mesh-java-page.c:359
+msgctxt "JavaPage|"
+msgid "Find Java executable"
+msgstr ""
+
+#: src/mesh-java-page.c:267 src/mesh-java-page.c:286
+msgctxt "JavaPage|"
+msgid "Remove Java Installation"
+msgstr ""
+
+#: src/mesh-java-page.c:285
+msgctxt "JavaPage|"
+msgid ""
+"Are you sure you want to remove this Java installation?\n"
+"\n"
+"%1"
+msgstr ""
+
+#: src/mesh-java-page.c:287 src/mesh-java-page.c:381
+msgctxt "JavaPage|"
+msgid "Remove"
+msgstr ""
+
+#: src/mesh-java-page.c:340
+msgctxt "JavaPage|"
+msgid "Settings"
+msgstr ""
+
+#: src/mesh-java-page.c:341
+msgctxt "JavaPage|"
+msgid "Memory"
+msgstr ""
+
+#: src/mesh-java-page.c:344
+msgctxt "JavaPage|"
+msgid "Minimum memory allocation:"
+msgstr ""
+
+#: src/mesh-java-page.c:345 src/mesh-java-page.c:350
+msgctxt "JavaPage|"
+msgid "The amount of memory Minecraft is started with."
+msgstr ""
+
+#: src/mesh-java-page.c:346
+msgctxt "JavaPage|"
+msgid "Maximum memory allocation:"
+msgstr ""
+
+#: src/mesh-java-page.c:347 src/mesh-java-page.c:351
+msgctxt "JavaPage|"
+msgid "The maximum amount of memory Minecraft is allowed to use."
+msgstr ""
+
+#: src/mesh-java-page.c:349 src/mesh-java-page.c:352
+msgctxt "JavaPage|"
+msgid "The amount of memory available to store loaded Java classes."
+msgstr ""
+
+#: src/mesh-java-page.c:353
+msgctxt "JavaPage|"
+msgid "Java Runtime"
+msgstr ""
+
+#: src/mesh-java-page.c:356
+msgctxt "JavaPage|"
+msgid "Java path:"
+msgstr ""
+
+#: src/mesh-java-page.c:358
+msgctxt "JavaPage|"
+msgid "..."
+msgstr ""
+
+#: src/mesh-java-page.c:360
+msgctxt "JavaPage|"
+msgid "Auto-detect..."
+msgstr ""
+
+#: src/mesh-java-page.c:362
+msgctxt "JavaPage|"
+msgid "JVM arguments:"
+msgstr ""
+
+#: src/mesh-java-page.c:364
+msgctxt "JavaPage|"
+msgid "Test"
+msgstr ""
+
+#: src/mesh-java-page.c:370
+msgctxt "JavaPage|"
+msgid "Installations"
+msgstr ""
+
+#: src/mesh-java-page.c:371
+msgctxt "JavaPage|"
+msgid "Installed Java Runtimes"
+msgstr ""
+
+#: src/mesh-java-page.c:377
+msgctxt "JavaPage|"
+msgid "Download Java..."
+msgstr ""
+
+#: src/mesh-java-page.c:380
+msgctxt "JavaPage|"
+msgid "Refresh"
+msgstr ""
+
+#: src/mesh-java-page.c:382
+msgctxt "JavaPage|"
+msgid "Use Selected"
+msgstr ""
+
+#: src/mesh-java-page.c:387
+msgctxt "JavaPage|"
+msgid "Java"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:198 src/mesh-java-settings-widget.c:270
+msgctxt "JavaSettingsWidget|"
+msgid "Find Java executable"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:228
+msgid "The specified file either doesn't exist or is not a proper executable."
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:272
+msgctxt "JavaSettingsWidget|"
+msgid "Browse"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:275
+msgid "Test"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:281
+msgctxt "JavaSettingsWidget|"
+msgid "Memory"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:283
+msgctxt "JavaSettingsWidget|"
+msgid "Minimum memory allocation:"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:283
+msgctxt "JavaSettingsWidget|"
+msgid "The amount of memory Minecraft is started with."
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:284
+msgctxt "JavaSettingsWidget|"
+msgid "Maximum memory allocation:"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:284
+msgctxt "JavaSettingsWidget|"
+msgid "The maximum amount of memory Minecraft is allowed to use."
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:285
+msgctxt "JavaSettingsWidget|"
+msgid "The amount of memory available to store loaded Java classes."
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:360
+msgctxt "JavaSettingsWidget|"
+msgid ""
+"You didn't select a Java version or selected something that doesn't work.\n"
+"%1 will not be able to start Minecraft.\n"
+"Do you wish to proceed without any Java?\n"
+"\n"
+"You can change the Java version in the settings later.\n"
+msgstr ""
+
+#: src/mesh-java-settings-widget.c:365
+msgctxt "JavaSettingsWidget|"
+msgid "No Java version selected"
+msgstr ""
+
+#: src/mesh-jprofiler.c:25 src/mesh-jvisualvm.c:23
+msgctxt "QObject|"
+msgid "Empty path"
+msgstr ""
+
+#: src/mesh-jprofiler.c:39
+msgctxt "QObject|"
+msgid "Invalid JProfiler install"
+msgstr ""
+
+#: src/mesh-jprofiler.c:57
+msgid "Invalid JProfiler port"
+msgstr ""
+
+#: src/mesh-jprofiler.c:69
+msgctxt "JProfiler|"
+msgid "Listening on port: %1"
+msgstr ""
+
+#: src/mesh-jvisualvm.c:29
+msgctxt "QObject|"
+msgid "Invalid path to JVisualVM"
+msgstr ""
+
+#: src/mesh-jvisualvm.c:43
+msgctxt "JVisualVM|"
+msgid "JVisualVM started"
+msgstr ""
+
+#: src/mesh-language-page.c:17
+msgctxt "LanguagePage|"
+msgid "Language"
+msgstr ""
+
+#: src/mesh-language-selection-widget.c:219
+msgctxt "TranslationsModel|"
+msgid "Language"
+msgstr ""
+
+#: src/mesh-language-selection-widget.c:220
+msgctxt "TranslationsModel|"
+msgid "Completeness"
+msgstr ""
+
+#: src/mesh-language-selection-widget.c:223
+msgctxt "LanguageSelectionWidget|"
+msgid ""
+"Don't see your language or the quality is poor?<br/><a href=\"%1\">Help us "
+"with translations!</a>"
+msgstr ""
+
+#: src/mesh-launch-controller.c:74
+msgctxt "LaunchController|"
+msgid "Stop"
+msgstr ""
+
+#: src/mesh-launch-controller.c:97
+msgctxt "LaunchController|"
+msgid ""
+"The game launch is delayed until you press the button. This is the right "
+"time to setup the profiler, as the profiler server is running now.\n"
+"\n"
+"%1"
+msgstr ""
+
+#: src/mesh-launch-controller.c:99
+msgctxt "LaunchController|"
+msgid "Waiting."
+msgstr ""
+
+#: src/mesh-launch-controller.c:100
+msgctxt "LaunchController|"
+msgid "Launch"
+msgstr ""
+
+#: src/mesh-launch-controller.c:112
+msgctxt "LaunchController|"
+msgid "Couldn't start the profiler: %1"
+msgstr ""
+
+#: src/mesh-launch-controller.c:114
+msgctxt "LaunchController|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-launch-controller.c:158
+msgctxt "LaunchController|"
+msgid "Couldn't instantiate a launcher."
+msgstr ""
+
+#: src/mesh-launch-controller.c:188
+msgctxt "LaunchController|"
+msgid "Failed to launch."
+msgstr ""
+
+#: src/mesh-launch-controller.c:227
+msgctxt "LaunchController|"
+msgid "This Minecraft version does not support demo mode."
+msgstr ""
+
+#: src/mesh-launch-controller.c:230
+msgctxt "LaunchController|"
+msgid "Demo Player Name"
+msgstr ""
+
+#: src/mesh-launch-controller.c:231
+msgctxt "LaunchController|"
+msgid "Enter a player name using 1 to 16 letters, numbers or underscores."
+msgstr ""
+
+#: src/mesh-launch-controller.c:314
+msgctxt "LaunchController|"
+msgid "Play Demo"
+msgstr ""
+
+#: src/mesh-launch-controller.c:386
+msgctxt "LaunchController|"
+msgid "Play Offline"
+msgstr ""
+
+#: src/mesh-launch-controller.c:423
+msgctxt "LaunchController|"
+msgid "Invalid player name."
+msgstr ""
+
+#: src/mesh-launch-controller.c:447
+msgctxt "LaunchController|"
+msgid "No Accounts"
+msgstr ""
+
+#: src/mesh-launch-controller.c:448
+msgctxt "LaunchController|"
+msgid ""
+"Add a Minecraft account to play the full game. You can try the demo on "
+"supported versions."
+msgstr ""
+
+#: src/mesh-launch-controller.c:449
+msgctxt "LaunchController|"
+msgid "Add Account"
+msgstr ""
+
+#: src/mesh-launch-controller.c:456
+msgctxt "LaunchController|"
+msgid "Which account would you like to use?"
+msgstr ""
+
+#: src/mesh-launch-controller.c:465
+msgctxt "LaunchController|"
+msgid ""
+"The account no longer exists on the servers. It may have been migrated, in "
+"which case please add the new account you migrated this one to."
+msgstr ""
+
+#: src/mesh-launch-controller.c:470 src/mesh-launch-controller.c:504
+msgctxt "LaunchController|"
+msgid "Account refresh failed"
+msgstr ""
+
+#: src/mesh-launch-controller.c:471
+msgctxt "LaunchController|"
+msgid ""
+"The account has expired and needs to be logged into manually. Press OK to "
+"open the accounts window."
+msgstr ""
+
+#: src/mesh-launch-controller.c:472 src/mesh-launch-controller.c:495
+msgctxt "LaunchController|"
+msgid "Open Accounts"
+msgstr ""
+
+#: src/mesh-launch-controller.c:493
+msgctxt "LaunchController|"
+msgid "Account doesn't have a Minecraft profile"
+msgstr ""
+
+#: src/mesh-launch-controller.c:494
+msgctxt "LaunchController|"
+msgid ""
+"The account doesn't have a Minecraft profile yet.\n"
+"You need to create a profile first to play.\n"
+"\n"
+"Do you want to open the Accounts dialog?"
+msgstr ""
+
+#: src/mesh-launch-controller.c:499
+msgctxt "LaunchController|"
+msgid "Play demo?"
+msgstr ""
+
+#: src/mesh-launch-controller.c:500
+msgctxt "LaunchController|"
+msgid ""
+"This account does not own Minecraft.\n"
+"You need to purchase the game first to play it.\n"
+"\n"
+"Do you want to play the demo?"
+msgstr ""
+
+#: src/mesh-launch-controller.c:501
+msgctxt "LaunchController|"
+msgid ""
+"This account does not own Minecraft and this version does not support demo "
+"mode."
+msgstr ""
+
+#: src/mesh-launch-controller.c:518
+msgctxt "LaunchController|"
+msgid "Invalid Java arguments specified. Please fix this first."
+msgstr ""
+
+#: src/mesh-launch-controller.c:561
+msgctxt "LaunchController|"
+msgid "Kill Minecraft?"
+msgstr ""
+
+#: src/mesh-launch-controller.c:562
+msgctxt "LaunchController|"
+msgid ""
+"This can cause the instance to get corrupted and should only be used if "
+"Minecraft is frozen for some reason"
+msgstr ""
+
+#: src/mesh-launch-controller.c:563
+msgctxt "LaunchController|"
+msgid "Kill"
+msgstr ""
+
+#: src/mesh-launch-task.c:250
+msgctxt "LaunchTask|"
+msgid ""
+"MeshMC stopped watching the game log because the log length surpassed %1 "
+"lines.\n"
+"You may have to fix your mods because the game is still logging to files and "
+"likely wasting harddrive space at an alarming rate!"
+msgstr ""
+
+#: src/mesh-launcher-page.c:33
+msgctxt "LauncherPage|"
+msgid "Instances"
+msgstr ""
+
+#: src/mesh-launcher-page.c:33
+msgctxt "LauncherPage|"
+msgid "Mods"
+msgstr ""
+
+#: src/mesh-launcher-page.c:33
+msgctxt "LauncherPage|"
+msgid "Icons"
+msgstr ""
+
+#: src/mesh-launcher-page.c:33
+msgctxt "LauncherPage|"
+msgid "Skins"
+msgstr ""
+
+#: src/mesh-launcher-page.c:34
+msgctxt "LauncherPage|"
+msgid "Instance Folder"
+msgstr ""
+
+#: src/mesh-launcher-page.c:34
+msgctxt "LauncherPage|"
+msgid "Mods Folder"
+msgstr ""
+
+#: src/mesh-launcher-page.c:34
+msgctxt "LauncherPage|"
+msgid "Icons Folder"
+msgstr ""
+
+#: src/mesh-launcher-page.c:34
+msgctxt "LauncherPage|"
+msgid "Skins Folder"
+msgstr ""
+
+#: src/mesh-launcher-page.c:34
+msgctxt "LauncherPage|"
+msgid "Add Instance Folder"
+msgstr ""
+
+#: src/mesh-launcher-page.c:36
+msgctxt "LauncherPage|"
+msgid "Show console while the game is running?"
+msgstr ""
+
+#: src/mesh-launcher-page.c:36
+msgctxt "LauncherPage|"
+msgid "Automatically close console when the game quits?"
+msgstr ""
+
+#: src/mesh-launcher-page.c:37
+msgctxt "LauncherPage|"
+msgid "Show console when the game crashes?"
+msgstr ""
+
+#: src/mesh-launcher-page.c:37
+msgctxt "LauncherPage|"
+msgid "Stop logging when log overflows"
+msgstr ""
+
+#: src/mesh-launcher-page.c:100
+msgctxt "LauncherPage|"
+msgid "The applications menu starts another copy of MeshMC, in %1."
+msgstr ""
+
+#: src/mesh-launcher-page.c:111
+msgctxt "LauncherPage|"
+msgid ""
+"MeshMC is installed as a package here: the package provides its applications "
+"menu entry."
+msgstr ""
+
+#: src/mesh-launcher-page.c:114
+msgctxt "LauncherPage|"
+msgid "The applications menu starts this copy of MeshMC."
+msgstr ""
+
+#: src/mesh-launcher-page.c:114
+msgctxt "LauncherPage|"
+msgid ""
+"MeshMC is hidden from the applications menu. Its entry stays, to give "
+"MeshMC's windows their icon."
+msgstr ""
+
+#: src/mesh-launcher-page.c:117
+msgctxt "LauncherPage|"
+msgid ""
+"The applications menu has an entry for MeshMC that MeshMC didn't make. It is "
+"left as it is."
+msgstr ""
+
+#: src/mesh-launcher-page.c:138 src/mesh-launcher-page.c:380
+msgctxt "LauncherPage|"
+msgid "Applications menu"
+msgstr ""
+
+#: src/mesh-launcher-page.c:203 src/mesh-launcher-page.c:216
+msgctxt "LauncherPage|"
+msgid "Invalid Instance Folder"
+msgstr ""
+
+#: src/mesh-launcher-page.c:204
+msgctxt "LauncherPage|"
+msgid ""
+"You're trying to specify an instance folder which's path contains at least "
+"one '!'. Java is known to cause problems if that is the case, your instances "
+"(probably) won't start!"
+msgstr ""
+
+#: src/mesh-launcher-page.c:217
+msgctxt "LauncherPage|"
+msgid ""
+"Choose a folder without an exclamation mark. Java may fail to launch from "
+"this folder."
+msgstr ""
+
+#: src/mesh-launcher-page.c:299 src/mesh-launcher-page.c:370
+msgctxt "LauncherPage|"
+msgid "Move the data to new location (will restart the launcher)"
+msgstr ""
+
+#: src/mesh-launcher-page.c:332
+msgctxt "LauncherPage|"
+msgid "Features"
+msgstr ""
+
+#: src/mesh-launcher-page.c:333
+msgctxt "LauncherPage|"
+msgid "Folders"
+msgstr ""
+
+#: src/mesh-launcher-page.c:339
+msgctxt "LauncherPage|"
+msgid "..."
+msgstr ""
+
+#: src/mesh-launcher-page.c:341
+msgctxt "LauncherPage|"
+msgid "Open"
+msgstr ""
+
+#: src/mesh-launcher-page.c:348
+msgctxt "LauncherPage|"
+msgid "Additional instance folders:"
+msgstr ""
+
+#: src/mesh-launcher-page.c:362
+msgctxt "LauncherPage|"
+msgid "Add…"
+msgstr ""
+
+#: src/mesh-launcher-page.c:363
+msgctxt "LauncherPage|"
+msgid "Remove"
+msgstr ""
+
+#: src/mesh-launcher-page.c:373
+msgctxt "LauncherPage|"
+msgid "User Interface"
+msgstr ""
+
+#: src/mesh-launcher-page.c:374
+msgctxt "LauncherPage|"
+msgid "Launcher notifications"
+msgstr ""
+
+#: src/mesh-launcher-page.c:374
+msgctxt "LauncherPage|"
+msgid "Reset hidden notifications"
+msgstr ""
+
+#: src/mesh-launcher-page.c:375
+msgctxt "LauncherPage|"
+msgid "Instance view sorting mode"
+msgstr ""
+
+#: src/mesh-launcher-page.c:377
+msgctxt "LauncherPage|"
+msgid "By last launched"
+msgstr ""
+
+#: src/mesh-launcher-page.c:377
+msgctxt "LauncherPage|"
+msgid "By name"
+msgstr ""
+
+#: src/mesh-launcher-page.c:381
+msgctxt "LauncherPage|"
+msgid "Show MeshMC in the applications menu"
+msgstr ""
+
+#: src/mesh-launcher-page.c:387
+msgctxt "LauncherPage|"
+msgid "Use this copy"
+msgstr ""
+
+#: src/mesh-launcher-page.c:394
+msgctxt "LauncherPage|"
+msgid "Console"
+msgstr ""
+
+#: src/mesh-launcher-page.c:395
+msgctxt "LauncherPage|"
+msgid "Console Settings"
+msgstr ""
+
+#: src/mesh-launcher-page.c:396 src/mesh-launcher-page.c:414
+msgctxt "LauncherPage|"
+msgid "History limit"
+msgstr ""
+
+#: src/mesh-launcher-page.c:401
+msgctxt "AppearancePage|"
+msgid "Font"
+msgstr ""
+
+#: src/mesh-launcher-page.c:413
+msgctxt "AppearancePage|"
+msgid "Font size"
+msgstr ""
+
+#: src/mesh-launcher-page.c:418
+msgctxt "LauncherPage|"
+msgid "Launcher"
+msgstr ""
+
+#: src/mesh-legacy-upgrade-page.c:50
+msgctxt "LegacyUpgradePage|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-legacy-upgrade-page.c:62
+msgctxt "LegacyUpgradePage|"
+msgid "%1 (Migrated)"
+msgstr ""
+
+#: src/mesh-legacy-upgrade-page.c:70 src/mesh-legacy-upgrade-page.c:77
+msgctxt "LegacyUpgradePage|"
+msgid "Upgrade the instance"
+msgstr ""
+
+#: src/mesh-legacy-upgrade-page.c:70
+msgctxt "LegacyUpgradePage|"
+msgid "Stop"
+msgstr ""
+
+#: src/mesh-legacy-upgrade-page.c:87
+msgctxt "LegacyUpgradePage|"
+msgid "Upgrade"
+msgstr ""
+
+#: src/mesh-log-page.c:212 src/mesh-log-page.c:297
+msgctxt "LogPage|"
+msgid "Clear"
+msgstr ""
+
+#: src/mesh-log-page.c:213
+msgctxt "LogPage|"
+msgid ""
+"Do you really want to clear the log? What it shows now can't be brought back."
+msgstr ""
+
+#: src/mesh-log-page.c:218
+msgctxt "LogPage|"
+msgid "Don't ask again"
+msgstr ""
+
+#: src/mesh-log-page.c:256
+msgctxt "LogPage|"
+msgid "Log upload"
+msgstr ""
+
+#: src/mesh-log-page.c:256
+msgctxt "LogPage|"
+msgid "Are you sure you want to upload this log file?"
+msgstr ""
+
+#: src/mesh-log-page.c:285
+msgctxt "LogPage|"
+msgid "Keep updating"
+msgstr ""
+
+#: src/mesh-log-page.c:286
+msgctxt "LogPage|"
+msgid "Wrap lines"
+msgstr ""
+
+#: src/mesh-log-page.c:293
+msgctxt "LogPage|"
+msgid "Copy"
+msgstr ""
+
+#: src/mesh-log-page.c:295
+msgctxt "LogPage|"
+msgid "Upload"
+msgstr ""
+
+#: src/mesh-log-page.c:300
+msgctxt "LogPage|"
+msgid "Search:"
+msgstr ""
+
+#: src/mesh-log-page.c:300
+msgctxt "LogPage|"
+msgid "Find"
+msgstr ""
+
+#: src/mesh-log-page.c:301
+msgctxt "LogPage|"
+msgid "Bottom"
+msgstr ""
+
+#: src/mesh-log-page.c:308
+msgctxt "LogPage|"
+msgid "Minecraft Log"
+msgstr ""
+
+#: src/mesh-logged-process.c:124
+msgid "Process was killed by user."
+msgstr ""
+
+#: src/mesh-logged-process.c:132
+msgctxt "LoggedProcess|"
+msgid "Process exited with exit code %1 (0x%2)."
+msgstr ""
+
+#: src/mesh-logged-process.c:134
+msgid "Process crashed."
+msgstr ""
+
+#: src/mesh-logged-process.c:136
+msgctxt "LoggedProcess|"
+msgid "Process crashed with exit code %1 (0x%2)."
+msgstr ""
+
+#: src/mesh-logged-process.c:140
+msgctxt "LoggedProcess|"
+msgid "System exit code description: %1"
+msgstr ""
+
+#: src/mesh-logged-process.c:144
+msgid ""
+"Please note that usually neither the exit code, nor its description are "
+"enough to diagnose issues!"
+msgstr ""
+
+#: src/mesh-logged-process.c:146
+msgid "Always upload the entire log and not just the exit code."
+msgstr ""
+
+#: src/mesh-main-window.c:56 src/mesh-main-window.c:1055
+#: src/mesh-main-window.c:1285
+msgctxt "MainWindow|"
+msgid "Change Icon"
+msgstr ""
+
+#: src/mesh-main-window.c:56
+msgctxt "MainWindow|"
+msgid "Rename"
+msgstr ""
+
+#: src/mesh-main-window.c:56 src/mesh-main-window.c:1052
+#: src/mesh-main-window.c:1303
+msgctxt "MainWindow|"
+msgid "Change Group"
+msgstr ""
+
+#: src/mesh-main-window.c:57 src/mesh-main-window.c:662
+#: src/mesh-main-window.c:778 src/mesh-main-window.c:1051
+#: src/mesh-main-window.c:1304
+msgctxt "MainWindow|"
+msgid "Launch"
+msgstr ""
+
+#: src/mesh-main-window.c:57 src/mesh-main-window.c:673
+#: src/mesh-main-window.c:1051 src/mesh-main-window.c:1305
+msgctxt "MainWindow|"
+msgid "Launch Offline"
+msgstr ""
+
+#: src/mesh-main-window.c:58 src/mesh-main-window.c:1051
+#: src/mesh-main-window.c:1306
+msgctxt "MainWindow|"
+msgid "Edit Instance"
+msgstr ""
+
+#: src/mesh-main-window.c:58 src/mesh-main-window.c:1057
+#: src/mesh-main-window.c:1307
+msgctxt "MainWindow|"
+msgid "Edit Notes"
+msgstr ""
+
+#: src/mesh-main-window.c:58 src/mesh-main-window.c:1057
+#: src/mesh-main-window.c:1308
+msgctxt "MainWindow|"
+msgid "View Mods"
+msgstr ""
+
+#: src/mesh-main-window.c:59 src/mesh-main-window.c:1058
+#: src/mesh-main-window.c:1309
+msgctxt "MainWindow|"
+msgid "View Worlds"
+msgstr ""
+
+#: src/mesh-main-window.c:59 src/mesh-main-window.c:1058
+#: src/mesh-main-window.c:1310
+msgctxt "MainWindow|"
+msgid "Manage Screenshots"
+msgstr ""
+
+#: src/mesh-main-window.c:60 src/mesh-main-window.c:1058
+#: src/mesh-main-window.c:1311
+msgctxt "MainWindow|"
+msgid "Minecraft Folder"
+msgstr ""
+
+#: src/mesh-main-window.c:60 src/mesh-main-window.c:1059
+#: src/mesh-main-window.c:1312
+msgctxt "MainWindow|"
+msgid "Config Folder"
+msgstr ""
+
+#: src/mesh-main-window.c:60 src/mesh-main-window.c:1052
+#: src/mesh-main-window.c:1313
+msgctxt "MainWindow|"
+msgid "Instance Folder"
+msgstr ""
+
+#: src/mesh-main-window.c:61 src/mesh-main-window.c:1053
+#: src/mesh-main-window.c:1314
+msgctxt "MainWindow|"
+msgid "Create Shortcut"
+msgstr ""
+
+#: src/mesh-main-window.c:61 src/mesh-main-window.c:1052
+#: src/mesh-main-window.c:1315
+msgctxt "MainWindow|"
+msgid "Export Instance"
+msgstr ""
+
+#: src/mesh-main-window.c:61 src/mesh-main-window.c:283
+#: src/mesh-main-window.c:1053 src/mesh-main-window.c:1316
+msgctxt "MainWindow|"
+msgid "Delete"
+msgstr ""
+
+#: src/mesh-main-window.c:61 src/mesh-main-window.c:1053
+#: src/mesh-main-window.c:1317
+msgctxt "MainWindow|"
+msgid "Copy Instance"
+msgstr ""
+
+#: src/mesh-main-window.c:65
+msgctxt "MainWindow|"
+msgid "Launcher Root"
+msgstr ""
+
+#: src/mesh-main-window.c:65
+msgctxt "MainWindow|"
+msgid "Instances"
+msgstr ""
+
+#: src/mesh-main-window.c:65
+msgctxt "MainWindow|"
+msgid "Central Mods"
+msgstr ""
+
+#: src/mesh-main-window.c:66
+msgctxt "MainWindow|"
+msgid "Skins"
+msgstr ""
+
+#: src/mesh-main-window.c:66
+msgctxt "MainWindow|"
+msgid "Java"
+msgstr ""
+
+#: src/mesh-main-window.c:67
+msgctxt "MainWindow|"
+msgid "Instance Icons"
+msgstr ""
+
+#: src/mesh-main-window.c:67
+msgctxt "MainWindow|"
+msgid "Logs"
+msgstr ""
+
+#: src/mesh-main-window.c:139
+msgctxt "MainWindow|"
+msgid "Instance load failed"
+msgstr ""
+
+#: src/mesh-main-window.c:154 src/mesh-main-window.c:178
+#: src/mesh-main-window.c:204 src/mesh-main-window.c:259
+#: src/mesh-main-window.c:276 src/mesh-main-window.c:309
+#: src/mesh-main-window.c:345 src/mesh-main-window.c:386
+#: src/mesh-main-window.c:394 src/mesh-main-window.c:494
+#: src/mesh-main-window.c:512 src/mesh-main-window.c:520
+msgctxt "MainWindow|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-main-window.c:175 src/mesh-main-window.c:186
+msgctxt "MainWindow|"
+msgid "Stop"
+msgstr ""
+
+#: src/mesh-main-window.c:179
+msgctxt "MainWindow|"
+msgid ""
+"The launcher cannot download Minecraft or update instances unless you have "
+"at least one account added.\n"
+"Please add your Mojang or Minecraft account."
+msgstr ""
+
+#: src/mesh-main-window.c:186
+msgctxt "MainWindow|"
+msgid "Creating instance…"
+msgstr ""
+
+#: src/mesh-main-window.c:317
+msgctxt "MainWindow|"
+msgid ""
+"About to delete: %1\n"
+"This is permanent and will completely delete the instance."
+msgstr ""
+
+#: src/mesh-main-window.c:319
+msgctxt "MainWindow|"
+msgid "associated shortcut(s) will also be deleted."
+msgstr ""
+
+#: src/mesh-main-window.c:320
+msgctxt "MainWindow|"
+msgid "Are you sure?"
+msgstr ""
+
+#: src/mesh-main-window.c:321
+msgctxt "MainWindow|"
+msgid "CAREFUL!"
+msgstr ""
+
+#: src/mesh-main-window.c:352 src/mesh-main-window.c:354
+msgctxt "MainWindow|"
+msgid "Group name"
+msgstr ""
+
+#: src/mesh-main-window.c:352
+msgctxt "MainWindow|"
+msgid "Enter a new group name."
+msgstr ""
+
+#: src/mesh-main-window.c:367
+msgctxt "MainWindow|"
+msgid "Group"
+msgstr ""
+
+#: src/mesh-main-window.c:416 src/mesh-main-window.c:1051
+#: src/mesh-main-window.c:1114
+msgctxt "MainWindow|"
+msgid "Add Instance"
+msgstr ""
+
+#: src/mesh-main-window.c:417 src/mesh-main-window.c:782
+#: src/mesh-main-window.c:1055 src/mesh-main-window.c:1294
+msgctxt "MainWindow|"
+msgid "Rename Instance"
+msgstr ""
+
+#: src/mesh-main-window.c:418
+msgctxt "MainWindow|"
+msgid "Reload Instances"
+msgstr ""
+
+#: src/mesh-main-window.c:419 src/mesh-main-window.c:1117
+msgctxt "MainWindow|"
+msgid "Toggle Instance Actions"
+msgstr ""
+
+#: src/mesh-main-window.c:420 src/mesh-main-window.c:1111
+msgctxt "MainWindow|"
+msgid "Main Menu"
+msgstr ""
+
+#: src/mesh-main-window.c:422 src/mesh-main-window.c:1071
+#: src/mesh-main-window.c:1106 src/mesh-main-window.c:1109
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr ""
+
+#: src/mesh-main-window.c:423
+msgctxt "MainWindow|"
+msgid "Close Window"
+msgstr ""
+
+#: src/mesh-main-window.c:424
+msgctxt "MainWindow|"
+msgid "Quit"
+msgstr ""
+
+#: src/mesh-main-window.c:427 src/mesh-main-window.c:1105
+msgctxt "MainWindow|"
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/mesh-main-window.c:462
+msgctxt "MainWindow|"
+msgid "Are you sure you want to delete the group %1"
+msgstr ""
+
+#: src/mesh-main-window.c:466
+msgctxt "MainWindow|"
+msgid "Delete group"
+msgstr ""
+
+#: src/mesh-main-window.c:637
+msgctxt "MainWindow|"
+msgid "Unknown account"
+msgstr ""
+
+#: src/mesh-main-window.c:656
+msgctxt "MainWindow|"
+msgid "No Default Account"
+msgstr ""
+
+#: src/mesh-main-window.c:659
+msgctxt "MainWindow|"
+msgid "Manage Accounts"
+msgstr ""
+
+#: src/mesh-main-window.c:664
+msgctxt "MainWindow|"
+msgid "Launch Demo"
+msgstr ""
+
+#: src/mesh-main-window.c:666
+msgctxt "MainWindow|"
+msgid "Launch As"
+msgstr ""
+
+#: src/mesh-main-window.c:670 src/mesh-main-window.c:677
+msgctxt "MainWindow|"
+msgid "Profilers"
+msgstr ""
+
+#: src/mesh-main-window.c:685
+msgctxt "MainWindow|"
+msgid "No instance selected"
+msgstr ""
+
+#: src/mesh-main-window.c:691
+msgctxt "MinecraftInstance|"
+msgid "Minecraft %1"
+msgstr ""
+
+#: src/mesh-main-window.c:711
+msgctxt "MinecraftInstance|"
+msgid ", has crashed."
+msgstr ""
+
+#: src/mesh-main-window.c:726
+msgctxt "MainWindow|"
+msgid "Total playtime: %1 hours"
+msgstr ""
+
+#: src/mesh-main-window.c:778
+msgctxt "MainWindow|"
+msgid "Kill"
+msgstr ""
+
+#: src/mesh-main-window.c:779
+msgctxt "MainWindow|"
+msgid "Kill the running instance."
+msgstr ""
+
+#: src/mesh-main-window.c:779
+msgctxt "MainWindow|"
+msgid "Launch the selected instance."
+msgstr ""
+
+#: src/mesh-main-window.c:853 src/mesh-main-window.c:855
+msgctxt "MainWindow|"
+msgid "Create instance"
+msgstr ""
+
+#: src/mesh-main-window.c:858
+msgctxt "MainWindow|"
+msgid "Delete group '%1'"
+msgstr ""
+
+#: src/mesh-main-window.c:891
+msgctxt "MainWindow|"
+msgid "Size: %1 pixels"
+msgstr ""
+
+#: src/mesh-main-window.c:950
+msgctxt "MainWindow|"
+msgid "Loading news..."
+msgstr ""
+
+#: src/mesh-main-window.c:951
+msgctxt "MainWindow|"
+msgid "No news available."
+msgstr ""
+
+#: src/mesh-main-window.c:1053
+msgctxt "MainWindow|"
+msgid "Settings"
+msgstr ""
+
+#: src/mesh-main-window.c:1057
+msgctxt "MainWindow|"
+msgid "Instance Settings"
+msgstr ""
+
+#: src/mesh-main-window.c:1059
+msgctxt "MainWindow|"
+msgid "Mods Folder"
+msgstr ""
+
+#: src/mesh-main-window.c:1065
+msgctxt "MainWindow|"
+msgid "File"
+msgstr ""
+
+#: src/mesh-main-window.c:1066
+msgctxt "MainWindow|"
+msgid "Edit"
+msgstr ""
+
+#: src/mesh-main-window.c:1067
+msgctxt "MainWindow|"
+msgid "Instance"
+msgstr ""
+
+#: src/mesh-main-window.c:1068
+msgctxt "MainWindow|"
+msgid "View"
+msgstr ""
+
+#: src/mesh-main-window.c:1069
+msgctxt "MainWindow|"
+msgid "Folders"
+msgstr ""
+
+#: src/mesh-main-window.c:1070 src/mesh-main-window.c:1081
+msgctxt "MainWindow|"
+msgid "Accounts"
+msgstr ""
+
+#: src/mesh-main-window.c:1082
+msgctxt "MainWindow|"
+msgid "View Instance Folder"
+msgstr ""
+
+#: src/mesh-main-window.c:1083
+msgctxt "MainWindow|"
+msgid "View Central Mods Folder"
+msgstr ""
+
+#: src/mesh-main-window.c:1087
+msgctxt "MainWindow|"
+msgid "Report a Bug"
+msgstr ""
+
+#: src/mesh-main-window.c:1089
+msgctxt "MainWindow|"
+msgid "Discord"
+msgstr ""
+
+#: src/mesh-main-window.c:1091
+msgctxt "MainWindow|"
+msgid "Reddit"
+msgstr ""
+
+#: src/mesh-main-window.c:1094
+msgctxt "MainWindow|"
+msgid "Support %1"
+msgstr ""
+
+#: src/mesh-main-window.c:1102
+msgctxt "MainWindow|"
+msgid "About %1"
+msgstr ""
+
+#: src/mesh-main-window.c:1124
+msgctxt "MainWindow|"
+msgid "Modrinth Pack"
+msgstr ""
+
+#: src/mesh-main-window.c:1125
+msgctxt "MainWindow|"
+msgid "CurseForge Pack"
+msgstr ""
+
+#: src/mesh-main-window.c:1263
+msgctxt "MainWindow|"
+msgid "More news..."
+msgstr ""
+
+#: src/mesh-main-window.c:1284
+msgctxt "MainWindow|"
+msgid "Change the selected instance's icon."
+msgstr ""
+
+#: src/mesh-main-window.c:1292
+msgctxt "MainWindow|"
+msgid "Rename the selected instance."
+msgstr ""
+
+#: src/mesh-main-window.c:1493
+msgctxt "MainWindow|"
+msgid "Zoom:"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:135
+msgctxt "ManagedPackPage|"
+msgid "No changelog available for this version!"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:149 src/mesh-managed-pack-page.c:475
+msgctxt "ManagedPackPage|"
+msgid "Update Pack"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:150 src/mesh-managed-pack-page.c:704
+msgctxt "ManagedPackPage|"
+msgid "Fetching versions..."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:151
+msgctxt "ManagedPackPage|"
+msgid "Cannot update!"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:230 src/mesh-managed-pack-page.c:275
+msgctxt "ManagedPackPage|"
+msgid "Failed to request changelog data for this modpack."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:241 src/mesh-managed-pack-page.c:346
+msgctxt "ManagedPackPage|"
+msgid "Fetching changelogs..."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:271
+msgctxt "ManagedPackPage|"
+msgid "Failed to search for available versions."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:317
+msgctxt "ManagedPackPage|"
+msgid "%1 (Current)"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:374
+msgctxt "ManagedPackPage|"
+msgid ""
+"This is a local modpack.\n"
+"This can be updated either using a file in %1 format or an URL.\n"
+"Do not use a different format than the one mentioned as it may break the "
+"instance.\n"
+"Make sure you also trust the URL.\n"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:387
+msgctxt "ManagedPackPage|"
+msgid ""
+"Website: <a href=\"%1\">%2</a>    |    Pack ID: %3    |    Version ID: %4"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:427
+msgctxt "ManagedPackPage|"
+msgid "The instance updated to pack version %1 successfully."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:436 src/mesh-managed-pack-page.c:438
+msgctxt "ManagedPackPage|"
+msgid "Update Successful"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:441
+msgctxt "ManagedPackPage|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:475
+msgctxt "ManagedPackPage|"
+msgid "Abort"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:506
+msgctxt "ManagedPackPage|"
+msgid ""
+"The instance's name includes the version being replaced. Would you like to "
+"update it?\n"
+"\n"
+"Old name: %1\n"
+"New name: %2"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:510
+msgctxt "ManagedPackPage|"
+msgid "Change instance name"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:538
+msgctxt "ManagedPackPage|"
+msgid "Instance is running"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:539
+msgctxt "ManagedPackPage|"
+msgid ""
+"This instance is currently running. Close the game before updating the "
+"modpack - an update replaces the files the game has open."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:553
+msgctxt "ManagedPackPage|"
+msgid "Pack file list unavailable"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:554
+msgctxt "ManagedPackPage|"
+msgid ""
+"MeshMC has no record of the old pack files. Existing files will be kept "
+"unless the new pack supplies the same path. Continue?"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:577
+msgctxt "ManagedPackPage|"
+msgid "No URL"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:577
+msgctxt "ManagedPackPage|"
+msgid ""
+"Enter the URL of the modpack to update from, or use \"Update From File\" "
+"instead."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:586
+msgctxt "ManagedPackPage|"
+msgid "\"%1\" is not a valid http or https URL."
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:588
+msgctxt "ManagedPackPage|"
+msgid "Invalid URL"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:608
+msgctxt "ManagedPackPage|"
+msgid "Choose update file"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:612
+msgctxt "ManagedPackPage|"
+msgid "CurseForge pack"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:612
+msgctxt "ManagedPackPage|"
+msgid "Modrinth pack"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:671
+msgctxt "ManagedPackPage|"
+msgid "Pack Information"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:678
+msgctxt "ManagedPackPage|"
+msgid "Pack Name:"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:679
+msgctxt "ManagedPackPage|"
+msgid "Current version:"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:680
+msgctxt "ManagedPackPage|"
+msgid "Provider information:"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:685
+msgctxt "ManagedPackPage|"
+msgid "Update to version:"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:694
+msgctxt "ManagedPackPage|"
+msgid "URL:"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:705
+msgctxt "ManagedPackPage|"
+msgid "Update From File"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:708
+msgctxt "ManagedPackPage|"
+msgid "Changelog"
+msgstr ""
+
+#: src/mesh-managed-pack-page.c:717
+msgctxt "ManagedPackPage|"
+msgid "Reload page"
+msgstr ""
+
+#: src/mesh-mcedit-tool.c:37
+msgctxt "QObject|"
+msgid "Path does not seem to be a MCEdit path"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:14
+msgctxt "MinecraftPage|"
+msgid "Start Minecraft maximized?"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:15
+msgctxt "MinecraftPage|"
+msgid "Use system installation of GLFW"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:16
+msgctxt "MinecraftPage|"
+msgid "Use system installation of OpenAL"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:17
+msgctxt "MinecraftPage|"
+msgid "Show time spent playing instances"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:18
+msgctxt "MinecraftPage|"
+msgid "Show time spent playing across all instances"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:19
+msgctxt "MinecraftPage|"
+msgid "Record time spent playing instances"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:20
+msgctxt "MinecraftPage|"
+msgid "Show time spent playing in hours only"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:52
+msgctxt "MinecraftPage|"
+msgid "Window Size"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:53
+msgctxt "MinecraftPage|"
+msgid "Native library workarounds"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:54
+msgctxt "MinecraftPage|"
+msgid "Game time"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:59
+msgctxt "MinecraftPage|"
+msgid "Window width"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:60
+msgctxt "MinecraftPage|"
+msgid "Window height"
+msgstr ""
+
+#: src/mesh-minecraft-page.c:66
+msgctxt "MinecraftPage|"
+msgid "Minecraft"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:237
+msgctxt "ModFolderPage|"
+msgid "Select %1"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:424
+#, c-format
+msgctxt "ModFolderPage|"
+msgid "Remove the recorded download source for %n selected file(s)?"
+msgid_plural "Remove the recorded download source for %n selected file(s)?"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/mesh-mod-folder-page.c:429 src/mesh-mod-folder-page.c:1217
+msgctxt "ModFolderPage|"
+msgid "Reset Metadata"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:502
+msgctxt "ModFolderPage|"
+msgid "Some updates failed to download: %1"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:504
+msgctxt "ModFolderPage|"
+msgid "Update Failed"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:504
+msgctxt "ModFolderPage|"
+msgid "Download Failed"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:540 src/mesh-mod-folder-page.c:600
+#: src/mesh-mod-folder-page.c:677 src/mesh-mod-folder-page.c:808
+#: src/mesh-mod-folder-page.c:928
+msgctxt "ModFolderPage|"
+msgid "Abort"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:559
+msgctxt "ModFolderPage|"
+msgid "Restricted Downloads"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:560
+msgctxt "ModFolderPage|"
+msgid ""
+"The authors of these files have blocked downloads outside the CurseForge "
+"website, and fetching them through it did not work.\n"
+"Click Download next to each one to open its page in your browser. Once the "
+"files are in your Downloads folder, click Continue and they will be copied "
+"into place."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:622
+msgctxt "ModFolderPage|"
+msgid "Nothing to do"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:623
+msgctxt "ModFolderPage|"
+msgid ""
+"Every selected mod (and its dependencies) is already installed at the "
+"requested version."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:641 src/mesh-mod-folder-page.c:724
+#: src/mesh-mod-folder-page.c:1216
+msgctxt "ModFolderPage|"
+msgid "Verify Dependencies"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:642
+msgctxt "ModFolderPage|"
+msgid "Every dependency of the installed mods is present."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:705
+msgctxt "ModFolderPage|"
+msgid "Cannot Verify Dependencies"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:705 src/mesh-mod-folder-page.c:921
+msgctxt "ModFolderPage|"
+msgid "This instance has no Minecraft version configured."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:725
+msgctxt "ModFolderPage|"
+msgid ""
+"None of the installed mods has a recorded origin, so there is nothing to "
+"look up. Download mods through this page and their dependencies can be "
+"checked from then on."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:756
+msgctxt "ModFolderPage|"
+msgid "Cannot Change Version"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:838
+msgctxt "ModFolderPage|"
+msgid "Select %1 version"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:857
+msgctxt "ModFolderPage|"
+msgid "No Mod Loader"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:857
+msgctxt "ModFolderPage|"
+msgid "Could not read this instance's components."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:861
+msgctxt "ModFolderPage|"
+msgid "Install a Mod Loader"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:862
+msgctxt "ModFolderPage|"
+msgid "Choose a mod loader to install for this instance."
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:921
+msgctxt "ModFolderPage|"
+msgid "Cannot Check Updates"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1055
+msgctxt "ModFolderPage|"
+msgid "Enabled"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1208
+msgctxt "ModFolderPage|"
+msgid "Add"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1212
+msgctxt "ModFolderPage|"
+msgid "Download"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1214 src/mesh-mod-folder-page.c:1218
+msgctxt "ModFolderPage|"
+msgid "Check for Updates"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1219
+msgctxt "ModFolderPage|"
+msgid "Change Version"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1223
+msgctxt "ModFolderPage|"
+msgid "Remove"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1224
+msgctxt "ModFolderPage|"
+msgid "Enable"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1225
+msgctxt "ModFolderPage|"
+msgid "Disable"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1228
+msgctxt "ModFolderPage|"
+msgid "View Configs"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1229
+msgctxt "ModFolderPage|"
+msgid "View Folder"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1231
+msgctxt "ModFolderPage|"
+msgid "View Homepage"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1232
+msgctxt "ModFolderPage|"
+msgid "Export List"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1235
+msgctxt "ModFolderPage|"
+msgid "Filter:"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1244
+msgctxt "ModFolderPage|"
+msgid "Name"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1245
+msgctxt "ModFolderPage|"
+msgid "Version"
+msgstr ""
+
+#: src/mesh-mod-folder-page.c:1246
+msgctxt "ModFolderPage|"
+msgid "File name"
+msgstr ""
+
+#: src/mesh-mod-install-conflict-analyzer.c:40
+msgid "Fresh"
+msgstr ""
+
+#: src/mesh-mod-install-conflict-analyzer.c:42
+msgid "Already installed"
+msgstr ""
+
+#: src/mesh-mod-install-conflict-analyzer.c:46
+msgid "Name conflict"
+msgstr ""
+
+#: src/mesh-mod-install-conflict-analyzer.c:48
+msgid "File name clash"
+msgstr ""
+
+#: src/mesh-mod-install-conflict-analyzer.c:104
+msgid "Local copy"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:68
+msgctxt "ModUpdateDialog|"
+msgid ""
+"%1 mod(s) have newer compatible versions. Tick the ones you want to update."
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:70
+msgctxt "ModUpdateDialog|"
+msgid "Available Mod Updates"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:71
+msgctxt "ModUpdateDialog|"
+msgid "All mods are up to date."
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:84
+msgctxt "ModUpdateDialog|"
+msgid "Mod"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:85
+msgctxt "ModUpdateDialog|"
+msgid "Source"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:86
+msgctxt "ModUpdateDialog|"
+msgid "Current"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:87
+msgctxt "ModUpdateDialog|"
+msgid "New"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:103
+msgctxt "ModUpdateDialog|"
+msgid ""
+"%1 → %2\n"
+"File: %3 → %4"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:114
+msgctxt "ModUpdateDialog|"
+msgid "Select all"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:115
+msgctxt "ModUpdateDialog|"
+msgid "Select none"
+msgstr ""
+
+#: src/mesh-mod-update-dialog.c:124
+msgctxt "ModUpdateDialog|"
+msgid "Update"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:122
+msgctxt "ModrinthExportDialog|"
+msgid "Select global datapacks folder"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:122
+msgctxt "ModrinthExportDialog|"
+msgid "Select modpack file"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:160
+msgctxt "ModrinthExportDialog|"
+msgid "Warnings"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:171 src/mesh-modrinth-export-dialog.c:216
+msgctxt "ModrinthExportDialog|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:185
+msgctxt "ModrinthExportDialog|"
+msgid "Stop"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:250
+msgctxt "ModrinthExportDialog|"
+msgid ""
+"Instance contains a custom component: %1\n"
+"This cannot be exported to a Modrinth pack; the exported pack may not work "
+"correctly!"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:258
+msgctxt "ModrinthExportDialog|"
+msgid "Warning"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:293
+msgctxt "ModrinthExportDialog|"
+msgid "Browse..."
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:309
+msgctxt "ModrinthExportDialog|"
+msgid "Export Modrinth modpack"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:317
+msgctxt "ModrinthExportDialog|"
+msgid "Metadata"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:320
+msgctxt "ModrinthExportDialog|"
+msgid "Name"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:321
+msgctxt "ModrinthExportDialog|"
+msgid "Version"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:322
+msgctxt "ModrinthExportDialog|"
+msgid "Description"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:326
+msgctxt "ModrinthExportDialog|"
+msgid "Export Options"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:328
+msgctxt "ModrinthExportDialog|"
+msgid "File"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:329
+msgctxt "ModrinthExportDialog|"
+msgid "Include Minecraft config"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:330
+msgctxt "ModrinthExportDialog|"
+msgid "Include mod configs"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:331
+msgctxt "ModrinthExportDialog|"
+msgid "Include resource packs"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:332
+msgctxt "ModrinthExportDialog|"
+msgid "Include shader packs"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:333
+msgctxt "ModrinthExportDialog|"
+msgid "Treat disabled mods, shaders and resource packs as optional"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:334
+msgctxt "ModrinthExportDialog|"
+msgid ""
+"If enabled, all mods, shaders and resource packs that are available on "
+"Modrinth will be treated as optional on both client and server. Files that "
+"are unavailable on Modrinth will simply retain the \".disabled\" extension "
+"as Modrinth packs don't support optional overrides."
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:335
+msgctxt "ModrinthExportDialog|"
+msgid "Include global datapacks folder:"
+msgstr ""
+
+#: src/mesh-modrinth-export-dialog.c:336
+msgctxt "ModrinthExportDialog|"
+msgid "Use this if your modpack contains a mod which adds global datapacks."
+msgstr ""
+
+#: src/mesh-modrinth-pack-manifest.c:281
+msgctxt "InstanceImportTask|"
+msgid "Downloading mods..."
+msgstr ""
+
+#: src/mesh-net-job.c:108
+msgctxt "NetJob|"
+msgid "%1 of %2"
+msgstr ""
+
+#: src/mesh-net-job.c:116
+msgctxt "NetJob|"
+msgid "%1 out of %2 files done"
+msgstr ""
+
+#: src/mesh-new-component-dialog.c:45
+msgctxt "NewComponentDialog|"
+msgid "uid"
+msgstr ""
+
+#: src/mesh-new-instance-dialog.c:249
+msgctxt "NewInstanceDialog|"
+msgid "New Instance"
+msgstr ""
+
+#: src/mesh-new-instance-dialog.c:285
+msgctxt "NewInstanceDialog|"
+msgid "Folder:"
+msgstr ""
+
+#: src/mesh-new-instance-dialog.c:293
+msgctxt "NewInstanceDialog|"
+msgid "Reset"
+msgstr ""
+
+#: src/mesh-news-checker.c:96
+msgctxt "NewsChecker|"
+msgid ""
+"Failed to load news RSS feed:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-news-entry.c:44
+msgctxt "NewsEntry|"
+msgid "Untitled"
+msgstr ""
+
+#: src/mesh-news-entry.c:49
+msgctxt "NewsEntry|"
+msgid "No content."
+msgstr ""
+
+#: src/mesh-news-entry.c:59
+msgctxt "NewsEntry|"
+msgid "Unknown Author"
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:61
+msgctxt "NewsViewerDialog|"
+msgid "Hide article list"
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:61
+msgctxt "NewsViewerDialog|"
+msgid "Show article list"
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:83
+msgctxt "NewsViewerDialog|"
+msgid "Loading news..."
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:83
+msgctxt "NewsViewerDialog|"
+msgid "No news available."
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:88 src/mesh-news-viewer-dialog.c:118
+msgctxt "NewsViewerDialog|"
+msgid "Untitled"
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:92
+msgctxt "NewsViewerDialog|"
+msgid "No content."
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:144
+msgctxt "NewsViewerDialog|"
+msgid "News"
+msgstr ""
+
+#: src/mesh-news-viewer-dialog.c:185
+msgctxt "NewsViewerDialog|"
+msgid "Open in browser"
+msgstr ""
+
+#: src/mesh-notes-page.c:39
+msgctxt "NotesPage|"
+msgid "Notes"
+msgstr ""
+
+#: src/mesh-notification-dialog.c:65
+msgctxt "NotificationDialog|"
+msgid "Notification"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:136
+msgctxt "OtherLogsPage|"
+msgid ""
+"The file (%1) is too big. You may want to open it in a viewer optimized for "
+"large files."
+msgstr ""
+
+#: src/mesh-other-logs-page.c:138
+msgctxt "OtherLogsPage|"
+msgid "The file (%1) is not readable."
+msgstr ""
+
+#: src/mesh-other-logs-page.c:141
+msgctxt "OtherLogsPage|"
+msgid "Unable to open %1 for reading: %2"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:143 src/mesh-other-logs-page.c:272
+#: src/mesh-other-logs-page.c:280
+msgctxt "OtherLogsPage|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:242
+msgctxt "OtherLogsPage|"
+msgid "Log upload"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:242
+msgctxt "OtherLogsPage|"
+msgid "Are you sure you want to upload this log file?"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:270
+msgctxt "OtherLogsPage|"
+msgid "Unable to delete %1: %2"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:278
+msgctxt "OtherLogsPage|"
+msgid ""
+"Couldn't delete some files:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:298
+msgctxt "OtherLogsPage|"
+msgid ""
+"Do you really want to delete these files?\n"
+"%1"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:299
+msgctxt "OtherLogsPage|"
+msgid "Clean up"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:299 src/mesh-other-logs-page.c:374
+msgctxt "OtherLogsPage|"
+msgid "Delete"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:300
+msgctxt "OtherLogsPage|"
+msgid "Do you really want to delete all log files?"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:364 src/mesh-other-logs-page.c:391
+msgctxt "OtherLogsPage|"
+msgid "Other logs"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:373
+msgctxt "OtherLogsPage|"
+msgid "Copy"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:376
+msgctxt "OtherLogsPage|"
+msgid "Upload"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:378
+msgctxt "OtherLogsPage|"
+msgid "Clean"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:379
+msgctxt "OtherLogsPage|"
+msgid "Reload"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:382
+msgctxt "OtherLogsPage|"
+msgid "Search:"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:382
+msgctxt "OtherLogsPage|"
+msgid "Find"
+msgstr ""
+
+#: src/mesh-pack-contents.c:591
+msgctxt "InstanceImportTask|"
+msgid ""
+"Downloading modpack:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-pack-contents.c:593
+msgctxt "InstanceImportTask|"
+msgid "Modpack download"
+msgstr ""
+
+#: src/mesh-paste-ee-page.c:31
+msgctxt "PasteEEPage|"
+msgid "paste.ee API key"
+msgstr ""
+
+#: src/mesh-paste-ee-page.c:32
+msgctxt "PasteEEPage|"
+msgid "MeshMC key - 12MB _upload limit"
+msgstr ""
+
+#: src/mesh-paste-ee-page.c:33
+msgctxt "PasteEEPage|"
+msgid "_Your own key - 12MB upload limit:"
+msgstr ""
+
+#: src/mesh-paste-ee-page.c:47
+msgctxt "PasteEEPage|"
+msgid ""
+"<a href=\"https://paste.ee\">paste.ee</a> is used by MeshMC for log uploads. "
+"If you have a <a href=\"https://paste.ee\">paste.ee</a> account, you can add "
+"your API key here and have your uploaded logs paired with your account."
+msgstr ""
+
+#: src/mesh-paste-ee-page.c:50
+msgctxt "PasteEEPage|"
+msgid "Log Upload"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:76
+msgctxt "PostLaunchCommand|"
+msgid ""
+"Post-Launch command ran successfully.\n"
+"\n"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:76
+msgctxt "PreLaunchCommand|"
+msgid ""
+"Pre-Launch command ran successfully.\n"
+"\n"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:85
+msgctxt "LaunchTask"
+msgid ""
+"Minecraft failed with code %1.\n"
+"\n"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:85
+msgctxt "PostLaunchCommand|"
+msgid ""
+"Post-Launch command failed with code %1.\n"
+"\n"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:86
+msgctxt "PreLaunchCommand|"
+msgid ""
+"Pre-Launch command failed with code %1.\n"
+"\n"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:170
+msgctxt "PostLaunchCommand|"
+msgid "Running Post-Launch command: %1"
+msgstr ""
+
+#: src/mesh-pre-launch-command.c:170
+msgctxt "PreLaunchCommand|"
+msgid "Running Pre-Launch command: %1"
+msgstr ""
+
+#: src/mesh-progress-dialog.c:205
+msgctxt "ProgressDialog|"
+msgid "Please wait..."
+msgstr ""
+
+#: src/mesh-progress-dialog.c:277
+msgctxt "ProgressDialog|"
+msgid "Task Status..."
+msgstr ""
+
+#: src/mesh-project-item-delegate.c:83
+msgctxt "ProjectItemDelegate|"
+msgid "%1 [installed]"
+msgstr ""
+
+#: src/mesh-proxy-page.c:47
+msgctxt "ProxyPage|"
+msgid "This only applies to the launcher."
+msgstr ""
+
+#: src/mesh-proxy-page.c:49
+msgctxt "ProxyPage|"
+msgid "Type"
+msgstr ""
+
+#: src/mesh-proxy-page.c:50
+msgctxt "ProxyPage|"
+msgid "Default"
+msgstr ""
+
+#: src/mesh-proxy-page.c:50
+msgctxt "ProxyPage|"
+msgid "None"
+msgstr ""
+
+#: src/mesh-proxy-page.c:58
+msgctxt "ProxyPage|"
+msgid "Address and Port"
+msgstr ""
+
+#: src/mesh-proxy-page.c:61
+msgctxt "ProxyPage|"
+msgid "Address"
+msgstr ""
+
+#: src/mesh-proxy-page.c:62
+msgctxt "ProxyPage|"
+msgid "Port"
+msgstr ""
+
+#: src/mesh-proxy-page.c:64
+msgctxt "ProxyPage|"
+msgid "Authentication"
+msgstr ""
+
+#: src/mesh-proxy-page.c:68
+msgctxt "ProxyPage|"
+msgid "Username:"
+msgstr ""
+
+#: src/mesh-proxy-page.c:69
+msgctxt "ProxyPage|"
+msgid "Password:"
+msgstr ""
+
+#: src/mesh-proxy-page.c:70
+msgctxt "ProxyPage|"
+msgid ""
+"Note: Proxy username and password are stored in plain text inside the "
+"launcher's configuration file!"
+msgstr ""
+
+#: src/mesh-proxy-page.c:73
+msgctxt "ProxyPage|"
+msgid "Proxy"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:112 src/mesh-screenshots-page.c:631
+#: src/mesh-screenshots-page.c:680
+msgctxt "ScreenshotsPage|"
+msgid "View Folder"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:139 src/mesh-screenshots-page.c:676
+msgctxt "ScreenshotsPage|"
+msgid "Copy Image"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:166 src/mesh-screenshots-page.c:678
+msgctxt "ScreenshotsPage|"
+msgid "Delete"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:181
+msgctxt "ScreenshotsPage|"
+msgid "Are you sure?"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:181
+msgctxt "ScreenshotsPage|"
+msgid "This will delete all selected screenshots."
+msgstr ""
+
+#: src/mesh-screenshots-page.c:204 src/mesh-screenshots-page.c:221
+#: src/mesh-screenshots-page.c:227 src/mesh-screenshots-page.c:679
+msgctxt "ScreenshotsPage|"
+msgid "Rename"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:255 src/mesh-screenshots-page.c:393
+msgctxt "ScreenshotsPage|"
+msgid "Unknown error"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:294
+msgctxt "ScreenshotsPage|"
+msgid "Imgur Album Creation"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:323
+msgctxt "ScreenshotsPage|"
+msgid "Screenshot Upload"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:385
+msgctxt "ScreenshotsPage|"
+msgid ""
+"The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in "
+"your clipboard."
+msgstr ""
+
+#: src/mesh-screenshots-page.c:388
+msgctxt "ScreenshotsPage|"
+msgid "Upload finished"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:393
+msgctxt "ScreenshotsPage|"
+msgid "Failed to upload screenshots!"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:431
+msgctxt "ScreenshotsPage|"
+msgid "Upload screenshot to imgur.com?"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:432
+msgctxt "ScreenshotsPage|"
+msgid "Upload %1 screenshots to imgur.com?"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:433
+msgctxt "ScreenshotsPage|"
+msgid "Upload?"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:674
+msgctxt "ScreenshotsPage|"
+msgid "Upload"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:677
+msgctxt "ScreenshotsPage|"
+msgid "Copy File(s)"
+msgstr ""
+
+#: src/mesh-screenshots-page.c:705
+msgctxt "ScreenshotsPage|"
+msgid "Screenshots"
+msgstr ""
+
+#: src/mesh-servers-page.c:44
+msgctxt "QObject|"
+msgid "Minecraft Server"
+msgstr ""
+
+#: src/mesh-servers-page.c:588
+msgctxt "ServersModel|"
+msgid "Address"
+msgstr ""
+
+#: src/mesh-servers-page.c:588
+msgctxt "ServersModel|"
+msgid "Name"
+msgstr ""
+
+#: src/mesh-servers-page.c:646
+msgctxt "ServersPage|"
+msgid "Add"
+msgstr ""
+
+#: src/mesh-servers-page.c:646
+msgctxt "ServersPage|"
+msgid "Remove"
+msgstr ""
+
+#: src/mesh-servers-page.c:646
+msgctxt "ServersPage|"
+msgid "Move Up"
+msgstr ""
+
+#: src/mesh-servers-page.c:646
+msgctxt "ServersPage|"
+msgid "Move Down"
+msgstr ""
+
+#: src/mesh-servers-page.c:646
+msgctxt "ServersPage|"
+msgid "Join"
+msgstr ""
+
+#: src/mesh-servers-page.c:672
+msgctxt "ServersPage|"
+msgid "Ask to download"
+msgstr ""
+
+#: src/mesh-servers-page.c:672
+msgctxt "ServersPage|"
+msgid "Always download"
+msgstr ""
+
+#: src/mesh-servers-page.c:672
+msgctxt "ServersPage|"
+msgid "Never download"
+msgstr ""
+
+#: src/mesh-servers-page.c:673
+msgctxt "ServersPage|"
+msgid "Name"
+msgstr ""
+
+#: src/mesh-servers-page.c:673
+msgctxt "ServersPage|"
+msgid "Address"
+msgstr ""
+
+#: src/mesh-servers-page.c:673
+msgctxt "ServersPage|"
+msgid "Resources"
+msgstr ""
+
+#: src/mesh-servers-page.c:695
+msgctxt "ServersPage|"
+msgid "Servers"
+msgstr ""
+
+#: src/mesh-setup-wizard.c:26
+msgctxt "SetupWizard|"
+msgid "%1 Quick Setup"
+msgstr ""
+
+#: src/mesh-setup-wizard.c:35
+msgctxt "SetupWizard|"
+msgid "Back"
+msgstr ""
+
+#: src/mesh-setup-wizard.c:36
+msgctxt "SetupWizard|"
+msgid "Next"
+msgstr ""
+
+#: src/mesh-setup-wizard.c:36
+msgctxt "SetupWizard|"
+msgid "Finish"
+msgstr ""
+
+#: src/mesh-setup-wizard.c:37
+msgctxt "SetupWizard|"
+msgid "Refresh"
+msgstr ""
+
+#: src/mesh-technic-page.c:140
+msgctxt "TechnicPage|"
+msgid " by "
+msgstr ""
+
+#: src/mesh-technic-page.c:331
+msgctxt "TechnicPage|"
+msgid "Search and filter ..."
+msgstr ""
+
+#: src/mesh-technic-page.c:336
+msgctxt "TechnicPage|"
+msgid "Technic"
+msgstr ""
+
+#: src/mesh-time.c:20
+msgctxt "QObject|"
+msgid "%1d %2h %3m"
+msgstr ""
+
+#: src/mesh-time.c:22
+msgctxt "QObject|"
+msgid "%1h %2m"
+msgstr ""
+
+#: src/mesh-time.c:25
+#, c-format
+msgctxt "QObject|"
+msgid "%1m %2s"
+msgstr ""
+
+#: src/mesh-translations-model.c:156
+msgctxt "TranslationsModel|"
+msgid ""
+"%1:\n"
+"%2 translated\n"
+"%3 fuzzy\n"
+"%4 total"
+msgstr ""
+
+#: src/mesh-update.c:36
+msgctxt "Update|"
+msgid ""
+"Instance update failed because: %1\n"
+"\n"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:17
+msgctxt "VanillaPage|"
+msgid "Releases"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:17
+msgctxt "VanillaPage|"
+msgid "Snapshots"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:17
+msgctxt "VanillaPage|"
+msgid "Old Snapshots"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:17
+msgctxt "VanillaPage|"
+msgid "Betas"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:17
+msgctxt "VanillaPage|"
+msgid "Alphas"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:17
+msgctxt "VanillaPage|"
+msgid "Experiments"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:114
+msgctxt "VanillaPage|"
+msgid "Filter"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:129
+msgctxt "VanillaPage|"
+msgid "Refresh"
+msgstr ""
+
+#: src/mesh-vanilla-page.c:134
+msgctxt "VanillaPage|"
+msgid "Vanilla"
+msgstr ""
+
+#: src/mesh-version-page.c:14
+msgctxt "VersionPage|"
+msgid "Install Forge"
+msgstr ""
+
+#: src/mesh-version-page.c:14
+msgctxt "VersionPage|"
+msgid "Select Forge version"
+msgstr ""
+
+#: src/mesh-version-page.c:15
+msgctxt "VersionPage|"
+msgid "No Forge versions are currently available for Minecraft "
+msgstr ""
+
+#: src/mesh-version-page.c:15
+msgctxt "VersionPage|"
+msgid "Couldn't load or download the Forge version lists!"
+msgstr ""
+
+#: src/mesh-version-page.c:16
+msgctxt "VersionPage|"
+msgid "Install NeoForge"
+msgstr ""
+
+#: src/mesh-version-page.c:16
+msgctxt "VersionPage|"
+msgid "Select NeoForge version"
+msgstr ""
+
+#: src/mesh-version-page.c:17
+msgctxt "VersionPage|"
+msgid "No NeoForge versions are currently available for Minecraft "
+msgstr ""
+
+#: src/mesh-version-page.c:17
+msgctxt "VersionPage|"
+msgid "Couldn't load or download the NeoForge version lists!"
+msgstr ""
+
+#: src/mesh-version-page.c:18
+msgctxt "VersionPage|"
+msgid "Install Fabric"
+msgstr ""
+
+#: src/mesh-version-page.c:18
+msgctxt "VersionPage|"
+msgid "Select Fabric Loader version"
+msgstr ""
+
+#: src/mesh-version-page.c:19
+msgctxt "VersionPage|"
+msgid "No Fabric Loader versions are currently available."
+msgstr ""
+
+#: src/mesh-version-page.c:19
+msgctxt "VersionPage|"
+msgid "Couldn't load or download the Fabric Loader version lists!"
+msgstr ""
+
+#: src/mesh-version-page.c:20
+msgctxt "VersionPage|"
+msgid "Install Quilt"
+msgstr ""
+
+#: src/mesh-version-page.c:20
+msgctxt "VersionPage|"
+msgid "Select Quilt Loader version"
+msgstr ""
+
+#: src/mesh-version-page.c:21
+msgctxt "VersionPage|"
+msgid "No Quilt Loader versions are currently available."
+msgstr ""
+
+#: src/mesh-version-page.c:21
+msgctxt "VersionPage|"
+msgid "Couldn't load or download the Quilt Loader version lists!"
+msgstr ""
+
+#: src/mesh-version-page.c:22
+msgctxt "VersionPage|"
+msgid "Install LiteLoader"
+msgstr ""
+
+#: src/mesh-version-page.c:22
+msgctxt "VersionPage|"
+msgid "Select LiteLoader version"
+msgstr ""
+
+#: src/mesh-version-page.c:23
+msgctxt "VersionPage|"
+msgid "No LiteLoader versions are currently available for Minecraft "
+msgstr ""
+
+#: src/mesh-version-page.c:23
+msgctxt "VersionPage|"
+msgid "Couldn't load or download the LiteLoader version lists!"
+msgstr ""
+
+#: src/mesh-version-page.c:91 src/mesh-version-page.c:455
+msgctxt "VersionPage|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-version-page.c:196
+msgctxt "VersionPage|"
+msgid "%1 possibly has issues."
+msgstr ""
+
+#: src/mesh-version-page.c:200
+msgctxt "VersionPage|"
+msgid "Warning: "
+msgstr ""
+
+#: src/mesh-version-page.c:330
+msgctxt "VersionPage|"
+msgid "Change %1 version"
+msgstr ""
+
+#: src/mesh-version-page.c:334
+msgctxt "VersionPage|"
+msgid "No intermediary mappings versions are currently available."
+msgstr ""
+
+#: src/mesh-version-page.c:335
+msgctxt "VersionPage|"
+msgid "Couldn't load or download the intermediary mappings version lists!"
+msgstr ""
+
+#: src/mesh-version-page.c:380
+msgctxt "VersionPage|"
+msgid "Select jar"
+msgstr ""
+
+#: src/mesh-version-page.c:380
+msgctxt "VersionPage|"
+msgid "Select jar mods"
+msgstr ""
+
+#: src/mesh-version-page.c:382
+msgctxt "VersionPage|"
+msgid "Minecraft.jar replacement (*.jar)"
+msgstr ""
+
+#: src/mesh-version-page.c:382
+msgctxt "VersionPage|"
+msgid "Minecraft.jar mods (*.zip *.jar)"
+msgstr ""
+
+#: src/mesh-version-page.c:456
+msgctxt "VersionPage|"
+msgid ""
+"MeshMC cannot download Minecraft or update instances unless you have at "
+"least one account added.\n"
+"Please add your Mojang or Minecraft account."
+msgstr ""
+
+#: src/mesh-version-page.c:686
+msgctxt "VersionPage|"
+msgid "Change version"
+msgstr ""
+
+#: src/mesh-version-page.c:687
+msgctxt "VersionPage|"
+msgid "Move up"
+msgstr ""
+
+#: src/mesh-version-page.c:688
+msgctxt "VersionPage|"
+msgid "Move down"
+msgstr ""
+
+#: src/mesh-version-page.c:689
+msgctxt "VersionPage|"
+msgid "Remove"
+msgstr ""
+
+#: src/mesh-version-page.c:691
+msgctxt "VersionPage|"
+msgid "Customize"
+msgstr ""
+
+#: src/mesh-version-page.c:692
+msgctxt "VersionPage|"
+msgid "Edit"
+msgstr ""
+
+#: src/mesh-version-page.c:693
+msgctxt "VersionPage|"
+msgid "Revert"
+msgstr ""
+
+#: src/mesh-version-page.c:697
+msgctxt "VersionPage|"
+msgid "Install mods"
+msgstr ""
+
+#: src/mesh-version-page.c:704
+msgctxt "VersionPage|"
+msgid "Add to Minecraft.jar"
+msgstr ""
+
+#: src/mesh-version-page.c:705
+msgctxt "VersionPage|"
+msgid "Replace Minecraft.jar"
+msgstr ""
+
+#: src/mesh-version-page.c:706
+msgctxt "VersionPage|"
+msgid "Add Empty"
+msgstr ""
+
+#: src/mesh-version-page.c:708
+msgctxt "VersionPage|"
+msgid "Open .minecraft"
+msgstr ""
+
+#: src/mesh-version-page.c:709
+msgctxt "VersionPage|"
+msgid "Open libraries"
+msgstr ""
+
+#: src/mesh-version-page.c:711
+msgctxt "VersionPage|"
+msgid "Reload"
+msgstr ""
+
+#: src/mesh-version-page.c:712
+msgctxt "VersionPage|"
+msgid "Download All"
+msgstr ""
+
+#: src/mesh-version-page.c:715
+msgctxt "VersionPage|"
+msgid "Filter:"
+msgstr ""
+
+#: src/mesh-version-page.c:741
+msgctxt "VersionPage|"
+msgid "Version"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:257
+msgid "Minecraft"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:259
+msgid "Branch"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:261
+msgid "Type"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:263
+msgid "Architecture"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:265
+msgid "Path"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:267
+msgid "Released"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:279
+msgid "The name of the version."
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:281
+msgid "Minecraft version"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:283
+msgid "The version's branch"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:285
+msgid "The version's type"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:287
+msgid "CPU Architecture"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:289
+msgid "Filesystem path to this version"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:291
+msgid "Release date of this version"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:302
+msgctxt "VersionProxyModel|"
+msgid "%1 (installed)"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:322
+msgid "Recommended"
+msgstr ""
+
+#: src/mesh-version-proxy-model.c:324
+msgid "Latest"
+msgstr ""
+
+#: src/mesh-version-select-widget.c:86
+msgctxt "VersionSelectWidget|"
+msgid ""
+"List update failed:\n"
+"%1"
+msgstr ""
+
+#: src/mesh-version-select-widget.c:87
+msgctxt "VersionSelectWidget|"
+msgid "Error"
+msgstr ""
+
+#: src/mesh-version-select-widget.c:100
+msgctxt "VersionListView|"
+msgid "No versions are currently available."
+msgstr ""
+
+#: src/mesh-visual-group.c:91
+msgid "Instances"
+msgstr ""
+
+#: src/mesh-world-list-page.c:218
+msgctxt "WorldListPage|"
+msgid "Select a Minecraft world zip"
+msgstr ""
+
+#: src/mesh-world-list-page.c:220
+msgctxt "WorldListPage|"
+msgid "Minecraft World Zip File (*.zip)"
+msgstr ""
+
+#: src/mesh-world-list-page.c:306
+msgctxt "WorldListPage|"
+msgid "Enter a new name for the copy."
+msgstr ""
+
+#: src/mesh-world-list-page.c:307
+msgctxt "WorldListPage|"
+msgid "Enter a new world name."
+msgstr ""
+
+#: src/mesh-world-list-page.c:308
+msgctxt "WorldListPage|"
+msgid "World name"
+msgstr ""
+
+#: src/mesh-world-list-page.c:326
+msgctxt "WorldListPage|"
+msgid "No MCEdit found or set up!"
+msgstr ""
+
+#: src/mesh-world-list-page.c:327
+msgctxt "WorldListPage|"
+msgid ""
+"You do not have MCEdit set up or it was moved.\n"
+"You can set it up in the global settings."
+msgstr ""
+
+#: src/mesh-world-list-page.c:329
+msgctxt "WorldListPage|"
+msgid "MCEdit failed to start!"
+msgstr ""
+
+#: src/mesh-world-list-page.c:339
+msgctxt "WorldListPage|"
+msgid "Data packs for %1"
+msgstr ""
+
+#: src/mesh-world-list-page.c:407
+msgctxt "WorldListPage|"
+msgid "Are you sure?"
+msgstr ""
+
+#: src/mesh-world-list-page.c:408
+msgctxt "WorldListPage|"
+msgid ""
+"This will remove the selected world permenantly.\n"
+"The world will be gone forever (A LONG TIME).\n"
+"\n"
+"Do you want to continue?"
+msgstr ""
+
+#: src/mesh-world-list-page.c:417
+msgctxt "WorldListPage|"
+msgid "Copy World"
+msgstr ""
+
+#: src/mesh-world-list-page.c:418
+msgctxt "WorldListPage|"
+msgid ""
+"Changing a world while Minecraft is running is potentially unsafe.\n"
+"Do you wish to proceed?"
+msgstr ""
+
+#: src/mesh-world-list-page.c:623
+msgctxt "WorldListPage|"
+msgid "Add"
+msgstr ""
+
+#: src/mesh-world-list-page.c:625
+msgctxt "WorldListPage|"
+msgid "Join"
+msgstr ""
+
+#: src/mesh-world-list-page.c:626
+msgctxt "WorldListPage|"
+msgid "Join offline"
+msgstr ""
+
+#: src/mesh-world-list-page.c:627
+msgctxt "WorldListPage|"
+msgid "Rename"
+msgstr ""
+
+#: src/mesh-world-list-page.c:628
+msgctxt "WorldListPage|"
+msgid "Copy"
+msgstr ""
+
+#: src/mesh-world-list-page.c:629
+msgctxt "WorldListPage|"
+msgid "Remove"
+msgstr ""
+
+#: src/mesh-world-list-page.c:630
+msgctxt "WorldListPage|"
+msgid "MCEdit"
+msgstr ""
+
+#: src/mesh-world-list-page.c:631
+msgctxt "WorldListPage|"
+msgid "Datapacks"
+msgstr ""
+
+#: src/mesh-world-list-page.c:632
+msgctxt "WorldListPage|"
+msgid "Reset Icon"
+msgstr ""
+
+#: src/mesh-world-list-page.c:634
+msgctxt "WorldListPage|"
+msgid "Copy Seed"
+msgstr ""
+
+#: src/mesh-world-list-page.c:635
+msgctxt "WorldListPage|"
+msgid "Refresh"
+msgstr ""
+
+#: src/mesh-world-list-page.c:637
+msgctxt "WorldListPage|"
+msgid "View Folder"
+msgstr ""
+
+#: src/mesh-world-list-page.c:669
+msgctxt "WorldListPage|"
+msgid "Worlds"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.desktop.in:3
+#: data/org.projecttick.MeshMC.metainfo.xml.in:5
+msgid "MeshMC"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.desktop.in:4
+msgid "Minecraft Launcher"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.desktop.in:5
+msgid "Discover, manage, and play Minecraft instances"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.desktop.in:12
+msgid "game;minecraft;mod;modpack;"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:6
+msgid "Manage and play Minecraft instances"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:13
+msgid ""
+"MeshMC is a launcher for Minecraft: Java Edition. Create separate instances "
+"to play different versions of the game with their own mods, worlds and "
+"settings."
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:15
+msgid "Install loaders such as Fabric, Forge, NeoForge and Quilt."
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:16
+msgid ""
+"Browse and install mods and modpacks, or import a local modpack archive."
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:17
+msgid "Manage worlds, screenshots and resource packs for each instance."
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:18
+msgid "Choose a Java runtime, tune memory settings and inspect game logs."
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:23
+msgid "The main MeshMC window"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:27
+msgid "Modpack installation"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:31
+msgid "Modpack updating"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:35
+msgid "Mod installation"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:39
+msgid "Mod updating"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:43
+msgid "Instance management"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:47
+msgid "Cat :3"
+msgstr ""
+
+#: data/org.projecttick.MeshMC.metainfo.xml.in:51
+msgid "Customization"
+msgstr ""

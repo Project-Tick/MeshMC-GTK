@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/raw/5abaec7065829fa0f0abe410a97653c9ccbc1da1/branding/org.projecttick.MeshMC_256.png" alt="MeshMC logo"/>
+  <img src="data/icons/hicolor/256x256/apps/org.projecttick.MeshMC.png" alt="MeshMC logo"/>
 </p>
 
 MeshMC GTK
@@ -18,7 +18,23 @@ Contributions are welcome from all. This repository is managed in [GNOME GitLab]
 
 ## Building and installing
 
-See the [Meson packaging instructions](tools/packaging/README.md) for the macOS app bundle, Windows installer, and Linux desktop installation.
+See the [Meson packaging instructions](build-aux/packaging/README.md) for the macOS app bundle, Windows installer, and Linux desktop installation.
+
+```sh
+meson setup build
+meson compile -C build
+meson test -C build --print-errorlogs
+```
+
+Run the development build with `./build/src/meshmc`.
+
+## Source tree
+
+- `src/` contains the application, GResource manifests, and Java helpers.
+- `data/` contains desktop and AppStream templates, icons, and runtime assets.
+- `po/` contains the Gettext catalogs and source file list. Regenerate the template with `meson compile -C build meshmc-pot`.
+- `tests/` contains the Meson test suites and fixtures.
+- `subprojects/` contains the vendored C libraries. `build-aux/` contains Meson packaging and translation release helpers.
 
 <!-- 
 ### Code formatting

@@ -1,6 +1,6 @@
 .container.fedora:
   variables:
-    BASE_TAG: '2026-12-11.1'
+    BASE_TAG: '2026-12-11.2'
     FDO_DISTRIBUTION_VERSION: 45
     FDO_DISTRIBUTION_TAG: "x86_64-${BASE_TAG}"
     FDO_DISTRIBUTION_PACKAGES:
@@ -14,7 +14,9 @@
       compiler-rt
       dbus-daemon
       dejavu-sans-mono-fonts
+      desktop-file-utils
       diffutils
+      gettext
       git
       glibc-langpack-en
       libasan

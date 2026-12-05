@@ -21,6 +21,7 @@ Debug
 # Build dirs
 build
 /build-*
+!/build-aux/
 
 # Install dirs
 install
@@ -84,6 +85,8 @@ run/
 # subproject directories
 /subprojects/*
 !/subprojects/*.wrap
+!/subprojects/hoedown/
+!/subprojects/tomlc99/
 
 # Meson Directories
 meson-logs

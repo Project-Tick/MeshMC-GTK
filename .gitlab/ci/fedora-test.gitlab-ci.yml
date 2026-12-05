@@ -16,7 +16,7 @@ fedora-x86_64:
     - export CC_LD=mold
     - meson setup ${EXTRA_MESON_FLAGS} _build
     - meson compile -C _build
-    - meson test -C _build --quiet --print-errorlogs
+    - GTK_A11Y=none MESHMC_TEST_REQUIRE_DISPLAY=1 xvfb-run -a dbus-run-session -- meson test -C _build --quiet --print-errorlogs
 
 fedora-x86_64-clang:
   extends:
@@ -33,4 +33,4 @@ fedora-x86_64-clang:
     - export CC_LD=mold
     - meson setup ${EXTRA_MESON_FLAGS} _build
     - meson compile -C _build
-    - meson test -C _build --quiet --print-errorlogs
+    - GTK_A11Y=none MESHMC_TEST_REQUIRE_DISPLAY=1 xvfb-run -a dbus-run-session -- meson test -C _build --quiet --print-errorlogs

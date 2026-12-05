@@ -1,30 +1,41 @@
 project('meshmc', 'c', version: '12.0.0', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
 
-java_install_dir = get_option('datadir') / 'meshmc' / 'jars'
-java_targets = []
-java_test_env = environment()
-if add_languages('java', native: false, required: true)
-  javac = meson.get_compiler('java')
-  java_args = javac.version().version_compare('>=20') ? ['--release', '8'] : ['-source', '7', '-target', '7']
-  java_args += ['-Xlint:-options']
-  subdir('libraries/javacheck')
-  subdir('libraries/launcher')
-  java_targets = [java_check_jar, java_launcher_jar]
-  java_test_env.set('MESH_JAVA_CHECK_JAR', java_check_jar.full_path())
-  java_test_env.set('MESH_JAVA_LAUNCH_JAR', java_launcher_jar.full_path())
-  java_test_env.set('MESH_TEST_JAVA_JAR', java_check_jar.full_path())
-endif
+app_id = 'org.projecttick.MeshMC'
+gnome = import('gnome')
+i18n = import('i18n')
+find_program('msgfmt', native: true)
 
-subdir('buildconfig')
-subdir('libraries/tomlc99')
-subdir('libraries/hoedown')
-subdir('launcher')
+datadir = get_option('datadir')
+resource_dir = datadir / meson.project_name()
+java_install_dir = resource_dir / 'jars'
+locale_install_dir = resource_dir / 'locale'
+resource_source_dir = meson.project_source_root() / 'data' / 'resources'
+po_source_dir = meson.project_source_root() / 'po'
+desktop_menu_supported = host_machine.system() not in ['windows', 'darwin']
 
-if not meson.is_cross_build() and host_machine.system() in ['darwin', 'windows']
-  python = import('python').find_installation()
-  platform = host_machine.system() == 'darwin' ? 'macos' : 'windows'
-  run_target('package-' + platform,
-    command: [python, files('tools/packaging/build_package.py'), platform, meson.project_version()],
-    depends: [launcher] + java_targets,
-  )
+cc = meson.get_compiler('c')
+math = cc.find_library('m', required: false)
+gtk4 = dependency('gtk4', version: '>=4.12')
+adwaita = dependency('libadwaita-1', version: '>=1.5')
+epoxy = dependency('epoxy')
+gdk_pixbuf = dependency('gdk-pixbuf-2.0')
+webp = dependency('libwebp')
+glib = dependency('glib-2.0')
+gio = dependency('gio-2.0')
+libarchive = dependency('libarchive')
+libxml = dependency('libxml-2.0')
+json_glib = dependency('json-glib-1.0', version: '>=1.10')
+libsoup = dependency('libsoup-3.0', version: '>=3.4')
+
+tomlc99_dep = subproject('tomlc99').get_variable('tomlc99_dep')
+hoedown_dep = subproject('hoedown').get_variable('hoedown_dep')
+
+subdir('po')
+subdir('data')
+subdir('src')
+subdir('tests')
+subdir('build-aux')
+
+if desktop_menu_supported
+  gnome.post_install(gtk_update_icon_cache: true, update_desktop_database: true)
 endif

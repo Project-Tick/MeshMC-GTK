@@ -27,6 +27,7 @@ pacman --noconfirm -S --needed \
     ${MINGW_PACKAGE_PREFIX}-gdk-pixbuf2 \
     ${MINGW_PACKAGE_PREFIX}-libwebp \
     ${MINGW_PACKAGE_PREFIX}-glib2 \
+    ${MINGW_PACKAGE_PREFIX}-gettext-tools \
     ${MINGW_PACKAGE_PREFIX}-graphene \
     ${MINGW_PACKAGE_PREFIX}-json-glib \
     ${MINGW_PACKAGE_PREFIX}-libepoxy \

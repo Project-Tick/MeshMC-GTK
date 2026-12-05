@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/org/projecttick/MeshMC/skins">
+    <file alias="textures/placeholder_skin.png">data/resources/skins/textures/placeholder_skin.png</file>
+    <file alias="textures/placeholder_cape.png">data/resources/skins/textures/placeholder_cape.png</file>
+    <file alias="textures/no_cape.png">data/resources/skins/textures/no_cape.png</file>
+    <file alias="textures/Zuri_Slim.png">data/resources/skins/textures/Zuri_Slim.png</file>
+    <file alias="textures/Zuri_Classic.png">data/resources/skins/textures/Zuri_Classic.png</file>
+    <file alias="textures/Sunny_Slim.png">data/resources/skins/textures/Sunny_Slim.png</file>
+    <file alias="textures/Sunny_Classic.png">data/resources/skins/textures/Sunny_Classic.png</file>
+    <file alias="textures/Steve_Slim.png">data/resources/skins/textures/Steve_Slim.png</file>
+    <file alias="textures/Steve_Classic.png">data/resources/skins/textures/Steve_Classic.png</file>
+    <file alias="textures/Noor_Slim.png">data/resources/skins/textures/Noor_Slim.png</file>
+    <file alias="textures/Noor_Classic.png">data/resources/skins/textures/Noor_Classic.png</file>
+    <file alias="textures/Makena_Slim.png">data/resources/skins/textures/Makena_Slim.png</file>
+    <file alias="textures/Makena_Classic.png">data/resources/skins/textures/Makena_Classic.png</file>
+    <file alias="textures/Kai_Slim.png">data/resources/skins/textures/Kai_Slim.png</file>
+    <file alias="textures/Kai_Classic.png">data/resources/skins/textures/Kai_Classic.png</file>
+    <file alias="textures/Efe_Slim.png">data/resources/skins/textures/Efe_Slim.png</file>
+    <file alias="textures/Efe_Classic.png">data/resources/skins/textures/Efe_Classic.png</file>
+    <file alias="textures/Ari_Slim.png">data/resources/skins/textures/Ari_Slim.png</file>
+    <file alias="textures/Ari_Classic.png">data/resources/skins/textures/Ari_Classic.png</file>
+    <file alias="textures/Alex_Slim.png">data/resources/skins/textures/Alex_Slim.png</file>
+    <file alias="textures/Alex_Classic.png">data/resources/skins/textures/Alex_Classic.png</file>
+    <file alias="shaders/skin.frag">data/resources/skins/shaders/skin.frag</file>
+    <file alias="shaders/skin.vert">data/resources/skins/shaders/skin.vert</file>
+    <file alias="shaders/bg.frag">data/resources/skins/shaders/bg.frag</file>
+    <file alias="shaders/bg.vert">data/resources/skins/shaders/bg.vert</file>
+  </gresource>
+</gresources>

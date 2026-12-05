@@ -1,0 +1,897 @@
+#include <epoxy/gl.h>
+
+#include "mesh-file-system.h"
+#include "mesh-zip.h"
+#include "mesh-minecraft-instance.h"
+#include "mesh-skin-widget.h"
+#include "mesh-dialogs.h"
+#include "mesh-pages.h"
+#include "mesh-theme.h"
+#include "mesh-icon-engine.h"
+#include "mesh-pack-browser-page.h"
+#ifdef MESH_MODPLATFORM_HTTP
+#include <libsoup/soup.h>
+#include <webp/encode.h>
+#include "mesh-atl-pages.h"
+#endif
+
+static gboolean display_available;
+
+static void
+put (const gchar *root, const gchar *relative, const gchar *text)
+{
+  g_autofree gchar *path = g_build_filename (root, relative, NULL);
+  g_autoptr (GBytes) bytes = g_bytes_new_static (text, strlen (text));
+  g_assert_true (mesh_fs_write (path, bytes, NULL));
+}
+
+static MeshInstanceList *
+instances_new (const gchar *root)
+{
+  g_autofree gchar *instances = g_build_filename (root, "instances", NULL);
+  g_autofree gchar *groups = g_build_filename (root, "groups.json", NULL);
+  MeshInstanceProvider provider = mesh_minecraft_instance_provider (root, NULL);
+  g_autoptr (GError) error = NULL;
+  MeshInstanceList *list = mesh_instance_list_new (NULL, instances, groups, &provider, &error);
+  g_assert_no_error (error);
+  return list;
+}
+
+static GtkWidget *
+find_widget (GtkWidget *root, GType type, const gchar *name)
+{
+  if (G_TYPE_CHECK_INSTANCE_TYPE (root, type) && (!name || g_strcmp0 (gtk_widget_get_name (root), name) == 0))
+    return root;
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child; child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *found = find_widget (child, type, name);
+      if (found)
+        return found;
+    }
+  return NULL;
+}
+
+static void
+iterate (void)
+{
+  while (g_main_context_iteration (NULL, FALSE)) {}
+}
+
+static gboolean
+requires_display (gboolean mapped)
+{
+  if (!display_available)
+    {
+      g_test_skip ("GTK display unavailable");
+      return FALSE;
+    }
+#ifdef __APPLE__
+  if (mapped && !g_getenv ("MESHMC_TEST_PRESENT_WINDOWS"))
+    {
+      g_test_skip ("Set MESHMC_TEST_PRESENT_WINDOWS=1 in a macOS desktop session to present native test windows");
+      return FALSE;
+    }
+#else
+  (void) mapped;
+#endif
+  return TRUE;
+}
+
+#ifdef MESH_MODPLATFORM_HTTP
+typedef struct
+{
+  GBytes *webp, *png;
+  guint modrinth_icons, atl_icons;
+} CatalogFixture;
+
+static void
+catalog_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) query;
+  CatalogFixture *fixture = data;
+  const gchar *body = NULL;
+  const gchar *type = "application/json";
+  GBytes *image = NULL;
+  if (g_str_has_suffix (path, "/launcher/json/packsnew.json"))
+    body = "[{\"id\":1,\"name\":\"Test Pack\",\"type\":\"public\","
+           "\"versions\":[{\"version\":\"1.0\",\"minecraft\":\"1.21\"}]}]";
+  else if (g_str_has_suffix (path, "/launcher/images/testpack.png"))
+    {
+      ++fixture->atl_icons;
+      type = "image/png";
+      image = fixture->png;
+    }
+  else if (g_str_equal (path, "/v2/search"))
+    body = "{\"total_hits\":1,\"hits\":[{\"project_id\":\"Example\",\"title\":\"Project\","
+           "\"icon_url\":\"https://cdn.modrinth.com/data/Example/icon_96.webp\"}]}";
+  else if (g_str_equal (path, "/data/Example/icon_96.webp"))
+    {
+      ++fixture->modrinth_icons;
+      type = "image/webp";
+      image = fixture->webp;
+    }
+  if (!body && !image)
+    {
+      soup_server_message_set_status (message, SOUP_STATUS_NOT_FOUND, NULL);
+      return;
+    }
+  gsize size = body ? strlen (body) : 0;
+  if (image)
+    body = g_bytes_get_data (image, &size);
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, type, SOUP_MEMORY_COPY, body, size);
+}
+
+static void
+route_catalog_request (SoupSession *session, SoupMessage *message, GUri *server)
+{
+  (void) session;
+  GUri *original = soup_message_get_uri (message);
+  g_autoptr (GUri) local = g_uri_build (G_URI_FLAGS_ENCODED, g_uri_get_scheme (server), NULL, g_uri_get_host (server),
+                                      g_uri_get_port (server), g_uri_get_path (original), g_uri_get_query (original), NULL);
+  soup_message_set_uri (message, local);
+}
+
+static void
+assert_catalog_icon (GtkWidget *list, gint width, gint height)
+{
+  g_assert_nonnull (list);
+  GtkSelectionModel *selection = gtk_list_view_get_model (GTK_LIST_VIEW (list));
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  do
+    {
+      iterate ();
+      g_autoptr (MeshContentProject) project = g_list_model_get_item (G_LIST_MODEL (selection), 0);
+      g_assert_true (!project || MESH_IS_CONTENT_PROJECT (project));
+      GdkTexture *icon = project ? mesh_content_project_icon (project) : NULL;
+      GtkWidget *picture = find_widget (list, GTK_TYPE_PICTURE, NULL);
+      if (icon && picture && gtk_picture_get_paintable (GTK_PICTURE (picture)))
+        {
+          g_assert_cmpint (gdk_texture_get_width (icon), ==, width);
+          g_assert_cmpint (gdk_texture_get_height (icon), ==, height);
+          return;
+        }
+      g_usleep (10000);
+    }
+  while (g_get_monotonic_time () < deadline);
+  g_autoptr (MeshContentProject) project = g_list_model_get_item (G_LIST_MODEL (selection), 0);
+  GtkWidget *first = gtk_widget_get_first_child (list);
+  g_error ("Catalogue icon never reached its list row (items %u, icon %d, mapped %d, size %dx%d, first child %s)",
+           g_list_model_get_n_items (G_LIST_MODEL (selection)), project && mesh_content_project_icon (project),
+           gtk_widget_get_mapped (list), gtk_widget_get_width (list), gtk_widget_get_height (list),
+           first ? G_OBJECT_TYPE_NAME (first) : "none");
+}
+
+static void
+catalog_icons (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  const guint8 pixels[] = { 255, 0, 0, 255, 0, 255, 0, 128 };
+  guint8 *encoded = NULL;
+  gsize encoded_size = WebPEncodeLosslessRGBA (pixels, 2, 1, 8, &encoded);
+  g_assert_cmpuint (encoded_size, >, 0);
+  g_autoptr (GBytes) webp = g_bytes_new_with_free_func (encoded, encoded_size, WebPFree, encoded);
+  g_autoptr (GdkPixbuf) pixbuf = gdk_pixbuf_new (GDK_COLORSPACE_RGB, FALSE, 8, 3, 2);
+  gdk_pixbuf_fill (pixbuf, 0x0044ffff);
+  gchar *png_data = NULL;
+  gsize png_size = 0;
+  g_assert_true (gdk_pixbuf_save_to_buffer (pixbuf, &png_data, &png_size, "png", NULL, NULL));
+  g_autoptr (GBytes) png = g_bytes_new_take (png_data, png_size);
+  CatalogFixture fixture = { webp, png, 0, 0 };
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  soup_server_add_handler (server, NULL, catalog_response, &fixture, NULL);
+  g_autoptr (GError) error = NULL;
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_catalog_request), base);
+  const MeshContentType types[] = { MESH_CONTENT_MOD, MESH_CONTENT_SHADER_PACK, MESH_CONTENT_DATA_PACK, MESH_CONTENT_RESOURCE_PACK };
+  for (guint i = 0; i <= G_N_ELEMENTS (types); ++i)
+    {
+      g_autoptr (MeshContentProviderModel) model = i < G_N_ELEMENTS (types)
+        ? mesh_content_provider_model_new (session, MESH_CONTENT_MODRINTH, types[i])
+        : mesh_content_provider_model_new_packs (session, MESH_CONTENT_MODRINTH);
+      GtkWindow *window = GTK_WINDOW (gtk_window_new ());
+      gtk_window_set_default_size (window, 600, 400);
+      GtkSelectionModel *selection = GTK_SELECTION_MODEL (gtk_no_selection_new (g_object_ref (mesh_content_provider_model_items (model))));
+      GtkWidget *list = gtk_list_view_new (selection, mesh_project_item_delegate_new (model, NULL, "centralmods", NULL, NULL));
+      GtkWidget *scroll = gtk_scrolled_window_new ();
+      gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), list);
+      gtk_window_set_child (window, scroll);
+      gtk_window_present (window);
+      mesh_content_provider_model_search (model, &(MeshContentSearch){ 0 });
+      assert_catalog_icon (list, 2, 1);
+      gtk_window_destroy (window);
+      iterate ();
+    }
+  g_assert_cmpuint (fixture.modrinth_icons, ==, 5);
+
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-atl-icons-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autofree gchar *icon_path = g_build_filename (root, "icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icon_path, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
+  GtkWindow *window = mesh_new_instance_dialog_new (NULL, instances, icons, NULL, NULL);
+  MeshPageSpec atl = mesh_atl_page_new (window, NULL, session, NULL);
+  mesh_new_instance_dialog_add_page (window, &atl);
+  mesh_new_instance_dialog_choose (window, "atl", NULL, NULL);
+  GtkPaned *paned = GTK_PANED (find_widget (atl.content, GTK_TYPE_PANED, NULL));
+  GtkScrolledWindow *scroll = GTK_SCROLLED_WINDOW (gtk_paned_get_start_child (paned));
+  GtkWidget *list = gtk_scrolled_window_get_child (scroll);
+  assert_catalog_icon (list, 3, 2);
+  GtkSingleSelection *selection = GTK_SINGLE_SELECTION (gtk_list_view_get_model (GTK_LIST_VIEW (list)));
+  g_assert_cmpuint (gtk_single_selection_get_selected (selection), ==, GTK_INVALID_LIST_POSITION);
+  gtk_single_selection_set_selected (selection, 0);
+  iterate ();
+  g_assert_cmpuint (fixture.atl_icons, ==, 1);
+  gtk_window_destroy (window);
+  iterate ();
+  g_assert_true (mesh_fs_remove (root, NULL));
+}
+#endif
+
+static void
+assert_side_toolbar (GtkWidget *page, const gchar *name)
+{
+  GtkWidget *bar = find_widget (page, GTK_TYPE_BOX, name);
+  g_assert_nonnull (bar);
+  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (bar)), ==, GTK_ORIENTATION_VERTICAL);
+  GtkWidget *scroll = gtk_widget_get_ancestor (bar, GTK_TYPE_SCROLLED_WINDOW);
+  g_assert_true (scroll == gtk_widget_get_last_child (page));
+}
+
+static void
+icon_theme_collision (void)
+{
+  if (!requires_display (FALSE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-icon-theme-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "Fixture/index.theme",
+       "[Icon Theme]\nName=Fixture\nComment=MeshMC test fixture\nInherits=Adwaita\nDirectories=scalable/apps\n"
+       "[scalable/apps]\nSize=48\nType=Scalable\nMinSize=16\nMaxSize=256\n");
+  const gchar *svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">"
+                    "<rect width=\"16\" height=\"16\"/></svg>";
+  put (root, "Fixture/scalable/apps/fabricmc.svg", svg);
+  put (root, "Fixture/scalable/apps/folder-open-symbolic.svg", svg);
+  GdkDisplay *display = gdk_display_get_default ();
+  GtkIconTheme *desktop = gtk_icon_theme_get_for_display (display);
+  GtkSettings *settings = gtk_settings_get_for_display (display);
+  g_autofree gchar *previous = NULL;
+  g_object_get (settings, "gtk-icon-theme-name", &previous, NULL);
+  g_auto (GStrv) paths = gtk_icon_theme_get_search_path (desktop);
+  gtk_icon_theme_add_search_path (desktop, root);
+  g_object_set (settings, "gtk-icon-theme-name", "Fixture", NULL);
+  g_assert_true (gtk_icon_theme_has_icon (desktop, "fabricmc"));
+  g_autoptr (GtkIconPaintable) themed_logo = gtk_icon_theme_lookup_icon (
+      desktop, "fabricmc", NULL, 48, 1, GTK_TEXT_DIR_NONE, 0);
+  g_autoptr (GFile) themed_file = gtk_icon_paintable_get_file (themed_logo);
+  g_autoptr (GFile) fixture = g_file_new_for_path (root);
+  g_assert_nonnull (themed_file);
+  g_assert_true (g_file_has_prefix (themed_file, fixture));
+
+  g_autoptr (MeshThemeManager) themes = mesh_theme_manager_new (display);
+  g_autoptr (GIcon) logo = mesh_theme_manager_icon (themes, "fabricmc");
+  g_assert_true (G_IS_FILE_ICON (logo));
+  GFile *bundled = g_file_icon_get_file (G_FILE_ICON (logo));
+  g_assert_true (g_file_has_uri_scheme (bundled, "resource"));
+  g_assert_true (g_file_query_exists (bundled, NULL));
+  g_autoptr (GdkPaintable) folder = mesh_theme_manager_lookup_icon (themes, "viewfolder", 48, 1);
+  g_assert_true (GTK_IS_ICON_PAINTABLE (folder));
+  g_autoptr (GFile) folder_file = gtk_icon_paintable_get_file (GTK_ICON_PAINTABLE (folder));
+  g_assert_nonnull (folder_file);
+  g_assert_true (g_file_has_prefix (folder_file, fixture));
+  g_autofree gchar *folder_name = g_file_get_basename (folder_file);
+  g_assert_cmpstr (folder_name, ==, "folder-open-symbolic.svg");
+
+  g_autofree gchar *icons_dir = g_build_filename (root, "icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icons_dir, NULL, desktop, NULL, &error);
+  g_assert_no_error (error);
+  g_autoptr (GdkPaintable) instance_icon = mesh_icon_list_lookup (icons, "fabricmc", 48, 1);
+  g_assert_true (MESH_IS_FILE_ICON (instance_icon));
+
+  g_object_set (settings, "gtk-icon-theme-name", previous, NULL);
+  gtk_icon_theme_set_search_path (desktop, (const gchar *const *) paths);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+version_and_log (void)
+{
+  if (!requires_display (FALSE))
+    return;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-instance-ui-XXXXXX", NULL);
+  g_assert_nonnull (root);
+  put (root, "instances/test/instance.cfg", "InstanceType=OneSix\nname=Fixture\nlastLaunchTime=1780000000000\n");
+  put (root, "instances/test/mmc-pack.json", "{\"formatVersion\":1,\"components\":["
+    "{\"uid\":\"net.minecraft\",\"important\":true},"
+    "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}");
+  put (root, "instances/test/patches/net.minecraft.json",
+    "{\"uid\":\"net.minecraft\",\"name\":\"Minecraft\",\"version\":\"1.20.1\",\"type\":\"release\"}");
+  put (root, "instances/test/.minecraft/logs/latest.log", "[main/INFO]: previous launch\n");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "test");
+  g_assert_true (MESH_IS_MINECRAFT_INSTANCE (instance));
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  GdkDisplay *display = gdk_display_get_default ();
+  g_autoptr (MeshThemeManager) themes = mesh_theme_manager_new (display);
+  if (gtk_icon_theme_has_icon (gtk_icon_theme_get_for_display (display), "folder-open-symbolic"))
+    {
+      g_autoptr (GIcon) folder = mesh_theme_manager_icon (themes, "viewfolder");
+      g_assert_true (G_IS_THEMED_ICON (folder));
+      g_assert_cmpstr (g_themed_icon_get_names (G_THEMED_ICON (folder))[0], ==, "folder-open-symbolic");
+    }
+  g_autoptr (MeshMetaSource) meta_source = mesh_meta_source_new (NULL, NULL, NULL, NULL, NULL);
+  g_autoptr (MeshMetaIndex) metadata = mesh_meta_index_new (meta_source);
+  MeshMinecraftInstance *game = MESH_MINECRAFT_INSTANCE (instance);
+  MeshPageSpec version = mesh_version_page_new (game, settings, metadata, NULL, themes, NULL, NULL);
+  g_autoptr (GtkWidget) page = g_object_ref_sink (version.content);
+  assert_side_toolbar (page, "versionToolBar");
+  GtkWidget *toolbar = find_widget (page, GTK_TYPE_BOX, "versionToolBar");
+  GtkWindow *window = NULL;
+  if (g_getenv ("MESHMC_TEST_PRESENT_WINDOWS"))
+    {
+      window = GTK_WINDOW (adw_window_new ());
+      gtk_window_set_default_size (window, 740, 620);
+      adw_window_set_content (ADW_WINDOW (window), page);
+      gtk_window_present (window);
+      iterate ();
+      g_assert_true (gtk_widget_get_mapped (toolbar));
+    }
+
+  GtkListView *list = GTK_LIST_VIEW (find_widget (page, GTK_TYPE_LIST_VIEW, NULL));
+  GtkSingleSelection *selection = GTK_SINGLE_SELECTION (gtk_list_view_get_model (list));
+  gtk_single_selection_set_selected (selection, 1);
+  GtkWidget *neo = NULL;
+  guint loader_buttons = 0;
+  const gchar *const loader_actions[] = {
+    "version-page.forge", "version-page.neoforge", "version-page.fabric",
+    "version-page.quilt", "version-page.liteloader", NULL,
+  };
+  const gchar *const loader_files[] = { "forge.png", "neoforged.svg", "fabricmc.svg", "quiltmc.svg", "liteloader.png" };
+  for (GtkWidget *button = gtk_widget_get_first_child (toolbar); button; button = gtk_widget_get_next_sibling (button))
+    {
+      const gchar *action = GTK_IS_ACTIONABLE (button) ? gtk_actionable_get_action_name (GTK_ACTIONABLE (button)) : NULL;
+      for (guint i = 0; action && loader_actions[i]; ++i)
+        if (g_str_equal (action, loader_actions[i]))
+          {
+            ++loader_buttons;
+            GtkImage *image = GTK_IMAGE (find_widget (button, GTK_TYPE_IMAGE, NULL));
+            g_assert_nonnull (image);
+            GIcon *icon = gtk_image_get_gicon (image);
+            g_assert_true (G_IS_FILE_ICON (icon));
+            GFile *file = g_file_icon_get_file (G_FILE_ICON (icon));
+            g_autofree gchar *basename = g_file_get_basename (file);
+            g_assert_cmpstr (basename, ==, loader_files[i]);
+            g_assert_true (g_file_has_uri_scheme (file, "resource"));
+            g_assert_true (g_file_query_exists (file, NULL));
+          }
+      if (g_strcmp0 (action, "version-page.neoforge") == 0)
+        neo = button;
+    }
+  g_assert_cmpuint (loader_buttons, ==, 5);
+  g_assert_nonnull (neo);
+  g_assert_false (gtk_widget_is_sensitive (neo));
+  g_assert_true (gtk_widget_activate_action (page, "version-page.up", NULL));
+  g_assert_cmpuint (gtk_single_selection_get_selected (selection), ==, 0);
+  g_assert_true (gtk_widget_activate_action (page, "version-page.down", NULL));
+  g_assert_cmpuint (gtk_single_selection_get_selected (selection), ==, 1);
+  MeshPackProfile *profile = mesh_minecraft_instance_profile (game);
+  g_autoptr (MeshComponent) component = g_list_model_get_item (mesh_pack_profile_model (profile), 1);
+  g_assert_cmpstr (mesh_component_uid (component), ==, "net.fabricmc.fabric-loader");
+  if (window)
+    gtk_window_destroy (window);
+
+  MeshPageSpec log = mesh_log_page_new (instance, settings, NULL, NULL, NULL);
+  g_autoptr (GtkWidget) log_page = g_object_ref_sink (log.content);
+  g_assert_true (log.should_display (log_page));
+  MeshLogModel *model = mesh_log_view_model (gtk_widget_get_first_child (log_page));
+  g_assert_nonnull (model);
+  g_autofree gchar *history = mesh_log_model_to_text (model);
+  g_assert_nonnull (strstr (history, "previous launch"));
+  mesh_log_model_clear (model);
+  g_assert_true (log.should_display (log_page));
+
+  MeshModFolder *mods = mesh_minecraft_instance_mods (game, MESH_MINECRAFT_MODS);
+  g_assert_nonnull (mods);
+  MeshPageSpec mods_page = mesh_mod_folder_page_new (instance, mods, settings, "mods", "Loader mods", "Loader-mods",
+    MESH_CONTENT_MOD, metadata, NULL, NULL);
+  MeshPageSpec worlds_page = mesh_world_list_page_new (instance, mesh_minecraft_instance_worlds (game, NULL),
+    settings, metadata, NULL, NULL, NULL, NULL);
+  MeshPageSpec servers = mesh_servers_page_new (instance, NULL, NULL);
+  g_autofree gchar *shots = g_build_filename (root, "screenshots", NULL);
+  MeshPageSpec screenshots = mesh_screenshots_page_new (shots, NULL);
+  GtkWidget *tool_pages[] = { mods_page.content, worlds_page.content, servers.content, screenshots.content };
+  const gchar *toolbar_names[] = { "actionsToolbar", "worldToolBar", "serversToolBar", "screenshotsToolBar" };
+  for (guint i = 0; i < G_N_ELEMENTS (tool_pages); ++i)
+    {
+      g_autoptr (GtkWidget) widget = g_object_ref_sink (tool_pages[i]);
+      assert_side_toolbar (widget, toolbar_names[i]);
+    }
+  g_assert_true (mesh_fs_remove (root, NULL));
+}
+
+typedef struct
+{
+  gboolean finished;
+  gchar *icon;
+} Chosen;
+
+static void
+icon_chosen (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  Chosen *chosen = data;
+  g_autoptr (GError) error = NULL;
+  chosen->icon = mesh_icon_picker_dialog_finish (result, &error);
+  g_assert_no_error (error);
+  chosen->finished = TRUE;
+}
+
+static void
+instance_chosen (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  MeshInstanceTask **task = data;
+  g_autoptr (GError) error = NULL;
+  *task = mesh_new_instance_dialog_finish (result, &error);
+  g_assert_no_error (error);
+}
+
+static void
+new_instance_and_icons (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-new-instance-ui-XXXXXX", NULL);
+  g_assert_nonnull (root);
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autofree gchar *icons_path = g_build_filename (root, "icons", NULL);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icons_path, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
+  g_autoptr (GdkPixbuf) image = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 16, 16);
+  gdk_pixbuf_fill (image, 0xee2211ff);
+  g_autofree gchar *source = g_build_filename (root, "fixture.png", NULL);
+  g_assert_true (gdk_pixbuf_save (image, source, "png", &error, NULL));
+  g_assert_true (mesh_icon_list_install (icons, source, "fixture", &error));
+  g_assert_no_error (error);
+
+  GtkWindow *window = mesh_new_instance_dialog_new (NULL, instances, icons, NULL, NULL);
+  MeshPageSpec import = mesh_import_page_new (window);
+  mesh_new_instance_dialog_add_page (window, &import);
+  g_autoptr (GListStore) projects = g_list_store_new (MESH_TYPE_CONTENT_PROJECT);
+  MeshPackCatalogControls catalog =
+    mesh_pack_catalog_controls_new (G_LIST_MODEL (projects), NULL, NULL, "InstanceUiTest|", "test", TRUE, TRUE);
+  MeshPageSpec pack = { .id = "pack", .title = "Packs", .content = catalog.widget };
+  mesh_new_instance_dialog_add_page (window, &pack);
+  GtkWidget *wide = gtk_label_new ("");
+  gtk_widget_set_size_request (wide, 1000, 640);
+  MeshPageSpec other = { .id = "wide", .title = "Wide", .content = wide };
+  mesh_new_instance_dialog_add_page (window, &other);
+  g_autoptr (MeshInstanceTask) import_task = NULL;
+  mesh_new_instance_dialog_choose (window, "import", instance_chosen, &import_task);
+  iterate ();
+  g_assert_true (gtk_widget_get_mapped (import.content));
+  g_assert_false (gtk_widget_get_mapped (wide));
+  g_assert_cmpint (gtk_widget_get_width (GTK_WIDGET (window)), <, 1000);
+  g_assert_cmpint (gtk_widget_get_height (GTK_WIDGET (window)), <, 640);
+
+  GtkListBox *sidebar = GTK_LIST_BOX (find_widget (GTK_WIDGET (window), GTK_TYPE_LIST_BOX, "pageList"));
+  g_assert_nonnull (sidebar);
+  gtk_list_box_select_row (sidebar, gtk_list_box_get_row_at_index (sidebar, 1));
+  GtkPaned *panes = GTK_PANED (find_widget (pack.content, GTK_TYPE_PANED, NULL));
+  g_assert_nonnull (panes);
+  gint width = 0;
+  for (guint i = 0; i < 60; ++i)
+    {
+      iterate ();
+      width = gtk_widget_get_width (GTK_WIDGET (panes));
+      if (width > 0 && ABS (width / 2 - gtk_paned_get_position (panes)) <= 2)
+        break;
+      g_usleep (10000);
+    }
+  g_assert_cmpint (width, >, 0);
+  g_assert_cmpint (ABS (width / 2 - gtk_paned_get_position (panes)), <=, 2);
+  gtk_list_box_select_row (sidebar, gtk_list_box_get_row_at_index (sidebar, 0));
+  iterate ();
+
+  Chosen chosen = { 0 };
+  mesh_icon_picker_dialog_choose (import.content, icons, NULL, "fixture", NULL, icon_chosen, &chosen);
+  iterate ();
+  AdwDialog *dialog = adw_window_get_visible_dialog (ADW_WINDOW (window));
+  g_assert_true (ADW_IS_ALERT_DIALOG (dialog));
+  GtkWidget *grid = find_widget (GTK_WIDGET (dialog), GTK_TYPE_GRID_VIEW, NULL);
+  g_assert_nonnull (grid);
+  GtkSingleSelection *selection = GTK_SINGLE_SELECTION (gtk_grid_view_get_model (GTK_GRID_VIEW (grid)));
+  MeshIcon *selected = gtk_single_selection_get_selected_item (selection);
+  g_assert_nonnull (selected);
+  g_assert_cmpstr (mesh_icon_key (selected), ==, "fixture");
+  g_signal_emit_by_name (grid, "activate", gtk_single_selection_get_selected (selection));
+  for (guint i = 0; i < 60 && !chosen.finished; ++i)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_true (chosen.finished);
+  g_assert_cmpstr (chosen.icon, ==, "fixture");
+  g_free (chosen.icon);
+  g_autofree gchar *archive = g_build_filename (root, "Local fixture.zip", NULL);
+  g_autoptr (GBytes) config = g_bytes_new_static ("InstanceType=OneSix\n", sizeof ("InstanceType=OneSix\n") - 1);
+  const MeshZipEntry entry = { .name = "instance.cfg", .contents = config };
+  g_assert_true (mesh_zip_write (archive, &entry, 1, NULL, NULL, NULL, &error));
+  g_assert_no_error (error);
+  mesh_import_page_set_url (import.content, archive);
+  iterate ();
+  GtkWidget *accept = gtk_window_get_default_widget (window);
+  g_assert_true (gtk_widget_is_sensitive (accept));
+  g_signal_emit_by_name (accept, "clicked");
+  iterate ();
+  g_assert_nonnull (import_task);
+  g_assert_cmpstr (mesh_instance_task_options (import_task)->name, ==, "Local fixture");
+  g_assert_true (mesh_fs_remove (root, NULL));
+}
+
+static void
+wait_for_response (AdwAlertDialog *dialog, const gchar *response)
+{
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (!adw_alert_dialog_get_response_enabled (dialog, response) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_true (adw_alert_dialog_get_response_enabled (dialog, response));
+}
+
+static gboolean
+click_label (GtkWidget *root, const gchar *label)
+{
+  if (GTK_IS_BUTTON (root) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (root)), label) == 0)
+    {
+      g_signal_emit_by_name (root, "clicked");
+      return TRUE;
+    }
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child; child = gtk_widget_get_next_sibling (child))
+    if (click_label (child, label))
+      return TRUE;
+  return FALSE;
+}
+
+typedef struct { MeshTask parent; } ProgressFixture;
+typedef MeshTaskClass ProgressFixtureClass;
+G_DEFINE_TYPE (ProgressFixture, progress_fixture, MESH_TYPE_TASK)
+
+static void
+progress_fixture_init (ProgressFixture *fixture)
+{
+  (void) fixture;
+}
+
+static void
+progress_fixture_execute (MeshTask *task)
+{
+  mesh_task_set_status (task, "Downloading files");
+  mesh_task_set_details (task, "1 of 4");
+  mesh_task_set_progress (task, 1, 4);
+}
+
+static gboolean
+progress_fixture_abort (MeshTask *task)
+{
+  mesh_task_aborted (task);
+  return TRUE;
+}
+
+static void
+progress_fixture_class_init (ProgressFixtureClass *klass)
+{
+  klass->execute = progress_fixture_execute;
+  klass->abort = progress_fixture_abort;
+}
+
+static void
+progress_cancelled (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GError) error = NULL;
+  g_assert_false (mesh_progress_dialog_run_finish (result, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_CANCELLED);
+  *(gboolean *) data = TRUE;
+}
+
+static void
+progress_dialog_layout (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 800, 650);
+  gtk_window_present (window);
+  g_autoptr (MeshTask) task = g_object_new (progress_fixture_get_type (), NULL);
+  g_assert_true (mesh_task_start (task));
+  MeshTaskStepProgress step = {
+    .id = "mod-1", .status = "test-mod.jar", .details = "1024 bytes of 2048 bytes",
+    .state = MESH_TASK_RUNNING, .current = 1024, .total = 2048,
+  };
+  mesh_task_update_step (task, &step);
+  gboolean cancelled = FALSE;
+  mesh_progress_dialog_run_async (GTK_WIDGET (window), task, "Stop", NULL, progress_cancelled, &cancelled);
+  iterate ();
+  AdwDialog *dialog = adw_window_get_visible_dialog (ADW_WINDOW (window));
+  g_assert_nonnull (dialog);
+  g_assert_cmpstr (adw_dialog_get_title (dialog), ==, "Please wait...");
+  g_assert_false (adw_dialog_close (dialog));
+  g_assert_null (adw_dialog_get_default_widget (dialog));
+  GtkWidget *root = adw_dialog_get_child (dialog);
+  gint64 deadline = g_get_monotonic_time () + 2 * G_USEC_PER_SEC;
+  while (gtk_widget_get_width (root) == 0 && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_cmpint (gtk_widget_get_width (root), >=, 480);
+  GtkLabel *status = GTK_LABEL (find_widget (adw_toolbar_view_get_content (ADW_TOOLBAR_VIEW (root)), GTK_TYPE_LABEL, NULL));
+  g_assert_cmpstr (gtk_label_get_text (status), ==, "Downloading files");
+  GtkWidget *details = gtk_widget_get_next_sibling (GTK_WIDGET (status));
+  g_assert_cmpstr (gtk_label_get_text (GTK_LABEL (details)), ==, "1 of 4");
+  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (gtk_widget_get_parent (details))), ==, GTK_ORIENTATION_HORIZONTAL);
+  GtkProgressBar *overall = GTK_PROGRESS_BAR (find_widget (root, GTK_TYPE_PROGRESS_BAR, NULL));
+  g_assert_cmpfloat (gtk_progress_bar_get_fraction (overall), ==, 0.25);
+  GtkWidget *scroll = find_widget (root, GTK_TYPE_SCROLLED_WINDOW, NULL);
+  g_assert_true (gtk_widget_get_visible (scroll));
+  g_assert_true (gtk_scrolled_window_get_has_frame (GTK_SCROLLED_WINDOW (scroll)));
+  GtkProgressBar *file = GTK_PROGRESS_BAR (find_widget (scroll, GTK_TYPE_PROGRESS_BAR, NULL));
+  g_assert_cmpfloat (gtk_progress_bar_get_fraction (file), ==, 0.5);
+  step.total = -1;
+  mesh_task_update_step (task, &step);
+  g_assert_false (gtk_progress_bar_get_show_text (file));
+  step.state = MESH_TASK_SUCCEEDED;
+  mesh_task_update_step (task, &step);
+  g_assert_null (find_widget (scroll, GTK_TYPE_PROGRESS_BAR, NULL));
+  g_assert_true (gtk_widget_get_visible (scroll));
+  g_assert_true (click_label (GTK_WIDGET (dialog), "Stop"));
+  iterate ();
+  g_assert_true (cancelled);
+  gtk_window_destroy (window);
+  iterate ();
+}
+
+static gboolean
+install_prompt_fixture (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **error)
+{
+  mesh_pack_report_progress (task, "Preparing modpack", "Checking files", 2, 3);
+  const gchar *paths[] = { "mods/embedded.jar", "mods/external.jar (example.invalid)", NULL };
+  const MeshPackPrompt trust = { .untrusted = paths };
+  if (!mesh_pack_prompt (task, &trust, cancel, error))
+    return FALSE;
+  const MeshBlockedMod file = { "diagonalwallfix-1.0.0-forge-1.20.1.jar", "1365258", "7107048" };
+  const MeshPackPrompt manual = { .blocked = &file, .blocked_count = 1, .downloads = data };
+  if (!mesh_pack_prompt (task, &manual, cancel, error))
+    return FALSE;
+  return mesh_instance_task_write_config (task, "OneSix", MESH_INSTANCE_CONFIG_NONE, error);
+}
+
+static void
+installed_fixture (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GError) error = NULL;
+  *(gchar **) data = mesh_gui_run_instance_task_finish (result, &error);
+  g_assert_no_error (error);
+}
+
+static AdwAlertDialog *
+wait_for_alert (GtkWindow *window, const gchar *title)
+{
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  do
+    {
+      iterate ();
+      AdwDialog *dialog = adw_window_get_visible_dialog (ADW_WINDOW (window));
+      if (ADW_IS_ALERT_DIALOG (dialog) && g_strcmp0 (adw_alert_dialog_get_heading (ADW_ALERT_DIALOG (dialog)), title) == 0)
+        return ADW_ALERT_DIALOG (dialog);
+      g_usleep (10000);
+    }
+  while (g_get_monotonic_time () < deadline);
+  g_error ("Expected pack alert: %s", title);
+}
+
+static guint summary_items_freed;
+
+static void
+free_summary_item (gpointer data)
+{
+  ++summary_items_freed;
+  mesh_download_item_free (data);
+}
+
+static void
+free_summary_dependency (gpointer data)
+{
+  MeshResolvedDependency *dependency = data;
+  free_summary_item (dependency->download);
+  g_free (dependency);
+}
+
+static void
+summary_confirmed (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GError) error = NULL;
+  *(GPtrArray **) data = mesh_download_summary_dialog_finish (result, &error);
+  g_assert_no_error (error);
+}
+
+static void
+download_summary_ownership (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 800, 650);
+  gtk_window_present (window);
+  MeshModOrigin mod = { .name = "Example Mod", .filename = "example.jar" };
+  MeshModOrigin library = { .name = "Example Library", .filename = "library.jar", .dependency = TRUE };
+  g_autoptr (GPtrArray) selected = g_ptr_array_new_with_free_func (free_summary_item);
+  g_ptr_array_add (selected, mesh_download_item_copy (&(MeshDownloadItem){ .origin = &mod }));
+  g_autoptr (GPtrArray) dependencies = g_ptr_array_new_with_free_func (free_summary_dependency);
+  MeshResolvedDependency *dependency = g_new0 (MeshResolvedDependency, 1);
+  dependency->download = mesh_download_item_copy (&(MeshDownloadItem){ .origin = &library });
+  g_ptr_array_add (dependencies, dependency);
+  g_autoptr (GPtrArray) plan = NULL;
+  summary_items_freed = 0;
+  mesh_download_summary_dialog_choose (GTK_WIDGET (window), selected, dependencies, MESH_CONTENT_MOD, NULL, summary_confirmed, &plan);
+  AdwAlertDialog *dialog = wait_for_alert (window, "Confirm mods selection");
+  g_assert_cmpuint (summary_items_freed, ==, 0);
+  g_assert_true (click_label (GTK_WIDGET (dialog), "OK"));
+  iterate ();
+  g_assert_nonnull (plan);
+  g_assert_cmpuint (plan->len, ==, 2);
+  g_assert_cmpuint (summary_items_freed, ==, 0);
+  g_clear_pointer (&selected, g_ptr_array_unref);
+  g_clear_pointer (&dependencies, g_ptr_array_unref);
+  g_assert_cmpuint (summary_items_freed, ==, 2);
+  g_assert_cmpstr (((MeshDownloadItem *) plan->pdata[0])->origin->filename, ==, "example.jar");
+  g_assert_cmpstr (((MeshDownloadItem *) plan->pdata[1])->origin->filename, ==, "library.jar");
+  gtk_window_destroy (window);
+  iterate ();
+}
+
+static void
+pack_prompts (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-pack-dialog-ui-XXXXXX", NULL);
+  g_assert_nonnull (root);
+  g_autofree gchar *downloads = g_build_filename (root, "Downloads", NULL);
+  g_assert_true (mesh_fs_ensure_directory (downloads, NULL));
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstanceTask) task = mesh_pack_install_task_new (install_prompt_fixture, downloads, NULL);
+  const MeshInstanceTaskOptions options = { .name = "Dialog Fixture" };
+  mesh_instance_task_configure (task, &options);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 800, 650);
+  gtk_window_present (window);
+  g_autofree gchar *id = NULL;
+  mesh_gui_run_instance_task_async (GTK_WIDGET (window), instances, task, "Importing...", "Stop", installed_fixture, &id);
+
+  AdwAlertDialog *trust = wait_for_alert (window, "Easy There!");
+  GListModel *dialogs = adw_window_get_dialogs (ADW_WINDOW (window));
+  g_assert_cmpuint (g_list_model_get_n_items (dialogs), ==, 2);
+  g_autoptr (AdwDialog) progress = g_list_model_get_item (dialogs, 0);
+  g_assert_cmpstr (adw_dialog_get_title (progress), ==, "Please wait...");
+  GtkProgressBar *overall = GTK_PROGRESS_BAR (find_widget (GTK_WIDGET (progress), GTK_TYPE_PROGRESS_BAR, NULL));
+  g_assert_cmpfloat (gtk_progress_bar_get_fraction (overall), ==, 2.0 / 3.0);
+  GtkWidget *steps = find_widget (GTK_WIDGET (progress), GTK_TYPE_SCROLLED_WINDOW, NULL);
+  g_assert_false (gtk_widget_get_visible (steps));
+  g_assert_false (adw_alert_dialog_get_response_enabled (trust, "install"));
+  GtkWidget *confirm = find_widget (GTK_WIDGET (trust), GTK_TYPE_CHECK_BUTTON, NULL);
+  g_assert_nonnull (confirm);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (!gtk_widget_is_sensitive (confirm) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_true (gtk_widget_is_sensitive (confirm));
+  gtk_check_button_set_active (GTK_CHECK_BUTTON (confirm), TRUE);
+  wait_for_response (trust, "install");
+  g_assert_true (click_label (GTK_WIDGET (trust), "Install anyway"));
+
+  AdwAlertDialog *manual = wait_for_alert (window, "Restricted Mods");
+  g_assert_false (adw_alert_dialog_get_response_enabled (manual, "continue"));
+  put (downloads, "diagonalwallfix-1.0.0-forge-1.20.1.jar", "fixture");
+  wait_for_response (manual, "continue");
+  g_assert_true (click_label (GTK_WIDGET (manual), "Continue"));
+  deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (!id && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_nonnull (id);
+  gtk_window_destroy (window);
+  iterate ();
+  g_assert_true (mesh_fs_remove (root, NULL));
+}
+
+static void
+skin_render (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 350, 350);
+  GtkWidget *widget = mesh_skin_widget_new ();
+  adw_window_set_content (ADW_WINDOW (window), widget);
+  g_autoptr (GdkPixbuf) skin = gdk_pixbuf_new (GDK_COLORSPACE_RGB, TRUE, 8, 64, 64);
+  g_autoptr (GdkPixbuf) face = gdk_pixbuf_new_subpixbuf (skin, 8, 8, 8, 8);
+  g_autoptr (GdkPixbuf) cover = gdk_pixbuf_new_subpixbuf (skin, 40, 8, 8, 8);
+  gdk_pixbuf_fill (skin, 0);
+  gdk_pixbuf_fill (face, 0x0000ffff);
+  gdk_pixbuf_fill (cover, 0xff000080);
+  mesh_skin_widget_set_all (MESH_SKIN_WIDGET (widget), MESH_SKIN_CLASSIC, skin, NULL);
+  gtk_window_present (window);
+  iterate ();
+  GtkGLArea *area = GTK_GL_AREA (widget);
+  gtk_gl_area_make_current (area);
+  const GError *error = gtk_gl_area_get_error (area);
+  if (error)
+    {
+      g_test_skip (error->message);
+      gtk_window_destroy (window);
+      return;
+    }
+  gtk_gl_area_attach_buffers (area);
+  gboolean drawn = FALSE;
+  g_signal_emit_by_name (area, "render", gtk_gl_area_get_context (area), &drawn);
+  g_assert_true (drawn);
+  GLint viewport[4];
+  glGetIntegerv (GL_VIEWPORT, viewport);
+  guint8 pixel[4];
+  glReadPixels (viewport[2] / 2, viewport[3] * 5 / 6, 1, 1, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+  g_assert_cmphex (glGetError (), ==, GL_NO_ERROR);
+  g_assert_cmpuint (pixel[0], >=, 127);
+  g_assert_cmpuint (pixel[0], <=, 129);
+  g_assert_cmpuint (pixel[2], >=, 126);
+  g_assert_cmpuint (pixel[2], <=, 128);
+  g_assert_cmpuint (pixel[3], ==, 255);
+  gtk_window_destroy (window);
+}
+
+int
+main (int argc, char **argv)
+{
+  g_test_init (&argc, &argv, NULL);
+#ifdef __APPLE__
+  if (g_getenv ("MESHMC_TEST_PRESENT_WINDOWS"))
+    g_log_set_always_fatal (G_LOG_FATAL_MASK | G_LOG_LEVEL_CRITICAL);
+#endif
+  display_available = gtk_init_check ();
+  if (display_available)
+    adw_init ();
+  g_test_add_func ("/instance-ui/version-and-log", version_and_log);
+  g_test_add_func ("/instance-ui/icon-theme-collision", icon_theme_collision);
+#ifdef MESH_MODPLATFORM_HTTP
+  g_test_add_func ("/instance-ui/catalog-icons", catalog_icons);
+#endif
+  g_test_add_func ("/instance-ui/new-instance-and-icons", new_instance_and_icons);
+  g_test_add_func ("/instance-ui/progress-dialog", progress_dialog_layout);
+  g_test_add_func ("/instance-ui/pack-prompts", pack_prompts);
+  g_test_add_func ("/instance-ui/download-summary-ownership", download_summary_ownership);
+  g_test_add_func ("/instance-ui/skin-render", skin_render);
+  return g_test_run ();
+}
