@@ -10,7 +10,7 @@ msys2-ucrt64-package:
     CHERE_INVOKING: "yes"
   script:
     - !reference [.mingw-defaults, script]
-    - C:\msys64\usr\bin\bash meson compile -C _build package-windows
+    - C:\msys64\usr\bin\bash -lc "meson compile -C _build package-windows"
   artifacts:
     when: always
     expose_as: 'Windows_DLL_MSYS2_UCRT64_toolchain'
@@ -28,7 +28,7 @@ msys2-clang64-package:
     CHERE_INVOKING: "yes"
   script:
     - !reference [.mingw-defaults, script]
-    - C:\msys64\usr\bin\bash meson compile -C _build package-windows
+    - C:\msys64\usr\bin\bash -lc "meson compile -C _build package-windows"
   artifacts:
     when: always
     expose_as: 'Windows_DLL_MSYS2_CLANG64_toolchain'

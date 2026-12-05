@@ -20,32 +20,32 @@ http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup, dependency('libqrencode')]
   http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
-  http_sources = files('ui/dialogs/AccountsDialog.c', 'ui/dialogs/JavaDownloadDialog.c', 'ui/dialogs/NewsViewerDialog.c', 'net/Download.c', 'net/JsonPost.c', 'net/PasteUpload.c', 'java/download/JavaDownloadTask.c',
-    'modplatform/ContentDownloadTask.c',
-    'minecraft/auth/AccountTask.c',
-    'minecraft/auth/AuthRequest.c',
-    'minecraft/auth/AuthStep.c',
-    'minecraft/auth/flows/AuthFlow.c',
-    'minecraft/auth/flows/MSA.c',
-    'minecraft/auth/steps/EntitlementsStep.c',
-    'minecraft/auth/steps/GetSkinStep.c',
-    'minecraft/auth/steps/LauncherLoginStep.c',
-    'minecraft/auth/steps/MSAStep.c',
-    'minecraft/auth/steps/MinecraftProfileCreateStep.c',
-    'minecraft/auth/steps/MinecraftProfileStep.c',
-    'minecraft/auth/steps/SetCapeStep.c',
-    'minecraft/auth/steps/SetSkinStep.c',
-    'minecraft/auth/steps/XboxAuthorizationStep.c',
-    'minecraft/auth/steps/XboxProfileStep.c',
-    'minecraft/auth/steps/XboxUserStep.c',
-    'minecraft/update/AssetUpdateTask.c', 'minecraft/update/LibrariesTask.c', 'minecraft/update/FMLLibrariesTask.c', 'news/NewsChecker.c', 'screenshots/ImgurUpload.c', 'screenshots/ImgurAlbumCreation.c')
+  http_sources = files('mesh-accounts-dialog.c', 'mesh-java-download-dialog.c', 'mesh-news-viewer-dialog.c', 'mesh-download.c', 'mesh-json-post.c', 'mesh-paste-upload.c', 'mesh-java-download-task.c',
+    'mesh-content-download-task.c',
+    'mesh-account-task.c',
+    'mesh-auth-request.c',
+    'mesh-auth-step.c',
+    'mesh-auth-flow.c',
+    'mesh-msa.c',
+    'mesh-entitlements-step.c',
+    'mesh-get-skin-step.c',
+    'mesh-launcher-login-step.c',
+    'mesh-msa-step.c',
+    'mesh-minecraft-profile-create-step.c',
+    'mesh-minecraft-profile-step.c',
+    'mesh-set-cape-step.c',
+    'mesh-set-skin-step.c',
+    'mesh-xbox-authorization-step.c',
+    'mesh-xbox-profile-step.c',
+    'mesh-xbox-user-step.c',
+    'mesh-asset-update-task.c', 'mesh-libraries-task.c', 'mesh-fml-libraries-task.c', 'mesh-news-checker.c', 'mesh-imgur-upload.c', 'mesh-imgur-album-creation.c')
 endif
 summary('HTTP transport (libsoup 3)', libsoup.found(), bool_yn: true)
 
 desktop_menu_supported = host_machine.system() not in ['windows', 'darwin']
-desktop_integration = desktop_menu_supported ? 'DesktopIntegration_linux.c' : 'DesktopIntegration_other.c'
+desktop_integration = desktop_menu_supported ? 'mesh-desktop-integration-linux.c' : 'mesh-desktop-integration-other.c'
 gnome = import('gnome')
-instance_icons = gnome.compile_resources('mesh-instance-icons', 'icons/InstanceIcons.gresource.xml',
+instance_icons = gnome.compile_resources('mesh-instance-icons', 'mesh-instance-icons.gresource.xml',
   source_dir: meson.project_source_root(),
   c_name: 'mesh_instance_icons',
   extra_args: ['--manual-register'],
@@ -54,299 +54,298 @@ instance_icon_data = static_library('meshmc-instance-icons', instance_icons,
   dependencies: gio,
   override_options: ['warning_level=2'],
 )
-skin_assets = gnome.compile_resources('mesh-skin-assets', 'skins/SkinAssets.gresource.xml',
+skin_assets = gnome.compile_resources('mesh-skin-assets', 'mesh-skin-assets.gresource.xml',
   source_dir: meson.current_source_dir(), c_name: 'mesh_skin_assets', extra_args: ['--manual-register'])
 skin_asset_data = static_library('meshmc-skin-assets', skin_assets, dependencies: gio,
   override_options: ['warning_level=2'])
 
-about_assets = gnome.compile_resources('mesh-about-assets', 'ui/dialogs/AboutAssets.gresource.xml',
+about_assets = gnome.compile_resources('mesh-about-assets', 'mesh-about-assets.gresource.xml',
   source_dir: meson.project_source_root(), c_name: 'mesh_about_assets', extra_args: ['--manual-register'])
 locale_install_dir = get_option('datadir') / 'meshmc' / 'locale'
 install_subdir('locale', install_dir: locale_install_dir, strip_directory: true, exclude_files: ['template.pot'])
 
 launcher_support = static_library(
   'meshmc-launcher-support',
-  'ApplicationMessage.c',
-  'BaseInstaller.c',
-  'BaseInstance.c',
-  'BaseVersionList.c',
-  'Colors.c',
-  'Commandline.c',
+  'mesh-application-message.c',
+  'mesh-base-installer.c',
+  'mesh-base-instance.c',
+  'mesh-base-version-list.c',
+  'mesh-colors.c',
+  'mesh-commandline.c',
   desktop_integration,
-  'DesktopServices.c',
-  'FileIgnoreProxy.c',
-  'FileSystem.c',
-  'Filter.c',
-  'GZip.c',
-  'InstanceCopyTask.c',
-  'InstanceCreationTask.c',
-  'InstanceImportTask.c',
-  'InstanceList.c',
-  'InstanceShortcuts.c',
-  'InstanceTask.c',
-  'JavaCommon.c',
-  'Json.c',
-  'KonamiCode.c',
-  'LoggedProcess.c',
-  'MMCStrings.c',
-  'MMCTime.c',
-  'MMCZip.c',
-  'MessageLevel.c',
-  'RecursiveFileSystemWatcher.c',
-  'Version.c',
-  'VersionProxyModel.c',
-  'archive/ExportToZipTask.c',
-  'icons/CappedIconEngine.c',
-  'icons/FittedIconEngine.c',
-  'icons/IconList.c',
-  'icons/IconUtils.c',
-  'icons/MMCIcon.c',
-  'java/JavaChecker.c',
-  'java/JavaCheckerJob.c',
-  'java/JavaInstall.c',
-  'java/JavaInstallList.c',
-  'java/JavaUtils.c',
-  'java/JavaVersion.c',
-  'launch/LaunchStep.c',
-  'launch/LaunchTask.c',
-  'launch/LogModel.c',
-  'launch/steps/CheckJava.c',
-  'launch/steps/LookupServerAddress.c',
-  'launch/steps/PostLaunchCommand.c',
-  'launch/steps/PreLaunchCommand.c',
-  'launch/steps/TextPrint.c',
-  'launch/steps/Update.c',
-  'minecraft/auth/AccountData.c',
-  'minecraft/auth/AccountList.c',
-  'minecraft/auth/AuthSession.c',
-  'minecraft/auth/MinecraftAccount.c',
-  'minecraft/auth/Parsers.c',
-  'minecraft/launch/ClaimAccount.c',
-  'minecraft/launch/CreateGameFolders.c',
-  'minecraft/launch/DirectJavaLaunch.c',
-  'minecraft/launch/ExtractNatives.c',
-  'minecraft/launch/LauncherPartLaunch.c',
-  'minecraft/launch/ModMinecraftJar.c',
-  'minecraft/launch/PrintInstanceInfo.c',
-  'minecraft/launch/QuickPlayTarget.c',
-  'minecraft/launch/ReconstructAssets.c',
-  'minecraft/launch/ScanModFolders.c',
-  'minecraft/launch/VerifyJavaInstall.c',
-  'minecraft/update/FoldersTask.c',
-  'tasks/SequentialTask.c',
-  'tasks/Task.c',
-  'translations/POTranslator.c',
-  'translations/TranslationsModel.c',
-  'java/download/JavaRuntime.c',
-  'meta/BaseEntity.c',
-  'meta/Index.c',
-  'meta/JsonFormat.c',
-  'meta/UpdateStep.c',
-  'meta/Version.c',
-  'meta/VersionList.c',
-  'minecraft/AssetsUtils.c',
-  'minecraft/Component.c',
-  'minecraft/ComponentUpdateTask.c',
-  'minecraft/GradleSpecifier.c',
-  'minecraft/Library.c',
-  'minecraft/LaunchProfile.c',
-  'minecraft/MinecraftInstance.c',
-  'minecraft/Nbt.c',
-  'minecraft/MinecraftLoadAndCheck.c',
-  'minecraft/MinecraftUpdate.c',
-  'minecraft/MojangDownloadInfo.c',
-  'minecraft/MojangVersionFormat.c',
-  'minecraft/OneSixVersionFormat.c',
-  'minecraft/OpSys.c',
-  'minecraft/PackProfile.c',
-  'minecraft/ParseUtils.c',
-  'minecraft/ProfileUtils.c',
-  'minecraft/Rule.c',
-  'minecraft/VersionFile.c',
-  'minecraft/VersionFilterData.c',
-  'minecraft/World.c',
-  'minecraft/WorldList.c',
-  'minecraft/legacy/LegacyInstance.c',
-  'minecraft/legacy/LegacyModList.c',
-  'minecraft/legacy/LegacyUpgradeTask.c',
-  'minecraft/gameoptions/GameOptions.c',
-  'minecraft/mod/DataPackFolderModel.c',
-  'minecraft/mod/LocalModParseTask.c',
-  'minecraft/mod/Mod.c',
-  'minecraft/mod/ModFolderLoadTask.c',
-  'minecraft/mod/ModFolderModel.c',
-  'minecraft/mod/ModMetadataIndex.c',
-  'minecraft/mod/PackLayout.c',
-  'minecraft/mod/PackwizSidecar.c',
-  'minecraft/mod/ResourcePackFolderModel.c',
-  'minecraft/mod/TexturePackFolderModel.c',
-  'modplatform/ContentListExport.c',
-  'modplatform/ManagedPackVersions.c',
-  'modplatform/atlauncher/ATLPackIndex.c',
-  'modplatform/atlauncher/ATLPackInstallTask.c',
-  'modplatform/atlauncher/ATLPackManifest.c',
-  'modplatform/flame/FileResolvingTask.c',
-  'modplatform/flame/FlameFingerprint.c',
-  'modplatform/flame/FlamePackExportTask.c',
-  'modplatform/flame/FlamePackIndex.c',
-  'modplatform/flame/PackManifest.c',
-  'modplatform/legacy_ftb/PackFetchTask.c',
-  'modplatform/legacy_ftb/PackInstallTask.c',
-  'modplatform/legacy_ftb/PrivatePackManager.c',
-  'modplatform/modrinth/ModrinthInstanceExportTask.c',
-  'modplatform/modrinth/ModrinthPackExportTask.c',
-  'modplatform/technic/SingleZipPackInstallTask.c',
-  'modplatform/technic/SolderPackInstallTask.c',
-  'modplatform/technic/SolderPackManifest.c',
-  'modplatform/technic/TechnicPackProcessor.c',
-  'modplatform/ContentProviderModel.c',
-  'modplatform/DependencyResolver.c',
-  'modplatform/ModUpdateCheckTask.c',
-  'modplatform/flame/FlameContentModel.c',
-  'modplatform/modrinth/ModrinthContentModel.c',
-  'modplatform/modrinth/ModrinthPackManifest.c',
-  'modplatform/ModInstallConflictAnalyzer.c',
-  'modplatform/PackContents.c',
-  'modplatform/VersionPicker.c',
-  'modplatform/flame/FlameApi.c',
-  'modplatform/modrinth/ModrinthApi.c',
-  'modplatform/modrinth/ModrinthHashLookupRequest.c',
-  'mojang/PackageManifest.c',
-  'notifications/NotificationChecker.c',
-  'pathmatcher/IPathMatcher.c',
-  'net/FileSink.c',
-  'net/HttpMetaCache.c',
-  'net/MetaCacheSink.c',
-  'net/Mirrors.c',
-  'net/NetJob.c',
-  'settings/INIFile.c',
-  'settings/INISettingsObject.c',
-  'settings/OverrideSetting.c',
-  'settings/PassthroughSetting.c',
-  'settings/Setting.c',
-  'settings/SettingsObject.c',
-  'news/NewsEntry.c',
-  'screenshots/Screenshot.c',
-  'skins/CapeCache.c',
-  'skins/CapesModel.c',
-  'skins/SkinsModel.c',
-  'skins/SkinRenderer.c',
-  'skins/SkinWidget.c',
-  'skins/SkinTypes.c',
-  'skins/SkinUtils.c',
-  'skins/TextureMappings.c',
-  'tools/BaseExternalTool.c',
-  'tools/BaseProfiler.c',
-  'tools/JProfiler.c',
-  'tools/JVisualVM.c',
-  'tools/MCEditTool.c',
-  'ui/GuiUtil.c',
-  'ui/dialogs/AboutDialog.c',
-  'ui/dialogs/AccentColorDialog.c',
-  'ui/dialogs/BlockedModsDialog.c',
-  'ui/dialogs/CopyInstanceDialog.c',
-  'ui/dialogs/CreateShortcutDialog.c',
-  'ui/dialogs/CustomMessageBox.c',
-  'ui/dialogs/DownloadContentDialog.c',
-  'ui/dialogs/DownloadSummaryDialog.c',
-  'ui/dialogs/ExportInstanceDialog.c',
-  'ui/dialogs/ExportListDialog.c',
-  'ui/dialogs/ExportPackDialog.c',
-  'ui/dialogs/IconPickerDialog.c',
-  'ui/dialogs/IconPickerModel.c',
-  'ui/dialogs/ModUpdateDialog.c',
-  'ui/dialogs/ModrinthExportDialog.c',
-  'ui/dialogs/NewComponentDialog.c',
-  'ui/dialogs/NewInstanceDialog.c',
-  'ui/dialogs/NotificationDialog.c',
-  'ui/dialogs/OfflineNameDialog.c',
-  'ui/dialogs/ProfileSelectDialog.c',
-  'ui/dialogs/ProgressDialog.c',
-  'ui/dialogs/ThemeEditorDialog.c',
-  'ui/dialogs/UntrustedModsDialog.c',
-  'ui/dialogs/VersionSelectDialog.c',
-  'ui/instanceview/InstanceDelegate.c',
-  'ui/instanceview/InstanceProxyModel.c',
-  'ui/instanceview/InstanceView.c',
-  'ui/instanceview/VisualGroup.c',
-  'ui/pagedialog/PageDialog.c',
-  'ui/MainWindow.c',
-  'ui/InstanceWindow.c',
-  'ui/MacMenuBar.c',
-  'ui/setupwizard/SetupWizard.c',
-  'ui/setupwizard/LanguageWizardPage.c',
-  'ui/setupwizard/ThemeWizardPage.c',
-  'ui/setupwizard/JavaWizardPage.c',
-  'ui/pages/global/AppearancePage.c',
-  'ui/pages/global/CustomCommandsPage.c',
-  'ui/pages/global/ExternalToolsPage.c',
-  'ui/pages/global/JavaPage.c',
-  'ui/pages/global/LanguagePage.c',
-  'ui/pages/global/LauncherPage.c',
-  'ui/pages/global/MinecraftPage.c',
-  'ui/pages/global/PasteEEPage.c',
-  'ui/pages/global/ProxyPage.c',
-  'ui/pages/instance/DataPackPage.c',
-  'ui/pages/instance/GameOptionsPage.c',
-  'ui/pages/instance/InstanceSettingsPage.c',
-  'ui/pages/instance/LegacyUpgradePage.c',
-  'ui/pages/instance/LogPage.c',
-  'ui/pages/instance/ManagedPackPage.c',
-  'ui/pages/instance/ModFolderPage.c',
-  'ui/pages/instance/NotesPage.c',
-  'ui/pages/instance/OtherLogsPage.c',
-  'ui/pages/instance/ScreenshotsPage.c',
-  'ui/pages/instance/ServersPage.c',
-  'ui/pages/instance/VersionPage.c',
-  'ui/pages/instance/WorldListPage.c',
-  'ui/pages/modplatform/ContentProviderPage.c',
-  'ui/pages/modplatform/ImportPage.c',
-  'ui/pages/modplatform/PackBrowserPage.c',
-  'ui/pages/modplatform/VanillaPage.c',
-  'ui/pages/modplatform/atlauncher/AtlFilterModel.c',
-  'ui/pages/modplatform/atlauncher/AtlListModel.c',
-  'ui/pages/modplatform/atlauncher/AtlOptionalModDialog.c',
-  'ui/pages/modplatform/atlauncher/AtlPage.c',
-  'ui/pages/modplatform/flame/FlamePage.c',
-  'ui/pages/modplatform/import_ftb/FTBAPage.c',
-  'ui/pages/modplatform/import_ftb/Model.c',
-  'ui/pages/modplatform/import_ftb/PackInstallTask.c',
-  'ui/pages/modplatform/legacy_ftb/ListModel.c',
-  'ui/pages/modplatform/legacy_ftb/Page.c',
-  'ui/pages/modplatform/modrinth/ModrinthPage.c',
-  'ui/pages/modplatform/technic/TechnicModel.c',
-  'ui/pages/modplatform/technic/TechnicPage.c',
-  'ui/themes/CustomTheme.c',
-  'ui/themes/IconThemeList.c',
-  'ui/themes/QtStylesheet.c',
-  'ui/themes/ReuseInfo.c',
-  'ui/themes/ThemeArchive.c',
-  'ui/themes/ThemeList.c',
-  'ui/themes/ThemeManager.c',
-  'ui/themes/ThemeWriter.c',
-  'ui/widgets/CheckComboBox.c',
-  'ui/widgets/ColorEdit.c',
-  'ui/widgets/ConsolePreview.c',
-  'ui/widgets/ContentFilterWidget.c',
-  'ui/widgets/CustomCommands.c',
-  'ui/widgets/DetailRowDelegate.c',
-  'ui/widgets/ErrorFrame.c',
-  'ui/widgets/IconThemeSelectionWidget.c',
-  'ui/widgets/JavaSettingsWidget.c',
-  'ui/widgets/LanguageSelectionWidget.c',
-  'ui/widgets/LogView.c',
-  'ui/widgets/MCModInfoFrame.c',
-  'ui/widgets/PageContainer.c',
-  'ui/widgets/ProgressWidget.c',
-  'ui/widgets/ProjectDescriptionPage.c',
-  'ui/widgets/ProjectItemDelegate.c',
-  'ui/widgets/TaskStepProgressBar.c',
-  'ui/widgets/ThemePreview.c',
-  'ui/widgets/ThemeSampleWidget.c',
-  'ui/widgets/ThemeSelectionWidget.c',
-  'ui/widgets/VersionListView.c',
-  'ui/widgets/VersionSelectWidget.c',
-  'ui/widgets/WideBar.c',
+  'mesh-desktop-services.c',
+  'mesh-file-ignore-proxy.c',
+  'mesh-file-system.c',
+  'mesh-filter.c',
+  'mesh-gzip.c',
+  'mesh-instance-copy-task.c',
+  'mesh-instance-creation-task.c',
+  'mesh-instance-import-task.c',
+  'mesh-instance-list.c',
+  'mesh-instance-shortcuts.c',
+  'mesh-instance-task.c',
+  'mesh-java-common.c',
+  'mesh-json.c',
+  'mesh-konami-code.c',
+  'mesh-logged-process.c',
+  'mesh-strings.c',
+  'mesh-time.c',
+  'mesh-zip.c',
+  'mesh-message-level.c',
+  'mesh-recursive-file-system-watcher.c',
+  'mesh-version-compare.c',
+  'mesh-version-proxy-model.c',
+  'mesh-export-to-zip-task.c',
+  'mesh-icon-engine.c',
+  'mesh-icon-list.c',
+  'mesh-icon-utils.c',
+  'mesh-icon.c',
+  'mesh-java-checker.c',
+  'mesh-java-checker-job.c',
+  'mesh-java-install.c',
+  'mesh-java-install-list.c',
+  'mesh-java-utils.c',
+  'mesh-java-version.c',
+  'mesh-launch-step.c',
+  'mesh-launch-task.c',
+  'mesh-log-model.c',
+  'mesh-check-java.c',
+  'mesh-lookup-server-address.c',
+  'mesh-post-launch-command.c',
+  'mesh-pre-launch-command.c',
+  'mesh-text-print.c',
+  'mesh-update.c',
+  'mesh-account-data.c',
+  'mesh-account-list.c',
+  'mesh-auth-session.c',
+  'mesh-minecraft-account.c',
+  'mesh-parsers.c',
+  'mesh-claim-account.c',
+  'mesh-create-game-folders.c',
+  'mesh-direct-java-launch.c',
+  'mesh-extract-natives.c',
+  'mesh-launcher-part-launch.c',
+  'mesh-mod-minecraft-jar.c',
+  'mesh-print-instance-info.c',
+  'mesh-quick-play-target.c',
+  'mesh-reconstruct-assets.c',
+  'mesh-scan-mod-folders.c',
+  'mesh-verify-java-install.c',
+  'mesh-folders-task.c',
+  'mesh-sequential-task.c',
+  'mesh-task.c',
+  'mesh-po-translator.c',
+  'mesh-translations-model.c',
+  'mesh-java-runtime.c',
+  'mesh-base-entity.c',
+  'mesh-index.c',
+  'mesh-json-format.c',
+  'mesh-update-step.c',
+  'mesh-version.c',
+  'mesh-version-list.c',
+  'mesh-assets-utils.c',
+  'mesh-component.c',
+  'mesh-component-update-task.c',
+  'mesh-gradle-specifier.c',
+  'mesh-library.c',
+  'mesh-launch-profile.c',
+  'mesh-minecraft-instance.c',
+  'mesh-nbt.c',
+  'mesh-minecraft-load-and-check.c',
+  'mesh-minecraft-update.c',
+  'mesh-mojang-download-info.c',
+  'mesh-mojang-version-format.c',
+  'mesh-onesix-version-format.c',
+  'mesh-opsys.c',
+  'mesh-pack-profile.c',
+  'mesh-parse-utils.c',
+  'mesh-profile-utils.c',
+  'mesh-rule.c',
+  'mesh-version-file.c',
+  'mesh-version-filter-data.c',
+  'mesh-world.c',
+  'mesh-world-list.c',
+  'mesh-legacy-instance.c',
+  'mesh-legacy-mod-list.c',
+  'mesh-legacy-upgrade-task.c',
+  'mesh-game-options.c',
+  'mesh-datapack-folder-model.c',
+  'mesh-local-mod-parse-task.c',
+  'mesh-mod.c',
+  'mesh-mod-folder-load-task.c',
+  'mesh-mod-folder-model.c',
+  'mesh-mod-metadata-index.c',
+  'mesh-pack-layout.c',
+  'mesh-packwiz-sidecar.c',
+  'mesh-resourcepack-folder-model.c',
+  'mesh-texturepack-folder-model.c',
+  'mesh-content-list-export.c',
+  'mesh-managed-pack-versions.c',
+  'mesh-atl-pack-index.c',
+  'mesh-atl-pack-install-task.c',
+  'mesh-atl-pack-manifest.c',
+  'mesh-file-resolving-task.c',
+  'mesh-flame-fingerprint.c',
+  'mesh-flame-pack-export-task.c',
+  'mesh-flame-pack-index.c',
+  'mesh-flame-pack-manifest.c',
+  'mesh-ftb-pack-fetch-task.c',
+  'mesh-ftb-pack-install-task.c',
+  'mesh-private-pack-manager.c',
+  'mesh-modrinth-instance-export-task.c',
+  'mesh-modrinth-pack-export-task.c',
+  'mesh-single-zip-pack-install-task.c',
+  'mesh-solder-pack-install-task.c',
+  'mesh-solder-pack-manifest.c',
+  'mesh-technic-pack-processor.c',
+  'mesh-content-provider-model.c',
+  'mesh-dependency-resolver.c',
+  'mesh-mod-update-check-task.c',
+  'mesh-flame-content-model.c',
+  'mesh-modrinth-content-model.c',
+  'mesh-modrinth-pack-manifest.c',
+  'mesh-mod-install-conflict-analyzer.c',
+  'mesh-pack-contents.c',
+  'mesh-version-picker.c',
+  'mesh-flame-api.c',
+  'mesh-modrinth-api.c',
+  'mesh-modrinth-hash-lookup-request.c',
+  'mesh-mojang-package-manifest.c',
+  'mesh-notification-checker.c',
+  'mesh-i-path-matcher.c',
+  'mesh-file-sink.c',
+  'mesh-http-meta-cache.c',
+  'mesh-meta-cache-sink.c',
+  'mesh-mirrors.c',
+  'mesh-net-job.c',
+  'mesh-ini-file.c',
+  'mesh-ini-settings-object.c',
+  'mesh-override-setting.c',
+  'mesh-passthrough-setting.c',
+  'mesh-setting.c',
+  'mesh-settings-object.c',
+  'mesh-news-entry.c',
+  'mesh-screenshot.c',
+  'mesh-cape-cache.c',
+  'mesh-capes-model.c',
+  'mesh-skins-model.c',
+  'mesh-skin-renderer.c',
+  'mesh-skin-widget.c',
+  'mesh-skin-types.c',
+  'mesh-skin-utils.c',
+  'mesh-texture-mappings.c',
+  'mesh-base-external-tool.c',
+  'mesh-base-profiler.c',
+  'mesh-jprofiler.c',
+  'mesh-jvisualvm.c',
+  'mesh-mcedit-tool.c',
+  'mesh-gui-util.c',
+  'mesh-about-dialog.c',
+  'mesh-accent-color-dialog.c',
+  'mesh-blocked-mods-dialog.c',
+  'mesh-copy-instance-dialog.c',
+  'mesh-create-shortcut-dialog.c',
+  'mesh-custom-message-box.c',
+  'mesh-download-content-dialog.c',
+  'mesh-download-summary-dialog.c',
+  'mesh-export-instance-dialog.c',
+  'mesh-export-list-dialog.c',
+  'mesh-export-pack-dialog.c',
+  'mesh-icon-picker-dialog.c',
+  'mesh-icon-picker-model.c',
+  'mesh-mod-update-dialog.c',
+  'mesh-modrinth-export-dialog.c',
+  'mesh-new-component-dialog.c',
+  'mesh-new-instance-dialog.c',
+  'mesh-notification-dialog.c',
+  'mesh-offline-name-dialog.c',
+  'mesh-profile-select-dialog.c',
+  'mesh-progress-dialog.c',
+  'mesh-theme-editor-dialog.c',
+  'mesh-untrusted-mods-dialog.c',
+  'mesh-version-select-dialog.c',
+  'mesh-instance-delegate.c',
+  'mesh-instance-proxy-model.c',
+  'mesh-instance-view.c',
+  'mesh-visual-group.c',
+  'mesh-page-dialog.c',
+  'mesh-main-window.c',
+  'mesh-instance-window.c',
+  'mesh-mac-menu-bar.c',
+  'mesh-setup-wizard.c',
+  'mesh-language-wizard-page.c',
+  'mesh-theme-wizard-page.c',
+  'mesh-java-wizard-page.c',
+  'mesh-appearance-page.c',
+  'mesh-custom-commands-page.c',
+  'mesh-external-tools-page.c',
+  'mesh-java-page.c',
+  'mesh-language-page.c',
+  'mesh-launcher-page.c',
+  'mesh-minecraft-page.c',
+  'mesh-paste-ee-page.c',
+  'mesh-proxy-page.c',
+  'mesh-data-pack-page.c',
+  'mesh-game-options-page.c',
+  'mesh-instance-settings-page.c',
+  'mesh-legacy-upgrade-page.c',
+  'mesh-log-page.c',
+  'mesh-managed-pack-page.c',
+  'mesh-mod-folder-page.c',
+  'mesh-notes-page.c',
+  'mesh-other-logs-page.c',
+  'mesh-screenshots-page.c',
+  'mesh-servers-page.c',
+  'mesh-version-page.c',
+  'mesh-world-list-page.c',
+  'mesh-content-provider-page.c',
+  'mesh-import-page.c',
+  'mesh-pack-browser-page.c',
+  'mesh-vanilla-page.c',
+  'mesh-atl-filter-model.c',
+  'mesh-atl-list-model.c',
+  'mesh-atl-optional-mod-dialog.c',
+  'mesh-atl-page.c',
+  'mesh-flame-page.c',
+  'mesh-ftba-page.c',
+  'mesh-ftba-model.c',
+  'mesh-ftba-pack-install-task.c',
+  'mesh-ftb-list-model.c',
+  'mesh-ftb-legacy-page.c',
+  'mesh-modrinth-page.c',
+  'mesh-technic-model.c',
+  'mesh-technic-page.c',
+  'mesh-custom-theme.c',
+  'mesh-icon-theme-list.c',
+  'mesh-qt-stylesheet.c',
+  'mesh-reuse-info.c',
+  'mesh-theme-archive.c',
+  'mesh-theme-list.c',
+  'mesh-theme-manager.c',
+  'mesh-theme-writer.c',
+  'mesh-check-combo-box.c',
+  'mesh-color-edit.c',
+  'mesh-console-preview.c',
+  'mesh-content-filter-widget.c',
+  'mesh-custom-commands.c',
+  'mesh-detail-row-delegate.c',
+  'mesh-error-frame.c',
+  'mesh-icon-theme-selection-widget.c',
+  'mesh-java-settings-widget.c',
+  'mesh-language-selection-widget.c',
+  'mesh-log-view.c',
+  'mesh-mc-mod-info-frame.c',
+  'mesh-page-container.c',
+  'mesh-progress-widget.c',
+  'mesh-project-description-page.c',
+  'mesh-project-item-delegate.c',
+  'mesh-task-step-progress-bar.c',
+  'mesh-theme-preview.c',
+  'mesh-theme-sample-widget.c',
+  'mesh-theme-selection-widget.c',
+  'mesh-version-list-view.c',
+  'mesh-version-select-widget.c',
+  'mesh-wide-bar.c',
   about_assets,
   instance_icons[1],
   skin_assets[1],
@@ -381,7 +380,7 @@ endif
 install_data('../branding/logo.svg', rename: 'org.projecttick.MeshMC.svg', install_dir: app_icon_dir / 'hicolor' / 'scalable' / 'apps')
 install_data('../COPYING.md', install_dir: resource_dir)
 
-launcher = executable('meshmc', 'main.c', 'Application.c', 'LaunchController.c',
+launcher = executable('meshmc', 'mesh-main.c', 'mesh-application.c', 'mesh-launch-controller.c',
   dependencies: launcher_support_dep,
   install: true,
   link_args: host_machine.system() == 'darwin' ? ['-Wl,-headerpad_max_install_names'] : [],
@@ -394,101 +393,113 @@ launcher = executable('meshmc', 'main.c', 'Application.c', 'LaunchController.c',
   ],
 )
 
-gzip_test = executable('gzip-test', 'GZip_test.c', dependencies: launcher_support_dep)
+gzip_test = executable('gzip-test', 'mesh-gzip-test.c', dependencies: launcher_support_dep)
 test('gzip', gzip_test)
 
-zip_test = executable('zip-test', 'MMCZip_test.c', dependencies: launcher_support_dep)
+zip_test = executable('zip-test', 'mesh-zip-test.c', dependencies: launcher_support_dep)
 test('zip', zip_test)
 
-json_test = executable('json-test', 'Json_test.c', dependencies: launcher_support_dep)
+json_test = executable('json-test', 'mesh-json-test.c', dependencies: launcher_support_dep)
 test('json', json_test)
 
-filesystem_test = executable('filesystem-test', 'FileSystem_test.c', dependencies: launcher_support_dep)
+filesystem_test = executable('filesystem-test', 'mesh-file-system-test.c', dependencies: launcher_support_dep)
 test('filesystem', filesystem_test, env: ['MESHMC_TEST_DATA=' + meson.current_source_dir() / 'testdata'])
 
-version_test = executable('version-test', 'Version_test.c', dependencies: launcher_support_dep)
+version_test = executable('version-test', 'mesh-version-compare-test.c', dependencies: launcher_support_dep)
 test('version', version_test)
 
-java_version_test = executable('java-version-test', 'java/JavaVersion_test.c', dependencies: launcher_support_dep)
+java_version_test = executable('java-version-test', 'mesh-java-version-test.c', dependencies: launcher_support_dep)
 test('java-version', java_version_test)
 
-pack_contents_test = executable('pack-contents-test', 'modplatform/PackContents_test.c', dependencies: launcher_support_dep)
+pack_contents_test = executable('pack-contents-test', 'mesh-pack-contents-test.c', dependencies: launcher_support_dep)
 test('pack-contents', pack_contents_test)
 
-colors_test = executable('colors-test', 'Colors_test.c', dependencies: launcher_support_dep)
+colors_test = executable('colors-test', 'mesh-colors-test.c', dependencies: launcher_support_dep)
 test('colors', colors_test)
 
-icon_list_test = executable('icon-list-test', 'icons/IconList_test.c', dependencies: launcher_support_dep)
+icon_list_test = executable('icon-list-test', 'mesh-icon-list-test.c', dependencies: launcher_support_dep)
 test('icon-list', icon_list_test)
 
-launch_test = executable('launch-test', 'launch/LaunchTask_test.c', dependencies: launcher_support_dep)
+launch_test = executable('launch-test', 'mesh-launch-task-test.c', dependencies: launcher_support_dep)
 test('launch', launch_test, env: java_test_env, depends: java_targets)
 
-translations_test = executable('translations-test', 'translations/TranslationsModel_test.c', dependencies: launcher_support_dep)
+translations_test = executable('translations-test', 'mesh-translations-model-test.c', dependencies: launcher_support_dep)
 test('translations', translations_test, env: ['MESH_TEST_LOCALE_DIR=' + meson.current_source_dir() / 'locale'])
 
-news_test = executable('news-test', 'news/NewsEntry_test.c', dependencies: launcher_support_dep)
+news_test = executable('news-test', 'mesh-news-entry-test.c', dependencies: launcher_support_dep)
 test('news', news_test)
 
-meta_test = executable('meta-test', 'meta/Index_test.c', c_args: http_defines, dependencies: launcher_support_dep)
+meta_test = executable('meta-test', 'mesh-index-test.c', c_args: http_defines, dependencies: launcher_support_dep)
 test('meta', meta_test)
 
-meta_update_test = executable('meta-update-test', 'meta/UpdateStep_test.c', dependencies: launcher_support_dep)
+meta_update_test = executable('meta-update-test', 'mesh-update-step-test.c', dependencies: launcher_support_dep)
 test('meta-update', meta_update_test)
 
 minecraft_test_env = java_test_env
-minecraft_test_env.set('MESHMC_MINECRAFT_TEST_DATA', meson.current_source_dir() / 'minecraft' / 'testdata')
-foreach minecraft_test : ['GradleSpecifier', 'Library', 'MinecraftInstance', 'MojangVersionFormat', 'ParseUtils', 'World']
-  name = 'minecraft-' + minecraft_test
-  target = executable(name, 'minecraft/' + minecraft_test + '_test.c',
-    c_args: http_defines, dependencies: launcher_support_dep)
-  test(name, target, env: minecraft_test_env, depends: java_targets)
-endforeach
+minecraft_test_env.set('MESHMC_MINECRAFT_TEST_DATA', meson.current_source_dir() / 'testdata' / 'minecraft')
 
-account_list_test = executable('minecraft-account-list-test', 'minecraft/auth/AccountList_test.c',
+gradle_specifier_test = executable('gradlespecifier', 'mesh-gradle-specifier-test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('gradlespecifier', gradle_specifier_test, env: minecraft_test_env, depends: java_targets)
+
+library_test = executable('library', 'mesh-library-test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('library', library_test, env: minecraft_test_env, depends: java_targets)
+
+instance_test = executable('minecraftinstance', 'mesh-minecraft-instance-test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('minecraftinstance', instance_test, env: minecraft_test_env, depends: java_targets)
+
+mojang_version_format_test = executable('mojangversionformat', 'mesh-mojang-version-format-test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('mojangversionformat', mojang_version_format_test, env: minecraft_test_env, depends: java_targets)
+
+parse_utils_test = executable('parseutils', 'mesh-parse-utils-test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('parseutils', parse_utils_test, env: minecraft_test_env, depends: java_targets)
+
+world_test = executable('world', 'mesh-world-test.c', c_args: http_defines, dependencies: launcher_support_dep)
+test('world', world_test, env: minecraft_test_env, depends: java_targets)
+
+account_list_test = executable('minecraft-account-list-test', 'mesh-account-list-test.c',
   c_args: http_defines, dependencies: launcher_support_dep)
 test('minecraft-account-list', account_list_test)
 
-mod_folder_test = executable('minecraft-mod-folder-test', 'minecraft/mod/ModFolderModel_test.c',
+mod_folder_test = executable('minecraft-mod-folder-test', 'mesh-mod-folder-model-test.c',
   c_args: libsoup.found() ? ['-DMESH_TEST_HTTP'] : [], dependencies: launcher_support_dep)
 test('minecraft-mod-folder', mod_folder_test)
 
-skins_test = executable('skins-test', 'skins/SkinTypes_test.c', dependencies: launcher_support_dep)
+skins_test = executable('skins-test', 'mesh-skin-types-test.c', dependencies: launcher_support_dep)
 test('skins', skins_test)
 
-instance_ui_test = executable('instance-ui-test', 'ui/InstanceUi_test.c',
+instance_ui_test = executable('instance-ui-test', 'mesh-instance-ui-test.c',
   c_args: http_defines, dependencies: launcher_support_dep)
 test('instance-ui', instance_ui_test, env: ['MESH_TEST_ICON_DIR=' + meson.current_source_dir() / 'resources'])
 
 if libsoup.found()
-  imgur_test = executable('imgur-test', 'screenshots/ImgurUpload_test.c', dependencies: launcher_support_dep)
+  imgur_test = executable('imgur-test', 'mesh-imgur-upload-test.c', dependencies: launcher_support_dep)
   test('imgur', imgur_test)
 endif
 
-settings_test = executable('settings-test', 'settings/INIFile_test.c', dependencies: launcher_support_dep)
+settings_test = executable('settings-test', 'mesh-ini-file-test.c', dependencies: launcher_support_dep)
 test('settings', settings_test)
 
 network_test_args = libsoup.found() ? ['-DMESH_TEST_HTTP'] : []
-network_test = executable('network-test', 'net/Download_test.c',
+network_test = executable('network-test', 'mesh-download-test.c',
   c_args: network_test_args, dependencies: launcher_support_dep)
 test('network', network_test)
 
 if desktop_menu_supported
-  desktop_test = executable('desktop-integration-test', 'DesktopIntegration_test.c', dependencies: launcher_support_dep)
+  desktop_test = executable('desktop-integration-test', 'mesh-desktop-integration-test.c', dependencies: launcher_support_dep)
   test('desktop-integration', desktop_test)
 endif
 
-mojang_test = executable('mojang-package-test', 'mojang/PackageManifest_test.c', dependencies: launcher_support_dep)
-test('mojang-package', mojang_test, env: ['MESH_MOJANG_TEST_DATA=' + meson.current_source_dir() / 'mojang' / 'testdata'])
+mojang_test = executable('mojang-package-test', 'mesh-mojang-package-manifest-test.c', dependencies: launcher_support_dep)
+test('mojang-package', mojang_test, env: ['MESH_MOJANG_TEST_DATA=' + meson.current_source_dir() / 'testdata' / 'mojang'])
 
-pathmatcher_test = executable('pathmatcher-test', 'pathmatcher/IPathMatcher_test.c', dependencies: launcher_support_dep)
+pathmatcher_test = executable('pathmatcher-test', 'mesh-i-path-matcher-test.c', dependencies: launcher_support_dep)
 test('pathmatcher', pathmatcher_test)
 
-notifications_test = executable('notifications-test', 'notifications/NotificationChecker_test.c',
+notifications_test = executable('notifications-test', 'mesh-notification-checker-test.c',
   c_args: http_defines, dependencies: launcher_support_dep)
 test('notifications', notifications_test)
 
-theme_archive_test = executable('theme-archive-test', 'ui/themes/ThemeArchive_test.c', dependencies: launcher_support_dep)
+theme_archive_test = executable('theme-archive-test', 'mesh-theme-archive-test.c', dependencies: launcher_support_dep)
 test('theme-archive', theme_archive_test)
-theme_writer_test = executable('theme-writer-test', 'ui/themes/ThemeWriter_test.c', dependencies: launcher_support_dep)
+theme_writer_test = executable('theme-writer-test', 'mesh-theme-writer-test.c', dependencies: launcher_support_dep)
 test('theme-writer', theme_writer_test)
