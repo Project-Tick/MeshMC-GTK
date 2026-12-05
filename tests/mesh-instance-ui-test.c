@@ -6,6 +6,8 @@
 #include "mesh-skin-widget.h"
 #include "mesh-dialogs.h"
 #include "mesh-pages.h"
+#include "mesh-windows.h"
+#include "mesh-ui.h"
 #include "mesh-theme.h"
 #include "mesh-icon-engine.h"
 #include "mesh-pack-browser-page.h"
@@ -55,6 +57,17 @@ static void
 iterate (void)
 {
   while (g_main_context_iteration (NULL, FALSE)) {}
+}
+
+static void
+settle_window_layout (void)
+{
+  gint64 until = g_get_monotonic_time () + 250 * G_TIME_SPAN_MILLISECOND;
+  while (g_get_monotonic_time () < until)
+    {
+      iterate ();
+      g_usleep (1000);
+    }
 }
 
 static gboolean
@@ -239,14 +252,192 @@ catalog_icons (void)
 }
 #endif
 
-static void
-assert_side_toolbar (GtkWidget *page, const gchar *name)
+static GtkPopover *
+assert_action_bar (GtkWidget *page, const gchar *name)
 {
   GtkWidget *bar = find_widget (page, GTK_TYPE_BOX, name);
   g_assert_nonnull (bar);
-  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (bar)), ==, GTK_ORIENTATION_VERTICAL);
-  GtkWidget *scroll = gtk_widget_get_ancestor (bar, GTK_TYPE_SCROLLED_WINDOW);
-  g_assert_true (scroll == gtk_widget_get_last_child (page));
+  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (bar)), ==, GTK_ORIENTATION_HORIZONTAL);
+  g_assert_true (bar == gtk_widget_get_first_child (page));
+  GtkWidget *button = find_widget (bar, GTK_TYPE_MENU_BUTTON, NULL);
+  g_assert_nonnull (button);
+  g_assert_cmpstr (gtk_menu_button_get_icon_name (GTK_MENU_BUTTON (button)), ==, "view-more-symbolic");
+  GtkPopover *popover = gtk_menu_button_get_popover (GTK_MENU_BUTTON (button));
+  g_assert_true (GTK_IS_POPOVER (popover));
+  return popover;
+}
+
+static GtkWidget *
+find_menu_item (GtkWidget *widget, const gchar *label)
+{
+  if (GTK_IS_LABEL (widget) && g_str_equal (gtk_label_get_text (GTK_LABEL (widget)), label))
+    for (GtkWidget *parent = gtk_widget_get_parent (widget); parent; parent = gtk_widget_get_parent (parent))
+      if (GTK_IS_ACTIONABLE (parent))
+        return parent;
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child; child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *item = find_menu_item (child, label);
+      if (item)
+        return item;
+    }
+  return NULL;
+}
+
+static void
+action_activated (GSimpleAction *action, GVariant *value, gboolean *activated)
+{
+  (void) action;
+  (void) value;
+  *activated = TRUE;
+}
+
+static void
+library_header_and_search (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-library-window-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new (NULL, G_APPLICATION_NON_UNIQUE));
+  g_assert_true (g_application_register (G_APPLICATION (app), NULL, &error));
+  g_assert_no_error (error);
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  mesh_settings_register_key (settings, "SelectedInstance", g_variant_new_string (""));
+  mesh_settings_register_key (settings, "InstanceIconSize", g_variant_new_int32 (120));
+  mesh_settings_register_key (settings, "ShowGlobalGameTime", g_variant_new_boolean (TRUE));
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  GdkDisplay *display = gdk_display_get_default ();
+  g_autoptr (MeshThemeManager) themes = mesh_theme_manager_new (display);
+  g_autofree gchar *icon_dir = g_build_filename (root, "icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icon_dir, NULL, gtk_icon_theme_get_for_display (display), settings, &error);
+  g_assert_no_error (error);
+  g_autofree gchar *accounts_path = g_build_filename (root, "accounts.json", NULL);
+  g_autoptr (MeshAccountList) accounts = mesh_account_list_new (accounts_path, FALSE);
+  g_autofree gchar *translation_dir = g_build_filename (root, "locale", NULL);
+  g_autoptr (MeshTranslationsModel) translations = mesh_translations_model_new (translation_dir, translation_dir, settings, &error);
+  g_assert_no_error (error);
+  MeshServices services = {
+    .gtk = app, .settings = settings, .instances = instances, .themes = themes,
+    .icons = icons, .accounts = accounts, .translations = translations,
+  };
+
+  GtkWindow *window = mesh_main_window_new (NULL, &services);
+  gtk_window_set_default_size (window, 420, 500);
+  gtk_window_present (window);
+  settle_window_layout ();
+  GtkWidget *library = find_widget (GTK_WIDGET (window), GTK_TYPE_OVERLAY, "instanceView");
+  g_assert_nonnull (library);
+  GtkWidget *launch = find_widget (GTK_WIDGET (window), ADW_TYPE_SPLIT_BUTTON, "launch-instance");
+  g_assert_nonnull (launch);
+  g_assert_true (ADW_IS_HEADER_BAR (gtk_widget_get_ancestor (launch, ADW_TYPE_HEADER_BAR)));
+  g_assert_false (gtk_widget_is_sensitive (launch));
+  g_assert_false (gtk_widget_get_mapped (launch));
+  GtkWidget *compact_launch = find_widget (GTK_WIDGET (window), GTK_TYPE_BUTTON, "compact-launch-instance");
+  g_assert_nonnull (compact_launch);
+  g_assert_true (gtk_widget_get_mapped (compact_launch));
+  GtkSearchBar *search = GTK_SEARCH_BAR (find_widget (GTK_WIDGET (window), GTK_TYPE_SEARCH_BAR, NULL));
+  g_assert_nonnull (search);
+  g_assert_false (gtk_search_bar_get_search_mode (search));
+  GtkWidget *empty = find_widget (library, ADW_TYPE_STATUS_PAGE, "empty-library");
+  GtkWidget *no_results = find_widget (library, ADW_TYPE_STATUS_PAGE, "no-search-results");
+  g_assert_nonnull (empty);
+  g_assert_nonnull (no_results);
+  g_assert_true (gtk_widget_get_visible (empty));
+
+  put (root, "instances/alpha/instance.cfg", "InstanceType=OneSix\nname=Alpha\ntotalTimePlayed=3660\n");
+  put (root, "instances/alpha/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  put (root, "instances/beta/instance.cfg", "InstanceType=OneSix\nname=Beta\n");
+  put (root, "instances/beta/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  g_assert_true (mesh_instance_list_reload (instances, &error));
+  g_assert_no_error (error);
+  iterate ();
+  g_assert_false (gtk_widget_get_visible (empty));
+  g_assert_true (mesh_instance_view_select (library, "alpha"));
+  GtkMenuButton *view_menu = GTK_MENU_BUTTON (find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "library-view-menu"));
+  GtkPopover *view_options = gtk_menu_button_get_popover (view_menu);
+  GtkLabel *time = GTK_LABEL (find_widget (GTK_WIDGET (view_options), GTK_TYPE_LABEL, "library-playtime"));
+  g_assert_nonnull (time);
+  g_assert_nonnull (strstr (gtk_label_get_text (time), "1h"));
+  g_assert_true (gtk_widget_activate_action (GTK_WIDGET (window), "win.search", NULL));
+  g_assert_true (gtk_search_bar_get_search_mode (search));
+  GtkWidget *entry = gtk_search_bar_get_child (search);
+  gtk_editable_set_text (GTK_EDITABLE (entry), "BETA");
+  g_signal_emit_by_name (entry, "search-changed");
+  g_assert_false (mesh_instance_view_select (library, "alpha"));
+  g_assert_true (mesh_instance_view_select (library, "beta"));
+  gtk_editable_set_text (GTK_EDITABLE (entry), "no such instance");
+  g_signal_emit_by_name (entry, "search-changed");
+  g_assert_true (gtk_widget_get_visible (no_results));
+  g_assert_null (mesh_instance_view_selected (library));
+  gtk_search_bar_set_search_mode (search, FALSE);
+  g_assert_true (mesh_instance_view_select (library, "alpha"));
+  g_assert_false (gtk_widget_get_visible (no_results));
+  settle_window_layout ();
+  GtkWidget *icon = find_widget (library, GTK_TYPE_PICTURE, "instance-icon");
+  g_assert_nonnull (icon);
+  g_assert_true (gtk_widget_get_mapped (icon));
+  graphene_rect_t bounds;
+  GtkWidget *tile = gtk_widget_get_ancestor (icon, GTK_TYPE_FLOW_BOX_CHILD);
+  g_assert_nonnull (tile);
+  g_assert_true (gtk_widget_compute_bounds (tile, library, &bounds));
+  gdouble x = bounds.origin.x + 5, y = bounds.origin.y + 5;
+  GtkWidget *picked = gtk_widget_pick (library, x, y, GTK_PICK_DEFAULT);
+  g_assert_true (picked == tile || (picked && gtk_widget_is_ancestor (picked, tile)));
+  g_autoptr (GListModel) controllers = gtk_widget_observe_controllers (library);
+  for (guint i = 0; i < g_list_model_get_n_items (controllers); ++i)
+    {
+      g_autoptr (GtkEventController) controller = g_list_model_get_item (controllers, i);
+      if (GTK_IS_GESTURE_CLICK (controller) && gtk_gesture_single_get_button (GTK_GESTURE_SINGLE (controller)) == GDK_BUTTON_SECONDARY)
+        g_signal_emit_by_name (controller, "pressed", 1, x, y);
+    }
+  GtkWidget *context = find_widget (library, GTK_TYPE_POPOVER_MENU, NULL);
+  g_assert_nonnull (context);
+  settle_window_layout ();
+  GtkWidget *rename = find_menu_item (context, "Rename");
+  g_assert_nonnull (rename);
+  gboolean renamed = FALSE;
+  GAction *rename_action = g_action_map_lookup_action (G_ACTION_MAP (window), "rename");
+  g_signal_connect (rename_action, "activate", G_CALLBACK (action_activated), &renamed);
+  g_signal_emit_by_name (rename, "clicked");
+  g_assert_true (renamed);
+  iterate ();
+  g_assert_null (find_widget (library, GTK_TYPE_POPOVER_MENU, NULL));
+  g_autoptr (GVariant) size = mesh_settings_get (settings, "InstanceIconSize");
+  g_assert_cmpint (g_variant_get_int32 (size), ==, 112);
+  gtk_window_destroy (window);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+adaptive_page_navigation (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  MeshPageSpec pages[] = {
+    { .id = "first", .title = "First", .content = gtk_label_new ("One") },
+    { .id = "second", .title = "Second", .content = gtk_label_new ("Two") },
+  };
+  GtkWindow *window = mesh_page_dialog_new (NULL, "Preferences", NULL, pages, G_N_ELEMENTS (pages), "first");
+  gtk_window_set_default_size (window, 440, 450);
+  gtk_window_present (window);
+  settle_window_layout ();
+  AdwNavigationSplitView *split = ADW_NAVIGATION_SPLIT_VIEW (
+      find_widget (GTK_WIDGET (window), ADW_TYPE_NAVIGATION_SPLIT_VIEW, NULL));
+  g_assert_nonnull (split);
+  g_assert_true (adw_navigation_split_view_get_collapsed (split));
+  g_assert_true (adw_navigation_split_view_get_show_content (split));
+  AdwNavigationPage *detail = adw_navigation_split_view_get_content (split);
+  g_assert_cmpstr (adw_navigation_page_get_title (detail), ==, "First");
+  adw_navigation_split_view_set_show_content (split, FALSE);
+  mesh_page_container_refresh (mesh_page_dialog_container (window));
+  g_assert_false (adw_navigation_split_view_get_show_content (split));
+  GtkListBox *sidebar = GTK_LIST_BOX (find_widget (GTK_WIDGET (window), GTK_TYPE_LIST_BOX, "pageList"));
+  g_signal_emit_by_name (sidebar, "row-activated", gtk_list_box_get_row_at_index (sidebar, 1));
+  g_assert_true (adw_navigation_split_view_get_show_content (split));
+  g_assert_cmpstr (adw_navigation_page_get_title (detail), ==, "Second");
+  gtk_window_destroy (window);
 }
 
 static void
@@ -337,7 +528,7 @@ version_and_log (void)
   MeshMinecraftInstance *game = MESH_MINECRAFT_INSTANCE (instance);
   MeshPageSpec version = mesh_version_page_new (game, settings, metadata, NULL, themes, NULL, NULL);
   g_autoptr (GtkWidget) page = g_object_ref_sink (version.content);
-  assert_side_toolbar (page, "versionToolBar");
+  GtkPopover *actions = assert_action_bar (page, "versionToolBar");
   GtkWidget *toolbar = find_widget (page, GTK_TYPE_BOX, "versionToolBar");
   GtkWindow *window = NULL;
   if (g_getenv ("MESHMC_TEST_PRESENT_WINDOWS"))
@@ -348,6 +539,9 @@ version_and_log (void)
       gtk_window_present (window);
       iterate ();
       g_assert_true (gtk_widget_get_mapped (toolbar));
+      gtk_popover_popup (actions);
+      iterate ();
+      g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (actions)));
     }
 
   GtkListView *list = GTK_LIST_VIEW (find_widget (page, GTK_TYPE_LIST_VIEW, NULL));
@@ -360,7 +554,10 @@ version_and_log (void)
     "version-page.quilt", "version-page.liteloader", NULL,
   };
   const gchar *const loader_files[] = { "forge.png", "neoforged.svg", "fabricmc.svg", "quiltmc.svg", "liteloader.png" };
-  for (GtkWidget *button = gtk_widget_get_first_child (toolbar); button; button = gtk_widget_get_next_sibling (button))
+  GtkWidget *commands = gtk_scrolled_window_get_child (GTK_SCROLLED_WINDOW (gtk_popover_get_child (actions)));
+  if (GTK_IS_VIEWPORT (commands))
+    commands = gtk_viewport_get_child (GTK_VIEWPORT (commands));
+  for (GtkWidget *button = gtk_widget_get_first_child (commands); button; button = gtk_widget_get_next_sibling (button))
     {
       const gchar *action = GTK_IS_ACTIONABLE (button) ? gtk_actionable_get_action_name (GTK_ACTIONABLE (button)) : NULL;
       for (guint i = 0; action && loader_actions[i]; ++i)
@@ -417,7 +614,7 @@ version_and_log (void)
   for (guint i = 0; i < G_N_ELEMENTS (tool_pages); ++i)
     {
       g_autoptr (GtkWidget) widget = g_object_ref_sink (tool_pages[i]);
-      assert_side_toolbar (widget, toolbar_names[i]);
+      assert_action_bar (widget, toolbar_names[i]);
     }
   g_assert_true (mesh_fs_remove (root, NULL));
 }
@@ -883,6 +1080,8 @@ main (int argc, char **argv)
   display_available = gtk_init_check ();
   if (display_available)
     adw_init ();
+  g_test_add_func ("/instance-ui/library-header-and-search", library_header_and_search);
+  g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
   g_test_add_func ("/instance-ui/version-and-log", version_and_log);
   g_test_add_func ("/instance-ui/icon-theme-collision", icon_theme_collision);
 #ifdef MESH_MODPLATFORM_HTTP

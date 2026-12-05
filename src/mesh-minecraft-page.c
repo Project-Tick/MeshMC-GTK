@@ -56,8 +56,12 @@ mesh_minecraft_page_new (MeshSettings *settings)
     view->switches[i] = page_switch (i == 0 ? window : i < 3 ? native
                                                              : time,
                                      mesh_tr_context ("MinecraftPage|", bool_labels[i]), setting_boolean (settings, bool_keys[i]));
-  view->sizes[0] = page_spin (window, mesh_tr_context ("MinecraftPage|", "Window width"), 1, 65536, setting_integer (settings, int_keys[0]));
-  view->sizes[1] = page_spin (window, mesh_tr_context ("MinecraftPage|", "Window height"), 1, 65536, setting_integer (settings, int_keys[1]));
+  const gchar *size_labels[] = { mesh_tr_context ("MinecraftPage|", "Window width"), mesh_tr_context ("MinecraftPage|", "Window height") };
+  for (guint i = 0; i < G_N_ELEMENTS (view->sizes); ++i)
+    {
+      gint size = mesh_minecraft_window_dimension (setting_integer (settings, int_keys[i]), i == 0);
+      view->sizes[i] = page_spin (window, size_labels[i], MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE, size);
+    }
   for (guint i = 0; i < G_N_ELEMENTS (view->sizes); ++i)
     g_object_bind_property (view->switches[0], "active", view->sizes[i], "sensitive",
                             G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);

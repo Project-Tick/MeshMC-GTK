@@ -76,7 +76,7 @@ skins_test = executable('skins-test', 'mesh-skin-types-test.c', dependencies: la
 test('skins', skins_test)
 
 instance_ui_test = executable('instance-ui-test', 'mesh-instance-ui-test.c',
-  c_args: http_defines, dependencies: launcher_support_dep)
+  link_with: launcher_runtime, c_args: http_defines, dependencies: launcher_support_dep)
 test('instance-ui', instance_ui_test)
 
 settings_ui_test = executable('settings-ui-test', 'mesh-settings-ui-test.c', dependencies: launcher_support_dep)

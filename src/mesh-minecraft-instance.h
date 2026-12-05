@@ -42,6 +42,12 @@ MeshWorldList *mesh_minecraft_instance_worlds (MeshMinecraftInstance *instance, 
 MeshModFolder *mesh_minecraft_instance_mods (MeshMinecraftInstance *instance, MeshMinecraftPath kind);
 MeshGameOptions *mesh_minecraft_instance_options (MeshMinecraftInstance *instance);
 gboolean mesh_minecraft_instance_supports_demo (MeshMinecraftInstance *instance);
+enum
+{
+  MESH_GAME_WINDOW_MIN_SIZE = 64,
+  MESH_GAME_WINDOW_MAX_SIZE = 65536,
+};
+gint mesh_minecraft_window_dimension (gint64 value, gboolean width);
 gchar **mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance);
 
 #ifdef MESH_MINECRAFT_HTTP

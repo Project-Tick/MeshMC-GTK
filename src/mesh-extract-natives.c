@@ -44,8 +44,9 @@ adjust_suffix (GPtrArray *files, GError **error)
 static void
 execute (MeshLaunchStep *step, gpointer data)
 {
-  gboolean *created = data;
-  MeshInstance *base = mesh_launch_task_instance (mesh_launch_step_owner (step));
+  (void) data;
+  MeshLaunchTask *launch = mesh_launch_step_owner (step);
+  MeshInstance *base = mesh_launch_task_instance (launch);
   MeshMinecraftInstance *instance = MESH_MINECRAFT_INSTANCE (base);
   g_autoptr (GError) error = NULL;
   g_autoptr (MeshLaunchProfile) profile = mesh_minecraft_instance_build_profile (instance, &error);
@@ -54,7 +55,13 @@ execute (MeshLaunchStep *step, gpointer data)
       mesh_task_fail (MESH_TASK (step), error);
       return;
     }
-  const gchar *target = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES);
+  const gchar *base_directory = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES);
+  const gchar *target = mesh_launch_task_create_native_directory (launch, base_directory, &error);
+  if (!target)
+    {
+      mesh_task_fail (MESH_TASK (step), error);
+      return;
+    }
   const gchar *shared = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_SHARED_LIBRARIES);
   const gchar *override = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_LOCAL_LIBRARIES);
   const MeshOpSys system = mesh_minecraft_instance_rule_system (instance);
@@ -62,12 +69,6 @@ execute (MeshLaunchStep *step, gpointer data)
   g_autofree gchar *java_text = mesh_instance_setting_string (base, "JavaVersion", "");
   g_auto (MeshJavaVersion) java = mesh_java_version_parse (java_text);
   const GPtrArray *sources = mesh_launch_profile_natives (profile);
-  if (sources->len && !mesh_fs_ensure_directory (target, &error))
-    {
-      mesh_task_fail (MESH_TASK (step), error);
-      return;
-    }
-  *created = sources->len != 0;
   for (guint i = 0; i < sources->len; ++i)
     {
       MeshLibrary *library = sources->pdata[i];
@@ -95,21 +96,9 @@ execute (MeshLaunchStep *step, gpointer data)
   mesh_task_succeed (MESH_TASK (step));
 }
 
-static void
-cleanup (MeshLaunchStep *step, gpointer data)
-{
-  gboolean *created = data;
-  if (*created)
-    {
-      MeshMinecraftInstance *instance = MESH_MINECRAFT_INSTANCE (mesh_launch_task_instance (mesh_launch_step_owner (step)));
-      mesh_fs_remove (mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES), NULL);
-      *created = FALSE;
-    }
-}
-
 MeshLaunchStep *
 mesh_extract_natives_step_new (void)
 {
-  const MeshLaunchStepOps ops = { .execute = execute, .cleanup = cleanup };
-  return mesh_launch_step_new (&ops, g_new0 (gboolean, 1), g_free);
+  const MeshLaunchStepOps ops = { .execute = execute };
+  return mesh_launch_step_new (&ops, NULL, NULL);
 }

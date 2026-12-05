@@ -1,6 +1,6 @@
 #pragma once
 
-#include <gtk/gtk.h>
+#include <adwaita.h>
 
 #include "mesh-settings-object.h"
 #include "mesh-version-proxy-model.h"
@@ -59,12 +59,14 @@ typedef struct
 typedef struct _MeshThemeManager MeshThemeManager;
 
 GtkWidget *mesh_page_container_new (void);
+GtkWidget *mesh_page_container_new_navigation (GtkWindow *window, const gchar *title, AdwHeaderBar **header);
 void mesh_page_container_set_adaptive_size (GtkWidget *container);
 void mesh_page_container_set_theme (GtkWidget *container, MeshThemeManager *themes);
 void mesh_page_container_add (GtkWidget *container, const MeshPageSpec *spec);
 gboolean mesh_page_container_select (GtkWidget *container, const gchar *id);
 void mesh_page_container_refresh (GtkWidget *container);
 void mesh_page_container_set_sidebar_visible (GtkWidget *container, gboolean visible);
+void mesh_page_container_prepend_content (GtkWidget *container, GtkWidget *content);
 void mesh_page_container_add_buttons (GtkWidget *container, GtkWidget *buttons);
 void mesh_page_container_set_callbacks (GtkWidget *container,
                                         void (*changed) (GtkWidget *, GtkWidget *, GtkWidget *, gpointer),
@@ -154,11 +156,11 @@ void mesh_project_description_page_set_html (GtkWidget *widget, const gchar *htm
 void mesh_project_description_page_set_cache_bucket (GtkWidget *widget, const gchar *bucket);
 void mesh_project_description_page_set_link_handler (GtkWidget *widget, MeshDescriptionLinkActivated callback, gpointer data);
 
-GtkWidget *mesh_wide_bar_new_side (GtkBox *page, GtkWidget *content, const gchar *name);
-GtkWidget *mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_name, const gchar *tooltip, const gchar *detailed_action, gboolean toggle, GMenuModel *menu);
-void mesh_wide_bar_set_action_icon (GtkWidget *button, GIcon *icon);
-void mesh_wide_bar_add_separator (GtkWidget *bar);
-void mesh_wide_bar_insert_spacer (GtkWidget *bar, GtkWidget *before);
-GMenuModel *mesh_wide_bar_create_context_menu (GtkWidget *bar);
+GtkWidget *mesh_action_bar_new (GtkBox *page, GtkWidget *content, const gchar *name);
+GtkWidget *mesh_action_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_name, const gchar *tooltip, const gchar *detailed_action, gboolean toggle, GMenuModel *menu);
+void mesh_action_bar_set_action_icon (GtkWidget *button, GIcon *icon);
+void mesh_action_bar_add_separator (GtkWidget *bar);
+void mesh_action_bar_promote (GtkWidget *bar, GtkWidget *button);
+GMenuModel *mesh_action_bar_create_context_menu (GtkWidget *bar);
 
 G_END_DECLS

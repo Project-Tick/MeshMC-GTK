@@ -5,6 +5,8 @@
 
 G_BEGIN_DECLS
 
+void mesh_gui_remove_closed_popover (GtkPopover *popover);
+
 void mesh_gui_restore_window_geometry (GtkWindow *window, MeshSettings *settings, const gchar *key);
 gboolean mesh_gui_save_window_geometry (GtkWindow *window, MeshSettings *settings, const gchar *key, GError **error);
 

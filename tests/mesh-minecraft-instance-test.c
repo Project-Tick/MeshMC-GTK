@@ -164,6 +164,30 @@ instance_paths_and_update (void)
   g_assert_nonnull (strstr (arguments, "-Xdock:icon=icon.png\n"));
   g_assert_nonnull (strstr (arguments, "-Xdock:name=MeshMC: Test world\n"));
 #endif
+  g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinWidth", g_variant_new_int64 (1), &error));
+  g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinHeight", g_variant_new_int64 (1), &error));
+  g_assert_no_error (error);
+  g_autoptr (MeshLaunchTask) restored_size = mesh_instance_create_launch_task (instance, G_OBJECT (auth), NULL);
+  run_task (MESH_TASK (restored_size), MESH_TASK_SUCCEEDED);
+  g_clear_pointer (&arguments, g_free);
+  g_assert_true (g_file_get_contents (launched, &arguments, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_nonnull (strstr (arguments, "--width\n854\n--height\n480\n"));
+
+  const gchar *native_base = mesh_minecraft_instance_path (minecraft, MESH_MINECRAFT_NATIVES);
+  g_autofree gchar *first_native = g_strdup (mesh_launch_task_create_native_directory (task, native_base, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *second_native = g_strdup (mesh_launch_task_create_native_directory (restored_size, native_base, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (first_native, !=, second_native);
+  g_assert_true (g_file_test (first_native, G_FILE_TEST_IS_DIR));
+  g_assert_true (g_file_test (second_native, G_FILE_TEST_IS_DIR));
+  g_clear_object (&task);
+  g_assert_false (g_file_test (first_native, G_FILE_TEST_EXISTS));
+  g_assert_true (g_file_test (second_native, G_FILE_TEST_IS_DIR));
+  g_clear_object (&restored_size);
+  g_assert_false (g_file_test (second_native, G_FILE_TEST_EXISTS));
+
   g_autofree gchar *launcher_jar = mesh_java_find_launch_jar (".", "NewLaunch.jar");
   if (launcher_jar)
     {
@@ -177,7 +201,7 @@ instance_paths_and_update (void)
       g_assert_true (g_file_get_contents (script, &commands, NULL, &error));
       g_assert_no_error (error);
       g_assert_nonnull (strstr (commands, "mainClass TestMain\n"));
-      g_assert_nonnull (strstr (commands, "windowParams 1280x720\n"));
+      g_assert_nonnull (strstr (commands, "windowParams 854x480\n"));
       g_assert_nonnull (strstr (commands, "param TestPlayer\n"));
       g_assert_true (g_str_has_suffix (commands, "launcher onesix\nlaunch\n"));
 

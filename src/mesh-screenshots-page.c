@@ -1,3 +1,4 @@
+#include "mesh-ui.h"
 #include "mesh-desktop-services.h"
 #include "mesh-file-system.h"
 #include "mesh-recursive-file-system-watcher.h"
@@ -592,7 +593,7 @@ static void
 menu_closed (GtkPopover *menu, GtkWidget *page)
 {
   view_for (page)->menu = NULL;
-  gtk_widget_unparent (GTK_WIDGET (menu));
+  mesh_gui_remove_closed_popover (menu);
 }
 
 static void
@@ -646,6 +647,7 @@ add_action (GtkBox *bar, const gchar *title, GCallback callback, GtkWidget *page
 {
   GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("ScreenshotsPage|", title));
   g_signal_connect_object (button, "clicked", callback, page, 0);
+  gtk_widget_add_css_class (button, "flat");
   gtk_box_append (bar, button);
   return button;
 }
@@ -669,7 +671,7 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
   (void) session;
 #endif
   g_object_set_data_full (G_OBJECT (page), "mesh-screenshots", view, free_view);
-  GtkBox *actions = GTK_BOX (mesh_wide_bar_new_side (GTK_BOX (page), scroll, "screenshotsToolBar"));
+  GtkBox *actions = GTK_BOX (mesh_action_bar_new (GTK_BOX (page), scroll, "screenshotsToolBar"));
 #ifdef MESH_MINECRAFT_HTTP
   view->upload = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Upload"), G_CALLBACK (upload), page);
 #endif
@@ -678,7 +680,7 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
   view->remove = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Delete"), G_CALLBACK (delete_screenshots), page);
   view->rename = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Rename"), G_CALLBACK (rename_screenshot), page);
   GtkWidget *folder_action = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "View Folder"), G_CALLBACK (open_folder), page);
-  mesh_wide_bar_insert_spacer (GTK_WIDGET (actions), folder_action);
+  mesh_action_bar_promote (GTK_WIDGET (actions), folder_action);
 
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   g_signal_connect (factory, "setup", G_CALLBACK (item_setup), NULL);

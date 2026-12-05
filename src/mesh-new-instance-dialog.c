@@ -255,15 +255,15 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   g_object_set_data_full (G_OBJECT (window), "mesh-new-instance", view, free_dialog);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), NULL);
 
-  GtkWidget *toolbar = adw_toolbar_view_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
-  GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
-  gtk_widget_set_margin_start (box, 12);
-  gtk_widget_set_margin_end (box, 12);
-  gtk_widget_set_margin_top (box, 12);
-  gtk_widget_set_margin_bottom (box, 12);
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), box);
-  adw_window_set_content (ADW_WINDOW (window), toolbar);
+  AdwHeaderBar *header;
+  view->pages = mesh_page_container_new_navigation (window, gtk_window_get_title (window), &header);
+  adw_header_bar_set_show_start_title_buttons (header, FALSE);
+  adw_header_bar_set_show_end_title_buttons (header, FALSE);
+  mesh_page_container_set_adaptive_size (view->pages);
+  MeshThemeManager *themes = mesh_gui_window_theme (parent);
+  mesh_gui_set_window_theme (window, themes);
+  mesh_page_container_set_theme (view->pages, themes);
+  adw_window_set_content (ADW_WINDOW (window), view->pages);
 
   GPtrArray *roots = mesh_instance_list_roots (instances);
   GtkStringList *folders = gtk_string_list_new (NULL);
@@ -293,35 +293,23 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   GtkWidget *reset = gtk_button_new_with_label (mesh_tr_context ("NewInstanceDialog|", "Reset"));
   gtk_grid_attach (GTK_GRID (view->form), reset, 3, 0, 1, 1);
   g_signal_connect_object (reset, "clicked", G_CALLBACK (reset_name), window, 0);
-  gtk_box_append (GTK_BOX (box), view->form);
-  gtk_box_append (GTK_BOX (box), gtk_separator_new (GTK_ORIENTATION_HORIZONTAL));
+  mesh_page_container_prepend_content (view->pages, view->form);
   GtkEditable *name = mesh_instance_identity_name_entry (view->form);
   g_signal_connect_object (name, "changed", G_CALLBACK (name_changed), window, 0);
   GtkEventController *focus = gtk_event_controller_focus_new ();
   g_signal_connect_object (focus, "enter", G_CALLBACK (name_focused), window, 0);
   gtk_widget_add_controller (GTK_WIDGET (name), focus);
 
-  view->pages = mesh_page_container_new ();
-  mesh_page_container_set_adaptive_size (view->pages);
-  MeshThemeManager *themes = mesh_gui_window_theme (parent);
-  mesh_gui_set_window_theme (window, themes);
-  mesh_page_container_set_theme (view->pages, themes);
-  gtk_widget_set_vexpand (view->pages, TRUE);
-  gtk_box_append (GTK_BOX (box), view->pages);
-
-  GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *help_button = gtk_button_new_with_label (mesh_tr ("Help"));
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
   GtkWidget *cancel = gtk_button_new_with_label (mesh_tr ("Cancel"));
-  view->create = gtk_button_new_with_label (mesh_tr ("OK"));
+  adw_header_bar_pack_start (header, cancel);
+  GtkWidget *help_button = gtk_button_new_from_icon_name ("help-browser-symbolic");
+  gtk_widget_set_tooltip_text (help_button, mesh_tr ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (help_button), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Help"), -1);
+  view->create = gtk_button_new_with_label (mesh_tr ("Create"));
   gtk_widget_add_css_class (view->create, "suggested-action");
   gtk_widget_set_sensitive (view->create, FALSE);
-  gtk_box_append (GTK_BOX (buttons), help_button);
-  gtk_box_append (GTK_BOX (buttons), spacer);
-  gtk_box_append (GTK_BOX (buttons), cancel);
-  gtk_box_append (GTK_BOX (buttons), view->create);
-  gtk_box_append (GTK_BOX (box), buttons);
+  adw_header_bar_pack_end (header, view->create);
+  adw_header_bar_pack_end (header, help_button);
   gtk_window_set_default_widget (window, view->create);
   g_signal_connect_object (help_button, "clicked", G_CALLBACK (help), window, 0);
   g_signal_connect_object (cancel, "clicked", G_CALLBACK (gtk_window_close), window, G_CONNECT_SWAPPED);

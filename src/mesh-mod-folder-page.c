@@ -1,3 +1,4 @@
+#include "mesh-ui.h"
 #include "mesh-desktop-services.h"
 #include "mesh-version-compare.h"
 #include "mesh-version-filter-data.h"
@@ -1109,7 +1110,7 @@ static void
 menu_closed (GtkPopover *menu, GtkWidget *page)
 {
   view_for (page)->menu = NULL;
-  gtk_widget_unparent (GTK_WIDGET (menu));
+  mesh_gui_remove_closed_popover (menu);
 }
 
 static void
@@ -1134,7 +1135,7 @@ context_menu (GtkGestureClick *gesture, gint count, gdouble x, gdouble y, GtkWid
           break;
         }
     }
-  g_autoptr (GMenuModel) model = mesh_wide_bar_create_context_menu (view->toolbar);
+  g_autoptr (GMenuModel) model = mesh_action_bar_create_context_menu (view->toolbar);
   view->menu = GTK_POPOVER (gtk_popover_menu_new_from_model (model));
   gtk_widget_set_parent (GTK_WIDGET (view->menu), table);
   const GdkRectangle point = { (gint) x, (gint) y, 1, 1 };
@@ -1160,7 +1161,7 @@ static GtkWidget *
 tool (ModFolderPage *view, const gchar *label, const gchar *name, const gchar *icon, GMenuModel *menu)
 {
   g_autofree gchar *action = g_strconcat ("mod-folder.", name, NULL);
-  GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, mesh_tr_context ("ModFolderPage|", label), icon, NULL, action, FALSE, menu);
+  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("ModFolderPage|", label), icon, NULL, action, FALSE, menu);
   gtk_widget_set_hexpand (button, FALSE);
   return button;
 }
@@ -1204,12 +1205,12 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
   };
   g_action_map_add_action_entries (G_ACTION_MAP (view->actions), entries, G_N_ELEMENTS (entries), page);
   gtk_widget_insert_action_group (page, "mod-folder", G_ACTION_GROUP (view->actions));
-  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), GTK_WIDGET (list), "actionsToolbar");
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "Add"), "add", NULL, NULL);
+  view->toolbar = mesh_action_bar_new (GTK_BOX (page), GTK_WIDGET (list), "actionsToolbar");
+  mesh_action_bar_promote (view->toolbar, tool (view, mesh_tr_context_noop ("ModFolderPage|", "Add"), "add", NULL, NULL));
 #ifdef MESH_MINECRAFT_HTTP
   if (view->supported)
     {
-      tool (view, mesh_tr_context_noop ("ModFolderPage|", "Download"), "download", NULL, NULL);
+      mesh_action_bar_promote (view->toolbar, tool (view, mesh_tr_context_noop ("ModFolderPage|", "Download"), "download", NULL, NULL));
       g_autoptr (GMenu) menu = g_menu_new ();
       g_menu_append (menu, mesh_tr_context ("ModFolderPage|", "Check for Updates"), "mod-folder.update");
       if (type == MESH_CONTENT_MOD)
@@ -1219,15 +1220,13 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
       tool (view, mesh_tr_context_noop ("ModFolderPage|", "Change Version"), "change", NULL, NULL);
     }
 #endif
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   tool (view, mesh_tr_context_noop ("ModFolderPage|", "Remove"), "remove", NULL, NULL);
   tool (view, mesh_tr_context_noop ("ModFolderPage|", "Enable"), "enable", NULL, NULL);
   tool (view, mesh_tr_context_noop ("ModFolderPage|", "Disable"), "disable", NULL, NULL);
-  GtkWidget *folder_action = NULL;
   if (g_str_equal (id, "mods") || g_str_equal (id, "coremods"))
-    folder_action = tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Configs"), "configs", NULL, NULL);
-  GtkWidget *open_folder = tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Folder"), "folder", NULL, NULL);
-  mesh_wide_bar_insert_spacer (view->toolbar, folder_action ? folder_action : open_folder);
+    tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Configs"), "configs", NULL, NULL);
+  tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Folder"), "folder", NULL, NULL);
   tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Homepage"), "home", NULL, NULL);
   tool (view, mesh_tr_context_noop ("ModFolderPage|", "Export List"), "export", NULL, NULL);
 

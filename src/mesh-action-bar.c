@@ -1,29 +1,49 @@
 #include <adwaita.h>
 
 #include "mesh-widgets.h"
+#include "mesh-po-translator.h"
 
-#define ACTION_ITEM_KEY "mesh-wide-bar-action"
-#define SEPARATOR_KEY "mesh-wide-bar-separator"
+#define ACTION_ITEM_KEY "mesh-page-action"
+#define SEPARATOR_KEY "mesh-page-action-separator"
 
 GtkWidget *
-mesh_wide_bar_new_side (GtkBox *page, GtkWidget *content, const gchar *name)
+mesh_action_bar_new (GtkBox *page, GtkWidget *content, const gchar *name)
 {
-  GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 1);
-  gtk_widget_set_name (bar, name);
-  gtk_widget_add_css_class (bar, "toolbar");
-  gtk_widget_add_css_class (bar, "mesh-instance-toolbar");
+  gtk_orientable_set_orientation (GTK_ORIENTABLE (page), GTK_ORIENTATION_VERTICAL);
+  GtkWidget *toolbar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_name (toolbar, name);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (toolbar), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Page Actions"), -1);
+  gtk_widget_add_css_class (toolbar, "toolbar");
+  GtkWidget *primary = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_hexpand (primary, TRUE);
+  gtk_box_append (GTK_BOX (toolbar), primary);
+  GtkMenuButton *more = GTK_MENU_BUTTON (gtk_menu_button_new ());
+  gtk_menu_button_set_icon_name (more, "view-more-symbolic");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (more), mesh_tr ("More Actions"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (more), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("More Actions"), -1);
+  gtk_box_append (GTK_BOX (toolbar), GTK_WIDGET (more));
+
+  GtkWidget *popover = gtk_popover_new ();
   GtkWidget *scroll = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroll), 320);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroll), TRUE);
   gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (scroll), TRUE);
+  GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 3);
+  gtk_widget_add_css_class (bar, "flat");
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), bar);
-  gtk_widget_set_hexpand (content, TRUE);
+  gtk_popover_set_child (GTK_POPOVER (popover), scroll);
+  gtk_menu_button_set_popover (more, popover);
+  g_object_set_data (G_OBJECT (bar), "mesh-primary-actions", primary);
+
+  gtk_widget_set_vexpand (content, TRUE);
+  gtk_box_append (page, toolbar);
   gtk_box_append (page, content);
-  gtk_box_append (page, scroll);
   return bar;
 }
 
 GtkWidget *
-mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_name, const gchar *tooltip, const gchar *detailed_action, gboolean toggle, GMenuModel *menu)
+mesh_action_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_name, const gchar *tooltip, const gchar *detailed_action, gboolean toggle, GMenuModel *menu)
 {
   GtkWidget *button;
   if (menu)
@@ -50,7 +70,7 @@ mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_
     gtk_button_set_label (GTK_BUTTON (button), label);
   gtk_actionable_set_detailed_action_name (GTK_ACTIONABLE (button), detailed_action);
   gtk_widget_set_tooltip_text (button, tooltip);
-  gtk_widget_set_hexpand (button, TRUE);
+  gtk_widget_add_css_class (button, "flat");
   gtk_box_append (GTK_BOX (bar), button);
 
   GMenuItem *item = g_menu_item_new (label, detailed_action);
@@ -64,7 +84,7 @@ mesh_wide_bar_add_action (GtkWidget *bar, const gchar *label, const gchar *icon_
 }
 
 void
-mesh_wide_bar_set_action_icon (GtkWidget *button, GIcon *icon)
+mesh_action_bar_set_action_icon (GtkWidget *button, GIcon *icon)
 {
   GMenuItem *item = g_object_get_data (G_OBJECT (button), ACTION_ITEM_KEY);
   g_autofree gchar *label = NULL;
@@ -88,7 +108,7 @@ mesh_wide_bar_set_action_icon (GtkWidget *button, GIcon *icon)
 }
 
 void
-mesh_wide_bar_add_separator (GtkWidget *bar)
+mesh_action_bar_add_separator (GtkWidget *bar)
 {
   GtkOrientation orientation = gtk_orientable_get_orientation (GTK_ORIENTABLE (bar));
   GtkWidget *separator = gtk_separator_new (orientation == GTK_ORIENTATION_HORIZONTAL ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL);
@@ -97,21 +117,34 @@ mesh_wide_bar_add_separator (GtkWidget *bar)
 }
 
 void
-mesh_wide_bar_insert_spacer (GtkWidget *bar, GtkWidget *before)
+mesh_action_bar_promote (GtkWidget *bar, GtkWidget *button)
 {
-  if (gtk_widget_get_parent (before) != bar)
-    return;
-  GtkWidget *space = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_vexpand (space, TRUE);
-  g_object_set_data (G_OBJECT (space), SEPARATOR_KEY, GINT_TO_POINTER (1));
-  gtk_box_insert_child_after (GTK_BOX (bar), space, gtk_widget_get_prev_sibling (before));
+  GtkBox *primary = g_object_get_data (G_OBJECT (bar), "mesh-primary-actions");
+  g_object_ref (button);
+  gtk_box_remove (GTK_BOX (bar), button);
+  gtk_box_append (primary, button);
+  gtk_widget_remove_css_class (button, "flat");
+  g_object_unref (button);
 }
 
 GMenuModel *
-mesh_wide_bar_create_context_menu (GtkWidget *bar)
+mesh_action_bar_create_context_menu (GtkWidget *bar)
 {
   GMenu *menu = g_menu_new ();
   g_autoptr (GMenu) section = g_menu_new ();
+  GtkWidget *primary = g_object_get_data (G_OBJECT (bar), "mesh-primary-actions");
+  for (GtkWidget *child = gtk_widget_get_first_child (primary); child; child = gtk_widget_get_next_sibling (child))
+    {
+      GMenuItem *item = g_object_get_data (G_OBJECT (child), ACTION_ITEM_KEY);
+      if (item && gtk_widget_get_visible (child))
+        g_menu_append_item (section, item);
+    }
+  if (g_menu_model_get_n_items (G_MENU_MODEL (section)))
+    {
+      g_menu_append_section (menu, NULL, G_MENU_MODEL (section));
+      g_clear_object (&section);
+      section = g_menu_new ();
+    }
   for (GtkWidget *child = gtk_widget_get_first_child (bar); child; child = gtk_widget_get_next_sibling (child))
     {
       GMenuItem *item = g_object_get_data (G_OBJECT (child), ACTION_ITEM_KEY);

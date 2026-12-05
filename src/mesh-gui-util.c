@@ -4,6 +4,27 @@
 #include "mesh-theme.h"
 #include "mesh-ui.h"
 
+static gboolean
+unparent_popover (gpointer data)
+{
+  GtkWidget *popover = data;
+  if (gtk_widget_get_parent (popover))
+    gtk_widget_unparent (popover);
+  g_object_set_data (G_OBJECT (popover), "mesh-closing-popover-parent", NULL);
+  return G_SOURCE_REMOVE;
+}
+
+void
+mesh_gui_remove_closed_popover (GtkPopover *popover)
+{
+  /* GtkPopoverMenu dismisses itself before resolving the clicked item's action. */
+  GtkWidget *parent = gtk_widget_get_parent (GTK_WIDGET (popover));
+  if (!parent)
+    return;
+  g_object_set_data_full (G_OBJECT (popover), "mesh-closing-popover-parent", g_object_ref (parent), g_object_unref);
+  g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, unparent_popover, g_object_ref (popover), g_object_unref);
+}
+
 static guint32
 read_be32 (const guchar *data)
 {

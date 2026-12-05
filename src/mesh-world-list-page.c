@@ -1,3 +1,4 @@
+#include "mesh-ui.h"
 #include "mesh-desktop-services.h"
 #include "mesh-version-filter-data.h"
 #include "mesh-quick-play-target.h"
@@ -538,7 +539,7 @@ static void
 menu_closed (GtkPopover *menu, GtkWidget *page)
 {
   view_for (page)->menu = NULL;
-  gtk_widget_unparent (GTK_WIDGET (menu));
+  mesh_gui_remove_closed_popover (menu);
 }
 
 static void
@@ -560,7 +561,7 @@ context_menu (GtkGestureClick *gesture, gint count, gdouble x, gdouble y, GtkWid
           break;
         }
     }
-  g_autoptr (GMenuModel) model = mesh_wide_bar_create_context_menu (view->toolbar);
+  g_autoptr (GMenuModel) model = mesh_action_bar_create_context_menu (view->toolbar);
   view->menu = GTK_POPOVER (gtk_popover_menu_new_from_model (model));
   gtk_widget_set_parent (GTK_WIDGET (view->menu), table);
   const GdkRectangle point = { (gint) x, (gint) y, 1, 1 };
@@ -582,7 +583,7 @@ static GtkWidget *
 tool (WorldPage *view, const gchar *label, const gchar *name, const gchar *icon)
 {
   g_autofree gchar *action = g_strconcat ("worlds.", name, NULL);
-  GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, mesh_tr_context ("WorldListPage|", label), icon, NULL, action, FALSE, NULL);
+  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("WorldListPage|", label), icon, NULL, action, FALSE, NULL);
   gtk_widget_set_hexpand (button, FALSE);
   return button;
 }
@@ -619,10 +620,11 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   g_action_map_add_action_entries (G_ACTION_MAP (view->actions), entries, G_N_ELEMENTS (entries), page);
   gtk_widget_insert_action_group (page, "worlds", G_ACTION_GROUP (view->actions));
 
-  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), scroll, "worldToolBar");
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Add"), "add", NULL);
-  mesh_wide_bar_add_separator (view->toolbar);
+  view->toolbar = mesh_action_bar_new (GTK_BOX (page), scroll, "worldToolBar");
+  mesh_action_bar_promote (view->toolbar, tool (view, mesh_tr_context_noop ("WorldListPage|", "Add"), "add", NULL));
+  mesh_action_bar_add_separator (view->toolbar);
   view->join = tool (view, mesh_tr_context_noop ("WorldListPage|", "Join"), "join", NULL);
+  mesh_action_bar_promote (view->toolbar, view->join);
   view->join_offline = tool (view, mesh_tr_context_noop ("WorldListPage|", "Join offline"), "join-offline", NULL);
   tool (view, mesh_tr_context_noop ("WorldListPage|", "Rename"), "rename", NULL);
   tool (view, mesh_tr_context_noop ("WorldListPage|", "Copy"), "copy", NULL);
@@ -630,10 +632,9 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   tool (view, mesh_tr_context_noop ("WorldListPage|", "MCEdit"), "edit", NULL);
   tool (view, mesh_tr_context_noop ("WorldListPage|", "Datapacks"), "datapacks", NULL);
   tool (view, mesh_tr_context_noop ("WorldListPage|", "Reset Icon"), "reset", NULL);
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   tool (view, mesh_tr_context_noop ("WorldListPage|", "Copy Seed"), "seed", NULL);
-  GtkWidget *refresh = tool (view, mesh_tr_context_noop ("WorldListPage|", "Refresh"), "refresh", NULL);
-  mesh_wide_bar_insert_spacer (view->toolbar, refresh);
+  tool (view, mesh_tr_context_noop ("WorldListPage|", "Refresh"), "refresh", NULL);
   tool (view, mesh_tr_context_noop ("WorldListPage|", "View Folder"), "folder", NULL);
 
   view->table = GTK_COLUMN_VIEW (gtk_column_view_new (NULL));

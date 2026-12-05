@@ -1,7 +1,6 @@
 #include "BuildConfig.h"
 #include "mesh-desktop-integration.h"
 #include "mesh-desktop-services.h"
-#include "mesh-icon-engine.h"
 #include "mesh-instance-copy-task.h"
 #include "mesh-instance-shortcuts.h"
 #include "mesh-jprofiler.h"
@@ -17,13 +16,14 @@ typedef struct
   MeshApplication *app;
   const MeshServices *services;
   GtkWindow *window;
-  GtkWidget *view, *add_button, *launch, *offline, *export, *icon, *zoom;
-  GtkMenuButton *menu_button;
-  GtkToggleButton *sidebar_button;
-  AdwOverlaySplitView *split_view;
-  GtkLabel *news, *rename, *status, *playtime;
-  GPtrArray *toolbar_items;
-  GMenu *account_items, *launch_items, *offline_items, *export_items, *instance_items, *help, *primary_menu;
+  GtkWidget *view, *add_button, *launch, *compact_launch, *edit, *zoom, *empty;
+  GtkMenuButton *menu_button, *instance_menu, *view_menu;
+  GtkSearchBar *search;
+  GtkToggleButton *search_button;
+  AdwWindowTitle *title;
+  GtkLabel *status, *playtime;
+  GMenu *news_items;
+  GMenu *account_items, *launch_items, *export_items, *instance_items, *help, *primary_menu;
   MeshInstance *instance;
   gulong instance_changed, running_changed;
   GCancellable *cancel;
@@ -42,15 +42,6 @@ typedef struct
 {
   const gchar *name, *label;
 } MenuEntry;
-
-typedef struct
-{
-  GtkWidget *button;
-  GtkImage *image;
-  GtkLabel *label;
-  const gchar *caption, *icon_name;
-  gint icon_size;
-} ToolbarItem;
 
 static const MenuEntry instance_entries[] = {
   { "icon", mesh_tr_context_noop ("MainWindow|", "Change Icon") }, { "rename", mesh_tr_context_noop ("MainWindow|", "Rename") }, { "group", mesh_tr_context_noop ("MainWindow|", "Change Group") },
@@ -93,9 +84,8 @@ view_free (gpointer data)
   clear_instance (view);
   g_object_unref (view->account_items);
   g_object_unref (view->launch_items);
-  g_object_unref (view->offline_items);
   g_object_unref (view->export_items);
-  g_ptr_array_unref (view->toolbar_items);
+  g_object_unref (view->news_items);
   g_object_unref (view->instance_items);
   g_object_unref (view->help);
   g_object_unref (view->primary_menu);
@@ -416,7 +406,8 @@ show_shortcuts (MainWindow *view)
     { "win.add", mesh_tr_context_noop ("MainWindow|", "Add Instance") },
     { "win.rename", mesh_tr_context_noop ("MainWindow|", "Rename Instance") },
     { "win.reload", mesh_tr_context_noop ("MainWindow|", "Reload Instances") },
-    { "win.toggle-sidebar", mesh_tr_context_noop ("MainWindow|", "Toggle Instance Actions") },
+    { "win.instance-menu", mesh_tr_context_noop ("MainWindow|", "Instance Actions") },
+    { "win.search", mesh_tr_context_noop ("MainWindow|", "Search Instances") },
     { "win.show-menu", mesh_tr_context_noop ("MainWindow|", "Main Menu") },
     { "app.preferences", mesh_tr_context_noop ("MainWindow|", "Preferences") },
     { "win.help", mesh_tr_context_noop ("MainWindow|", "Help") },
@@ -469,8 +460,10 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
     mesh_application_show_settings (view->app, view->window, NULL);
   else if (ACTION ("show-menu"))
     gtk_menu_button_popup (view->menu_button);
-  else if (ACTION ("toggle-sidebar"))
-    adw_overlay_split_view_set_show_sidebar (view->split_view, !adw_overlay_split_view_get_show_sidebar (view->split_view));
+  else if (ACTION ("instance-menu"))
+    gtk_menu_button_popup (view->instance_menu);
+  else if (ACTION ("search"))
+    gtk_search_bar_set_search_mode (view->search, !gtk_search_bar_get_search_mode (view->search));
   else if (ACTION ("shortcuts"))
     show_shortcuts (view);
   else if (ACTION ("close"))
@@ -659,7 +652,7 @@ refresh_accounts (MainWindow *view)
   append_themed (view, view->account_items, mesh_tr_context ("MainWindow|", "Manage Accounts"), "accounts", "accounts");
 
   g_menu_remove_all (view->launch_items);
-  append_action (view->launch_items, mesh_tr_context ("MainWindow|", "Launch"), "launch");
+  append_action (view->launch_items, mesh_tr_context ("MainWindow|", "Launch Offline"), "offline");
   if (MESH_IS_MINECRAFT_INSTANCE (view->instance))
     append_action (view->launch_items, mesh_tr_context ("MainWindow|", "Launch Demo"), "demo");
   if (g_menu_model_get_n_items (G_MENU_MODEL (launch_accounts)) > 1)
@@ -669,12 +662,10 @@ refresh_accounts (MainWindow *view)
   append_action (profilers, "JVisualVM", "jvisualvm-online");
   g_menu_append_section (view->launch_items, mesh_tr_context ("MainWindow|", "Profilers"), G_MENU_MODEL (profilers));
 
-  g_menu_remove_all (view->offline_items);
-  append_action (view->offline_items, mesh_tr_context ("MainWindow|", "Launch Offline"), "offline");
   g_autoptr (GMenu) offline_profilers = g_menu_new ();
   append_action (offline_profilers, "JProfiler", "jprofiler-offline");
   append_action (offline_profilers, "JVisualVM", "jvisualvm-offline");
-  g_menu_append_section (view->offline_items, mesh_tr_context ("MainWindow|", "Profilers"), G_MENU_MODEL (offline_profilers));
+  g_menu_append_section (view->launch_items, mesh_tr ("Offline Profilers"), G_MENU_MODEL (offline_profilers));
 }
 
 static gchar *
@@ -725,9 +716,10 @@ refresh_playtime (MainWindow *view)
   g_autofree gchar *duration = hours ? mesh_time_format_hours (seconds) : mesh_time_format_duration (seconds);
   g_autofree gchar *total = mesh_tr_format ("MainWindow|", hours ? "Total playtime: %1 hours" : "Total playtime: %1",
     (const gchar *[]){ duration, NULL });
+  gboolean show_total = setting_boolean (settings, "ShowGlobalGameTime");
+  adw_window_title_set_subtitle (view->title, show_total ? total : "");
   gtk_label_set_text (view->playtime, total);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (view->playtime), total);
-  gtk_widget_set_visible (GTK_WIDGET (view->playtime), setting_boolean (settings, "ShowGlobalGameTime"));
+  gtk_widget_set_visible (GTK_WIDGET (view->playtime), show_total);
 }
 
 static gboolean
@@ -773,20 +765,31 @@ refresh_instance (MainWindow *view)
   enable_action (view, "export-modrinth", !running && exportable && minecraft);
   enable_action (view, "export-curseforge", !running && exportable && minecraft);
   adw_split_button_set_menu_model (ADW_SPLIT_BUTTON (view->launch), !running && launchable ? G_MENU_MODEL (view->launch_items) : NULL);
-  adw_split_button_set_menu_model (ADW_SPLIT_BUTTON (view->offline), !running && launchable ? G_MENU_MODEL (view->offline_items) : NULL);
-  adw_split_button_set_menu_model (ADW_SPLIT_BUTTON (view->export), !running && exportable ? G_MENU_MODEL (view->export_items) : NULL);
-  adw_split_button_set_label (ADW_SPLIT_BUTTON (view->launch), (running ? mesh_tr_context ("MainWindow|", "Kill") : mesh_tr_context ("MainWindow|", "Launch")));
-  gtk_widget_set_tooltip_text (view->launch, (running ? mesh_tr_context ("MainWindow|", "Kill the running instance.") : mesh_tr_context ("MainWindow|", "Launch the selected instance.")));
-
-  g_autofree gchar *name = instance ? mesh_instance_name (instance) : NULL;
-  gtk_label_set_text (view->rename, name ? name : mesh_tr_context ("MainWindow|", "Rename Instance"));
-  g_autofree gchar *icon = instance ? mesh_instance_icon (instance) : g_strdup ("logo");
-  gint scale = gtk_widget_get_scale_factor (view->view);
-  g_autoptr (GdkPaintable) texture = mesh_icon_list_lookup_local (view->services->icons, icon,
-    instance ? mesh_instance_root (instance) : NULL, 80, scale);
-  g_autoptr (GdkPaintable) fitted = mesh_icon_fitted (texture, scale, 150, 80);
-  GtkPicture *picture = GTK_PICTURE (gtk_button_get_child (GTK_BUTTON (view->icon)));
-  gtk_picture_set_paintable (picture, fitted);
+  gboolean can_launch = running || launchable;
+  const gchar *launch_hint = running ? mesh_tr_context ("MainWindow|", "Kill the running instance.")
+                                    : mesh_tr_context ("MainWindow|", "Launch the selected instance.");
+  const gchar *launch_label = running ? mesh_tr ("Stop") : mesh_tr_context ("MainWindow|", "Launch");
+  adw_split_button_set_label (ADW_SPLIT_BUTTON (view->launch), launch_label);
+  gtk_button_set_icon_name (GTK_BUTTON (view->compact_launch),
+                            running ? "media-playback-stop-symbolic" : "media-playback-start-symbolic");
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->compact_launch), GTK_ACCESSIBLE_PROPERTY_LABEL, launch_label, -1);
+  GtkWidget *launch_buttons[] = { view->launch, view->compact_launch };
+  for (guint i = 0; i < G_N_ELEMENTS (launch_buttons); ++i)
+    {
+      GtkWidget *button = launch_buttons[i];
+      gtk_widget_set_sensitive (button, can_launch);
+      gtk_widget_set_tooltip_text (button, launch_hint);
+      gtk_widget_remove_css_class (button, running ? "suggested-action" : "destructive-action");
+      gtk_widget_add_css_class (button, running ? "destructive-action" : "suggested-action");
+    }
+  enable_action (view, "instance-menu", instance != NULL);
+  gtk_widget_set_sensitive (GTK_WIDGET (view->instance_menu), instance != NULL);
+  gboolean empty = g_list_model_get_n_items (mesh_instance_list_model (view->services->instances)) == 0;
+  gtk_widget_set_visible (view->empty, empty);
+  gtk_widget_set_sensitive (GTK_WIDGET (view->search_button), !empty);
+  enable_action (view, "search", !empty);
+  if (empty)
+    gtk_search_bar_set_search_mode (view->search, FALSE);
   refresh_playtime (view);
   refresh_accounts (view);
 }
@@ -843,10 +846,7 @@ context_menu (GtkWidget *widget, MeshInstance *instance, const gchar *group, Gtk
   MainWindow *view = data;
   g_autoptr (GMenu) model = g_menu_new ();
   if (instance)
-    {
-      g_autofree gchar *name = mesh_instance_name (instance);
-      g_menu_append_section (model, name, G_MENU_MODEL (view->instance_items));
-    }
+    g_set_object (&model, view->instance_items);
   else
     {
       if (group)
@@ -862,7 +862,7 @@ context_menu (GtkWidget *widget, MeshInstance *instance, const gchar *group, Gtk
   GtkWidget *menu = gtk_popover_menu_new_from_model (G_MENU_MODEL (model));
   gtk_widget_set_parent (menu, anchor);
   gtk_popover_set_pointing_to (GTK_POPOVER (menu), at);
-  g_signal_connect (menu, "closed", G_CALLBACK (gtk_widget_unparent), NULL);
+  g_signal_connect (menu, "closed", G_CALLBACK (mesh_gui_remove_closed_popover), NULL);
   gtk_popover_popup (GTK_POPOVER (menu));
 }
 
@@ -949,7 +949,10 @@ refresh_news (MainWindow *view)
   g_autoptr (MeshNewsEntry) entry = news ? g_list_model_get_item (mesh_news_checker_items (news), 0) : NULL;
   const gchar *label = news && mesh_news_checker_loading (news) ? mesh_tr_context ("MainWindow|", "Loading news...") :
     entry ? mesh_news_entry_title (entry) : mesh_tr_context ("MainWindow|", "No news available.");
-  gtk_label_set_text (view->news, label);
+  g_menu_remove_all (view->news_items);
+  if (entry)
+    append_action (view->news_items, label, "news");
+  append_action (view->news_items, mesh_tr ("News"), "more-news");
 }
 
 static void
@@ -1075,6 +1078,8 @@ make_menu_bar (MainWindow *view)
 static void
 make_menus (MainWindow *view)
 {
+  gtk_menu_button_set_menu_model (view->menu_button, NULL);
+  gtk_menu_button_set_menu_model (view->instance_menu, NULL);
   g_menu_remove_all (view->help);
   g_menu_remove_all (view->primary_menu);
   g_autoptr (GMenu) library = g_menu_new ();
@@ -1082,6 +1087,8 @@ make_menus (MainWindow *view)
   append_action (library, mesh_tr_context ("MainWindow|", "View Instance Folder"), "instances-folder");
   append_action (library, mesh_tr_context ("MainWindow|", "View Central Mods Folder"), "central-mods");
   g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (library));
+  if (view->services->news)
+    g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (view->news_items));
   g_autoptr (GMenu) community = g_menu_new ();
   if (*mesh_build_config.bug_tracker_url)
     append_themed (view, community, mesh_tr_context ("MainWindow|", "Report a Bug"), "bug", "bug");
@@ -1114,9 +1121,15 @@ make_menus (MainWindow *view)
   const gchar *add_label = mesh_tr_context ("MainWindow|", "Add Instance");
   gtk_widget_set_tooltip_text (view->add_button, add_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->add_button), GTK_ACCESSIBLE_PROPERTY_LABEL, add_label, -1);
-  const gchar *sidebar_label = mesh_tr_context ("MainWindow|", "Toggle Instance Actions");
-  gtk_widget_set_tooltip_text (GTK_WIDGET (view->sidebar_button), sidebar_label);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (view->sidebar_button), GTK_ACCESSIBLE_PROPERTY_LABEL, sidebar_label, -1);
+  const gchar *actions_label = mesh_tr ("Instance Actions");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->instance_menu), actions_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->instance_menu), GTK_ACCESSIBLE_PROPERTY_LABEL, actions_label, -1);
+  const gchar *view_label = mesh_tr ("View");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->view_menu), view_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->view_menu), GTK_ACCESSIBLE_PROPERTY_LABEL, view_label, -1);
+  const gchar *edit_label = mesh_tr_context ("MainWindow|", "Edit Instance");
+  gtk_widget_set_tooltip_text (view->edit, edit_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->edit), GTK_ACCESSIBLE_PROPERTY_LABEL, edit_label, -1);
 
   g_menu_remove_all (view->instance_items);
   g_menu_remove_all (view->export_items);
@@ -1130,7 +1143,9 @@ make_menus (MainWindow *view)
       for (guint j = sections[i - 1]; j < sections[i]; ++j)
         {
           const MenuEntry *entry = &instance_entries[j];
-          if (g_str_equal (entry->name, "export"))
+          if (g_str_equal (entry->name, "offline"))
+            g_menu_append_submenu (section, mesh_tr ("Launch Options"), G_MENU_MODEL (view->launch_items));
+          else if (g_str_equal (entry->name, "export"))
             g_menu_append_submenu (section, mesh_tr_context ("MainWindow|", entry->label), G_MENU_MODEL (view->export_items));
           else if (g_str_equal (entry->name, "copy"))
             append_themed (view, section, mesh_tr_context ("MainWindow|", entry->label), entry->name, "copy");
@@ -1139,6 +1154,8 @@ make_menus (MainWindow *view)
         }
       g_menu_append_section (view->instance_items, NULL, G_MENU_MODEL (section));
     }
+  gtk_menu_button_set_menu_model (view->menu_button, G_MENU_MODEL (view->primary_menu));
+  gtk_menu_button_set_menu_model (view->instance_menu, G_MENU_MODEL (view->instance_items));
   make_menu_bar (view);
 }
 
@@ -1162,187 +1179,84 @@ settings_reset (MeshSettings *settings, MeshSetting *setting, GtkWindow *window)
 }
 
 static GtkWidget *
-command_button (const gchar *label, const gchar *action)
+view_popover (MainWindow *view)
 {
-  GtkWidget *button = gtk_button_new_with_label (label);
-  g_autofree gchar *name = g_strconcat ("win.", action, NULL);
-  gtk_actionable_set_action_name (GTK_ACTIONABLE (button), name);
-  return button;
-}
+  GtkWidget *popover = gtk_popover_new ();
+  GtkWidget *content = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+  gtk_widget_set_margin_top (content, 6);
+  gtk_widget_set_margin_bottom (content, 6);
+  gtk_widget_set_margin_start (content, 6);
+  gtk_widget_set_margin_end (content, 6);
 
-static void
-refresh_toolbar_items (MainWindow *view)
-{
-  for (guint i = 0; i < view->toolbar_items->len; ++i)
-    {
-      ToolbarItem *item = view->toolbar_items->pdata[i];
-      if (item->caption)
-        gtk_label_set_text (item->label, mesh_tr_context ("MainWindow|", item->caption));
-      if (item->icon_name)
-        {
-          g_autoptr (GdkPaintable) icon = mesh_theme_manager_lookup_icon (view->services->themes, item->icon_name,
-            item->icon_size, gtk_widget_get_scale_factor (item->button));
-          gtk_image_set_from_paintable (item->image, icon);
-        }
-    }
-}
+  GtkWidget *label = gtk_label_new (mesh_tr ("Icon Size"));
+  gtk_label_set_xalign (GTK_LABEL (label), 0);
+  gtk_widget_add_css_class (label, "heading");
+  gtk_box_append (GTK_BOX (content), label);
+  view->zoom = gtk_scale_new_with_range (GTK_ORIENTATION_HORIZONTAL, 0, G_N_ELEMENTS (sizes) - 1, 1);
+  gtk_scale_set_draw_value (GTK_SCALE (view->zoom), FALSE);
+  gtk_widget_set_size_request (view->zoom, 180, -1);
+  gtk_accessible_update_relation (GTK_ACCESSIBLE (view->zoom), GTK_ACCESSIBLE_RELATION_LABELLED_BY, label, NULL, -1);
+  gtk_box_append (GTK_BOX (content), view->zoom);
 
-static ToolbarItem *
-toolbar_item (MainWindow *view, GtkBox *bar, const gchar *id, const gchar *caption, const gchar *icon, gint size,
-              const gchar *action)
-{
-  ToolbarItem *item = g_new0 (ToolbarItem, 1);
-  item->caption = caption;
-  item->icon_name = icon;
-  item->icon_size = size;
-  item->button = gtk_button_new ();
-  gtk_actionable_set_action_name (GTK_ACTIONABLE (item->button), action);
-  gtk_widget_set_name (item->button, id);
-  gtk_widget_add_css_class (item->button, "flat");
-  GtkWidget *content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 5);
-  item->image = GTK_IMAGE (gtk_image_new ());
-  gtk_image_set_pixel_size (item->image, size);
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (item->image));
-  item->label = GTK_LABEL (gtk_label_new (caption ? mesh_tr_context ("MainWindow|", caption) : NULL));
-  gtk_box_append (GTK_BOX (content), GTK_WIDGET (item->label));
-  gtk_button_set_child (GTK_BUTTON (item->button), content);
-  gtk_box_append (bar, item->button);
-  g_ptr_array_add (view->toolbar_items, item);
-  return item;
-}
-
-static GtkWidget *
-split_action (const gchar *id, const gchar *label, const gchar *action, GMenu *menu)
-{
-  GtkWidget *button = adw_split_button_new ();
-  gtk_widget_set_name (button, id);
-  gtk_widget_add_css_class (button, "flat");
-  adw_split_button_set_label (ADW_SPLIT_BUTTON (button), mesh_tr_context ("MainWindow|", label));
-  adw_split_button_set_menu_model (ADW_SPLIT_BUTTON (button), G_MENU_MODEL (menu));
-  gtk_actionable_set_action_name (GTK_ACTIONABLE (button), action);
-  return button;
-}
-
-static void
-append_rule (GtkBox *box, GtkOrientation orientation)
-{
-  gtk_box_append (box, gtk_separator_new (orientation));
+  view->status = GTK_LABEL (gtk_label_new (NULL));
+  gtk_label_set_xalign (view->status, 0);
+  gtk_label_set_wrap (view->status, TRUE);
+  gtk_label_set_max_width_chars (view->status, 32);
+  gtk_widget_add_css_class (GTK_WIDGET (view->status), "dim-label");
+  gtk_box_append (GTK_BOX (content), GTK_WIDGET (view->status));
+  view->playtime = GTK_LABEL (gtk_label_new (NULL));
+  gtk_widget_set_name (GTK_WIDGET (view->playtime), "library-playtime");
+  gtk_label_set_xalign (view->playtime, 0);
+  gtk_box_append (GTK_BOX (content), GTK_WIDGET (view->playtime));
+  gtk_popover_set_child (GTK_POPOVER (popover), content);
+  return popover;
 }
 
 static GtkWidget *
 main_header (MainWindow *view)
 {
   AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
+  view->title = ADW_WINDOW_TITLE (adw_window_title_new (mesh_build_config.launcher_display_name, ""));
+  adw_header_bar_set_title_widget (header, GTK_WIDGET (view->title));
+
   view->add_button = gtk_button_new_from_icon_name ("list-add-symbolic");
-  gtk_widget_set_name (view->add_button, "actionAddInstance");
   gtk_actionable_set_action_name (GTK_ACTIONABLE (view->add_button), "win.add");
   adw_header_bar_pack_start (header, view->add_button);
 
+  view->launch = adw_split_button_new ();
+  gtk_widget_set_name (view->launch, "launch-instance");
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (view->launch), "win.launch");
+  adw_header_bar_pack_start (header, view->launch);
+  view->compact_launch = gtk_button_new_from_icon_name ("media-playback-start-symbolic");
+  gtk_widget_set_name (view->compact_launch, "compact-launch-instance");
+  gtk_widget_set_visible (view->compact_launch, FALSE);
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (view->compact_launch), "win.launch");
+  adw_header_bar_pack_start (header, view->compact_launch);
+  view->edit = gtk_button_new_from_icon_name ("document-edit-symbolic");
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (view->edit), "win.edit");
+  adw_header_bar_pack_start (header, view->edit);
+
+  view->search_button = GTK_TOGGLE_BUTTON (gtk_toggle_button_new ());
+  gtk_button_set_icon_name (GTK_BUTTON (view->search_button), "system-search-symbolic");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->search_button), mesh_tr ("Search Instances"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->search_button), GTK_ACCESSIBLE_PROPERTY_LABEL,
+                                  mesh_tr ("Search Instances"), -1);
+  adw_header_bar_pack_start (header, GTK_WIDGET (view->search_button));
+
   view->menu_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
   gtk_menu_button_set_icon_name (view->menu_button, "open-menu-symbolic");
-  gtk_menu_button_set_menu_model (view->menu_button, G_MENU_MODEL (view->primary_menu));
   adw_header_bar_pack_end (header, GTK_WIDGET (view->menu_button));
 
-  view->sidebar_button = GTK_TOGGLE_BUTTON (gtk_toggle_button_new ());
-  gtk_button_set_icon_name (GTK_BUTTON (view->sidebar_button), "sidebar-show-right-symbolic");
-  adw_header_bar_pack_end (header, GTK_WIDGET (view->sidebar_button));
+  view->view_menu = GTK_MENU_BUTTON (gtk_menu_button_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->view_menu), "library-view-menu");
+  gtk_menu_button_set_icon_name (view->view_menu, "view-grid-symbolic");
+  gtk_menu_button_set_popover (view->view_menu, view_popover (view));
+  adw_header_bar_pack_end (header, GTK_WIDGET (view->view_menu));
+
+  view->instance_menu = GTK_MENU_BUTTON (gtk_menu_button_new ());
+  gtk_menu_button_set_icon_name (view->instance_menu, "view-more-symbolic");
+  adw_header_bar_pack_end (header, GTK_WIDGET (view->instance_menu));
   return GTK_WIDGET (header);
-}
-
-static GtkWidget *
-news_toolbar (MainWindow *view)
-{
-  GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 3);
-  gtk_widget_set_name (bar, "newsToolBar");
-  gtk_widget_add_css_class (bar, "mesh-toolbar");
-  ToolbarItem *headline = toolbar_item (view, GTK_BOX (bar), "newsLabel", NULL, "news", 16, "win.news");
-  view->news = headline->label;
-  gtk_label_set_ellipsize (view->news, PANGO_ELLIPSIZE_END);
-  gtk_widget_set_hexpand (headline->button, TRUE);
-  gtk_widget_set_halign (gtk_widget_get_parent (GTK_WIDGET (view->news)), GTK_ALIGN_START);
-  toolbar_item (view, GTK_BOX (bar), "actionMoreNews", mesh_tr_context_noop ("MainWindow|", "More news..."), "news", 16, "win.more-news");
-  gtk_widget_set_visible (bar, view->services->news != NULL);
-  return bar;
-}
-
-static GtkWidget *
-instance_toolbar (MainWindow *view)
-{
-  GtkWidget *bar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 1);
-  gtk_widget_set_name (bar, "instanceToolBar");
-  gtk_widget_add_css_class (bar, "mesh-toolbar");
-  gtk_widget_add_css_class (bar, "mesh-instance-toolbar");
-  gtk_widget_set_size_request (bar, 160, -1);
-
-  view->icon = gtk_button_new ();
-  gtk_widget_set_name (view->icon, "changeIconButton");
-  gtk_widget_add_css_class (view->icon, "flat");
-  GtkWidget *picture = gtk_picture_new ();
-  gtk_picture_set_content_fit (GTK_PICTURE (picture), GTK_CONTENT_FIT_CONTAIN);
-  gtk_widget_set_size_request (picture, -1, 80);
-  gtk_button_set_child (GTK_BUTTON (view->icon), picture);
-  gtk_widget_set_tooltip_text (view->icon, mesh_tr_context ("MainWindow|", "Change the selected instance's icon."));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (view->icon), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr_context ("MainWindow|", "Change Icon"), -1);
-  gtk_actionable_set_action_name (GTK_ACTIONABLE (view->icon), "win.icon");
-  gtk_box_append (GTK_BOX (bar), view->icon);
-
-  GtkWidget *rename = gtk_button_new ();
-  gtk_widget_set_name (rename, "renameButton");
-  gtk_widget_add_css_class (rename, "flat");
-  gtk_widget_set_tooltip_text (rename, mesh_tr_context ("MainWindow|", "Rename the selected instance."));
-  gtk_actionable_set_action_name (GTK_ACTIONABLE (rename), "win.rename");
-  view->rename = GTK_LABEL (gtk_label_new (mesh_tr_context ("MainWindow|", "Rename Instance")));
-  gtk_label_set_wrap (view->rename, TRUE);
-  gtk_label_set_wrap_mode (view->rename, PANGO_WRAP_WORD_CHAR);
-  gtk_label_set_max_width_chars (view->rename, 18);
-  gtk_label_set_justify (view->rename, GTK_JUSTIFY_CENTER);
-  gtk_button_set_child (GTK_BUTTON (rename), GTK_WIDGET (view->rename));
-  gtk_box_append (GTK_BOX (bar), rename);
-
-  const struct { const gchar *id, *label, *action; } commands[] = {
-    { "actionChangeInstGroup", mesh_tr_context_noop ("MainWindow|", "Change Group"), "group" },
-    { "actionLaunchInstance", mesh_tr_context_noop ("MainWindow|", "Launch"), "launch" },
-    { "actionLaunchInstanceOffline", mesh_tr_context_noop ("MainWindow|", "Launch Offline"), "offline" },
-    { "actionEditInstance", mesh_tr_context_noop ("MainWindow|", "Edit Instance"), "edit" },
-    { "actionEditInstNotes", mesh_tr_context_noop ("MainWindow|", "Edit Notes"), "notes" },
-    { "actionMods", mesh_tr_context_noop ("MainWindow|", "View Mods"), "mods" },
-    { "actionWorlds", mesh_tr_context_noop ("MainWindow|", "View Worlds"), "worlds" },
-    { "actionScreenshots", mesh_tr_context_noop ("MainWindow|", "Manage Screenshots"), "screenshots" },
-    { "actionViewSelectedMCFolder", mesh_tr_context_noop ("MainWindow|", "Minecraft Folder"), "game-folder" },
-    { "actionConfig_Folder", mesh_tr_context_noop ("MainWindow|", "Config Folder"), "config-folder" },
-    { "actionViewSelectedInstFolder", mesh_tr_context_noop ("MainWindow|", "Instance Folder"), "instance-folder" },
-    { "actionCreateShortcut", mesh_tr_context_noop ("MainWindow|", "Create Shortcut"), "shortcut" },
-    { "actionExportInstance", mesh_tr_context_noop ("MainWindow|", "Export Instance"), "export" },
-    { "actionDeleteInstance", mesh_tr_context_noop ("MainWindow|", "Delete"), "delete" },
-    { "actionCopyInstance", mesh_tr_context_noop ("MainWindow|", "Copy Instance"), "copy" },
-  };
-  for (guint i = 0; i < G_N_ELEMENTS (commands); ++i)
-    {
-      const gchar *action = commands[i].action;
-      GtkWidget *item;
-      if (i == 1 || i == 3 || i == 8 || i == 11)
-        append_rule (GTK_BOX (bar), GTK_ORIENTATION_HORIZONTAL);
-      if (g_str_equal (action, "launch"))
-        item = view->launch = split_action (commands[i].id, commands[i].label, "win.launch", view->launch_items);
-      else if (g_str_equal (action, "offline"))
-        item = view->offline = split_action (commands[i].id, commands[i].label, "win.offline", view->offline_items);
-      else if (g_str_equal (action, "export"))
-        item = view->export = split_action (commands[i].id, commands[i].label, "win.export", view->export_items);
-      else
-        {
-          item = command_button (mesh_tr_context ("MainWindow|", commands[i].label), action);
-          gtk_widget_set_name (item, commands[i].id);
-          gtk_widget_add_css_class (item, "flat");
-        }
-      gtk_box_append (GTK_BOX (bar), item);
-    }
-
-  GtkWidget *scroll = gtk_scrolled_window_new ();
-  gtk_widget_set_name (scroll, "instanceToolBarScroll");
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
-  gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (scroll), TRUE);
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), bar);
-  return scroll;
 }
 
 static void
@@ -1352,29 +1266,15 @@ theme_applied (MeshThemeManager *themes, GtkWindow *window)
   MainWindow *view = view_for (window);
   if (view->closed)
     return;
-  refresh_toolbar_items (view);
   make_menus (view);
   refresh_accounts (view);
-}
-
-static void
-toolbar_scale_changed (GtkWindow *window, GParamSpec *property, gpointer data)
-{
-  (void) property;
-  (void) data;
-  MainWindow *view = view_for (window);
-  if (!view->closed)
-    {
-      refresh_toolbar_items (view);
-      refresh_instance (view);
-    }
 }
 
 static void
 add_actions (MainWindow *view)
 {
   const gchar *actions[] = { "add", "settings", "accounts", "news", "more-news", "about", "bug", "discord", "reddit", "support",
-    "show-menu", "shortcuts", "help", "close", "toggle-sidebar",
+    "show-menu", "shortcuts", "help", "close", "instance-menu", "search",
     "reload", "logs", "instance-settings", "instance-mods-folder", "demo", "export-modrinth", "export-curseforge",
     "jprofiler-online", "jprofiler-offline", "jvisualvm-online", "jvisualvm-offline" };
   const gchar *targets[] = { "add-group", "delete-group", "launch-as" };
@@ -1413,10 +1313,24 @@ language_changed (MeshTranslationsModel *model, const gchar *language, GtkWindow
   (void) model;
   (void) language;
   MainWindow *view = view_for (window);
-  refresh_toolbar_items (view);
   make_menus (view);
   refresh_instance (view);
   refresh_news (view);
+}
+
+static void
+search_changed (GtkSearchEntry *entry, MainWindow *view)
+{
+  if (gtk_search_bar_get_search_mode (view->search))
+    mesh_instance_view_set_search (view->view, gtk_editable_get_text (GTK_EDITABLE (entry)));
+}
+
+static void
+search_mode_changed (GtkSearchBar *search, GParamSpec *property, MainWindow *view)
+{
+  (void) property;
+  if (!gtk_search_bar_get_search_mode (search))
+    mesh_instance_view_set_search (view->view, "");
 }
 
 GtkWindow *
@@ -1437,9 +1351,8 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   view->cancel = g_cancellable_new ();
   view->account_items = g_menu_new ();
   view->launch_items = g_menu_new ();
-  view->offline_items = g_menu_new ();
   view->export_items = g_menu_new ();
-  view->toolbar_items = g_ptr_array_new_with_free_func (g_free);
+  view->news_items = g_menu_new ();
   view->instance_items = g_menu_new ();
   view->help = g_menu_new ();
   view->primary_menu = g_menu_new ();
@@ -1447,64 +1360,42 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   add_actions (view);
 
   GtkWidget *layout = adw_toolbar_view_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (layout), main_header (view));
+  GtkWidget *header = main_header (view);
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (layout), header);
 
-  view->split_view = ADW_OVERLAY_SPLIT_VIEW (adw_overlay_split_view_new ());
-  adw_overlay_split_view_set_sidebar_position (view->split_view, GTK_PACK_END);
-  adw_overlay_split_view_set_min_sidebar_width (view->split_view, 160);
-  adw_overlay_split_view_set_max_sidebar_width (view->split_view, 216);
-  adw_overlay_split_view_set_sidebar (view->split_view, instance_toolbar (view));
-  g_object_bind_property (view->split_view, "show-sidebar", view->sidebar_button, "active",
-                          G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
   view->view = mesh_instance_view_new (services->instances, services->icons, services->themes);
   const MeshInstanceViewCallbacks callbacks = { selected, activated, context_menu, files_dropped, zoom, view };
   mesh_instance_view_set_callbacks (view->view, &callbacks);
-  gtk_widget_set_hexpand (view->view, TRUE);
-  gtk_widget_set_vexpand (view->view, TRUE);
-  adw_overlay_split_view_set_content (view->split_view, view->view);
+  view->empty = adw_status_page_new ();
+  gtk_widget_set_name (view->empty, "empty-library");
+  adw_status_page_set_icon_name (ADW_STATUS_PAGE (view->empty), "applications-games-symbolic");
+  adw_status_page_set_title (ADW_STATUS_PAGE (view->empty), mesh_tr ("No Instances"));
+  GtkWidget *add = gtk_button_new_with_label (mesh_tr_context ("MainWindow|", "Add Instance"));
+  gtk_widget_set_halign (add, GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (add, "suggested-action");
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (add), "win.add");
+  adw_status_page_set_child (ADW_STATUS_PAGE (view->empty), add);
+  gtk_overlay_add_overlay (GTK_OVERLAY (view->view), view->empty);
 
-  adw_toolbar_view_add_bottom_bar (ADW_TOOLBAR_VIEW (layout), news_toolbar (view));
-  GtkWidget *status = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
-  gtk_widget_set_name (status, "statusBar");
-  gtk_widget_add_css_class (status, "mesh-statusbar");
-  view->status = GTK_LABEL (gtk_label_new (NULL));
-  gtk_widget_set_name (GTK_WIDGET (view->status), "statusLeft");
-  gtk_widget_set_hexpand (GTK_WIDGET (view->status), TRUE);
-  gtk_label_set_xalign (view->status, 0);
-  gtk_label_set_ellipsize (view->status, PANGO_ELLIPSIZE_END);
-  gtk_label_set_wrap (view->status, TRUE);
-  gtk_label_set_lines (view->status, 2);
-  gtk_box_append (GTK_BOX (status), GTK_WIDGET (view->status));
-  view->playtime = GTK_LABEL (gtk_label_new (NULL));
-  gtk_widget_set_name (GTK_WIDGET (view->playtime), "statusCenter");
-  gtk_label_set_ellipsize (view->playtime, PANGO_ELLIPSIZE_END);
-  gtk_label_set_max_width_chars (view->playtime, 28);
-  gtk_box_append (GTK_BOX (status), GTK_WIDGET (view->playtime));
-  append_rule (GTK_BOX (status), GTK_ORIENTATION_VERTICAL);
-  g_autofree gchar *version = mesh_build_config_printable_version ();
-  g_autofree gchar *version_text = mesh_build_config.build_platform && *mesh_build_config.build_platform ?
-    g_strconcat (version, " ", mesh_build_config.build_platform, NULL) : g_strdup (version);
-  GtkWidget *version_label = gtk_label_new (version_text);
-  gtk_widget_set_name (version_label, "statusVersion");
-  gtk_label_set_selectable (GTK_LABEL (version_label), TRUE);
-  gtk_box_append (GTK_BOX (status), version_label);
-  GtkWidget *version_separator = gtk_separator_new (GTK_ORIENTATION_VERTICAL);
-  gtk_box_append (GTK_BOX (status), version_separator);
-  GtkWidget *zoom_label = gtk_label_new (mesh_tr_context ("MainWindow|", "Zoom:"));
-  gtk_box_append (GTK_BOX (status), zoom_label);
-  view->zoom = gtk_scale_new_with_range (GTK_ORIENTATION_HORIZONTAL, 0, G_N_ELEMENTS (sizes) - 1, 1);
-  gtk_scale_set_draw_value (GTK_SCALE (view->zoom), FALSE);
-  gtk_widget_set_size_request (view->zoom, 105, -1);
-  gtk_accessible_update_relation (GTK_ACCESSIBLE (view->zoom), GTK_ACCESSIBLE_RELATION_LABELLED_BY, zoom_label, NULL, -1);
-  gtk_box_append (GTK_BOX (status), view->zoom);
-  adw_toolbar_view_add_bottom_bar (ADW_TOOLBAR_VIEW (layout), status);
+  view->search = GTK_SEARCH_BAR (gtk_search_bar_new ());
+  GtkWidget *search_entry = gtk_search_entry_new ();
+  g_object_set (search_entry, "placeholder-text", mesh_tr ("Search Instances"), NULL);
+  gtk_search_bar_set_child (view->search, search_entry);
+  gtk_search_bar_connect_entry (view->search, GTK_EDITABLE (search_entry));
+  g_object_bind_property (view->search_button, "active", view->search, "search-mode-enabled",
+                          G_BINDING_BIDIRECTIONAL | G_BINDING_SYNC_CREATE);
+  g_signal_connect (search_entry, "search-changed", G_CALLBACK (search_changed), view);
+  g_signal_connect (view->search, "notify::search-mode-enabled", G_CALLBACK (search_mode_changed), view);
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (layout), GTK_WIDGET (view->search));
 
-  AdwBreakpoint *narrow = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 620sp"));
-  adw_breakpoint_add_setters (narrow, G_OBJECT (view->split_view), "collapsed", TRUE,
-                             G_OBJECT (version_label), "visible", FALSE, G_OBJECT (version_separator), "visible", FALSE, NULL);
+  AdwBreakpoint *narrow = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 520sp or max-width: 520px"));
+  adw_breakpoint_add_setters (narrow, G_OBJECT (view->edit), "visible", FALSE,
+                             G_OBJECT (view->launch), "visible", FALSE,
+                             G_OBJECT (view->compact_launch), "visible", TRUE,
+                             G_OBJECT (header), "show-title", FALSE, NULL);
   gtk_widget_set_size_request (GTK_WIDGET (window), 360, 300);
   adw_application_window_add_breakpoint (ADW_APPLICATION_WINDOW (window), narrow);
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (layout), GTK_WIDGET (view->split_view));
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (layout), view->view);
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), layout);
   theme_applied (services->themes, window);
   gint saved_size = setting_integer (services->settings, "InstanceIconSize");
@@ -1527,7 +1418,7 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
 #endif
   const struct { const gchar *action, *accelerator; } keys_for_action[] = {
     { "win.add", new_instance }, { "win.close", close_window }, { "win.shortcuts", shortcuts },
-    { "win.help", "F1" }, { "win.show-menu", "F10" }, { "win.toggle-sidebar", "F9" },
+    { "win.search", "<Primary>f" }, { "win.help", "F1" }, { "win.show-menu", "F10" }, { "win.instance-menu", "F9" },
     { "win.reload", "F5" }, { "win.rename", "F2" },
   };
   for (guint i = 0; i < G_N_ELEMENTS (keys_for_action); ++i)
@@ -1536,7 +1427,6 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   GtkEventController *keys = gtk_event_controller_key_new ();
   g_signal_connect (keys, "key-pressed", G_CALLBACK (key_pressed), view);
   gtk_widget_add_controller (GTK_WIDGET (window), keys);
-  g_signal_connect (window, "notify::scale-factor", G_CALLBACK (toolbar_scale_changed), NULL);
   g_signal_connect_object (services->themes, "applied", G_CALLBACK (theme_applied), window, 0);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
   g_signal_connect_object (services->settings, "setting-changed", G_CALLBACK (settings_changed), window, 0);

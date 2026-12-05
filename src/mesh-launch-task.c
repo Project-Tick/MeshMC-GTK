@@ -1,6 +1,9 @@
 #include "mesh-launch-task.h"
 
+#include <errno.h>
 #include <string.h>
+
+#include "mesh-file-system.h"
 
 #include "mesh-po-translator.h"
 
@@ -12,6 +15,7 @@ struct _MeshLaunchTask
   GPtrArray *steps;
   GHashTable *censor;
   MeshLaunchStep *active;
+  gchar *native_directory;
   guint started;
   gint64 pid;
   gboolean waiting;
@@ -32,12 +36,23 @@ G_DEFINE_TYPE (MeshLaunchTask, mesh_launch_task, MESH_TYPE_TASK)
 static void next (MeshLaunchTask *launch);
 
 static void
+clear_native_directory (MeshLaunchTask *launch)
+{
+  if (launch->native_directory)
+    {
+      mesh_fs_remove (launch->native_directory, NULL);
+      g_clear_pointer (&launch->native_directory, g_free);
+    }
+}
+
+static void
 complete (MeshLaunchTask *launch, MeshTaskState state, const GError *error)
 {
   launch->active = NULL;
   launch->waiting = FALSE;
   while (launch->started)
     mesh_launch_step_cleanup (launch->steps->pdata[--launch->started]);
+  clear_native_directory (launch);
   if (launch->owns_instance)
     {
       launch->owns_instance = FALSE;
@@ -130,6 +145,7 @@ static void
 mesh_launch_task_finalize (GObject *object)
 {
   MeshLaunchTask *launch = MESH_LAUNCH_TASK (object);
+  clear_native_directory (launch);
   g_clear_object (&launch->instance);
   g_clear_object (&launch->log);
   g_clear_pointer (&launch->censor, g_hash_table_unref);
@@ -190,6 +206,29 @@ mesh_launch_task_instance (MeshLaunchTask *task)
 {
   return task->instance;
 }
+const gchar *
+mesh_launch_task_create_native_directory (MeshLaunchTask *task, const gchar *path, GError **error)
+{
+  if (task->native_directory)
+    return task->native_directory;
+
+  g_autofree gchar *directory = g_strconcat (path, "-XXXXXX", NULL);
+  if (!g_mkdtemp (directory))
+    {
+      gint code = errno;
+      g_set_error (error, G_IO_ERROR, g_io_error_from_errno (code), "%s: %s", path, g_strerror (code));
+      return NULL;
+    }
+  task->native_directory = g_steal_pointer (&directory);
+  return task->native_directory;
+}
+
+const gchar *
+mesh_launch_task_native_directory (MeshLaunchTask *task)
+{
+  return task->native_directory;
+}
+
 void
 mesh_launch_task_set_pid (MeshLaunchTask *task, gint64 pid)
 {

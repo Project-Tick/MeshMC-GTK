@@ -59,13 +59,6 @@ page_close_requested (GtkWidget *pages, gpointer data)
 }
 
 static void
-close_clicked (GtkButton *button, GtkWindow *window)
-{
-  (void) button;
-  gtk_window_close (window);
-}
-
-static void
 help_clicked (GtkButton *button, GtkWidget *pages)
 {
   g_autoptr (GError) error = NULL;
@@ -97,34 +90,35 @@ mesh_page_dialog_new_full (GtkWindow *parent, const gchar *title, MeshSettings *
   PageDialog *view = g_new0 (PageDialog, 1);
   view->settings = settings ? g_object_ref (settings) : NULL;
   view->geometry_key = g_strdup (geometry_key);
-  view->pages = mesh_page_container_new ();
+  AdwHeaderBar *header;
+  if (count > 1)
+    view->pages = mesh_page_container_new_navigation (window, title, &header);
+  else
+    {
+      view->pages = mesh_page_container_new ();
+      GtkWidget *toolbar = adw_toolbar_view_new ();
+      header = ADW_HEADER_BAR (adw_header_bar_new ());
+      adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (header));
+      adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), view->pages);
+      adw_window_set_content (ADW_WINDOW (window), toolbar);
+      gtk_widget_set_margin_start (view->pages, 12);
+      gtk_widget_set_margin_end (view->pages, 12);
+      gtk_widget_set_margin_top (view->pages, 12);
+      gtk_widget_set_margin_bottom (view->pages, 12);
+    }
+  if (count > 1)
+    adw_window_set_content (ADW_WINDOW (window), view->pages);
   MeshThemeManager *themes = mesh_gui_window_theme (parent);
   mesh_gui_set_window_theme (window, themes);
   mesh_page_container_set_theme (view->pages, themes);
   g_object_set_data_full (G_OBJECT (window), "mesh-page-dialog", view, free_dialog);
   mesh_page_container_set_callbacks (view->pages, NULL, page_close_requested, window);
 
-  GtkWidget *toolbar = adw_toolbar_view_new ();
-  GtkWidget *header = adw_header_bar_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), header);
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), view->pages);
-  adw_window_set_content (ADW_WINDOW (window), toolbar);
-  gtk_widget_set_margin_start (view->pages, 12);
-  gtk_widget_set_margin_end (view->pages, 12);
-  gtk_widget_set_margin_top (view->pages, 12);
-  gtk_widget_set_margin_bottom (view->pages, 12);
-
-  GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_set_halign (buttons, GTK_ALIGN_END);
-  GtkWidget *help = gtk_button_new_with_label (mesh_tr ("Help"));
-  GtkWidget *close = gtk_button_new_with_label (mesh_tr ("Close"));
-  gtk_box_append (GTK_BOX (buttons), help);
-  gtk_box_append (GTK_BOX (buttons), close);
-  mesh_page_container_add_buttons (view->pages, buttons);
-  gtk_window_set_default_widget (window, close);
-
+  GtkWidget *help = gtk_button_new_from_icon_name ("help-browser-symbolic");
+  gtk_widget_set_tooltip_text (help, mesh_tr ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Help"), -1);
+  adw_header_bar_pack_end (header, help);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
-  g_signal_connect_object (close, "clicked", G_CALLBACK (close_clicked), window, 0);
   g_signal_connect_object (help, "clicked", G_CALLBACK (help_clicked), view->pages, 0);
   GtkEventController *keys = gtk_event_controller_key_new ();
   g_signal_connect_object (keys, "key-pressed", G_CALLBACK (on_key), window, 0);

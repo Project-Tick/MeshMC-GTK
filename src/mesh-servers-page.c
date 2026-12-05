@@ -1,3 +1,4 @@
+#include "mesh-ui.h"
 #include "mesh-file-system.h"
 #include "mesh-nbt.h"
 #include "mesh-quick-play-target.h"
@@ -595,7 +596,7 @@ static void
 menu_closed (GtkPopover *popover, GtkWidget *page)
 {
   view_for (page)->popover = NULL;
-  gtk_widget_unparent (GTK_WIDGET (popover));
+  mesh_gui_remove_closed_popover (popover);
 }
 
 static void
@@ -616,7 +617,7 @@ context_menu (GtkGestureClick *gesture, gint presses, gdouble x, gdouble y, GtkW
           break;
         }
     }
-  g_autoptr (GMenuModel) model = mesh_wide_bar_create_context_menu (view->toolbar);
+  g_autoptr (GMenuModel) model = mesh_action_bar_create_context_menu (view->toolbar);
   view->popover = GTK_POPOVER (gtk_popover_menu_new_from_model (model));
   gtk_widget_set_parent (GTK_WIDGET (view->popover), view->table);
   const GdkRectangle point = { (gint) x, (gint) y, 1, 1 };
@@ -645,15 +646,16 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   view->actions = g_simple_action_group_new ();
   const gchar *labels[] = { mesh_tr_context_noop ("ServersPage|", "Add"), mesh_tr_context_noop ("ServersPage|", "Remove"), mesh_tr_context_noop ("ServersPage|", "Move Up"), mesh_tr_context_noop ("ServersPage|", "Move Down"), mesh_tr_context_noop ("ServersPage|", "Join") };
   const gchar *keys[] = { "add", "remove", "up", "down", "join" };
-  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), GTK_WIDGET (content), "serversToolBar");
+  view->toolbar = mesh_action_bar_new (GTK_BOX (page), GTK_WIDGET (content), "serversToolBar");
   for (guint i = 0; i < G_N_ELEMENTS (labels); ++i)
     {
       g_autoptr (GSimpleAction) action = g_simple_action_new (keys[i], NULL);
       g_signal_connect_object (action, "activate", G_CALLBACK (server_action), page, 0);
       g_action_map_add_action (G_ACTION_MAP (view->actions), G_ACTION (action));
       g_autofree gchar *detailed = g_strconcat ("server-page.", keys[i], NULL);
-      GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, mesh_tr_context ("ServersPage|", labels[i]), NULL, NULL, detailed, FALSE, NULL);
-      gtk_widget_set_hexpand (button, FALSE);
+      GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("ServersPage|", labels[i]), NULL, NULL, detailed, FALSE, NULL);
+      if (i == 0 || i == G_N_ELEMENTS (labels) - 1)
+        mesh_action_bar_promote (view->toolbar, button);
     }
   gtk_widget_insert_action_group (page, "server-page", G_ACTION_GROUP (view->actions));
   view->table = gtk_column_view_new (GTK_SELECTION_MODEL (g_object_ref (view->selection)));

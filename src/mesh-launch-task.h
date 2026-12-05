@@ -12,6 +12,8 @@ MeshLaunchTask *mesh_launch_task_new (MeshInstance *instance);
 gboolean mesh_launch_task_append (MeshLaunchTask *task, MeshLaunchStep *step);
 gboolean mesh_launch_task_prepend (MeshLaunchTask *task, MeshLaunchStep *step);
 MeshInstance *mesh_launch_task_instance (MeshLaunchTask *task);
+const gchar *mesh_launch_task_create_native_directory (MeshLaunchTask *task, const gchar *path, GError **error);
+const gchar *mesh_launch_task_native_directory (MeshLaunchTask *task);
 MeshLogModel *mesh_launch_task_log_model (MeshLaunchTask *task);
 void mesh_launch_task_log (MeshLaunchTask *task, MeshLogLevel level, const gchar *text);
 void mesh_launch_task_request_logging (MeshLaunchTask *task);

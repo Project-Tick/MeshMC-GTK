@@ -24,6 +24,7 @@ gboolean mesh_instance_view_select (GtkWidget *widget, const gchar *id);
 MeshInstance *mesh_instance_view_selected (GtkWidget *widget);
 void mesh_instance_view_rename_selected (GtkWidget *widget);
 void mesh_instance_view_set_icon_size (GtkWidget *widget, gint size);
+void mesh_instance_view_set_search (GtkWidget *widget, const gchar *text);
 void mesh_instance_view_set_sort (GtkWidget *widget, gboolean last_launch);
 void mesh_instance_view_set_progress (GtkWidget *widget, const gchar *id, gint64 current, gint64 total);
 

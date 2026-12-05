@@ -1,3 +1,4 @@
+#include "mesh-ui.h"
 #include "mesh-desktop-services.h"
 #include "mesh-version-filter-data.h"
 #include "mesh-dialogs.h"
@@ -599,7 +600,7 @@ static void
 menu_closed (GtkPopover *menu, GtkWidget *page)
 {
   view_for (page)->menu = NULL;
-  gtk_widget_unparent (GTK_WIDGET (menu));
+  mesh_gui_remove_closed_popover (menu);
 }
 
 static void
@@ -620,7 +621,7 @@ context_menu (GtkGestureClick *gesture, gint presses, gdouble x, gdouble y, GtkW
           break;
         }
     }
-  g_autoptr (GMenuModel) model = mesh_wide_bar_create_context_menu (view->toolbar);
+  g_autoptr (GMenuModel) model = mesh_action_bar_create_context_menu (view->toolbar);
   view->menu = GTK_POPOVER (gtk_popover_menu_new_from_model (model));
   gtk_widget_set_parent (GTK_WIDGET (view->menu), view->list);
   const GdkRectangle point = { (gint) x, (gint) y, 1, 1 };
@@ -645,7 +646,7 @@ tool (GtkWidget *page, const gchar *name, const gchar *label, const gchar *icon)
   g_signal_connect_object (action, "activate", G_CALLBACK (version_action), page, 0);
   g_action_map_add_action (G_ACTION_MAP (view->actions), G_ACTION (action));
   g_autofree gchar *detailed = g_strconcat ("version-page.", name, NULL);
-  GtkWidget *button = mesh_wide_bar_add_action (view->toolbar, mesh_tr_context ("VersionPage|", label), icon, NULL, detailed, FALSE, NULL);
+  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("VersionPage|", label), icon, NULL, detailed, FALSE, NULL);
   gtk_widget_set_hexpand (button, FALSE);
   return button;
 }
@@ -655,11 +656,11 @@ install_icons (MeshThemeManager *themes, GtkWidget *page)
 {
   VersionPage *view = view_for (page);
   g_autoptr (GIcon) mods = mesh_theme_manager_icon (themes, "loadermods");
-  mesh_wide_bar_set_action_icon (view->install_mods, mods);
+  mesh_action_bar_set_action_icon (view->install_mods, mods);
   for (guint i = 0; i < G_N_ELEMENTS (loaders); ++i)
     {
       g_autoptr (GIcon) icon = mesh_theme_manager_icon (themes, loaders[i].icon);
-      mesh_wide_bar_set_action_icon (view->loader_buttons[i], icon ? icon : mods);
+      mesh_action_bar_set_action_icon (view->loader_buttons[i], icon ? icon : mods);
     }
 }
 
@@ -682,32 +683,33 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
   gtk_widget_insert_action_group (page, "version-page", G_ACTION_GROUP (view->actions));
 
   GtkWidget *list_area = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
-  view->toolbar = mesh_wide_bar_new_side (GTK_BOX (page), list_area, "versionToolBar");
-  tool (page, "change", mesh_tr_context_noop ("VersionPage|", "Change version"), NULL);
+  view->toolbar = mesh_action_bar_new (GTK_BOX (page), list_area, "versionToolBar");
+  mesh_action_bar_promote (view->toolbar, tool (page, "change", mesh_tr_context_noop ("VersionPage|", "Change version"), NULL));
   tool (page, "up", mesh_tr_context_noop ("VersionPage|", "Move up"), "go-up-symbolic");
   tool (page, "down", mesh_tr_context_noop ("VersionPage|", "Move down"), "go-down-symbolic");
   tool (page, "remove", mesh_tr_context_noop ("VersionPage|", "Remove"), "list-remove-symbolic");
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   tool (page, "customize", mesh_tr_context_noop ("VersionPage|", "Customize"), NULL);
   tool (page, "edit", mesh_tr_context_noop ("VersionPage|", "Edit"), NULL);
   tool (page, "revert", mesh_tr_context_noop ("VersionPage|", "Revert"), NULL);
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   for (guint i = 0; i < G_N_ELEMENTS (loaders); ++i)
     view->loader_buttons[i] = tool (page, loaders[i].action, loaders[i].button, NULL);
   view->install_mods = tool (page, "mods", mesh_tr_context_noop ("VersionPage|", "Install mods"), NULL);
+  mesh_action_bar_promote (view->toolbar, view->install_mods);
   if (themes)
     {
       install_icons (themes, page);
       g_signal_connect_object (themes, "applied", G_CALLBACK (install_icons), page, 0);
     }
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   tool (page, "jar-add", mesh_tr_context_noop ("VersionPage|", "Add to Minecraft.jar"), NULL);
   tool (page, "jar-replace", mesh_tr_context_noop ("VersionPage|", "Replace Minecraft.jar"), NULL);
   tool (page, "empty", mesh_tr_context_noop ("VersionPage|", "Add Empty"), NULL);
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   tool (page, "open-game", mesh_tr_context_noop ("VersionPage|", "Open .minecraft"), "folder-open-symbolic");
   tool (page, "open-libraries", mesh_tr_context_noop ("VersionPage|", "Open libraries"), NULL);
-  mesh_wide_bar_add_separator (view->toolbar);
+  mesh_action_bar_add_separator (view->toolbar);
   tool (page, "reload", mesh_tr_context_noop ("VersionPage|", "Reload"), "view-refresh-symbolic");
   tool (page, "all", mesh_tr_context_noop ("VersionPage|", "Download All"), "folder-download-symbolic");
 

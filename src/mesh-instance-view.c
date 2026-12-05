@@ -1,4 +1,6 @@
 #include "mesh-instance-view-api.h"
+#include "mesh-po-translator.h"
+#include <adwaita.h>
 
 typedef struct
 {
@@ -19,7 +21,7 @@ typedef struct
   GtkBox *groups;
   GHashTable *rows;
   GHashTable *group_widgets;
-  gchar *selected;
+  gchar *selected, *query;
   gint icon_size;
   gboolean last_launch;
   gboolean rebuilding;
@@ -54,6 +56,7 @@ instance_view_free (gpointer data)
   g_hash_table_unref (view->rows);
   g_hash_table_unref (view->group_widgets);
   g_free (view->selected);
+  g_free (view->query);
   g_free (view);
 }
 
@@ -169,6 +172,42 @@ compare_groups (gconstpointer a, gconstpointer b)
 }
 
 static void
+apply_filter (GtkWidget *widget)
+{
+  InstanceView *view = instance_view (widget);
+  gboolean searching = view->query && *view->query;
+  GHashTableIter groups;
+  gpointer key, value;
+  g_hash_table_iter_init (&groups, view->group_widgets);
+  while (g_hash_table_iter_next (&groups, &key, &value))
+    gtk_widget_set_visible (value, !searching);
+
+  gboolean matched = FALSE;
+  GHashTableIter rows;
+  g_hash_table_iter_init (&rows, view->rows);
+  while (g_hash_table_iter_next (&rows, NULL, &value))
+    {
+      InstanceRow *row = value;
+      g_autofree gchar *name = searching ? g_utf8_casefold (row->name, -1) : NULL;
+      gboolean visible = !searching || (name && g_strstr_len (name, -1, view->query));
+      gtk_widget_set_visible (GTK_WIDGET (row->row), visible);
+      if (visible)
+        {
+          gtk_widget_set_visible (g_hash_table_lookup (view->group_widgets, row->group), TRUE);
+          matched = TRUE;
+        }
+    }
+  g_hash_table_iter_init (&groups, view->group_widgets);
+  while (g_hash_table_iter_next (&groups, &key, &value))
+    mesh_visual_group_set_collapsed (value, !searching && mesh_instance_list_is_group_collapsed (view->instances, key));
+
+  InstanceRow *selected = view->selected ? g_hash_table_lookup (view->rows, view->selected) : NULL;
+  if (selected && !gtk_widget_get_visible (GTK_WIDGET (selected->row)))
+    gtk_flow_box_unselect_all (selected->grid);
+  gtk_widget_set_visible (g_object_get_data (G_OBJECT (widget), "search-placeholder"), searching && !matched);
+}
+
+static void
 rebuild (GtkWidget *widget)
 {
   InstanceView *view = instance_view (widget);
@@ -220,6 +259,7 @@ rebuild (GtkWidget *widget)
   MeshInstance *current = row ? mesh_instance_delegate_instance (row->card) : NULL;
   if (current != previous && view->callbacks.selected)
     view->callbacks.selected (widget, current, view->callbacks.data);
+  apply_filter (widget);
 }
 
 static gboolean
@@ -268,7 +308,8 @@ groups_changed (MeshInstanceList *list, GtkWidget *widget)
           schedule_refresh (widget);
           return;
         }
-      mesh_visual_group_set_collapsed (group, mesh_instance_list_is_group_collapsed (list, groups[i]));
+      if (!view->query || !*view->query)
+        mesh_visual_group_set_collapsed (group, mesh_instance_list_is_group_collapsed (list, groups[i]));
     }
 }
 
@@ -365,6 +406,13 @@ mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons, MeshTh
   gtk_scrolled_window_set_child (view->scroll, GTK_WIDGET (view->groups));
   gtk_overlay_set_child (GTK_OVERLAY (widget), GTK_WIDGET (view->scroll));
 
+  GtkWidget *no_results = adw_status_page_new ();
+  gtk_widget_set_name (no_results, "no-search-results");
+  adw_status_page_set_icon_name (ADW_STATUS_PAGE (no_results), "system-search-symbolic");
+  adw_status_page_set_title (ADW_STATUS_PAGE (no_results), mesh_tr ("No Results Found"));
+  gtk_overlay_add_overlay (GTK_OVERLAY (widget), no_results);
+  g_object_set_data (G_OBJECT (widget), "search-placeholder", no_results);
+
   GtkGesture *menu = gtk_gesture_click_new ();
   gtk_gesture_single_set_button (GTK_GESTURE_SINGLE (menu), GDK_BUTTON_SECONDARY);
   g_signal_connect (menu, "pressed", G_CALLBACK (context_requested), widget);
@@ -402,7 +450,7 @@ mesh_instance_view_select (GtkWidget *widget, const gchar *id)
       rebuild (widget);
     }
   InstanceRow *row = id ? g_hash_table_lookup (view->rows, id) : NULL;
-  if (!row)
+  if (!row || !gtk_widget_get_visible (GTK_WIDGET (row->row)))
     {
       InstanceRow *previous = view->selected ? g_hash_table_lookup (view->rows, view->selected) : NULL;
       if (previous)
@@ -445,6 +493,15 @@ mesh_instance_view_set_icon_size (GtkWidget *widget, gint size)
       while (g_hash_table_iter_next (&rows, NULL, &value))
         mesh_instance_delegate_set_size (((InstanceRow *) value)->card, size);
     }
+}
+
+void
+mesh_instance_view_set_search (GtkWidget *widget, const gchar *text)
+{
+  InstanceView *view = instance_view (widget);
+  g_autofree gchar *query = g_utf8_casefold (text, -1);
+  if (g_set_str (&view->query, query))
+    apply_filter (widget);
 }
 
 void

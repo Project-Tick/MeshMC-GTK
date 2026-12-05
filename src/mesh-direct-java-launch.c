@@ -133,8 +133,8 @@ game_arguments (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, Gam
         if (!g_ptr_array_find_with_equal_func (args, flags[i], g_str_equal, NULL))
           {
             g_ptr_array_add (args, g_strdup (flags[i]));
-            g_ptr_array_add (args, g_strdup_printf ("%" G_GINT64_FORMAT,
-              CLAMP (mesh_instance_setting_integer (base, keys[i]), 1, 65536)));
+            gint size = mesh_minecraft_window_dimension (mesh_instance_setting_integer (base, keys[i]), i == 0);
+            g_ptr_array_add (args, g_strdup_printf ("%d", size));
           }
     }
   return g_steal_pointer (&args);
@@ -152,7 +152,7 @@ script_field (GString *script, const gchar *key, const gchar *value)
 }
 
 static GBytes *
-launch_script (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, GameProcess *game, const GPtrArray *classpath, const GPtrArray *natives)
+launch_script (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, GameProcess *game, const GPtrArray *classpath, const GPtrArray *natives, const gchar *native_directory)
 {
   g_autoptr (GString) script = g_string_new (NULL);
   const MeshAuthSessionData *auth = mesh_auth_session_data (game->session);
@@ -177,7 +177,10 @@ launch_script (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, Game
   g_autofree gchar *title = mesh_instance_window_title (base, "MeshMC");
   g_autofree gchar *name = mesh_instance_display_title (base);
   g_autofree gchar *icon = mesh_instance_icon (base);
-  g_autofree gchar *size = mesh_instance_setting_boolean (base, "LaunchMaximized") ? g_strdup ("max") : g_strdup_printf ("%" G_GINT64_FORMAT "x%" G_GINT64_FORMAT, mesh_instance_setting_integer (base, "MinecraftWinWidth"), mesh_instance_setting_integer (base, "MinecraftWinHeight"));
+  gint width = mesh_minecraft_window_dimension (mesh_instance_setting_integer (base, "MinecraftWinWidth"), TRUE);
+  gint height = mesh_minecraft_window_dimension (mesh_instance_setting_integer (base, "MinecraftWinHeight"), FALSE);
+  g_autofree gchar *size = mesh_instance_setting_boolean (base, "LaunchMaximized") ? g_strdup ("max") :
+                           g_strdup_printf ("%dx%d", width, height);
   script_field (script, "windowTitle", title);
   script_field (script, "windowParams", size);
   script_field (script, "instanceTitle", name);
@@ -188,7 +191,7 @@ launch_script (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, Game
     script_field (script, "cp", classpath->pdata[i]);
   for (guint i = 0; i < natives->len; ++i)
     script_field (script, "ext", natives->pdata[i]);
-  script_field (script, "natives", mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES));
+  script_field (script, "natives", native_directory);
   g_auto (GStrv) traits = mesh_launch_profile_traits (profile);
   for (guint i = 0; traits[i]; ++i)
     script_field (script, "traits", traits[i]);
@@ -237,7 +240,9 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
   g_auto (GStrv) vm = mesh_minecraft_instance_java_arguments (instance);
   for (guint i = 0; vm[i]; ++i)
     g_ptr_array_add (args, g_strdup (vm[i]));
-  const gchar *natives = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES);
+  const gchar *natives = mesh_launch_task_native_directory (mesh_launch_step_owner (step));
+  if (!natives)
+    natives = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES);
   g_ptr_array_add (args, g_strconcat ("-Djava.library.path=", natives, NULL));
 
   g_autoptr (GPtrArray) jars = g_ptr_array_new_with_free_func (g_free);
@@ -266,7 +271,7 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
           g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Minecraft launcher JAR (NewLaunch.jar) was not found");
           return FALSE;
         }
-      *initial_input = launch_script (instance, profile, game, jars, native_jars);
+      *initial_input = launch_script (instance, profile, game, jars, native_jars, natives);
       *activation_input = g_bytes_new_static ("launch\n", 7);
       g_ptr_array_insert (jars, 0, g_steal_pointer (&launcher));
     }

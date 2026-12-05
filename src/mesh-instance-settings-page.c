@@ -30,8 +30,8 @@ static const FieldSpec fields[FIELD_COUNT] = {
   [MEMORY_MAX] = { MEMORY, FIELD_INT, "MaxMemAlloc", mesh_tr_context_noop ("InstanceSettingsPage|", "Maximum memory allocation:"), 128, 65536 },
   [PERMGEN] = { MEMORY, FIELD_INT, "PermGen", mesh_tr_context_noop ("InstanceSettingsPage|", "PermGen:"), 64, 999999999 },
   [MAXIMIZED] = { WINDOW, FIELD_BOOL, "LaunchMaximized", mesh_tr_context_noop ("InstanceSettingsPage|", "Start Minecraft maximized?"), 0, 0 },
-  [WIDTH] = { WINDOW, FIELD_INT, "MinecraftWinWidth", mesh_tr_context_noop ("InstanceSettingsPage|", "Window width:"), 1, 65536 },
-  [HEIGHT] = { WINDOW, FIELD_INT, "MinecraftWinHeight", mesh_tr_context_noop ("InstanceSettingsPage|", "Window height:"), 1, 65536 },
+  [WIDTH] = { WINDOW, FIELD_INT, "MinecraftWinWidth", mesh_tr_context_noop ("InstanceSettingsPage|", "Window width:"), MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE },
+  [HEIGHT] = { WINDOW, FIELD_INT, "MinecraftWinHeight", mesh_tr_context_noop ("InstanceSettingsPage|", "Window height:"), MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE },
   [SHOW_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsole", mesh_tr_context_noop ("InstanceSettingsPage|", "Show console while the game is running?"), 0, 0 },
   [CLOSE_CONSOLE] = { CONSOLE, FIELD_BOOL, "AutoCloseConsole", mesh_tr_context_noop ("InstanceSettingsPage|", "Automatically close console when the game quits?"), 0, 0 },
   [ERROR_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsoleOnError", mesh_tr_context_noop ("InstanceSettingsPage|", "Show console when the game crashes?"), 0, 0 },
@@ -270,9 +270,15 @@ mesh_instance_settings_page_reload (GtkWidget *page)
             break;
           }
         case FIELD_INT:
-          adw_spin_row_set_value (ADW_SPIN_ROW (widget), i == MEMORY_MIN ? MIN (min, max) :
-            i == MEMORY_MAX ? MAX (min, max) : mesh_instance_setting_integer (instance, fields[i].key));
-          break;
+          {
+            gint64 value = mesh_instance_setting_integer (instance, fields[i].key);
+            if (i == WIDTH || i == HEIGHT)
+              value = mesh_minecraft_window_dimension (value, i == WIDTH);
+            else if (i == MEMORY_MIN || i == MEMORY_MAX)
+              value = i == MEMORY_MIN ? MIN (min, max) : MAX (min, max);
+            adw_spin_row_set_value (ADW_SPIN_ROW (widget), value);
+            break;
+          }
         case FIELD_BOOL:
           adw_switch_row_set_active (ADW_SWITCH_ROW (widget), mesh_instance_setting_boolean (instance, fields[i].key));
           break;

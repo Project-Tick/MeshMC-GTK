@@ -7,7 +7,8 @@ static void
 execute (MeshLaunchStep *step, gpointer data)
 {
   (void) data;
-  MeshInstance *instance = mesh_launch_task_instance (mesh_launch_step_owner (step));
+  MeshLaunchTask *launch = mesh_launch_step_owner (step);
+  MeshInstance *instance = mesh_launch_task_instance (launch);
   MeshMinecraftInstance *minecraft = MESH_MINECRAFT_INSTANCE (instance);
   g_autoptr (GError) error = NULL;
   g_autoptr (MeshLaunchProfile) profile = mesh_minecraft_instance_build_profile (minecraft, &error);
@@ -32,7 +33,7 @@ execute (MeshLaunchStep *step, gpointer data)
 #endif
   g_autofree gchar *main_class = g_strdup_printf ("Main class: %s", mesh_launch_profile_string (profile, "mainClass"));
   mesh_launch_step_log (step, MESH_LOG_LAUNCHER, main_class);
-  g_autofree gchar *native_path = g_strdup_printf ("Native path: %s", mesh_minecraft_instance_path (minecraft, MESH_MINECRAFT_NATIVES));
+  g_autofree gchar *native_path = g_strdup_printf ("Native path: %s", mesh_launch_task_native_directory (launch));
   mesh_launch_step_log (step, MESH_LOG_LAUNCHER, native_path);
   g_auto (GStrv) traits = mesh_launch_profile_traits (profile);
   mesh_launch_step_log_lines (step, MESH_LOG_LAUNCHER, (const gchar *const *) traits);

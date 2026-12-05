@@ -38,18 +38,15 @@ static void
 change_title_and_buttons (InstanceWindow *view)
 {
   g_autofree gchar *name = mesh_instance_name (view->instance);
-  g_autofree gchar *title = g_strconcat (mesh_tr_context ("InstanceWindow|", "Console window for "), name, NULL);
-  gtk_window_set_title (view->window, title);
+  gtk_window_set_title (view->window, name);
   gboolean running = mesh_instance_is_running (view->instance);
   gboolean launchable = mesh_instance_can_launch (view->instance);
   gtk_button_set_label (GTK_BUTTON (view->launch), (running ? mesh_tr_context ("InstanceWindow|", "Kill") : mesh_tr_context ("InstanceWindow|", "Launch")));
   gtk_widget_set_tooltip_text (view->launch, (running ? mesh_tr_context ("InstanceWindow|", "Kill the running instance") : mesh_tr_context ("InstanceWindow|", "Launch the instance")));
   gtk_widget_set_sensitive (view->launch, running || launchable);
   gtk_widget_set_sensitive (view->offline, !running && launchable);
-  if (running)
-    gtk_widget_add_css_class (view->launch, "destructive-action");
-  else
-    gtk_widget_remove_css_class (view->launch, "destructive-action");
+  gtk_widget_remove_css_class (view->launch, running ? "suggested-action" : "destructive-action");
+  gtk_widget_add_css_class (view->launch, running ? "destructive-action" : "suggested-action");
 }
 
 static void
@@ -240,35 +237,27 @@ mesh_instance_window_new (MeshApplication *app, const MeshServices *services, Me
   view->instance = g_object_ref (instance);
   g_object_set_data_full (G_OBJECT (window), "mesh-instance-window", view, view_free);
 
-  GtkWidget *toolbar = adw_toolbar_view_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
-  view->pages = mesh_page_container_new ();
+  g_autofree gchar *title = mesh_instance_name (instance);
+  AdwHeaderBar *header;
+  view->pages = mesh_page_container_new_navigation (window, title, &header);
   mesh_gui_set_window_theme (window, services->themes);
   mesh_page_container_set_theme (view->pages, services->themes);
   add_pages (view);
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), view->pages);
+  adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), view->pages);
 
-  GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  gtk_widget_set_margin_start (buttons, 6);
-  gtk_widget_set_margin_end (buttons, 6);
-  gtk_widget_set_margin_bottom (buttons, 6);
-  GtkWidget *help = gtk_button_new_with_label (mesh_tr_context ("InstanceWindow|", "Help"));
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
+  GtkWidget *help = gtk_button_new_from_icon_name ("help-browser-symbolic");
+  gtk_widget_set_tooltip_text (help, mesh_tr ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Help"), -1);
+  adw_header_bar_pack_end (header, help);
   view->launch = gtk_button_new ();
+  adw_header_bar_pack_end (header, view->launch);
   view->offline = gtk_button_new_with_label (mesh_tr_context ("InstanceWindow|", "Launch Offline"));
-  GtkWidget *close = gtk_button_new_with_label (mesh_tr_context ("InstanceWindow|", "Close"));
-  GtkWidget *items[] = { help, spacer, view->launch, view->offline, close };
-  for (guint i = 0; i < G_N_ELEMENTS (items); ++i)
-    gtk_box_append (GTK_BOX (buttons), items[i]);
-  mesh_page_container_add_buttons (view->pages, buttons);
-  adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), toolbar);
+  adw_header_bar_pack_end (header, view->offline);
 
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
   g_signal_connect (help, "clicked", G_CALLBACK (help_clicked), view);
   g_signal_connect (view->launch, "clicked", G_CALLBACK (launch_clicked), view);
   g_signal_connect (view->offline, "clicked", G_CALLBACK (launch_clicked), view);
-  g_signal_connect_swapped (close, "clicked", G_CALLBACK (gtk_window_close), window);
   g_signal_connect_object (instance, "running-status-changed", G_CALLBACK (running_changed), window, 0);
   g_signal_connect_object (instance, "properties-changed", G_CALLBACK (properties_changed), window, 0);
   g_signal_connect_object (instance, "status-changed", G_CALLBACK (status_changed), window, 0);

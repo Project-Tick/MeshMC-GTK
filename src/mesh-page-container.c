@@ -20,12 +20,14 @@ typedef struct
 typedef struct
 {
   GPtrArray *pages;
-  GtkWidget *sidebar;
+  GtkWidget *sidebar, *body;
   GtkListBox *list;
   GtkStack *stack;
   GtkWidget *empty;
   GtkLabel *header;
   GtkImage *icon;
+  AdwNavigationSplitView *navigation;
+  AdwNavigationPage *detail;
   Page *current;
   gulong selection_handler, theme_handler;
   MeshThemeManager *themes;
@@ -92,7 +94,8 @@ theme_applied (MeshThemeManager *themes, GtkWidget *container)
       Page *page = view->pages->pdata[i];
       show_icon (view, page, page->icon_image);
     }
-  show_icon (view, view->current, view->icon);
+  if (view->icon)
+    show_icon (view, view->current, view->icon);
 }
 
 void
@@ -123,58 +126,113 @@ row_selected (GtkListBox *list, GtkListBoxRow *row, GtkWidget *container)
     previous->closed (previous->content);
 
   gtk_stack_set_visible_child (view->stack, page ? page->content : view->empty);
-  gtk_label_set_text (view->header, page ? page->title : "");
-  show_icon (view, page, view->icon);
+  if (view->detail)
+    adw_navigation_page_set_title (view->detail, page ? page->title : "");
+  else
+    {
+      gtk_label_set_text (view->header, page ? page->title : "");
+      show_icon (view, page, view->icon);
+    }
   if (page && page->opened)
     page->opened (page->content);
   if (view->changed)
     view->changed (container, previous ? previous->content : NULL, page ? page->content : NULL, view->callback_data);
 }
 
-GtkWidget *
-mesh_page_container_new (void)
+static void
+row_activated (GtkListBox *list, GtkListBoxRow *row, GtkWidget *container)
+{
+  gtk_list_box_select_row (list, row);
+  adw_navigation_split_view_set_show_content (page_widgets (container)->navigation, TRUE);
+}
+
+static GtkWidget *
+page_container_new (GtkWindow *window, const gchar *title, AdwHeaderBar **header)
 {
   GtkWidget *container = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  GtkWidget *main = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
   GtkWidget *body = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  GtkWidget *heading = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   PageWidgets *view = g_new0 (PageWidgets, 1);
   view->pages = g_ptr_array_new_with_free_func (page_free);
+  view->body = body;
   view->sidebar = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (view->sidebar), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_propagate_natural_width (GTK_SCROLLED_WINDOW (view->sidebar), TRUE);
   view->list = GTK_LIST_BOX (gtk_list_box_new ());
   gtk_widget_set_name (GTK_WIDGET (view->list), "pageList");
   gtk_widget_add_css_class (GTK_WIDGET (view->list), "navigation-sidebar");
-  gtk_widget_add_css_class (GTK_WIDGET (view->list), "mesh-page-list");
   gtk_list_box_set_selection_mode (view->list, GTK_SELECTION_SINGLE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->sidebar), GTK_WIDGET (view->list));
-
-  view->header = GTK_LABEL (gtk_label_new (NULL));
-  gtk_widget_add_css_class (heading, "mesh-page-heading");
-  gtk_widget_add_css_class (GTK_WIDGET (view->header), "title-3");
-  gtk_label_set_xalign (view->header, 0.0f);
-  gtk_widget_set_hexpand (GTK_WIDGET (view->header), TRUE);
-  view->icon = GTK_IMAGE (gtk_image_new ());
-  gtk_image_set_pixel_size (view->icon, 24);
-  gtk_box_append (GTK_BOX (heading), GTK_WIDGET (view->header));
-  gtk_box_append (GTK_BOX (heading), GTK_WIDGET (view->icon));
 
   view->stack = GTK_STACK (gtk_stack_new ());
   view->empty = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
   gtk_stack_add_child (view->stack, view->empty);
   gtk_widget_set_hexpand (body, TRUE);
-  gtk_widget_set_vexpand (main, TRUE);
-  gtk_box_append (GTK_BOX (body), heading);
-  gtk_box_append (GTK_BOX (body), GTK_WIDGET (view->stack));
   gtk_widget_set_vexpand (GTK_WIDGET (view->stack), TRUE);
-  gtk_box_append (GTK_BOX (main), view->sidebar);
-  gtk_box_append (GTK_BOX (main), body);
-  gtk_box_append (GTK_BOX (container), main);
+  if (window)
+    {
+      GtkWidget *sidebar_layout = adw_toolbar_view_new ();
+      adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (sidebar_layout), adw_header_bar_new ());
+      adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (sidebar_layout), view->sidebar);
+      GtkWidget *content_layout = adw_toolbar_view_new ();
+      *header = ADW_HEADER_BAR (adw_header_bar_new ());
+      adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (content_layout), GTK_WIDGET (*header));
+      adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (content_layout), body);
+      gtk_widget_set_margin_start (body, 12);
+      gtk_widget_set_margin_end (body, 12);
+      gtk_widget_set_margin_top (body, 12);
+      gtk_widget_set_margin_bottom (body, 12);
+
+      view->navigation = ADW_NAVIGATION_SPLIT_VIEW (adw_navigation_split_view_new ());
+      adw_navigation_split_view_set_sidebar (view->navigation, adw_navigation_page_new (sidebar_layout, title));
+      view->detail = adw_navigation_page_new (content_layout, title);
+      adw_navigation_split_view_set_content (view->navigation, view->detail);
+      AdwBreakpoint *narrow = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 650sp or max-width: 650px"));
+      adw_breakpoint_add_setters (narrow, G_OBJECT (view->navigation), "collapsed", TRUE, NULL);
+      if (ADW_IS_APPLICATION_WINDOW (window))
+        adw_application_window_add_breakpoint (ADW_APPLICATION_WINDOW (window), narrow);
+      else
+        adw_window_add_breakpoint (ADW_WINDOW (window), narrow);
+      gtk_widget_set_size_request (GTK_WIDGET (window), 400, 360);
+      gtk_widget_set_vexpand (GTK_WIDGET (view->navigation), TRUE);
+      gtk_box_append (GTK_BOX (container), GTK_WIDGET (view->navigation));
+    }
+  else
+    {
+      GtkWidget *main = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+      GtkWidget *heading = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+      view->header = GTK_LABEL (gtk_label_new (NULL));
+      gtk_widget_add_css_class (GTK_WIDGET (view->header), "title-3");
+      gtk_label_set_xalign (view->header, 0);
+      gtk_widget_set_hexpand (GTK_WIDGET (view->header), TRUE);
+      view->icon = GTK_IMAGE (gtk_image_new ());
+      gtk_image_set_pixel_size (view->icon, 24);
+      gtk_box_append (GTK_BOX (heading), GTK_WIDGET (view->header));
+      gtk_box_append (GTK_BOX (heading), GTK_WIDGET (view->icon));
+      gtk_box_append (GTK_BOX (body), heading);
+      gtk_widget_set_vexpand (main, TRUE);
+      gtk_box_append (GTK_BOX (main), view->sidebar);
+      gtk_box_append (GTK_BOX (main), body);
+      gtk_box_append (GTK_BOX (container), main);
+    }
+  gtk_box_append (GTK_BOX (body), GTK_WIDGET (view->stack));
 
   g_object_set_data_full (G_OBJECT (container), "mesh-page-container", view, page_widgets_free);
   view->selection_handler = g_signal_connect_object (view->list, "row-selected", G_CALLBACK (row_selected), container, 0);
+  if (view->navigation)
+    g_signal_connect_object (view->list, "row-activated", G_CALLBACK (row_activated), container, 0);
   return container;
+}
+
+GtkWidget *
+mesh_page_container_new (void)
+{
+  return page_container_new (NULL, NULL, NULL);
+}
+
+GtkWidget *
+mesh_page_container_new_navigation (GtkWindow *window, const gchar *title, AdwHeaderBar **header)
+{
+  return page_container_new (window, title, header);
 }
 
 void
@@ -204,12 +262,15 @@ mesh_page_container_add (GtkWidget *container, const MeshPageSpec *spec)
   };
   GtkWidget *item = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
   GtkWidget *icon = page->icon ? gtk_image_new_from_gicon (page->icon) : gtk_image_new ();
-  gtk_image_set_pixel_size (GTK_IMAGE (icon), 24);
-  gtk_widget_set_size_request (icon, 24, -1);
+  gtk_image_set_pixel_size (GTK_IMAGE (icon), 16);
+  gtk_widget_set_size_request (icon, 16, -1);
   page->icon_image = GTK_IMAGE (icon);
   show_icon (view, page, page->icon_image);
   gtk_box_append (GTK_BOX (item), icon);
-  gtk_box_append (GTK_BOX (item), gtk_label_new (page->title));
+  GtkWidget *label = gtk_label_new (page->title);
+  gtk_label_set_xalign (GTK_LABEL (label), 0);
+  gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_END);
+  gtk_box_append (GTK_BOX (item), label);
 
   page->row = GTK_LIST_BOX_ROW (gtk_list_box_row_new ());
   gtk_list_box_row_set_child (page->row, item);
@@ -235,6 +296,8 @@ mesh_page_container_select (GtkWidget *container, const gchar *id)
       if (g_strcmp0 (id, page->id) == 0)
         {
           gtk_list_box_select_row (view->list, page->row);
+          if (view->navigation)
+            adw_navigation_split_view_set_show_content (view->navigation, TRUE);
           return TRUE;
         }
     }
@@ -254,7 +317,10 @@ mesh_page_container_refresh (GtkWidget *container)
       gtk_widget_set_visible (GTK_WIDGET (page->row), !page->should_display || page->should_display (page->content));
     }
   g_signal_handler_unblock (view->list, view->selection_handler);
+  gboolean showing_detail = view->navigation && adw_navigation_split_view_get_show_content (view->navigation);
   mesh_page_container_select (container, current_id);
+  if (view->navigation && !showing_detail)
+    adw_navigation_split_view_set_show_content (view->navigation, FALSE);
   row_selected (view->list, gtk_list_box_get_selected_row (view->list), container);
 }
 
@@ -262,6 +328,12 @@ void
 mesh_page_container_set_sidebar_visible (GtkWidget *container, gboolean visible)
 {
   gtk_widget_set_visible (page_widgets (container)->sidebar, visible);
+}
+
+void
+mesh_page_container_prepend_content (GtkWidget *container, GtkWidget *content)
+{
+  gtk_box_prepend (GTK_BOX (page_widgets (container)->body), content);
 }
 
 void

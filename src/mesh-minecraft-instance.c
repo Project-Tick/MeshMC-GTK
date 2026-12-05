@@ -265,6 +265,14 @@ mesh_minecraft_instance_supports_demo (MeshMinecraftInstance *instance)
   return *version && mesh_version_compare (version, "1.3.1") >= 0;
 }
 
+gint
+mesh_minecraft_window_dimension (gint64 value, gboolean width)
+{
+  if (value < MESH_GAME_WINDOW_MIN_SIZE || value > MESH_GAME_WINDOW_MAX_SIZE)
+    return width ? 854 : 480;
+  return (gint) value;
+}
+
 gchar **
 mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance)
 {
@@ -523,8 +531,8 @@ create_launch (MeshInstance *instance, GObject *auth, MeshQuickPlayTarget *targe
   append_step (launch, mesh_launch_update_step_new (account->status == MESH_AUTH_PLAYABLE_ONLINE ? MESH_NET_ONLINE : MESH_NET_OFFLINE));
   append_step (launch, mesh_mod_minecraft_jar_step_new ());
   append_step (launch, mesh_scan_mod_folders_step_new ());
-  append_step (launch, mesh_print_instance_info_step_new ());
   append_step (launch, mesh_extract_natives_step_new ());
+  append_step (launch, mesh_print_instance_info_step_new ());
   append_step (launch, mesh_reconstruct_assets_step_new ());
   append_step (launch, mesh_verify_java_install_step_new ());
   g_autofree gchar *method = mesh_instance_setting_string (instance, "MCLaunchMethod", "LauncherPart");

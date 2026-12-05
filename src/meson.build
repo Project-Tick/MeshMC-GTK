@@ -371,7 +371,7 @@ launcher_support = static_library(
   'mesh-task-step-progress-bar.c',
   'mesh-version-list-view.c',
   'mesh-version-select-widget.c',
-  'mesh-wide-bar.c',
+  'mesh-action-bar.c',
   about_assets,
   instance_icons[1],
   skin_assets[1],
@@ -390,10 +390,8 @@ launcher_support_dep = declare_dependency(
   dependencies: launcher_dependencies,
 )
 
-launcher = executable('meshmc', 'mesh-main.c', 'mesh-application.c', 'mesh-launch-controller.c',
+launcher_runtime = static_library('meshmc-launcher-runtime', 'mesh-application.c', 'mesh-launch-controller.c',
   dependencies: launcher_support_dep,
-  install: true,
-  link_args: host_machine.system() == 'darwin' ? ['-Wl,-headerpad_max_install_names'] : [],
   c_args: http_defines + [
     '-DMESH_BUILD_BINARY="' + meson.current_build_dir().replace('\\', '/') + '"',
     '-DMESH_BUILD_RESOURCES="' + resource_source_dir.replace('\\', '/') + '"',
@@ -402,4 +400,11 @@ launcher = executable('meshmc', 'mesh-main.c', 'mesh-application.c', 'mesh-launc
     '-DMESH_BUILD_CHECKER="' + java_check_jar.full_path().replace('\\', '/') + '"',
     '-DMESH_BUILD_LAUNCHER="' + java_launcher_jar.full_path().replace('\\', '/') + '"',
   ],
+)
+
+launcher = executable('meshmc', 'mesh-main.c',
+  link_with: launcher_runtime,
+  dependencies: launcher_support_dep,
+  install: true,
+  link_args: host_machine.system() == 'darwin' ? ['-Wl,-headerpad_max_install_names'] : [],
 )
