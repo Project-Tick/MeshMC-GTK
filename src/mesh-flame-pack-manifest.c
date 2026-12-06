@@ -37,7 +37,10 @@ read_loader (MeshFlameManifest *pack, JsonObject *loader, GError **error)
   for (guint i = 0; i < G_N_ELEMENTS (prefixes); ++i)
     if (g_str_has_prefix (id, prefixes[i]) && id[strlen (prefixes[i])])
       {
-        g_hash_table_insert (pack->components, (gpointer) uids[i], g_strdup (id + strlen (prefixes[i])));
+        const gchar *version = id + strlen (prefixes[i]);
+        if (g_str_equal (uids[i], "net.neoforged") && g_str_has_prefix (version, "1.20.1-") && version[7])
+          version += 7;
+        g_hash_table_insert (pack->components, (gpointer) uids[i], g_strdup (version));
         return TRUE;
       }
   return TRUE;
@@ -79,7 +82,13 @@ mesh_flame_manifest_parse (GBytes *bytes, GError **error)
   while (length && game_version[length - 1] == '.')
     game_version[--length] = '\0';
   g_hash_table_insert (pack->components, "net.minecraft", game_version);
-  JsonArray *loaders = mesh_json_require_array (json_object_get_member (mc, "modLoaders"), "loaders", NULL);
+  JsonArray *loaders = NULL;
+  if (json_object_has_member (mc, "modLoaders"))
+    {
+      loaders = mesh_json_require_array (json_object_get_member (mc, "modLoaders"), "loaders", error);
+      if (!loaders)
+        return NULL;
+    }
   for (guint i = 0; loaders && i < json_array_get_length (loaders); ++i)
     {
       JsonObject *loader = mesh_json_require_object (json_array_get_element (loaders, i), "mod loader", error);
@@ -94,8 +103,10 @@ mesh_flame_manifest_parse (GBytes *bytes, GError **error)
         if (g_str_equal (game_version, old_games[i]))
           g_hash_table_insert (pack->components, "net.minecraftforge", g_strdup (forge[i]));
     }
-  JsonArray *files = mesh_json_require_array (json_object_get_member (root, "files"), "files", NULL);
-  for (guint i = 0; files && i < json_array_get_length (files); ++i)
+  JsonArray *files = mesh_json_require_array (json_object_get_member (root, "files"), "files", error);
+  if (!files)
+    return NULL;
+  for (guint i = 0; i < json_array_get_length (files); ++i)
     {
       JsonObject *file = mesh_json_require_object (json_array_get_element (files, i), "manifest file", error);
       gint64 project_id, file_id;

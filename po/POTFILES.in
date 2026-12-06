@@ -1,5 +1,7 @@
+# Source files with translatable strings.
 src/mesh-about-dialog.c
 src/mesh-accounts-dialog.c
+src/mesh-action-bar.c
 src/mesh-application.c
 src/mesh-atl-optional-mod-dialog.c
 src/mesh-atl-page.c
@@ -37,6 +39,7 @@ src/mesh-import-page.c
 src/mesh-instance-delegate.c
 src/mesh-instance-import-task.c
 src/mesh-instance-settings-page.c
+src/mesh-instance-view.c
 src/mesh-instance-window.c
 src/mesh-java-common.c
 src/mesh-java-download-dialog.c

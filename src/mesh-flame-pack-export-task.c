@@ -66,7 +66,7 @@ match_pending (GPtrArray *pending, JsonArray *fingerprints, GCancellable *cancel
     {
       JsonObject *match = mesh_json_require_object (json_array_get_element (matches, i), "match", NULL);
       JsonObject *file = match ? mesh_json_require_object (json_object_get_member (match, "file"), "matched file", NULL) : NULL;
-      if (!file)
+      if (!file || !json_object_get_boolean_member_with_default (file, "isAvailable", TRUE))
         continue;
       const gint64 fingerprint = json_object_get_int_member_with_default (file, "fileFingerprint", -1);
       const gint64 size = json_object_get_int_member_with_default (file, "fileLength", -1);
@@ -96,11 +96,12 @@ manifest_new (const MeshPackExportOptions *options, GHashTable *components)
   json_object_set_int_member (manifest, "manifestVersion", 1);
   json_object_set_string_member (manifest, "name", options->name);
   json_object_set_string_member (manifest, "version", options->version);
-  mesh_json_write_string (manifest, "author", options->author);
+  json_object_set_string_member (manifest, "author", options->author ? options->author : "");
   json_object_set_string_member (manifest, "overrides", "overrides");
   JsonObject *minecraft = json_object_new ();
   json_object_set_object_member (manifest, "minecraft", minecraft);
-  mesh_json_write_string (minecraft, "version", g_hash_table_lookup (components, "net.minecraft"));
+  const gchar *game = g_hash_table_lookup (components, "net.minecraft");
+  json_object_set_string_member (minecraft, "version", game);
   if (options->recommended_memory)
     json_object_set_int_member (minecraft, "recommendedRam", options->recommended_memory);
   JsonArray *loaders = json_array_new ();
@@ -112,7 +113,9 @@ manifest_new (const MeshPackExportOptions *options, GHashTable *components)
       const gchar *version = g_hash_table_lookup (components, names[i]);
       if (!version)
         continue;
-      g_autofree gchar *id = g_strconcat (prefixes[i], version, NULL);
+      gboolean legacy_neoforge = g_str_equal (names[i], "net.neoforged") && g_str_equal (game, "1.20.1") &&
+                                 !g_str_has_prefix (version, "1.20.1-");
+      g_autofree gchar *id = g_strconcat (prefixes[i], legacy_neoforge ? "1.20.1-" : "", version, NULL);
       JsonObject *loader = json_object_new ();
       json_object_set_string_member (loader, "id", id);
       json_object_set_boolean_member (loader, "primary", json_array_get_length (loaders) == 0);
@@ -122,7 +125,7 @@ manifest_new (const MeshPackExportOptions *options, GHashTable *components)
 }
 
 static GBytes *
-render_modlist (GPtrArray *candidates, GCancellable *cancel)
+render_modlist (GPtrArray *candidates, gboolean offline, GCancellable *cancel)
 {
   JsonArray *ids = json_array_new ();
   g_autoptr (GHashTable) seen = g_hash_table_new_full (g_int64_hash, g_int64_equal, g_free, NULL);
@@ -138,7 +141,7 @@ render_modlist (GPtrArray *candidates, GCancellable *cancel)
         }
     }
   g_autoptr (JsonObject) reply = NULL;
-  if (json_array_get_length (ids))
+  if (!offline && json_array_get_length (ids))
     reply = post (mesh_curseforge_projects_uri (), "modIds", ids, cancel);
   else
     json_array_unref (ids);
@@ -231,6 +234,8 @@ export_pack (const MeshPackExportOptions *options, GCancellable *cancel, GError 
           numeric_id (origin->project_id, &candidate->project) && numeric_id (origin->version_id, &candidate->file))
         continue;
       candidate->project = 0;
+      if (options->offline)
+        continue;
       if (!mesh_flame_fingerprint_file (path, &candidate->fingerprint, cancel, error))
         return FALSE;
       g_ptr_array_add (pending, candidate);
@@ -241,23 +246,35 @@ export_pack (const MeshPackExportOptions *options, GCancellable *cancel, GError 
   JsonArray *files = json_array_new ();
   json_object_set_array_member (manifest, "files", files);
   g_autoptr (GHashTable) downloaded = g_hash_table_new (g_str_hash, g_str_equal);
+  g_autoptr (GHashTable) references = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   for (guint i = 0; i < candidates->len; ++i)
     {
       const Candidate *candidate = candidates->pdata[i];
       if (!candidate->project || !candidate->file)
         continue;
-      JsonObject *record = json_object_new ();
-      json_object_set_int_member (record, "projectID", candidate->project);
-      json_object_set_int_member (record, "fileID", candidate->file);
+      g_autofree gchar *key = g_strdup_printf ("%" G_GINT64_FORMAT ":%" G_GINT64_FORMAT, candidate->project, candidate->file);
+      JsonObject *record = g_hash_table_lookup (references, key);
       const gboolean optional = options->disabled_optional && g_str_has_suffix (candidate->path, ".disabled");
-      json_object_set_boolean_member (record, "required", !optional);
-      json_array_add_object_element (files, record);
+      if (record)
+        {
+          if (!optional)
+            json_object_set_boolean_member (record, "required", TRUE);
+        }
+      else
+        {
+          record = json_object_new ();
+          json_object_set_int_member (record, "projectID", candidate->project);
+          json_object_set_int_member (record, "fileID", candidate->file);
+          json_object_set_boolean_member (record, "required", !optional);
+          json_array_add_object_element (files, record);
+          g_hash_table_insert (references, g_steal_pointer (&key), record);
+        }
       g_hash_table_add (downloaded, (gpointer) candidate->path);
     }
   g_autoptr (JsonNode) node = json_node_new (JSON_NODE_OBJECT);
   json_node_take_object (node, g_steal_pointer (&manifest));
   g_autoptr (GBytes) bytes = mesh_json_to_text (node, TRUE);
-  g_autoptr (GBytes) modlist = render_modlist (candidates, cancel);
+  g_autoptr (GBytes) modlist = render_modlist (candidates, options->offline, cancel);
   return mesh_pack_write_export (options, paths, downloaded, "manifest.json", bytes, modlist, cancel, error);
 }
 

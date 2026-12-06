@@ -4856,7 +4856,7 @@ msgstr "Lisää uutisia..."
 #, qt-format
 msgctxt "MainWindow|"
 msgid "Open the development blog to read more news about %1."
-msgstr "Avaa MultiMC:n kehitysblogi lukeaksesi lisää uutisia MultiMC:stä."
+msgstr "Avaa kehitysblogi lukeaksesi lisää uutisia aiheesta %1."
 
 #: src/ui/MainWindow.ui:547
 msgctxt "MainWindow|"

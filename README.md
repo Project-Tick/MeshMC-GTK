@@ -2,10 +2,30 @@
   <img src="data/icons/hicolor/256x256/apps/org.projecttick.MeshMC.png" alt="MeshMC logo"/>
 </p>
 
-MeshMC GTK
-==========
+MeshMC
+======
 
 MeshMC is a custom launcher for Minecraft that focuses on predictability, long term stability and simplicity.
+
+## Qt and GTK
+
+MeshMC comes in two variations: Qt and GTK. The Qt version is suitable for any platform, while the GTK version is designed to integrate seamlessly with desktop environments based on GTK. Precompiled packages are available only for the Qt version; we do not provide them for the GTK version. You are, however, welcome to package MeshMC for any platform yourself.
+
+### Qt
+
+Repository: https://github.com/Project-Tick/MeshMC
+
+You can access the builds [here](https://projecttick.org/download/builds/).
+
+Licensed under Apache-2.0 and Microsoft Public License
+
+### GTK
+
+Repository: https://gitlab.gnome.org/YongDo-Hyun/MeshMC
+
+[![Please do not theme this app](https://stopthemingmy.app/badge.svg)](https://stopthemingmy.app)
+
+Licensed under GNU General Public License version 2 or later
 
 ## Contributing
 
@@ -13,7 +33,6 @@ Contributions are welcome from all. This repository is managed in [GNOME GitLab]
 
 * Want to contribute code? Fork this project and send PR.
 * Reporting a bug? Please submit it on the [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items).
-* Is there a part of MeshMC that's not translated? See the [Crowdin](https://crowdin.com/project/projtlauncher) page.
 * If you get stuck or need help with anything at all, please use [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items) system.
 
 ## Building and installing
@@ -35,14 +54,3 @@ Run the development build with `./build/src/meshmc`.
 - `po/` contains the Gettext catalogs and source file list. Regenerate the template with `meson compile -C build meshmc-pot`.
 - `tests/` contains the Meson test suites and fixtures.
 - `subprojects/` contains the vendored C libraries. `build-aux/` contains Meson packaging and translation release helpers.
-
-<!-- 
-### Code formatting
-Just follow the existing formatting.
-
-In general, in order of importance:
-* Make sure your IDE is not messing up line endings or whitespace and avoid using linters.
-* Prefer readability over dogma.
-* Keep to the existing formatting.
-* Indent with 4 space unless it's in a submodule.
-* Keep lists (of arguments, parameters, initializers...) as lists, not paragraphs. It should either read from top to bottom, or left to right. Not both. -->

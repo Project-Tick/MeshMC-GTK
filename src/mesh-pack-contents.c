@@ -676,6 +676,13 @@ export_worker (GTask *task, gpointer object, gpointer data, GCancellable *cancel
   (void) data;
   MeshPackExportTask *self = object;
   g_autoptr (GError) error = NULL;
+  g_autofree gchar *name = g_strstrip (g_strdup (self->options.name));
+  g_autofree gchar *version = g_strstrip (g_strdup (self->options.version));
+  if (!*name || !*version)
+    {
+      g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, "The pack needs a name and a version");
+      return;
+    }
   if (self->exporter (&self->options, cancel, &error))
     g_task_return_boolean (task, TRUE);
   else if (error)
@@ -742,6 +749,21 @@ mesh_pack_export_task_init (MeshPackExportTask *self)
   (void) self;
 }
 
+gchar *
+mesh_pack_export_filename (const gchar *path, gboolean modrinth)
+{
+  const gchar *suffix = modrinth ? ".mrpack" : ".zip";
+  if (g_str_has_suffix (path, suffix))
+    return g_strdup (path);
+  gsize length = strlen (path);
+  const gchar *extension = strrchr (path, '.');
+  if (extension && (g_ascii_strcasecmp (extension, ".zip") == 0 ||
+                    g_ascii_strcasecmp (extension, ".mrpack") == 0))
+    length = extension - path;
+  g_autofree gchar *base = g_strndup (path, length);
+  return g_strconcat (base, suffix, NULL);
+}
+
 MeshTask *
 mesh_pack_export_task_new (const MeshPackExportOptions *options, MeshPackExporter exporter)
 {
@@ -779,6 +801,17 @@ mesh_pack_export_components (const gchar *root, GError **error)
   if (!g_hash_table_contains (components, "net.minecraft"))
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "The instance has no Minecraft version");
+      return NULL;
+    }
+  if (g_hash_table_contains (components, "org.quiltmc.quilt-loader"))
+    g_hash_table_remove (components, "net.fabricmc.fabric-loader");
+  const gchar *loaders[] = { "net.minecraftforge", "net.neoforged", "net.fabricmc.fabric-loader", "org.quiltmc.quilt-loader" };
+  guint count = 0;
+  for (guint i = 0; i < G_N_ELEMENTS (loaders); ++i)
+    count += g_hash_table_contains (components, loaders[i]);
+  if (count > 1)
+    {
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "The pack has incompatible mod loaders");
       return NULL;
     }
   return g_steal_pointer (&components);
@@ -824,6 +857,8 @@ mesh_pack_write_export (const MeshPackExportOptions *options, GPtrArray *paths, 
   g_array_append_val (records, header);
   if (modlist)
     {
+      const MeshZipEntry overrides = { .name = "overrides/", .directory = TRUE };
+      g_array_append_val (records, overrides);
       MeshZipEntry list = { .name = "modlist.html", .contents = modlist };
       g_array_append_val (records, list);
     }

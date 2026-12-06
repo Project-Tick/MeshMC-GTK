@@ -22,25 +22,52 @@ import_free (gpointer data)
   g_free (self);
 }
 
-static gchar *
-archive_root (GPtrArray *files, const gchar *name)
+typedef enum
 {
-  const gchar *best = NULL;
-  gsize lowest = G_MAXSIZE;
+  PACK_NATIVE,
+  PACK_MODRINTH,
+  PACK_CURSEFORGE,
+  PACK_TECHNIC,
+} PackFormat;
+
+static gchar *
+archive_root (GPtrArray *files, PackFormat *format)
+{
+  const struct { const gchar *name; PackFormat format; } markers[] = {
+    { "instance.cfg", PACK_NATIVE },
+    { "modrinth.index.json", PACK_MODRINTH },
+    { "manifest.json", PACK_CURSEFORGE },
+    { "bin/modpack.jar", PACK_TECHNIC },
+    { "bin/version.json", PACK_TECHNIC },
+  };
+  const gchar *root = NULL;
+  gsize root_length = 0;
+  gsize root_depth = G_MAXSIZE;
   for (guint i = 0; i < files->len; ++i)
     {
       const gchar *entry = files->pdata[i];
-      const gchar *slash = strrchr (entry, '/');
-      if (!g_str_equal (name, slash ? slash + 1 : entry))
-        continue;
-      gsize length = slash ? (gsize) (slash - entry + 1) : 0;
-      if (length < lowest)
+      gsize length = strlen (entry);
+      for (guint j = 0; j < G_N_ELEMENTS (markers); ++j)
         {
-          best = entry;
-          lowest = length;
+          const gchar *name = markers[j].name;
+          if (!g_str_has_suffix (entry, name))
+            continue;
+          gsize prefix = length - strlen (name);
+          if (prefix && entry[prefix - 1] != '/')
+            continue;
+          gsize depth = 0;
+          for (gsize k = 0; k < prefix; ++k)
+            depth += entry[k] == '/';
+          if (depth < root_depth || (depth == root_depth && markers[j].format < *format))
+            {
+              root = entry;
+              root_length = prefix;
+              root_depth = depth;
+              *format = markers[j].format;
+            }
         }
     }
-  return best ? g_strndup (best, lowest) : NULL;
+  return root ? g_strndup (root, root_length) : NULL;
 }
 
 static gboolean
@@ -89,28 +116,24 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   g_autoptr (GPtrArray) files = mesh_zip_list_entries (archive, error);
   if (!files)
     return FALSE;
-  g_autofree gchar *native = archive_root (files, "instance.cfg");
-  const gint64 limit = G_GINT64_CONSTANT (16) << 30;
-  if (native)
-    {
-      g_autoptr (GPtrArray) extracted = mesh_zip_extract (archive, native, stage->staging_path, limit, cancel, NULL, NULL, error);
-      return extracted && (!download || mesh_fs_remove (download, error)) &&
-             mesh_instance_task_write_config (task, NULL,
-                MESH_INSTANCE_CONFIG_RESET_PLAYTIME | MESH_INSTANCE_CONFIG_KEEP_ARCHIVE_ICON, error);
-    }
-  g_autofree gchar *rinth = archive_root (files, "modrinth.index.json");
-  g_autofree gchar *flame = rinth ? NULL : archive_root (files, "manifest.json");
-  gboolean technic = g_ptr_array_find_with_equal_func (files, "bin/modpack.jar", g_str_equal, NULL) ||
-                     g_ptr_array_find_with_equal_func (files, "bin/version.json", g_str_equal, NULL);
-  if (!rinth && !flame && !technic)
+  PackFormat format = PACK_NATIVE;
+  g_autofree gchar *prefix = archive_root (files, &format);
+  if (!prefix)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Archive does not contain a recognized modpack");
       return FALSE;
     }
-  const gchar *prefix = rinth ? rinth : flame;
+  const gint64 limit = G_GINT64_CONSTANT (16) << 30;
+  if (format == PACK_NATIVE)
+    {
+      g_autoptr (GPtrArray) extracted = mesh_zip_extract (archive, prefix, stage->staging_path, limit, cancel, NULL, NULL, error);
+      return extracted && (!download || mesh_fs_remove (download, error)) &&
+             mesh_instance_task_write_config (task, NULL,
+                MESH_INSTANCE_CONFIG_RESET_PLAYTIME | MESH_INSTANCE_CONFIG_KEEP_ARCHIVE_ICON, error);
+    }
   g_autofree gchar *subdir = NULL;
   g_autofree gchar *inner = NULL;
-  if (!technic && prefix && *prefix)
+  if (*prefix)
     {
       subdir = g_build_filename (stage->staging_path, ".import-tree", NULL);
       inner = g_build_filename (stage->staging_path, ".import-inner.zip", NULL);
@@ -121,8 +144,21 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
       archive = inner;
     }
   gboolean allow_shipped = options->allow_external_files || (options->trusted_source && !mesh_pack_has_prompt (task));
-  g_autoptr (MeshInstanceTask) child = technic ? mesh_technic_zip_install_new (archive, NULL) : rinth ? mesh_modrinth_pack_install_new (archive, options->pack_id, options->version_id, options->allow_external_files, allow_shipped)
-                                                                                                      : mesh_flame_pack_install_new (archive, options->pack_id, options->version_id, options->include_optional, allow_shipped, options->allow_external_files, options->manual_downloads);
+  g_autoptr (MeshInstanceTask) child = NULL;
+  switch (format)
+    {
+    case PACK_MODRINTH:
+      child = mesh_modrinth_pack_install_new (archive, options->pack_id, options->version_id, options->allow_external_files, allow_shipped);
+      break;
+    case PACK_CURSEFORGE:
+      child = mesh_flame_pack_install_new (archive, options->pack_id, options->version_id, options->include_optional, allow_shipped, options->allow_external_files, options->manual_downloads);
+      break;
+    case PACK_TECHNIC:
+      child = mesh_technic_zip_install_new (archive, NULL);
+      break;
+    case PACK_NATIVE:
+      g_assert_not_reached ();
+    }
   mesh_instance_task_configure (child, stage);
   mesh_pack_inherit_prompt (child, task);
   return MESH_INSTANCE_TASK_GET_CLASS (child)->execute (child, cancel, error) &&

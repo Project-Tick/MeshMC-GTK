@@ -59,6 +59,7 @@ typedef struct
   const gchar *description;
   const gchar *author;
   gboolean disabled_optional;
+  gboolean offline; /* Use recorded origins without querying the provider. */
   guint recommended_memory;
   MeshPathFilter exclude;
   gpointer filter_data;
@@ -66,6 +67,7 @@ typedef struct
 } MeshPackExportOptions;
 
 typedef gboolean (*MeshPackExporter) (const MeshPackExportOptions *options, GCancellable *cancel, GError **error);
+gchar *mesh_pack_export_filename (const gchar *path, gboolean modrinth);
 MeshTask *mesh_pack_export_task_new (const MeshPackExportOptions *options, MeshPackExporter exporter);
 GHashTable *mesh_pack_export_components (const gchar *root, GError **error);
 gboolean mesh_pack_hash_file (const gchar *path, GCancellable *cancel, gchar **sha1, gchar **sha512, guint64 *size, GError **error);

@@ -4053,7 +4053,8 @@ msgstr "Nepavyko pradėti profiliavimo: %1"
 msgctxt "LaunchController|"
 msgid "The game launch is delayed until you press the button. This is the right time to setup the profiler, as the profiler server is running now.\n\n"
 "%1"
-msgstr "Žaidimo įsijungimas yra nukeltas kol tu paspausi mygtuką. Čia yra geras laikas susitvarkyti profileri, nes profilerio serveris dabar veikia"
+msgstr "Žaidimo įsijungimas yra nukeltas kol tu paspausi mygtuką. Čia yra geras laikas susitvarkyti profileri, nes profilerio serveris dabar veikia\n\n"
+"%1"
 
 #: src/LaunchController.cpp:556
 msgctxt "LaunchController|"
@@ -4344,7 +4345,7 @@ msgid "Null jar is specified in the metadata, aborting."
 msgstr "Null jar yra pateiktas metadatoje, nutraukiama."
 
 #: src/minecraft/update/LibrariesTask.cpp:83
-#, qt-format
+#, fuzzy, qt-format
 msgctxt "LibrariesTask|"
 msgid "Some artifacts marked as 'local' are missing their files:\n"
 "%1\n\n"

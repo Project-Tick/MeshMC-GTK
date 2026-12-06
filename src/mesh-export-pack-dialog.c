@@ -76,7 +76,8 @@ validate (GtkEditable *entry, GtkWindow *window)
 {
   (void) entry;
   PackDialog *view = pack_dialog (window);
-  gtk_widget_set_sensitive (view->ok, !view->working && (!view->modrinth || *entry_text (view->version)));
+  g_autofree gchar *version = g_strstrip (g_strdup (entry_text (view->version)));
+  gtk_widget_set_sensitive (view->ok, !view->working && *version);
 }
 
 static gboolean
@@ -181,9 +182,8 @@ output_chosen (GObject *source, GAsyncResult *result, gpointer data)
       validate (NULL, window);
       return;
     }
-  gboolean has_suffix = g_str_has_suffix (path, ".zip") || (view->modrinth && g_str_has_suffix (path, ".mrpack"));
-  g_autofree gchar *output = has_suffix ? g_strdup (path) : g_strconcat (path, view->modrinth ? ".mrpack" : ".zip", NULL);
-  if (has_suffix || !g_file_test (output, G_FILE_TEST_EXISTS))
+  g_autofree gchar *output = mesh_pack_export_filename (path, view->modrinth);
+  if (g_str_equal (path, output) || !g_file_test (output, G_FILE_TEST_EXISTS))
     {
       start_export (window, output);
       return;

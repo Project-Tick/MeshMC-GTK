@@ -2,6 +2,24 @@
 #include "mesh-flame-api.h"
 #include "mesh-flame-content-model.h"
 
+static const gchar *
+project_folder (const gchar *project, GCancellable *cancel)
+{
+  g_autofree gchar *uri = mesh_curseforge_project_uri (project);
+  g_autoptr (GBytes) bytes = mesh_pack_fetch_bytes (uri, TRUE, cancel, NULL);
+  g_autoptr (JsonNode) root = bytes ? mesh_json_parse (bytes, TRUE, NULL) : NULL;
+  JsonObject *response = root ? mesh_json_require_object (root, "CurseForge project reply", NULL) : NULL;
+  JsonObject *record = response ? mesh_json_require_object (json_object_get_member (response, "data"), "CurseForge project", NULL) : NULL;
+  gint64 type = record ? json_object_get_int_member_with_default (record, "classId", 0) : 0;
+  switch (type)
+    {
+    case 12: return "resourcepacks";
+    case 6552: return "shaderpacks";
+    case 6945: return "datapacks";
+    default: return "mods";
+    }
+}
+
 MeshDownloadItem *
 mesh_flame_resolve_file (const MeshFlameManifestFile *file, gchar **folder, GCancellable *cancel, GError **error)
 {
@@ -25,8 +43,8 @@ mesh_flame_resolve_file (const MeshFlameManifestFile *file, gchar **folder, GCan
   else if (folder)
     {
       JsonObject *project_info = mesh_json_require_object (json_object_get_member (record, "_Project"), "CurseForge project hints", NULL);
-      const gchar *path = project_info ? json_object_get_string_member_with_default (project_info, "Path", "mods") : "mods";
-      *folder = g_strdup (path);
+      const gchar *path = project_info ? json_object_get_string_member_with_default (project_info, "Path", NULL) : NULL;
+      *folder = g_strdup (path && *path ? path : project_folder (file->project, cancel));
     }
   return result;
 }

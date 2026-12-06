@@ -1,4 +1,5 @@
 #include "mesh-file-ignore-proxy.h"
+#include "mesh-export-to-zip-task.h"
 #include "mesh-zip.h"
 #include "mesh-dialogs.h"
 
@@ -198,8 +199,8 @@ zip_worker (GTask *task, gpointer source, gpointer data, GCancellable *cancel)
   ZipExport *job = data;
   g_autoptr (GError) error = NULL;
   const MeshZipEntry icon = { .name = job->icon_name, .source = job->icon };
-  if (mesh_zip_compress_directory_with_files (job->output, job->root, job->name, mesh_file_ignore_path,
-                                              job->filter, &icon, job->icon ? 1 : 0, &error))
+  if (mesh_instance_export_write (job->output, job->root, job->name, mesh_file_ignore_path,
+                                  job->filter, job->icon ? &icon : NULL, &error))
     g_task_return_boolean (task, TRUE);
   else
     g_task_return_error (task, g_steal_pointer (&error));

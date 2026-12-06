@@ -10,13 +10,14 @@ eligible (const gchar *path)
   for (guint i = 0; i < G_N_ELEMENTS (roots); ++i)
     if (g_str_has_prefix (path, roots[i]) && !strchr (path + strlen (roots[i]), '/') && path[strlen (roots[i])] != '.')
       return TRUE;
-  return g_str_has_suffix (path, ".zip") && strstr (path, "/datapacks/") != NULL;
+  g_autofree gchar *enabled = mesh_pack_contents_canonical (path);
+  return enabled && g_str_has_suffix (enabled, ".zip") && strstr (enabled, "/datapacks/") != NULL;
 }
 
 static gboolean
 valid_url (const gchar *text)
 {
-  g_autoptr (GUri) uri = text ? g_uri_parse (text, G_URI_FLAGS_NONE, NULL) : NULL;
+  g_autoptr (GUri) uri = text && !strpbrk (text, " \t\r\n") ? g_uri_parse (text, G_URI_FLAGS_NONE, NULL) : NULL;
   return uri && !g_uri_get_userinfo (uri) && g_strcmp0 (g_uri_get_scheme (uri), "https") == 0 &&
          mesh_modrinth_is_mrpack_host (g_uri_get_host (uri));
 }
@@ -143,6 +144,9 @@ export_pack (const MeshPackExportOptions *options, GCancellable *cancel, GError 
   g_autoptr (GHashTable) indexes = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
   g_autoptr (GPtrArray) candidates = g_ptr_array_new_with_free_func (candidate_free);
   g_autoptr (GPtrArray) pending = g_ptr_array_new ();
+  g_autoptr (GHashTable) included = g_hash_table_new (g_str_hash, g_str_equal);
+  for (guint i = 0; i < paths->len; ++i)
+    g_hash_table_add (included, paths->pdata[i]);
   for (guint i = 0; i < paths->len; ++i)
     {
       if (g_cancellable_set_error_if_cancelled (cancel, error))
@@ -154,8 +158,12 @@ export_pack (const MeshPackExportOptions *options, GCancellable *cancel, GError 
       if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))
         continue;
       const gboolean disabled = g_str_has_suffix (relative, ".disabled");
-      if (disabled && !options->disabled_optional)
-        continue;
+      if (disabled)
+        {
+          g_autofree gchar *enabled = mesh_pack_contents_canonical (relative);
+          if (!options->disabled_optional || g_hash_table_contains (included, enabled))
+            continue;
+        }
       Candidate *candidate = g_new0 (Candidate, 1);
       candidate->relative = relative;
       candidate->disabled = disabled;
@@ -163,7 +171,7 @@ export_pack (const MeshPackExportOptions *options, GCancellable *cancel, GError 
       if (!mesh_pack_hash_file (path, cancel, &candidate->sha1, &candidate->sha512, &candidate->size, error))
         return FALSE;
       candidate->uri = lookup_recorded_url (path, candidate->sha1, indexes);
-      if (!candidate->uri)
+      if (!candidate->uri && !options->offline)
         g_ptr_array_add (pending, candidate);
     }
   lookup_batch (pending, cancel);

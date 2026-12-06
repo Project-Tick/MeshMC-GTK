@@ -15,6 +15,8 @@ fedora-x86_64:
     - export PATH="$HOME/.local/bin:$PATH"
     - export CC_LD=mold
     - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build meshmc-pot
+    - for catalog in po/*.po; do msgfmt --check --output-file=/dev/null "$catalog" || exit 1; done
     - meson compile -C _build
     - GTK_A11Y=none MESHMC_TEST_REQUIRE_DISPLAY=1 xvfb-run -a dbus-run-session -- meson test -C _build --quiet --print-errorlogs
 

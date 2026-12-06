@@ -146,3 +146,21 @@ mesh_export_zip_finish (GFile *output, GAsyncResult *result, GError **error)
   g_return_val_if_fail (g_task_is_valid (result, output), FALSE);
   return g_task_propagate_boolean (G_TASK (result), error);
 }
+
+gboolean
+mesh_instance_export_write (const gchar *output, const gchar *root, const gchar *name,
+                            MeshPathFilter exclude, gpointer filter, const MeshZipEntry *icon, GError **error)
+{
+  const gchar *const metadata[] = { "instance.cfg", "mmc-pack.json" };
+  for (guint i = 0; i < G_N_ELEMENTS (metadata); ++i)
+    {
+      g_autofree gchar *path = g_build_filename (root, metadata[i], NULL);
+      gboolean exists = g_file_test (path, G_FILE_TEST_IS_REGULAR);
+      if ((!exists && i == 0) || (exists && exclude && exclude (metadata[i], filter)))
+        {
+          g_set_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "The instance archive needs %s", metadata[i]);
+          return FALSE;
+        }
+    }
+  return mesh_zip_compress_directory_with_files (output, root, name, exclude, filter, icon, icon ? 1 : 0, error);
+}

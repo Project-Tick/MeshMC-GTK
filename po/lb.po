@@ -25,13 +25,13 @@ msgstr "Konnt de Pak Manifest net verstoen:\n"
 #, qt-format
 msgctxt "ATLauncher::PackInstallTask|"
 msgid "Failed to get local metadata index for %1"
-msgstr "Konnt den lokal metadaten index net maachen fir"
+msgstr "Konnt den lokal metadaten index net maachen fir %1"
 
 #: src/modplatform/atsrc/ATLPackInstallTask.cpp:126
 #, qt-format
 msgctxt "ATLauncher::PackInstallTask|"
 msgid "Failed to get local metadata index for '%1' v%2"
-msgstr "Konnt den lokal metadaten index net maachen fir"
+msgstr "Konnt den lokal metadaten index net maachen fir '%1' v%2"
 
 #: src/modplatform/atsrc/ATLPackInstallTask.cpp:190
 #, qt-format
@@ -43,7 +43,7 @@ msgstr "Onbekannten Mod Typ: %1"
 #, qt-format
 msgctxt "ATLauncher::PackInstallTask|"
 msgid "Failed to find version for %1 loader"
-msgstr "Fehler bäim fannen vun der Versioun fir 1% Lueder"
+msgstr "Fehler bäim fannen vun der Versioun fir %1 Lueder"
 
 #: src/modplatform/atsrc/ATLPackInstallTask.cpp:257
 msgctxt "ATLauncher::PackInstallTask|"
