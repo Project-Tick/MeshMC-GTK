@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Open"
+msgstr "Aç"
+
+msgctxt "door"
+msgid "Open"
+msgstr "Açık"
+
+#, c-format
+msgid "%u file"
+msgid_plural "%u files"
+msgstr[0] "%u dosya"
+msgstr[1] "Dosya: %u"
+
+msgctxt "i18n-test"
+msgid "Text %1 %2"
+msgstr "%2 ve %1"

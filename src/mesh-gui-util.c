@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <stdio.h>
 
 #include "mesh-dialogs.h"
@@ -127,7 +146,7 @@ mesh_gui_copy_text (GtkWidget *widget, const gchar *text)
 
 #ifdef MESH_MINECRAFT_HTTP
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-paste-upload.h"
 
 typedef struct
@@ -186,7 +205,7 @@ static void
 paste_start (MeshTask *task)
 {
   PasteTask *self = (PasteTask *) task;
-  mesh_task_set_status (task, mesh_tr ("Uploading log..."));
+  mesh_task_set_status (task, _ ("Uploading log..."));
   mesh_task_set_progress (task, 0, 0);
   mesh_paste_upload_async (self->session, self->text, self->token, mesh_build_config.user_agent, mesh_task_cancellable (task),
                            paste_progress, task, paste_finished, g_object_ref (task));
@@ -240,7 +259,7 @@ paste_dialog_finished (GObject *source, GAsyncResult *result, gpointer data)
   if (!mesh_progress_dialog_run_finish (result, &error))
     {
       if (parent && gtk_widget_get_root (parent) && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        mesh_custom_message_box_show (parent, mesh_tr ("Upload failed"), error->message);
+        mesh_custom_message_box_show (parent, _ ("Upload failed"), error->message);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -248,10 +267,9 @@ paste_dialog_finished (GObject *source, GAsyncResult *result, gpointer data)
     {
       mesh_gui_copy_text (parent, dialog->paste->link);
       g_autofree gchar *escaped = g_markup_escape_text (dialog->paste->link, -1);
-      g_autofree gchar *message = mesh_tr_format (NULL, "The <a href=\"%1\">link to the uploaded log</a> has been placed in your clipboard.",
-                                                  (const gchar *[]){ escaped, NULL });
-      AdwAlertDialog *box = mesh_custom_message_box_new (mesh_tr ("Upload finished"), message, TRUE);
-      adw_alert_dialog_add_response (box, "ok", mesh_tr ("OK"));
+      g_autofree gchar *message = mesh_format (_ ("The <a href=\"%1\">link to the uploaded log</a> has been placed in your clipboard."), (const gchar *[]){ escaped, NULL });
+      AdwAlertDialog *box = mesh_custom_message_box_new (_ ("Upload finished"), message, TRUE);
+      adw_alert_dialog_add_response (box, "ok", _ ("OK"));
       adw_dialog_present (ADW_DIALOG (box), parent);
     }
   g_task_return_pointer (task, g_strdup (dialog->paste->link), g_free);
@@ -269,8 +287,8 @@ mesh_gui_upload_paste_async (GtkWidget *parent, SoupSession *session, MeshSettin
     token = mesh_build_config.paste_ee_key;
   if (strlen (text) > mesh_paste_upload_limit (token))
     {
-      const gchar *message = mesh_tr ("The log file is too big. You'll have to upload it manually.");
-      mesh_custom_message_box_show (parent, mesh_tr ("Upload failed"), message);
+      const gchar *message = _ ("The log file is too big. You'll have to upload it manually.");
+      mesh_custom_message_box_show (parent, _ ("Upload failed"), message);
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE, "%s", message);
       return;
     }
@@ -398,8 +416,8 @@ present_pack_prompt (const MeshPackPrompt *prompt, GTask *reply, gpointer data)
   if (prompt->untrusted)
     mesh_untrusted_mods_dialog_choose (parent, prompt->untrusted, cancel, trust_prompt_finished, g_object_ref (reply));
   else
-    mesh_blocked_mods_dialog_choose (parent, mesh_tr_context ("InstanceImportTask|", "Restricted Mods"),
-                                     mesh_tr_context ("InstanceImportTask|", "Download the restricted files in your browser, then click Continue to import them."),
+    mesh_blocked_mods_dialog_choose (parent, C_ ("InstanceImportTask|", "Restricted Mods"),
+                                     C_ ("InstanceImportTask|", "Download the restricted files in your browser, then click Continue to import them."),
                                      prompt->blocked, prompt->blocked_count, prompt->downloads, cancel, downloads_prompt_finished, g_object_ref (reply));
 }
 

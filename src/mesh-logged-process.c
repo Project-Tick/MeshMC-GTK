@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-logged-process.h"
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 typedef struct
 {
@@ -121,7 +140,7 @@ finish_if_ready (ProcessRun *run)
 
   process->exit_code = run->exit_code;
   if (run->result == MESH_PROCESS_ABORTED)
-    emit_log (process, mesh_tr ("Process was killed by user."), MESH_LOG_ERROR);
+    emit_log (process, _ ("Process was killed by user."), MESH_LOG_ERROR);
   else
     {
       g_autofree gchar *line = NULL;
@@ -129,21 +148,20 @@ finish_if_ready (ProcessRun *run)
       g_autofree gchar *hexadecimal = g_strdup_printf ("%x", (guint) run->exit_code);
       const gchar *arguments[] = { decimal, hexadecimal, NULL };
       if (run->result == MESH_PROCESS_FINISHED)
-        line = mesh_tr_format ("LoggedProcess|", "Process exited with exit code %1 (0x%2).", arguments);
+        line = mesh_format (C_ ("LoggedProcess|", "Process exited with exit code %1 (0x%2)."), arguments);
       else if (run->exit_code == -1)
-        line = g_strdup (mesh_tr ("Process crashed."));
+        line = g_strdup (_ ("Process crashed."));
       else
-        line = mesh_tr_format ("LoggedProcess|", "Process crashed with exit code %1 (0x%2).", arguments);
+        line = mesh_format (C_ ("LoggedProcess|", "Process crashed with exit code %1 (0x%2)."), arguments);
       emit_log (process, line, MESH_LOG_LAUNCHER);
       if (g_subprocess_get_if_signaled (run->child))
         {
-          g_autofree gchar *signal = mesh_tr_format ("LoggedProcess|", "System exit code description: %1",
-                                                     (const gchar *const[]){ g_strsignal (g_subprocess_get_term_sig (run->child)), NULL });
+          g_autofree gchar *signal = mesh_format (C_ ("LoggedProcess|", "System exit code description: %1"), (const gchar *const[]){ g_strsignal (g_subprocess_get_term_sig (run->child)), NULL });
           emit_log (process, signal, MESH_LOG_LAUNCHER);
         }
-      emit_log (process, mesh_tr ("Please note that usually neither the exit code, nor its description are enough to diagnose issues!"),
+      emit_log (process, _ ("Please note that usually neither the exit code, nor its description are enough to diagnose issues!"),
                 MESH_LOG_LAUNCHER);
-      emit_log (process, mesh_tr ("Always upload the entire log and not just the exit code."), MESH_LOG_LAUNCHER);
+      emit_log (process, _ ("Always upload the entire log and not just the exit code."), MESH_LOG_LAUNCHER);
     }
   g_clear_pointer (&process->run, run_unref);
   change_state (process, run->result);
@@ -230,7 +248,7 @@ mesh_logged_process_start (MeshLoggedProcess *process, const gchar *const *argv,
   GSubprocess *child = g_subprocess_launcher_spawnv (launcher, argv, error);
   if (!child)
     {
-      emit_log (process, mesh_tr ("The process failed to start."), MESH_LOG_FATAL);
+      emit_log (process, _ ("The process failed to start."), MESH_LOG_FATAL);
       change_state (process, MESH_PROCESS_FAILED_TO_START);
       return FALSE;
     }

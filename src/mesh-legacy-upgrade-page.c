@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-legacy-upgrade-task.h"
 #include "mesh-pages.h"
@@ -47,7 +66,7 @@ finished (GObject *source, GAsyncResult *result, gpointer data)
   if (id && view->close_page)
     view->close_page (page, view->data);
   else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    mesh_custom_message_box_show (page, mesh_tr_context ("LegacyUpgradePage|", "Error"), error->message);
+    mesh_custom_message_box_show (page, C_ ("LegacyUpgradePage|", "Error"), error->message);
 }
 
 static void
@@ -59,7 +78,7 @@ upgrade (GtkButton *button, GtkWidget *page)
     return;
   MeshInstance *instance = MESH_INSTANCE (view->instance);
   g_autofree gchar *original = mesh_instance_name (instance);
-  g_autofree gchar *name = mesh_tr_format ("LegacyUpgradePage|", "%1 (Migrated)", (const gchar *[]){ original, NULL });
+  g_autofree gchar *name = mesh_format (C_ ("LegacyUpgradePage|", "%1 (Migrated)"), (const gchar *[]){ original, NULL });
   g_autofree gchar *icon = mesh_instance_icon (instance);
   g_autoptr (MeshInstanceTask) task = mesh_legacy_upgrade_task_new (view->instance);
   const MeshInstanceTaskOptions options = { .name = name, .icon = icon, .group = mesh_instance_list_group (view->list, mesh_instance_id (instance)) };
@@ -67,14 +86,14 @@ upgrade (GtkButton *button, GtkWidget *page)
 
   view->upgrading = TRUE;
   gtk_widget_set_sensitive (page, FALSE);
-  mesh_gui_run_instance_task_async (page, view->list, task, mesh_tr_context ("LegacyUpgradePage|", "Upgrade the instance"), mesh_tr_context ("LegacyUpgradePage|", "Stop"), finished, g_object_ref (page));
+  mesh_gui_run_instance_task_async (page, view->list, task, C_ ("LegacyUpgradePage|", "Upgrade the instance"), C_ ("LegacyUpgradePage|", "Stop"), finished, g_object_ref (page));
 }
 
 MeshPageSpec
 mesh_legacy_upgrade_page_new (MeshLegacyInstance *instance, MeshInstanceList *list, void (*close_page) (GtkWidget *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("LegacyUpgradePage|", "Upgrade the instance"));
+  GtkWidget *button = gtk_button_new_with_label (C_ ("LegacyUpgradePage|", "Upgrade the instance"));
   gtk_widget_set_halign (button, GTK_ALIGN_START);
   gtk_box_append (GTK_BOX (page), button);
   LegacyPage *view = g_new0 (LegacyPage, 1);
@@ -84,5 +103,5 @@ mesh_legacy_upgrade_page_new (MeshLegacyInstance *instance, MeshInstanceList *li
   view->data = data;
   g_object_set_data_full (G_OBJECT (page), "mesh-legacy-upgrade", view, free_view);
   g_signal_connect_object (button, "clicked", G_CALLBACK (upgrade), page, 0);
-  return (MeshPageSpec){ .id = "upgrade", .title = mesh_tr_context ("LegacyUpgradePage|", "Upgrade"), .help = "Legacy-upgrade", .should_display = visible, .content = page };
+  return (MeshPageSpec){ .id = "upgrade", .title = C_ ("LegacyUpgradePage|", "Upgrade"), .help = "Legacy-upgrade", .should_display = visible, .content = page };
 }

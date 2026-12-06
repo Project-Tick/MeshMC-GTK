@@ -1,5 +1,24 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-net-job.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 G_DEFINE_ABSTRACT_TYPE (MeshNetAction, mesh_net_action, G_TYPE_OBJECT)
 
@@ -105,7 +124,7 @@ mesh_net_transfer_details (guint64 received, gint64 total)
   if (total <= 0)
     return g_steal_pointer (&done);
   g_autofree gchar *size = g_strdup_printf ("%" G_GINT64_FORMAT " bytes", total);
-  return mesh_tr_format ("NetJob|", "%1 of %2", (const gchar *const[]){ done, size, NULL });
+  return mesh_format (C_ ("NetJob|", "%1 of %2"), (const gchar *const[]){ done, size, NULL });
 }
 
 gchar *
@@ -113,7 +132,7 @@ mesh_net_file_count_details (guint completed, guint total)
 {
   g_autofree gchar *done = g_strdup_printf ("%u", completed);
   g_autofree gchar *count = g_strdup_printf ("%u", total);
-  return mesh_tr_format ("NetJob|", "%1 out of %2 files done", (const gchar *const[]){ done, count, NULL });
+  return mesh_format (C_ ("NetJob|", "%1 out of %2 files done"), (const gchar *const[]){ done, count, NULL });
 }
 
 static void

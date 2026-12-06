@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-integration.h"
 #include "mesh-pages.h"
 #include "mesh-windows.h"
@@ -27,7 +46,7 @@ close_requested (GtkWindow *window, InstanceWindow *view)
       !mesh_page_container_prepare_close (view->pages, &error))
     {
       if (error)
-        mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+        mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
       return TRUE;
     }
   mesh_gui_save_window_geometry (window, view->services->settings, "ConsoleWindowGeometry", NULL);
@@ -41,8 +60,8 @@ change_title_and_buttons (InstanceWindow *view)
   gtk_window_set_title (view->window, name);
   gboolean running = mesh_instance_is_running (view->instance);
   gboolean launchable = mesh_instance_can_launch (view->instance);
-  gtk_button_set_label (GTK_BUTTON (view->launch), (running ? mesh_tr_context ("InstanceWindow|", "Kill") : mesh_tr_context ("InstanceWindow|", "Launch")));
-  gtk_widget_set_tooltip_text (view->launch, (running ? mesh_tr_context ("InstanceWindow|", "Kill the running instance") : mesh_tr_context ("InstanceWindow|", "Launch the instance")));
+  gtk_button_set_label (GTK_BUTTON (view->launch), (running ? C_ ("InstanceWindow|", "Kill") : C_ ("InstanceWindow|", "Launch")));
+  gtk_widget_set_tooltip_text (view->launch, (running ? C_ ("InstanceWindow|", "Kill the running instance") : C_ ("InstanceWindow|", "Launch the instance")));
   gtk_widget_set_sensitive (view->launch, running || launchable);
   gtk_widget_set_sensitive (view->offline, !running && launchable);
   gtk_widget_remove_css_class (view->launch, running ? "suggested-action" : "destructive-action");
@@ -97,7 +116,7 @@ help_clicked (GtkButton *button, InstanceWindow *view)
   (void) button;
   g_autoptr (GError) error = NULL;
   if (!mesh_page_container_help (view->pages, &error) && error)
-    mesh_custom_message_box_show (GTK_WIDGET (view->window), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (view->window), _ ("Error"), error->message);
 }
 
 static void
@@ -205,7 +224,7 @@ add_pages (InstanceWindow *view)
           MeshModFolder *folder = mesh_minecraft_instance_mods (minecraft, mods[i].path);
           if (folder)
             add (view, mesh_mod_folder_page_new (instance, folder, s->settings, mods[i].id,
-                                                 mesh_tr_context ("InstancePageProvider|", mods[i].title), mods[i].help, mods[i].type, s->metadata, s->session, s->cache));
+                                                 g_dpgettext2 (GETTEXT_PACKAGE, "InstancePageProvider|", mods[i].title), mods[i].help, mods[i].type, s->metadata, s->session, s->cache));
         }
       add (view, mesh_global_data_pack_page_new (minecraft, s->settings, s->metadata, s->session, s->cache, refresh, view));
       worlds = mesh_minecraft_instance_worlds (minecraft, NULL);
@@ -265,12 +284,12 @@ mesh_instance_window_new (MeshApplication *app, const MeshServices *services, Me
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), view->pages);
 
   GtkWidget *help = gtk_button_new_from_icon_name ("help-browser-symbolic");
-  gtk_widget_set_tooltip_text (help, mesh_tr ("Help"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Help"), -1);
+  gtk_widget_set_tooltip_text (help, _ ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Help"), -1);
   adw_header_bar_pack_end (header, help);
   view->launch = gtk_button_new ();
   adw_header_bar_pack_end (header, view->launch);
-  view->offline = gtk_button_new_with_label (mesh_tr_context ("InstanceWindow|", "Launch Offline"));
+  view->offline = gtk_button_new_with_label (C_ ("InstanceWindow|", "Launch Offline"));
   adw_header_bar_pack_end (header, view->offline);
 
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);

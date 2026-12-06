@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-file-system.h"
 #include "mesh-ftb-app-pages.h"
 #include "mesh-gradle-specifier.h"
@@ -169,7 +188,7 @@ record (const gchar *app, const gchar *directory)
   pack->name = g_strdup (name);
   pack->directory = g_strdup (directory);
   pack->description = g_strdup (json_object_get_string_member_with_default (object, "description",
-                                                                            mesh_tr_context ("FTBApp", "Description is missing in the FTB App instance.")));
+                                                                            C_ ("FTBApp", "Description is missing in the FTB App instance.")));
   pack->minecraft = g_strdup (game);
   JsonArray *authors = mesh_json_require_array (json_object_get_member (object, "authors"), "authors", NULL);
   g_autoptr (GString) list = g_string_new (NULL);

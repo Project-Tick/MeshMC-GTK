@@ -1,8 +1,27 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-news-checker.h"
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-download.h"
 #include "mesh-net-job.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 struct _MeshNewsChecker
 {
@@ -93,8 +112,7 @@ downloaded (GObject *source, GAsyncResult *result, gpointer data)
     {
       if (!error)
         error = g_error_new_literal (G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Empty news response");
-      news->error = mesh_tr_format ("NewsChecker|", "Failed to load news RSS feed:\n%1",
-                                    (const gchar *const[]){ error->message, NULL });
+      news->error = mesh_format (C_ ("NewsChecker|", "Failed to load news RSS feed:\n%1"), (const gchar *const[]){ error->message, NULL });
       g_signal_emit (news, signals[FAILED], 0, news->error);
       g_task_return_error (task, g_steal_pointer (&error));
     }

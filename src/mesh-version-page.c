@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-settings-page.h"
@@ -12,16 +31,16 @@ typedef struct
 } LoaderChoice;
 
 static const LoaderChoice loaders[] = {
-  { "forge", "net.minecraftforge", "forge", mesh_tr_context_noop ("VersionPage|", "Install Forge"), mesh_tr_context_noop ("VersionPage|", "Select Forge version"),
-    mesh_tr_context_noop ("VersionPage|", "No Forge versions are currently available for Minecraft "), mesh_tr_context_noop ("VersionPage|", "Couldn't load or download the Forge version lists!"), TRUE },
-  { "neoforge", "net.neoforged", "neoforged", mesh_tr_context_noop ("VersionPage|", "Install NeoForge"), mesh_tr_context_noop ("VersionPage|", "Select NeoForge version"),
-    mesh_tr_context_noop ("VersionPage|", "No NeoForge versions are currently available for Minecraft "), mesh_tr_context_noop ("VersionPage|", "Couldn't load or download the NeoForge version lists!"), TRUE },
-  { "fabric", "net.fabricmc.fabric-loader", "fabricmc", mesh_tr_context_noop ("VersionPage|", "Install Fabric"), mesh_tr_context_noop ("VersionPage|", "Select Fabric Loader version"),
-    mesh_tr_context_noop ("VersionPage|", "No Fabric Loader versions are currently available."), mesh_tr_context_noop ("VersionPage|", "Couldn't load or download the Fabric Loader version lists!"), FALSE },
-  { "quilt", "org.quiltmc.quilt-loader", "quiltmc", mesh_tr_context_noop ("VersionPage|", "Install Quilt"), mesh_tr_context_noop ("VersionPage|", "Select Quilt Loader version"),
-    mesh_tr_context_noop ("VersionPage|", "No Quilt Loader versions are currently available."), mesh_tr_context_noop ("VersionPage|", "Couldn't load or download the Quilt Loader version lists!"), FALSE },
-  { "liteloader", "com.mumfrey.liteloader", "liteloader", mesh_tr_context_noop ("VersionPage|", "Install LiteLoader"), mesh_tr_context_noop ("VersionPage|", "Select LiteLoader version"),
-    mesh_tr_context_noop ("VersionPage|", "No LiteLoader versions are currently available for Minecraft "), mesh_tr_context_noop ("VersionPage|", "Couldn't load or download the LiteLoader version lists!"), TRUE },
+  { "forge", "net.minecraftforge", "forge", NC_ ("VersionPage|", "Install Forge"), NC_ ("VersionPage|", "Select Forge version"),
+    NC_ ("VersionPage|", "No Forge versions are currently available for Minecraft "), NC_ ("VersionPage|", "Couldn't load or download the Forge version lists!"), TRUE },
+  { "neoforge", "net.neoforged", "neoforged", NC_ ("VersionPage|", "Install NeoForge"), NC_ ("VersionPage|", "Select NeoForge version"),
+    NC_ ("VersionPage|", "No NeoForge versions are currently available for Minecraft "), NC_ ("VersionPage|", "Couldn't load or download the NeoForge version lists!"), TRUE },
+  { "fabric", "net.fabricmc.fabric-loader", "fabricmc", NC_ ("VersionPage|", "Install Fabric"), NC_ ("VersionPage|", "Select Fabric Loader version"),
+    NC_ ("VersionPage|", "No Fabric Loader versions are currently available."), NC_ ("VersionPage|", "Couldn't load or download the Fabric Loader version lists!"), FALSE },
+  { "quilt", "org.quiltmc.quilt-loader", "quiltmc", NC_ ("VersionPage|", "Install Quilt"), NC_ ("VersionPage|", "Select Quilt Loader version"),
+    NC_ ("VersionPage|", "No Quilt Loader versions are currently available."), NC_ ("VersionPage|", "Couldn't load or download the Quilt Loader version lists!"), FALSE },
+  { "liteloader", "com.mumfrey.liteloader", "liteloader", NC_ ("VersionPage|", "Install LiteLoader"), NC_ ("VersionPage|", "Select LiteLoader version"),
+    NC_ ("VersionPage|", "No LiteLoader versions are currently available for Minecraft "), NC_ ("VersionPage|", "Couldn't load or download the LiteLoader version lists!"), TRUE },
 };
 
 typedef struct
@@ -89,7 +108,7 @@ static void
 report (GtkWidget *page, GError *error)
 {
   if (error && gtk_widget_get_root (page) && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    mesh_custom_message_box_show (page, mesh_tr_context ("VersionPage|", "Error"), error->message);
+    mesh_custom_message_box_show (page, C_ ("VersionPage|", "Error"), error->message);
 }
 
 static gboolean
@@ -193,11 +212,10 @@ controls (GtkWidget *page)
   gtk_widget_set_visible (view->problems, warnings && warnings->len);
   if (warnings && warnings->len)
     {
-      g_autofree gchar *title = mesh_tr_format ("VersionPage|", "%1 possibly has issues.",
-                                                (const gchar *[]){ mesh_component_name (component), NULL });
+      g_autofree gchar *title = mesh_format (C_ ("VersionPage|", "%1 possibly has issues."), (const gchar *[]){ mesh_component_name (component), NULL });
       g_autoptr (GString) message = g_string_new (NULL);
       for (guint i = 0; i < warnings->len; ++i)
-        g_string_append_printf (message, "%s%s\n", mesh_tr_context ("VersionPage|", "Warning: "), (const gchar *) warnings->pdata[i]);
+        g_string_append_printf (message, "%s%s\n", C_ ("VersionPage|", "Warning: "), (const gchar *) warnings->pdata[i]);
       mesh_error_frame_set (view->problems, title, message->str);
     }
 }
@@ -326,14 +344,14 @@ pick_version (GtkWidget *page, const gchar *uid, const LoaderChoice *loader)
   const gboolean parent_filter = (loader && loader->filter_parent) || mappings;
   if (parent_filter)
     mesh_version_proxy_set_filter (proxy, MESH_VERSION_PARENT, mesh_filter_new_exact (mc));
-  g_autofree gchar *title = loader ? g_strdup (mesh_tr_context ("VersionPage|", loader->title)) : mesh_tr_format ("VersionPage|", "Change %1 version", (const gchar *[]){ old ? mesh_component_name (old) : uid, NULL });
-  g_autofree gchar *empty = loader ? (parent_filter ? g_strconcat (mesh_tr_context ("VersionPage|", loader->empty), mc, NULL) : g_strdup (mesh_tr_context ("VersionPage|", loader->empty))) : NULL;
+  g_autofree gchar *title = loader ? g_strdup (g_dpgettext2 (GETTEXT_PACKAGE, "VersionPage|", loader->title)) : mesh_format (C_ ("VersionPage|", "Change %1 version"), (const gchar *[]){ old ? mesh_component_name (old) : uid, NULL });
+  g_autofree gchar *empty = loader ? (parent_filter ? g_strconcat (g_dpgettext2 (GETTEXT_PACKAGE, "VersionPage|", loader->empty), mc, NULL) : g_strdup (g_dpgettext2 (GETTEXT_PACKAGE, "VersionPage|", loader->empty))) : NULL;
   const MeshVersionDialogOptions options = {
     .title = title,
     .current = old ? mesh_component_version (old) : NULL,
     .expand_column = -1,
-    .empty = mappings ? mesh_tr_context ("VersionPage|", "No intermediary mappings versions are currently available.") : empty,
-    .empty_error = mappings ? mesh_tr_context ("VersionPage|", "Couldn't load or download the intermediary mappings version lists!") : loader ? mesh_tr_context ("VersionPage|", loader->error)
+    .empty = mappings ? C_ ("VersionPage|", "No intermediary mappings versions are currently available.") : empty,
+    .empty_error = mappings ? C_ ("VersionPage|", "Couldn't load or download the intermediary mappings version lists!") : loader ? g_dpgettext2 (GETTEXT_PACKAGE, "VersionPage|", loader->error)
                                                                                                                                               : NULL,
   };
   VersionRequest *request = g_new0 (VersionRequest, 1);
@@ -378,9 +396,9 @@ static void
 pick_jar (GtkWidget *page, gboolean replace)
 {
   g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (dialog, (replace ? mesh_tr_context ("VersionPage|", "Select jar") : mesh_tr_context ("VersionPage|", "Select jar mods")));
+  gtk_file_dialog_set_title (dialog, (replace ? C_ ("VersionPage|", "Select jar") : C_ ("VersionPage|", "Select jar mods")));
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, (replace ? mesh_tr_context ("VersionPage|", "Minecraft.jar replacement (*.jar)") : mesh_tr_context ("VersionPage|", "Minecraft.jar mods (*.zip *.jar)")));
+  gtk_file_filter_set_name (filter, (replace ? C_ ("VersionPage|", "Minecraft.jar replacement (*.jar)") : C_ ("VersionPage|", "Minecraft.jar mods (*.zip *.jar)")));
   gtk_file_filter_add_suffix (filter, "jar");
   if (!replace)
     gtk_file_filter_add_suffix (filter, "zip");
@@ -453,8 +471,8 @@ download_all (GtkWidget *page)
   VersionPage *view = view_for (page);
   if (!has_account (view->accounts))
     {
-      mesh_custom_message_box_show (page, mesh_tr_context ("VersionPage|", "Error"),
-                                    mesh_tr_context ("VersionPage|", "MeshMC cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
+      mesh_custom_message_box_show (page, C_ ("VersionPage|", "Error"),
+                                    C_ ("VersionPage|", "MeshMC cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
       return;
     }
   g_autoptr (MeshTask) task = mesh_instance_create_update_task (MESH_INSTANCE (view->instance), TRUE);
@@ -645,7 +663,7 @@ tool (GtkWidget *page, const gchar *name, const gchar *label, const gchar *icon)
   g_signal_connect_object (action, "activate", G_CALLBACK (version_action), page, 0);
   g_action_map_add_action (G_ACTION_MAP (view->actions), G_ACTION (action));
   g_autofree gchar *detailed = g_strconcat ("version-page.", name, NULL);
-  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("VersionPage|", label), icon, NULL, detailed, FALSE, NULL);
+  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, g_dpgettext2 (GETTEXT_PACKAGE, "VersionPage|", label), icon, NULL, detailed, FALSE, NULL);
   gtk_widget_set_hexpand (button, FALSE);
   return button;
 }
@@ -681,18 +699,18 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
 
   GtkWidget *list_area = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   view->toolbar = mesh_action_bar_new (GTK_BOX (page), list_area, "versionToolBar");
-  mesh_action_bar_promote (view->toolbar, tool (page, "change", mesh_tr_context_noop ("VersionPage|", "Change version"), NULL));
-  tool (page, "up", mesh_tr_context_noop ("VersionPage|", "Move up"), "go-up-symbolic");
-  tool (page, "down", mesh_tr_context_noop ("VersionPage|", "Move down"), "go-down-symbolic");
-  tool (page, "remove", mesh_tr_context_noop ("VersionPage|", "Remove"), "list-remove-symbolic");
+  mesh_action_bar_promote (view->toolbar, tool (page, "change", NC_ ("VersionPage|", "Change version"), NULL));
+  tool (page, "up", NC_ ("VersionPage|", "Move up"), "go-up-symbolic");
+  tool (page, "down", NC_ ("VersionPage|", "Move down"), "go-down-symbolic");
+  tool (page, "remove", NC_ ("VersionPage|", "Remove"), "list-remove-symbolic");
   mesh_action_bar_add_separator (view->toolbar);
-  tool (page, "customize", mesh_tr_context_noop ("VersionPage|", "Customize"), NULL);
-  tool (page, "edit", mesh_tr_context_noop ("VersionPage|", "Edit"), NULL);
-  tool (page, "revert", mesh_tr_context_noop ("VersionPage|", "Revert"), NULL);
+  tool (page, "customize", NC_ ("VersionPage|", "Customize"), NULL);
+  tool (page, "edit", NC_ ("VersionPage|", "Edit"), NULL);
+  tool (page, "revert", NC_ ("VersionPage|", "Revert"), NULL);
   mesh_action_bar_add_separator (view->toolbar);
   for (guint i = 0; i < G_N_ELEMENTS (loaders); ++i)
     view->loader_buttons[i] = tool (page, loaders[i].action, loaders[i].button, NULL);
-  view->install_mods = tool (page, "mods", mesh_tr_context_noop ("VersionPage|", "Install mods"), NULL);
+  view->install_mods = tool (page, "mods", NC_ ("VersionPage|", "Install mods"), NULL);
   mesh_action_bar_promote (view->toolbar, view->install_mods);
   if (themes)
     {
@@ -700,18 +718,18 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
       g_signal_connect_object (themes, "applied", G_CALLBACK (install_icons), page, 0);
     }
   mesh_action_bar_add_separator (view->toolbar);
-  tool (page, "jar-add", mesh_tr_context_noop ("VersionPage|", "Add to Minecraft.jar"), NULL);
-  tool (page, "jar-replace", mesh_tr_context_noop ("VersionPage|", "Replace Minecraft.jar"), NULL);
-  tool (page, "empty", mesh_tr_context_noop ("VersionPage|", "Add Empty"), NULL);
+  tool (page, "jar-add", NC_ ("VersionPage|", "Add to Minecraft.jar"), NULL);
+  tool (page, "jar-replace", NC_ ("VersionPage|", "Replace Minecraft.jar"), NULL);
+  tool (page, "empty", NC_ ("VersionPage|", "Add Empty"), NULL);
   mesh_action_bar_add_separator (view->toolbar);
-  tool (page, "open-game", mesh_tr_context_noop ("VersionPage|", "Open .minecraft"), "folder-open-symbolic");
-  tool (page, "open-libraries", mesh_tr_context_noop ("VersionPage|", "Open libraries"), NULL);
+  tool (page, "open-game", NC_ ("VersionPage|", "Open .minecraft"), "folder-open-symbolic");
+  tool (page, "open-libraries", NC_ ("VersionPage|", "Open libraries"), NULL);
   mesh_action_bar_add_separator (view->toolbar);
-  tool (page, "reload", mesh_tr_context_noop ("VersionPage|", "Reload"), "view-refresh-symbolic");
-  tool (page, "all", mesh_tr_context_noop ("VersionPage|", "Download All"), "folder-download-symbolic");
+  tool (page, "reload", NC_ ("VersionPage|", "Reload"), "view-refresh-symbolic");
+  tool (page, "all", NC_ ("VersionPage|", "Download All"), "folder-download-symbolic");
 
   GtkWidget *filter_entry = gtk_search_entry_new ();
-  gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (filter_entry), mesh_tr_context ("VersionPage|", "Filter:"));
+  gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (filter_entry), C_ ("VersionPage|", "Filter:"));
   view->filter = gtk_custom_filter_new (matches, view, NULL);
   GtkFilterListModel *filtered = gtk_filter_list_model_new (g_object_ref (mesh_pack_profile_model (view->profile)),
                                                             GTK_FILTER (g_object_ref (view->filter)));
@@ -737,5 +755,5 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
   g_signal_connect_object (click, "pressed", G_CALLBACK (context_menu), page, 0);
   gtk_widget_add_controller (view->list, GTK_EVENT_CONTROLLER (click));
   controls (page);
-  return (MeshPageSpec){ .id = "version", .title = mesh_tr_context ("VersionPage|", "Version"), .help = "Instance-Version", .content = page, .closed = closed };
+  return (MeshPageSpec){ .id = "version", .title = C_ ("VersionPage|", "Version"), .help = "Instance-Version", .content = page, .closed = closed };
 }

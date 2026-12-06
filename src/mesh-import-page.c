@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-instance-import-task.h"
 #include "mesh-pages.h"
@@ -117,9 +136,9 @@ browse (GtkButton *button, GtkWidget *page)
   (void) button;
   ImportPage *view = view_for (page);
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("ImportPage|", "Choose modpack"));
+  gtk_file_dialog_set_title (picker, C_ ("ImportPage|", "Choose modpack"));
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, mesh_tr_context ("ImportPage|", "Zip (*.zip *.mrpack)"));
+  gtk_file_filter_set_name (filter, C_ ("ImportPage|", "Zip (*.zip *.mrpack)"));
   gtk_file_filter_add_suffix (filter, "zip");
   gtk_file_filter_add_suffix (filter, "mrpack");
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
@@ -140,7 +159,7 @@ MeshPageSpec
 mesh_import_page_new (GtkWindow *dialog)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  GtkWidget *label = gtk_label_new (mesh_tr_context ("ImportPage|", "Local file or link to a direct download:"));
+  GtkWidget *label = gtk_label_new (C_ ("ImportPage|", "Local file or link to a direct download:"));
   gtk_label_set_xalign (GTK_LABEL (label), 0);
   gtk_box_append (GTK_BOX (page), label);
   GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
@@ -150,7 +169,7 @@ mesh_import_page_new (GtkWindow *dialog)
   gtk_widget_set_hexpand (field, TRUE);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (field), GTK_ACCESSIBLE_RELATION_LABELLED_BY, label, NULL, -1);
   gtk_box_append (GTK_BOX (row), field);
-  GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("ImportPage|", "Browse"));
+  GtkWidget *button = gtk_button_new_with_label (C_ ("ImportPage|", "Browse"));
   gtk_box_append (GTK_BOX (row), button);
   gtk_box_append (GTK_BOX (page), row);
   ImportPage *view = g_new0 (ImportPage, 1);
@@ -160,7 +179,7 @@ mesh_import_page_new (GtkWindow *dialog)
   g_object_set_data_full (G_OBJECT (page), "mesh-import-page", view, free_view);
   g_signal_connect (field, "changed", G_CALLBACK (changed), view);
   g_signal_connect_object (button, "clicked", G_CALLBACK (browse), page, 0);
-  return (MeshPageSpec){ .id = "import", .title = mesh_tr_context ("ImportPage|", "Import from zip"), .help = "Zip-import", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "import", .title = C_ ("ImportPage|", "Import from zip"), .help = "Zip-import", .content = page, .opened = opened, .closed = closed };
 }
 
 void

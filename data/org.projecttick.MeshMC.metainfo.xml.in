@@ -855,11 +855,11 @@
   <url type="homepage">https://projecttick.org</url>
   <url type="faq">https://projecttick.org/wiki/overview/faq/</url>
   <url type="help">https://projecttick.org/wiki</url>
-  <url type="bugtracker">https://github.com/Project-Tick/MeshMC/issues</url>
+  <url type="bugtracker">https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues</url>
   <url type="translate">https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/blob/develop/po/README.md</url>
-  <url type="contact">https://github.com/Project-Tick/MeshMC/issues</url>
-  <url type="vcs-browser">https://github.com/Project-Tick/MeshMC</url>
-  <url type="contribute">https://github.com/Project-Tick/MeshMC</url>
+  <url type="contact">https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues</url>
+  <url type="vcs-browser">https://gitlab.gnome.org/YongDo-Hyun/MeshMC</url>
+  <url type="contribute">https://gitlab.gnome.org/YongDo-Hyun/MeshMC</url>
   <url type="donation">https://www.patreon.com/meshmc</url>
   <content_rating type="oars-1.1">
     <content_attribute id="violence-fantasy">moderate</content_attribute>

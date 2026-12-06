@@ -1,15 +1,34 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #pragma once
 
 #include <adwaita.h>
 
 #include "mesh-content-provider-model.h"
+#include "mesh-i18n.h"
 #include "mesh-index.h"
 #include "mesh-java-install-list.h"
 #include "mesh-log-model.h"
 #include "mesh-mod.h"
 #include "mesh-settings-object.h"
 #include "mesh-task.h"
-#include "mesh-translations-model.h"
 #include "mesh-version-proxy-model.h"
 
 G_BEGIN_DECLS
@@ -76,10 +95,6 @@ gboolean mesh_page_container_save (GtkWidget *container, GError **error);
 gboolean mesh_page_container_prepare_close (GtkWidget *container, GError **error);
 gboolean mesh_page_container_help (GtkWidget *container, GError **error);
 
-GtkWidget *mesh_language_selection_widget_new (MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache);
-const gchar *mesh_language_selection_widget_selected (GtkWidget *widget);
-void mesh_language_selection_widget_refresh (GtkWidget *widget);
-void mesh_language_selection_widget_retranslate (GtkWidget *widget);
 
 GtkWidget *mesh_version_list_view_new (MeshVersionProxy *proxy);
 void mesh_version_list_view_set_empty_text (GtkWidget *widget, const gchar *text);

@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-update.h"
 #include "mesh-launch-task.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 typedef struct
 {
@@ -33,8 +52,7 @@ child_finished (MeshTask *child, MeshLaunchStep *step)
   else
     {
       const GError *error = mesh_task_error (child);
-      g_autofree gchar *message = mesh_tr_format ("Update|", "Instance update failed because: %1\n\n",
-                                                  (const gchar *const[]){ error->message, NULL });
+      g_autofree gchar *message = mesh_format (C_ ("Update|", "Instance update failed because: %1\n\n"), (const gchar *const[]){ error->message, NULL });
       mesh_launch_step_log (step, MESH_LOG_FATAL, message);
       mesh_task_fail_message (MESH_TASK (step), message);
     }

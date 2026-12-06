@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-about-assets.h"
 #include "mesh-dialogs.h"
 
@@ -27,31 +46,24 @@ void
 mesh_about_dialog_show (GtkWidget *parent)
 {
   ensure_resources (parent);
-  AdwAboutDialog *dialog = ADW_ABOUT_DIALOG (adw_about_dialog_new ());
-  adw_about_dialog_set_application_name (dialog, mesh_build_config.launcher_name);
-  adw_about_dialog_set_application_icon (dialog, "org.projecttick.MeshMC");
-  adw_about_dialog_set_version (dialog, mesh_build_config.full_version);
-  adw_about_dialog_set_website (dialog, mesh_build_config.launcher_git);
-  g_autofree gchar *copyright = g_strdup_printf ("© 2012-2026 %s", mesh_build_config.launcher_copyright);
-  adw_about_dialog_set_copyright (dialog, copyright);
-  GString *build = g_string_new (NULL);
-  const gchar *context = "AboutDialog|";
-  g_string_append_printf (build, "%s: %s", mesh_tr_context (context, "Platform"), mesh_build_config.build_platform);
-  if (mesh_build_config.version_build >= 0)
-    g_string_append_printf (build, "\n%s: %d", mesh_tr_context (context, "Build Number"), mesh_build_config.version_build);
-  if (mesh_build_config.version_channel && *mesh_build_config.version_channel)
-    g_string_append_printf (build, "\n%s: %s", mesh_tr_context (context, "Channel"), mesh_build_config.version_channel);
-  adw_about_dialog_set_comments (dialog, build->str);
-  g_string_free (build, TRUE);
-  const gchar *maintainer[] = { "Mehmet Samet Duman yongdohyun@projecttick.org", NULL };
-  adw_about_dialog_add_credit_section (dialog, mesh_tr ("MeshMC Maintainer"), maintainer);
-  g_autoptr (GBytes) bytes = g_resources_lookup_data ("/org/projecttick/MeshMC/COPYING.md", G_RESOURCE_LOOKUP_FLAGS_NONE, NULL);
-  if (bytes)
-    {
-      gsize length;
-      const gchar *copying = g_bytes_get_data (bytes, &length);
-      g_autofree gchar *license = g_markup_escape_text (copying, length);
-      adw_about_dialog_set_license (dialog, license);
-    }
-  adw_dialog_present (ADW_DIALOG (dialog), parent);
+  const char *developers[] = {
+    "Mehmet Samet Duman <yongdohyun@projecttick.org>",
+    NULL
+  };
+
+  AdwDialog *dialog = adw_about_dialog_new ();
+  g_object_set (
+      dialog,
+      "application-name", "MeshMC",
+      "application-icon", "org.projecttick.MeshMC",
+      "developer-name", _ ("The Project Tick and MeshMC Contributors"),
+      "developers", developers,
+      "translator-credits", _ ("translator-credits"),
+      "version", mesh_build_config.full_version,
+      "copyright", "© 2025-2027 The Project Tick and MeshMC Contributors",
+      "license-type", GTK_LICENSE_GPL_2_0,
+      "website", "https://projecttick.org",
+      "issue-url", "https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items",
+      NULL);
+  adw_dialog_present (dialog, parent);
 }

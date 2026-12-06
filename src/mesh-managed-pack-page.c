@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-flame-api.h"
@@ -132,7 +151,7 @@ render (ManagedPackPage *view, const gchar *changelog)
 {
   if (!changelog || !*changelog)
     {
-      message (view, mesh_tr_context ("ManagedPackPage|", "No changelog available for this version!"));
+      message (view, C_ ("ManagedPackPage|", "No changelog available for this version!"));
       return;
     }
   g_autofree gchar *html = view->provider == MESH_CONTENT_MODRINTH ? mesh_modrinth_render_description (changelog) : g_strdup (changelog);
@@ -146,8 +165,8 @@ update_buttons (ManagedPackPage *view)
   gboolean local = !mesh_instance_has_managed_pack_id (view->instance);
   MeshManagedPackVersion *version = selected (view);
   gboolean can_update = local || (version && version->uri && *version->uri);
-  const gchar *label = can_update ? mesh_tr_context ("ManagedPackPage|", "Update Pack") : view->versions_request ? mesh_tr_context ("ManagedPackPage|", "Fetching versions...")
-                                                                                                                 : mesh_tr_context ("ManagedPackPage|", "Cannot update!");
+  const gchar *label = can_update ? C_ ("ManagedPackPage|", "Update Pack") : view->versions_request ? C_ ("ManagedPackPage|", "Fetching versions...")
+                                                                                                                 : C_ ("ManagedPackPage|", "Cannot update!");
   gtk_button_set_label (GTK_BUTTON (view->update), label);
   gtk_widget_set_sensitive (view->update, ready (view) && can_update);
   gtk_widget_set_sensitive (view->file, ready (view));
@@ -225,7 +244,7 @@ changelog_loaded (GObject *source, GAsyncResult *result, gpointer data)
       render (view, changes);
     }
   else
-    message (view, mesh_tr_context ("ManagedPackPage|", "Failed to request changelog data for this modpack."));
+    message (view, C_ ("ManagedPackPage|", "Failed to request changelog data for this modpack."));
 }
 
 static void
@@ -236,7 +255,7 @@ fetch_changes (GtkWidget *page, MeshManagedPackVersion *version)
   g_autofree gchar *uri = mesh_curseforge_changelog_uri (id, version->id);
   g_autoptr (MeshNetAction) action = mesh_curseforge_get (view->session, uri);
   Request *request = request_new (page, &view->changes_request, version->id);
-  message (view, mesh_tr_context ("ManagedPackPage|", "Fetching changelogs..."));
+  message (view, C_ ("ManagedPackPage|", "Fetching changelogs..."));
   mesh_net_action_run_async (action, request->cancellable, NULL, NULL, changelog_loaded, request);
 }
 #endif
@@ -266,11 +285,11 @@ version_selected (GtkDropDown *combo, GParamSpec *property, GtkWidget *page)
 static void
 fail_state (ManagedPackPage *view)
 {
-  g_autoptr (GtkStringList) labels = gtk_string_list_new ((const gchar *[]){ mesh_tr_context ("ManagedPackPage|", "Failed to search for available versions."), NULL });
+  g_autoptr (GtkStringList) labels = gtk_string_list_new ((const gchar *[]){ C_ ("ManagedPackPage|", "Failed to search for available versions."), NULL });
   view->editing = TRUE;
   gtk_drop_down_set_model (view->versions_box, G_LIST_MODEL (labels));
   view->editing = FALSE;
-  message (view, mesh_tr_context ("ManagedPackPage|", "Failed to request changelog data for this modpack."));
+  message (view, C_ ("ManagedPackPage|", "Failed to request changelog data for this modpack."));
   gtk_widget_set_visible (view->reload, TRUE);
   update_buttons (view);
 }
@@ -312,7 +331,7 @@ versions_loaded (GObject *source, GAsyncResult *result, gpointer data)
       gboolean same = (*current && g_strcmp0 (current, version->id) == 0) ||
                       (!*current && *label && (g_strcmp0 (version->version, label) == 0 || g_strcmp0 (version->name, label) == 0));
       g_autofree gchar *name = mesh_managed_pack_version_label (version);
-      g_autofree gchar *marked = same ? mesh_tr_format ("ManagedPackPage|", "%1 (Current)", (const gchar *[]){ name, NULL }) : NULL;
+      g_autofree gchar *marked = same ? mesh_format (C_ ("ManagedPackPage|", "%1 (Current)"), (const gchar *[]){ name, NULL }) : NULL;
       gtk_string_list_append (labels, marked ? marked : name);
     }
   view->editing = TRUE;
@@ -338,7 +357,7 @@ fetch_versions (GtkWidget *page)
       const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 } };
       g_autoptr (MeshNetAction) action = view->provider == MESH_CONTENT_CURSEFORGE ? mesh_curseforge_get (view->session, uri) : mesh_download_new (view->session, &options);
       Request *request = request_new (page, &view->versions_request, NULL);
-      message (view, mesh_tr_context ("ManagedPackPage|", "Fetching changelogs..."));
+      message (view, C_ ("ManagedPackPage|", "Fetching changelogs..."));
       update_buttons (view);
       mesh_net_action_run_async (action, request->cancellable, NULL, NULL, versions_loaded, request);
       return;
@@ -365,9 +384,7 @@ opened (GtkWidget *page)
       view->editing = TRUE;
       gtk_editable_set_text (view->url, saved);
       view->editing = FALSE;
-      g_autofree gchar *text = mesh_tr_format ("ManagedPackPage|",
-                                               "This is a local modpack.\nThis can be updated either using a file in %1 format or an URL.\nDo not use a different format than the one mentioned as it may break the instance.\nMake sure you also trust the URL.\n",
-                                               (const gchar *[]){ provider_name (view), NULL });
+      g_autofree gchar *text = mesh_format (C_ ("ManagedPackPage|", "This is a local modpack.\nThis can be updated either using a file in %1 format or an URL.\nDo not use a different format than the one mentioned as it may break the instance.\nMake sure you also trust the URL.\n"), (const gchar *[]){ provider_name (view), NULL });
       message (view, text);
       update_buttons (view);
       return;
@@ -379,8 +396,7 @@ opened (GtkWidget *page)
   g_autofree gchar *safe_link = g_markup_escape_text (link, -1);
   g_autofree gchar *safe_id = g_markup_escape_text (id, -1);
   g_autofree gchar *safe_file_id = g_markup_escape_text (file_id, -1);
-  g_autofree gchar *markup = mesh_tr_format ("ManagedPackPage|", "Website: <a href=\"%1\">%2</a>    |    Pack ID: %3    |    Version ID: %4",
-                                             (const gchar *[]){ safe_link, provider_name (view), safe_id, safe_file_id, NULL });
+  g_autofree gchar *markup = mesh_format (C_ ("ManagedPackPage|", "Website: <a href=\"%1\">%2</a>    |    Pack ID: %3    |    Version ID: %4"), (const gchar *[]){ safe_link, provider_name (view), safe_id, safe_file_id, NULL });
   gtk_label_set_text (view->current, label);
   gtk_label_set_markup (view->origin, markup);
   fetch_versions (page);
@@ -419,8 +435,7 @@ update_complete (GObject *source, GAsyncResult *result, gpointer data)
   g_autofree gchar *id = mesh_gui_run_instance_task_finish (result, &error);
   if (id && gtk_widget_get_root (page))
     {
-      g_autofree gchar *text = mesh_tr_format ("ManagedPackPage|", "The instance updated to pack version %1 successfully.",
-                                               (const gchar *[]){ request->label ? request->label : "", NULL });
+      g_autofree gchar *text = mesh_format (C_ ("ManagedPackPage|", "The instance updated to pack version %1 successfully."), (const gchar *[]){ request->label ? request->label : "", NULL });
       GtkRoot *root = gtk_widget_get_root (page);
       GtkWindow *parent = GTK_IS_WINDOW (root) ? gtk_window_get_transient_for (GTK_WINDOW (root)) : NULL;
       if (view->updated)
@@ -428,12 +443,12 @@ update_complete (GObject *source, GAsyncResult *result, gpointer data)
       else
         reload (NULL, page);
       if (parent)
-        mesh_custom_message_box_show (GTK_WIDGET (parent), mesh_tr_context ("ManagedPackPage|", "Update Successful"), text);
+        mesh_custom_message_box_show (GTK_WIDGET (parent), C_ ("ManagedPackPage|", "Update Successful"), text);
       else if (gtk_widget_get_root (page))
-        mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "Update Successful"), text);
+        mesh_custom_message_box_show (page, C_ ("ManagedPackPage|", "Update Successful"), text);
     }
   else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) && gtk_widget_get_root (page))
-    mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "Error"), error->message);
+    mesh_custom_message_box_show (page, C_ ("ManagedPackPage|", "Error"), error->message);
   free_update (request);
 }
 
@@ -475,7 +490,7 @@ run_update (PackUpdate *request)
   mesh_instance_task_configure (task, &instance_options);
   view->applying = TRUE;
   update_buttons (view);
-  mesh_gui_run_instance_task_async (page, view->instances, task, mesh_tr_context ("ManagedPackPage|", "Update Pack"), mesh_tr_context ("ManagedPackPage|", "Abort"), update_complete, request);
+  mesh_gui_run_instance_task_async (page, view->instances, task, C_ ("ManagedPackPage|", "Update Pack"), C_ ("ManagedPackPage|", "Abort"), update_complete, request);
 }
 
 static void
@@ -505,13 +520,11 @@ offer_name (PackUpdate *request)
     {
       g_auto (GStrv) parts = g_strsplit (request->name, old, -1);
       gchar *new_name = g_strjoinv (request->label, parts);
-      g_autofree gchar *text = mesh_tr_format ("ManagedPackPage|",
-                                               "The instance's name includes the version being replaced. Would you like to update it?\n\nOld name: %1\nNew name: %2",
-                                               (const gchar *[]){ request->name, new_name, NULL });
+      g_autofree gchar *text = mesh_format (C_ ("ManagedPackPage|", "The instance's name includes the version being replaced. Would you like to update it?\n\nOld name: %1\nNew name: %2"), (const gchar *[]){ request->name, new_name, NULL });
       g_free (request->name);
       request->name = new_name;
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ManagedPackPage|", "Change instance name"), text));
-      adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ManagedPackPage|", "Change instance name"), text));
+      adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "no");
       adw_alert_dialog_set_default_response (dialog, "yes");
       adw_alert_dialog_choose (dialog, request->page, NULL, rename_answered, request);
@@ -538,8 +551,8 @@ begin_update (GtkWidget *page, const gchar *source, const MeshManagedPackVersion
     return;
   if (mesh_instance_is_running (view->instance))
     {
-      mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "Instance is running"),
-                                    mesh_tr_context ("ManagedPackPage|", "This instance is currently running. Close the game before updating the modpack - an update replaces the files the game has open."));
+      mesh_custom_message_box_show (page, C_ ("ManagedPackPage|", "Instance is running"),
+                                    C_ ("ManagedPackPage|", "This instance is currently running. Close the game before updating the modpack - an update replaces the files the game has open."));
       return;
     }
   PackUpdate *request = g_new0 (PackUpdate, 1);
@@ -553,9 +566,9 @@ begin_update (GtkWidget *page, const gchar *source, const MeshManagedPackVersion
     offer_name (request);
   else
     {
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ManagedPackPage|", "Pack file list unavailable"),
-                                                                       mesh_tr_context ("ManagedPackPage|", "MeshMC has no record of the old pack files. Existing files will be kept unless the new pack supplies the same path. Continue?")));
-      adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ManagedPackPage|", "Pack file list unavailable"),
+                                                                       C_ ("ManagedPackPage|", "MeshMC has no record of the old pack files. Existing files will be kept unless the new pack supplies the same path. Continue?")));
+      adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "no");
       adw_alert_dialog_set_default_response (dialog, "no");
       adw_alert_dialog_choose (dialog, page, NULL, contents_answered, request);
@@ -577,7 +590,7 @@ update (GtkButton *button, GtkWidget *page)
   g_autofree gchar *typed = g_strstrip (g_strdup (gtk_editable_get_text (view->url)));
   if (!*typed)
     {
-      mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "No URL"), mesh_tr_context ("ManagedPackPage|", "Enter the URL of the modpack to update from, or use \"Update From File\" instead."));
+      mesh_custom_message_box_show (page, C_ ("ManagedPackPage|", "No URL"), C_ ("ManagedPackPage|", "Enter the URL of the modpack to update from, or use \"Update From File\" instead."));
       return;
     }
   g_autoptr (GUri) uri = g_uri_parse (typed, G_URI_FLAGS_NONE, NULL);
@@ -586,9 +599,8 @@ update (GtkButton *button, GtkWidget *page)
     begin_update (page, typed, NULL);
   else
     {
-      g_autofree gchar *error = mesh_tr_format ("ManagedPackPage|", "\"%1\" is not a valid http or https URL.",
-                                                (const gchar *[]){ typed, NULL });
-      mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "Invalid URL"), error);
+      g_autofree gchar *error = mesh_format (C_ ("ManagedPackPage|", "\"%1\" is not a valid http or https URL."), (const gchar *[]){ typed, NULL });
+      mesh_custom_message_box_show (page, C_ ("ManagedPackPage|", "Invalid URL"), error);
     }
 }
 
@@ -608,11 +620,11 @@ update_from_file (GtkButton *button, GtkWidget *page)
   (void) button;
   ManagedPackPage *view = view_for (page);
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("ManagedPackPage|", "Choose update file"));
+  gtk_file_dialog_set_title (picker, C_ ("ManagedPackPage|", "Choose update file"));
   g_autoptr (GFile) home = g_file_new_for_path (g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (picker, home);
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, (view->provider == MESH_CONTENT_CURSEFORGE ? mesh_tr_context ("ManagedPackPage|", "CurseForge pack") : mesh_tr_context ("ManagedPackPage|", "Modrinth pack")));
+  gtk_file_filter_set_name (filter, (view->provider == MESH_CONTENT_CURSEFORGE ? C_ ("ManagedPackPage|", "CurseForge pack") : C_ ("ManagedPackPage|", "Modrinth pack")));
   gtk_file_filter_add_suffix (filter, "zip");
   if (view->provider != MESH_CONTENT_CURSEFORGE)
     gtk_file_filter_add_suffix (filter, "mrpack");
@@ -627,7 +639,7 @@ update_from_file (GtkButton *button, GtkWidget *page)
 static GtkWidget *
 info_row (GtkGrid *box, gint row, const gchar *heading, GtkLabel **value)
 {
-  GtkWidget *label = gtk_label_new (mesh_tr_context ("ManagedPackPage|", heading));
+  GtkWidget *label = gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, "ManagedPackPage|", heading));
   gtk_label_set_xalign (GTK_LABEL (label), 0);
   GtkWidget *text = gtk_label_new (NULL);
   gtk_label_set_xalign (GTK_LABEL (text), 0);
@@ -644,7 +656,7 @@ info_row (GtkGrid *box, gint row, const gchar *heading, GtkLabel **value)
 static GtkWidget *
 button (GtkBox *box, const gchar *title, GCallback callback, GtkWidget *page)
 {
-  GtkWidget *widget = gtk_button_new_with_label (mesh_tr_context ("ManagedPackPage|", title));
+  GtkWidget *widget = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "ManagedPackPage|", title));
   gtk_box_append (box, widget);
   g_signal_connect_object (widget, "clicked", callback, page, 0);
   return widget;
@@ -670,21 +682,21 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   view->supported = mesh_instance_is_managed_pack (instance) &&
                     (view->provider == MESH_CONTENT_CURSEFORGE || g_ascii_strcasecmp (provider, "modrinth") == 0);
   g_object_set_data_full (G_OBJECT (page), "mesh-managed-pack", view, free_view);
-  GtkWidget *heading = gtk_label_new (mesh_tr_context ("ManagedPackPage|", "Pack Information"));
+  GtkWidget *heading = gtk_label_new (C_ ("ManagedPackPage|", "Pack Information"));
   gtk_widget_add_css_class (heading, "heading");
   gtk_label_set_xalign (GTK_LABEL (heading), 0);
   gtk_box_append (GTK_BOX (page), heading);
   GtkGrid *info = GTK_GRID (gtk_grid_new ());
   gtk_grid_set_column_spacing (info, 12);
   gtk_grid_set_row_spacing (info, 5);
-  info_row (info, 0, mesh_tr_context_noop ("ManagedPackPage|", "Pack Name:"), &view->name);
-  view->version_row = info_row (info, 1, mesh_tr_context_noop ("ManagedPackPage|", "Current version:"), &view->current);
-  view->provider_row = info_row (info, 2, mesh_tr_context_noop ("ManagedPackPage|", "Provider information:"), &view->origin);
+  info_row (info, 0, NC_ ("ManagedPackPage|", "Pack Name:"), &view->name);
+  view->version_row = info_row (info, 1, NC_ ("ManagedPackPage|", "Current version:"), &view->current);
+  view->provider_row = info_row (info, 2, NC_ ("ManagedPackPage|", "Provider information:"), &view->origin);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (info));
 
   GtkBox *controls = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
   view->selector_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *version_label = gtk_label_new (mesh_tr_context ("ManagedPackPage|", "Update to version:"));
+  GtkWidget *version_label = gtk_label_new (C_ ("ManagedPackPage|", "Update to version:"));
   gtk_box_append (GTK_BOX (view->selector_row), version_label);
   view->versions_box = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
   gtk_drop_down_set_enable_search (view->versions_box, TRUE);
@@ -693,7 +705,7 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   gtk_widget_set_hexpand (view->selector_row, TRUE);
   gtk_box_append (controls, view->selector_row);
   view->url_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *url_label = gtk_label_new (mesh_tr_context ("ManagedPackPage|", "URL:"));
+  GtkWidget *url_label = gtk_label_new (C_ ("ManagedPackPage|", "URL:"));
   gtk_box_append (GTK_BOX (view->url_row), url_label);
   view->url = GTK_EDITABLE (gtk_entry_new ());
   gtk_widget_set_hexpand (GTK_WIDGET (view->url), TRUE);
@@ -703,11 +715,11 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   gtk_box_append (controls, view->url_row);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->versions_box), GTK_ACCESSIBLE_RELATION_LABELLED_BY, version_label, NULL, -1);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->url), GTK_ACCESSIBLE_RELATION_LABELLED_BY, url_label, NULL, -1);
-  view->update = button (controls, mesh_tr_context_noop ("ManagedPackPage|", "Fetching versions..."), G_CALLBACK (update), page);
-  view->file = button (controls, mesh_tr_context_noop ("ManagedPackPage|", "Update From File"), G_CALLBACK (update_from_file), page);
+  view->update = button (controls, NC_ ("ManagedPackPage|", "Fetching versions..."), G_CALLBACK (update), page);
+  view->file = button (controls, NC_ ("ManagedPackPage|", "Update From File"), G_CALLBACK (update_from_file), page);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (controls));
 
-  GtkWidget *changelog_label = gtk_label_new (mesh_tr_context ("ManagedPackPage|", "Changelog"));
+  GtkWidget *changelog_label = gtk_label_new (C_ ("ManagedPackPage|", "Changelog"));
   gtk_widget_add_css_class (changelog_label, "heading");
   gtk_label_set_xalign (GTK_LABEL (changelog_label), 0);
   gtk_box_append (GTK_BOX (page), changelog_label);
@@ -716,7 +728,7 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   mesh_project_description_page_set_link_handler (view->description, project_link, NULL);
   gtk_widget_set_vexpand (view->description, TRUE);
   gtk_box_append (GTK_BOX (page), view->description);
-  view->reload = gtk_button_new_with_label (mesh_tr_context ("ManagedPackPage|", "Reload page"));
+  view->reload = gtk_button_new_with_label (C_ ("ManagedPackPage|", "Reload page"));
   gtk_widget_set_halign (view->reload, GTK_ALIGN_START);
   gtk_widget_set_visible (view->reload, FALSE);
   gtk_box_append (GTK_BOX (page), view->reload);

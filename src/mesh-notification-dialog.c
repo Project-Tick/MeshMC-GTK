@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -27,8 +46,8 @@ static void
 update_responses (AdwAlertDialog *dialog, gint remaining)
 {
   const gchar *context = "NotificationDialog|";
-  set_response (dialog, "suppress", mesh_tr_context (context, "Don't show again"), remaining);
-  set_response (dialog, "close", mesh_tr_context (context, "Close"), remaining - 5);
+  set_response (dialog, "suppress", g_dpgettext2 (GETTEXT_PACKAGE, context, "Don't show again"), remaining);
+  set_response (dialog, "close", g_dpgettext2 (GETTEXT_PACKAGE, context, "Close"), remaining - 5);
   adw_dialog_set_can_close (ADW_DIALOG (dialog), remaining <= 5);
 }
 
@@ -62,7 +81,7 @@ mesh_notification_dialog_choose (GtkWidget *parent, MeshNotificationEntry *entry
   if (g_task_return_error_if_cancelled (task))
     return;
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (
-      mesh_tr_context ("NotificationDialog|", "Notification"), mesh_notification_entry_message (entry)));
+      C_ ("NotificationDialog|", "Notification"), mesh_notification_entry_message (entry)));
   const gchar *icon = mesh_notification_entry_severity (entry) == MESH_NOTIFICATION_CRITICAL  ? "dialog-error-symbolic"
                       : mesh_notification_entry_severity (entry) == MESH_NOTIFICATION_WARNING ? "dialog-warning-symbolic"
                                                                                               : "dialog-information-symbolic";

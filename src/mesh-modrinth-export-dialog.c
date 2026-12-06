@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-modrinth-instance-export-task.h"
 
@@ -119,7 +138,7 @@ browse (GtkButton *button, AdwAlertDialog *dialog)
   ExportFields *view = fields (dialog);
   gboolean folder = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (button), "mesh-export-folder"));
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (chooser, (folder ? mesh_tr_context ("ModrinthExportDialog|", "Select global datapacks folder") : mesh_tr_context ("ModrinthExportDialog|", "Select modpack file")));
+  gtk_file_dialog_set_title (chooser, (folder ? C_ ("ModrinthExportDialog|", "Select global datapacks folder") : C_ ("ModrinthExportDialog|", "Select modpack file")));
   GtkRoot *root = gtk_widget_get_root (GTK_WIDGET (dialog));
   GtkWindow *parent = GTK_IS_WINDOW (root) ? GTK_WINDOW (root) : NULL;
   g_autoptr (GFile) directory = g_file_new_for_path (folder ? game_root (view) : g_get_home_dir ());
@@ -157,7 +176,7 @@ finished (GObject *source, GAsyncResult *result, gpointer data)
       if (warnings && warnings[0] && parent)
         {
           g_autofree gchar *message = g_strjoinv ("\n", warnings);
-          mesh_custom_message_box_show (parent, mesh_tr_context ("ModrinthExportDialog|", "Warnings"), message);
+          mesh_custom_message_box_show (parent, C_ ("ModrinthExportDialog|", "Warnings"), message);
         }
       g_task_return_boolean (run->completion, TRUE);
     }
@@ -168,7 +187,7 @@ finished (GObject *source, GAsyncResult *result, gpointer data)
           glong length = g_utf8_strlen (error->message, -1);
           g_autofree gchar *part = length > 1000 ? g_utf8_substring (error->message, 0, 1000) : NULL;
           g_autofree gchar *message = part ? g_strconcat (part, "...", NULL) : NULL;
-          mesh_custom_message_box_show (parent, mesh_tr_context ("ModrinthExportDialog|", "Error"), message ? message : error->message);
+          mesh_custom_message_box_show (parent, C_ ("ModrinthExportDialog|", "Error"), message ? message : error->message);
         }
       g_task_return_error (run->completion, g_steal_pointer (&error));
     }
@@ -182,7 +201,7 @@ static void
 start_export (ExportRun *run)
 {
   g_autoptr (GtkWidget) parent = g_weak_ref_get (&run->parent);
-  mesh_progress_dialog_run_async (parent, run->task, mesh_tr_context ("ModrinthExportDialog|", "Stop"), g_task_get_cancellable (run->completion), finished, run);
+  mesh_progress_dialog_run_async (parent, run->task, C_ ("ModrinthExportDialog|", "Stop"), g_task_get_cancellable (run->completion), finished, run);
 }
 
 static void
@@ -213,7 +232,7 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
   if (!mesh_pack_profile_reload (profile, &error))
     {
       if (parent)
-        mesh_custom_message_box_show (parent, mesh_tr_context ("ModrinthExportDialog|", "Error"), error->message);
+        mesh_custom_message_box_show (parent, C_ ("ModrinthExportDialog|", "Error"), error->message);
       g_task_return_error (completion, g_steal_pointer (&error));
       return;
     }
@@ -246,8 +265,7 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
       if (mesh_component_custom (component))
         {
           const gchar *args[] = { mesh_component_name (component), NULL };
-          g_autofree gchar *warning = mesh_tr_format ("ModrinthExportDialog|",
-                                                      "Instance contains a custom component: %1\nThis cannot be exported to a Modrinth pack; the exported pack may not work correctly!", args);
+          g_autofree gchar *warning = mesh_format (C_ ("ModrinthExportDialog|", "Instance contains a custom component: %1\nThis cannot be exported to a Modrinth pack; the exported pack may not work correctly!"), args);
           if (warnings->len)
             g_string_append (warnings, "\n\n");
           g_string_append (warnings, warning);
@@ -255,8 +273,8 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
     }
   if (warnings->len && parent)
     {
-      AdwAlertDialog *warning = mesh_custom_message_box_new (mesh_tr_context ("ModrinthExportDialog|", "Warning"), warnings->str, FALSE);
-      adw_alert_dialog_add_response (warning, "ok", mesh_tr ("OK"));
+      AdwAlertDialog *warning = mesh_custom_message_box_new (C_ ("ModrinthExportDialog|", "Warning"), warnings->str, FALSE);
+      adw_alert_dialog_add_response (warning, "ok", _ ("OK"));
       adw_alert_dialog_set_close_response (warning, "ok");
       adw_alert_dialog_set_default_response (warning, "ok");
       adw_alert_dialog_choose (warning, parent, g_task_get_cancellable (run->completion), warning_answered, run);
@@ -268,7 +286,7 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
 static GtkCheckButton *
 checkbox (GtkBox *box, const gchar *label, gboolean active)
 {
-  GtkWidget *check = gtk_check_button_new_with_label (mesh_tr_context ("ModrinthExportDialog|", label));
+  GtkWidget *check = gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "ModrinthExportDialog|", label));
   gtk_check_button_set_active (GTK_CHECK_BUTTON (check), active);
   gtk_box_append (box, check);
   return GTK_CHECK_BUTTON (check);
@@ -278,7 +296,7 @@ static GtkEntry *
 field (GtkBox *box, const gchar *label, const gchar *text, gboolean with_browse, gboolean folder, AdwAlertDialog *dialog)
 {
   GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *title = label ? gtk_label_new (mesh_tr_context ("ModrinthExportDialog|", label)) : NULL;
+  GtkWidget *title = label ? gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, "ModrinthExportDialog|", label)) : NULL;
   GtkEntry *entry = GTK_ENTRY (gtk_entry_new ());
   gtk_widget_set_hexpand (GTK_WIDGET (entry), TRUE);
   gtk_editable_set_text (GTK_EDITABLE (entry), text ? text : "");
@@ -290,7 +308,7 @@ field (GtkBox *box, const gchar *label, const gchar *text, gboolean with_browse,
   gtk_box_append (GTK_BOX (row), GTK_WIDGET (entry));
   if (with_browse)
     {
-      GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("ModrinthExportDialog|", "Browse..."));
+      GtkWidget *button = gtk_button_new_with_label (C_ ("ModrinthExportDialog|", "Browse..."));
       g_object_set_data (G_OBJECT (button), "mesh-export-folder", GINT_TO_POINTER (folder));
       g_signal_connect_object (button, "clicked", G_CALLBACK (browse), dialog, 0);
       gtk_box_append (GTK_BOX (row), button);
@@ -306,7 +324,7 @@ mesh_modrinth_export_dialog_choose (GtkWidget *parent, MeshMinecraftInstance *in
   g_autoptr (GTask) completion = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (completion))
     return;
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ModrinthExportDialog|", "Export Modrinth modpack"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ModrinthExportDialog|", "Export Modrinth modpack"), NULL));
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 580);
   ExportFields *view = g_new0 (ExportFields, 1);
   view->instance = g_object_ref (instance);
@@ -314,26 +332,26 @@ mesh_modrinth_export_dialog_choose (GtkWidget *parent, MeshMinecraftInstance *in
   g_object_set_data_full (G_OBJECT (dialog), "mesh-modrinth-export-fields", view, fields_free);
 
   GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
-  GtkWidget *meta = gtk_frame_new (mesh_tr_context ("ModrinthExportDialog|", "Metadata"));
+  GtkWidget *meta = gtk_frame_new (C_ ("ModrinthExportDialog|", "Metadata"));
   GtkBox *meta_box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
   g_autofree gchar *name = mesh_instance_name (MESH_INSTANCE (instance));
-  view->name = field (meta_box, mesh_tr_context_noop ("ModrinthExportDialog|", "Name"), name, FALSE, FALSE, dialog);
-  view->version = field (meta_box, mesh_tr_context_noop ("ModrinthExportDialog|", "Version"), "1.0", FALSE, FALSE, dialog);
-  view->description = field (meta_box, mesh_tr_context_noop ("ModrinthExportDialog|", "Description"), "", FALSE, FALSE, dialog);
+  view->name = field (meta_box, NC_ ("ModrinthExportDialog|", "Name"), name, FALSE, FALSE, dialog);
+  view->version = field (meta_box, NC_ ("ModrinthExportDialog|", "Version"), "1.0", FALSE, FALSE, dialog);
+  view->description = field (meta_box, NC_ ("ModrinthExportDialog|", "Description"), "", FALSE, FALSE, dialog);
   gtk_frame_set_child (GTK_FRAME (meta), GTK_WIDGET (meta_box));
   gtk_box_append (content, meta);
 
-  GtkWidget *options = gtk_frame_new (mesh_tr_context ("ModrinthExportDialog|", "Export Options"));
+  GtkWidget *options = gtk_frame_new (C_ ("ModrinthExportDialog|", "Export Options"));
   GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
-  view->file = field (box, mesh_tr_context_noop ("ModrinthExportDialog|", "File"), "", TRUE, FALSE, dialog);
-  view->config = checkbox (box, mesh_tr_context_noop ("ModrinthExportDialog|", "Include Minecraft config"), TRUE);
-  view->mod_config = checkbox (box, mesh_tr_context_noop ("ModrinthExportDialog|", "Include mod configs"), TRUE);
-  view->resource_packs = checkbox (box, mesh_tr_context_noop ("ModrinthExportDialog|", "Include resource packs"), FALSE);
-  view->shader_packs = checkbox (box, mesh_tr_context_noop ("ModrinthExportDialog|", "Include shader packs"), FALSE);
-  view->optional = checkbox (box, mesh_tr_context_noop ("ModrinthExportDialog|", "Treat disabled mods, shaders and resource packs as optional"), FALSE);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (view->optional), mesh_tr_context ("ModrinthExportDialog|", "If enabled, all mods, shaders and resource packs that are available on Modrinth will be treated as optional on both client and server. Files that are unavailable on Modrinth will simply retain the \".disabled\" extension as Modrinth packs don't support optional overrides."));
-  view->include_datapacks = checkbox (box, mesh_tr_context_noop ("ModrinthExportDialog|", "Include global datapacks folder:"), FALSE);
-  gtk_widget_set_tooltip_text (GTK_WIDGET (view->include_datapacks), mesh_tr_context ("ModrinthExportDialog|", "Use this if your modpack contains a mod which adds global datapacks."));
+  view->file = field (box, NC_ ("ModrinthExportDialog|", "File"), "", TRUE, FALSE, dialog);
+  view->config = checkbox (box, NC_ ("ModrinthExportDialog|", "Include Minecraft config"), TRUE);
+  view->mod_config = checkbox (box, NC_ ("ModrinthExportDialog|", "Include mod configs"), TRUE);
+  view->resource_packs = checkbox (box, NC_ ("ModrinthExportDialog|", "Include resource packs"), FALSE);
+  view->shader_packs = checkbox (box, NC_ ("ModrinthExportDialog|", "Include shader packs"), FALSE);
+  view->optional = checkbox (box, NC_ ("ModrinthExportDialog|", "Treat disabled mods, shaders and resource packs as optional"), FALSE);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->optional), C_ ("ModrinthExportDialog|", "If enabled, all mods, shaders and resource packs that are available on Modrinth will be treated as optional on both client and server. Files that are unavailable on Modrinth will simply retain the \".disabled\" extension as Modrinth packs don't support optional overrides."));
+  view->include_datapacks = checkbox (box, NC_ ("ModrinthExportDialog|", "Include global datapacks folder:"), FALSE);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->include_datapacks), C_ ("ModrinthExportDialog|", "Use this if your modpack contains a mod which adds global datapacks."));
   view->datapacks = field (box, NULL, "", TRUE, TRUE, dialog);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->datapacks), GTK_ACCESSIBLE_RELATION_LABELLED_BY, view->include_datapacks, NULL, -1);
   g_signal_connect_object (view->include_datapacks, "toggled", G_CALLBACK (pack_toggled), dialog, 0);
@@ -342,7 +360,7 @@ mesh_modrinth_export_dialog_choose (GtkWidget *parent, MeshMinecraftInstance *in
   gtk_box_append (content, options);
   adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (content));
 
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "export", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "export", _ ("OK"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "export");
   adw_alert_dialog_set_response_appearance (dialog, "export", ADW_RESPONSE_SUGGESTED);

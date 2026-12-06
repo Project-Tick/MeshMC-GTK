@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-launch-task.h"
 
 #include <errno.h>
@@ -5,7 +24,7 @@
 
 #include "mesh-file-system.h"
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 struct _MeshLaunchTask
 {
@@ -285,11 +304,9 @@ mesh_launch_task_log_model (MeshLaunchTask *task)
       const guint configured_limit = mesh_instance_console_limit (task->instance);
       const guint limit = configured_limit ? configured_limit : 100000;
       g_autofree gchar *lines = g_strdup_printf ("%u", limit);
-      g_autofree gchar *overflow = mesh_tr_format ("LaunchTask|",
-                                                   "MeshMC stopped watching the game log because the log length surpassed %1 lines.\n"
+      g_autofree gchar *overflow = mesh_format (C_ ("LaunchTask|", "MeshMC stopped watching the game log because the log length surpassed %1 lines.\n"
                                                    "You may have to fix your mods because the game is still logging to files and"
-                                                   " likely wasting harddrive space at an alarming rate!",
-                                                   (const gchar *const[]){ lines, NULL });
+                                                   " likely wasting harddrive space at an alarming rate!"), (const gchar *const[]){ lines, NULL });
       mesh_log_model_set_limit (task->log, limit, mesh_instance_stops_on_console_overflow (task->instance), overflow);
     }
   return task->log;

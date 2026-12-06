@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-pages.h"
 
 static void
@@ -47,9 +66,9 @@ mesh_game_options_page_new (MeshMinecraftInstance *instance)
   GtkWidget *page = gtk_scrolled_window_new ();
   GtkNoSelection *selection = gtk_no_selection_new (g_object_ref (mesh_game_options_model (options)));
   GtkColumnView *table = GTK_COLUMN_VIEW (gtk_column_view_new (GTK_SELECTION_MODEL (selection)));
-  append_column (table, mesh_tr_context ("GameOptionsModel|", "Key"), FALSE);
-  append_column (table, mesh_tr_context ("GameOptionsModel|", "Value"), TRUE);
+  append_column (table, C_ ("GameOptionsModel|", "Key"), FALSE);
+  append_column (table, C_ ("GameOptionsModel|", "Value"), TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (page), GTK_WIDGET (table));
   g_object_set_data_full (G_OBJECT (page), "mesh-game-options", g_object_ref (options), g_object_unref);
-  return (MeshPageSpec){ .id = "gameoptions", .title = mesh_tr_context ("GameOptionsPage|", "Game Options"), .help = "Game-Options-management", .opened = opened, .content = page };
+  return (MeshPageSpec){ .id = "gameoptions", .title = C_ ("GameOptionsPage|", "Game Options"), .help = "Game-Options-management", .opened = opened, .content = page };
 }

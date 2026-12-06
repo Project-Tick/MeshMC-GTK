@@ -25,22 +25,35 @@ MeshMC, portable mode will be activated.
 
 OPTIONS
 -------
-*-d, --dir*='DIRECTORY'::
-    Use 'DIRECTORY' as the MeshMC root.
-
-*-l, --launch*='INSTANCE_ID'::
-    Launch the instance specified by 'INSTANCE_ID'.
-
-*--alive*::
-    Write a small 'live.check' file after MeshMC starts.
-
 *-h, --help*::
-    Display help text and exit.
+    Display this help and exit.
 
-*-v, --version*::
+*-V, --version*::
     Display program version and exit.
-*-a, --profile*='PROFILE'::
-    Use the account specified by 'PROFILE' (only valid in combination with --launch).
+
+*-d, --dir* directory::
+    Use the supplied folder as application root (use '.' for current).
+
+*-l, --launch* instance::
+    Launch the specified instance (by instance ID).
+
+*-s, --server* address::
+    Join the specified server on launch.
+
+*-w, --world* world::
+    Join the singleplayer world with the specified folder name on launch.
+
+*-a, --profile* profile::
+    Use the account specified by its profile name.
+
+*-o, --offline*::
+    Launch offline.
+
+*-n, --name* name::
+    When launching offline, use the specified name.
+
+*-I, --import* archive::
+    Import instance from specified zip (local path or URL).
 
 EXIT STATUS
 -----------
@@ -52,13 +65,13 @@ EXIT STATUS
 
 BUGS
 ----
-<https://github.com/Project-Tick/MeshMC/issues>
+<https://gitlab.gnome.org/YongDo-Hyun/MeshMC/issues>
 
 RESOURCES
 ---------
-GitHub: <https://github.com/Project-Tick/MeshMC>
+GitHub: <https://gitlab.gnome.org/YongDo-Hyun/MeshMC>
 
-Main website: <https://projecttick.org>
+Main website: <https://projecttick.org/gtk>
 
 AUTHORS
 -------

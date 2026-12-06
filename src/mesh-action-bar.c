@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <adwaita.h>
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-widgets.h"
 
 #define ACTION_ITEM_KEY "mesh-page-action"
@@ -12,15 +31,15 @@ mesh_action_bar_new (GtkBox *page, GtkWidget *content, const gchar *name)
   gtk_orientable_set_orientation (GTK_ORIENTABLE (page), GTK_ORIENTATION_VERTICAL);
   GtkWidget *toolbar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_name (toolbar, name);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (toolbar), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Page Actions"), -1);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (toolbar), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Page Actions"), -1);
   gtk_widget_add_css_class (toolbar, "toolbar");
   GtkWidget *primary = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_hexpand (primary, TRUE);
   gtk_box_append (GTK_BOX (toolbar), primary);
   GtkMenuButton *more = GTK_MENU_BUTTON (gtk_menu_button_new ());
   gtk_menu_button_set_icon_name (more, "view-more-symbolic");
-  gtk_widget_set_tooltip_text (GTK_WIDGET (more), mesh_tr ("More Actions"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (more), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("More Actions"), -1);
+  gtk_widget_set_tooltip_text (GTK_WIDGET (more), _ ("More Actions"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (more), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("More Actions"), -1);
   gtk_box_append (GTK_BOX (toolbar), GTK_WIDGET (more));
 
   GtkWidget *popover = gtk_popover_new ();

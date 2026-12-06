@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <adwaita.h>
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-file-system.h"
 #include "mesh-java-common.h"
 #include "mesh-widgets.h"
@@ -195,7 +214,7 @@ browse (GtkButton *button, GtkWidget *widget)
 {
   (void) button;
   g_autoptr (GtkFileDialog) dialog = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (dialog, mesh_tr_context ("JavaSettingsWidget|", "Find Java executable"));
+  gtk_file_dialog_set_title (dialog, C_ ("JavaSettingsWidget|", "Find Java executable"));
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   gtk_file_filter_set_name (filter, "Java");
@@ -224,9 +243,9 @@ show_status (GtkButton *button, GtkWidget *widget)
     mesh_java_show_check_result (root_window (widget), view->result, TRUE);
   else if (root_window (widget))
     {
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr ("Java test failure"),
-                                                                       mesh_tr ("The specified file either doesn't exist or is not a proper executable.")));
-      adw_alert_dialog_add_response (dialog, "close", mesh_tr ("Close"));
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Java test failure"),
+                                                                       _ ("The specified file either doesn't exist or is not a proper executable.")));
+      adw_alert_dialog_add_response (dialog, "close", _ ("Close"));
       adw_alert_dialog_set_close_response (dialog, "close");
       adw_dialog_present (ADW_DIALOG (dialog), widget);
     }
@@ -267,22 +286,22 @@ mesh_java_settings_widget_new (MeshJavaInstallList *list, const gchar *jar, cons
   GtkWidget *path = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   view->path = GTK_EDITABLE (gtk_entry_new ());
   gtk_widget_set_hexpand (GTK_WIDGET (view->path), TRUE);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (view->path), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr_context ("JavaSettingsWidget|", "Find Java executable"), -1);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->path), GTK_ACCESSIBLE_PROPERTY_LABEL, C_ ("JavaSettingsWidget|", "Find Java executable"), -1);
   gtk_box_append (GTK_BOX (path), GTK_WIDGET (view->path));
-  GtkWidget *browse_button = gtk_button_new_with_label (mesh_tr_context ("JavaSettingsWidget|", "Browse"));
+  GtkWidget *browse_button = gtk_button_new_with_label (C_ ("JavaSettingsWidget|", "Browse"));
   gtk_box_append (GTK_BOX (path), browse_button);
   view->status_button = GTK_BUTTON (gtk_button_new ());
-  gtk_accessible_update_property (GTK_ACCESSIBLE (view->status_button), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Test"), -1);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->status_button), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Test"), -1);
   gtk_widget_set_sensitive (GTK_WIDGET (view->status_button), FALSE);
   gtk_box_append (GTK_BOX (path), GTK_WIDGET (view->status_button));
   gtk_box_append (GTK_BOX (widget), path);
 
   AdwPreferencesGroup *memory = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  adw_preferences_group_set_title (memory, mesh_tr_context ("JavaSettingsWidget|", "Memory"));
+  adw_preferences_group_set_title (memory, C_ ("JavaSettingsWidget|", "Memory"));
   gint upper = available_memory > 0 ? MAX (available_memory, 128) : G_MAXINT;
-  view->min = add_memory (memory, mesh_tr_context ("JavaSettingsWidget|", "Minimum memory allocation:"), mesh_tr_context ("JavaSettingsWidget|", "The amount of memory Minecraft is started with."), 128, upper, 128, min, NULL);
-  view->max = add_memory (memory, mesh_tr_context ("JavaSettingsWidget|", "Maximum memory allocation:"), mesh_tr_context ("JavaSettingsWidget|", "The maximum amount of memory Minecraft is allowed to use."), 128, upper, 128, MAX (min, max), NULL);
-  view->permgen = add_memory (memory, "PermGen:", mesh_tr_context ("JavaSettingsWidget|", "The amount of memory available to store loaded Java classes."), 64, upper, 8, permgen, &view->permgen_row);
+  view->min = add_memory (memory, C_ ("JavaSettingsWidget|", "Minimum memory allocation:"), C_ ("JavaSettingsWidget|", "The amount of memory Minecraft is started with."), 128, upper, 128, min, NULL);
+  view->max = add_memory (memory, C_ ("JavaSettingsWidget|", "Maximum memory allocation:"), C_ ("JavaSettingsWidget|", "The maximum amount of memory Minecraft is allowed to use."), 128, upper, 128, MAX (min, max), NULL);
+  view->permgen = add_memory (memory, "PermGen:", C_ ("JavaSettingsWidget|", "The amount of memory available to store loaded Java classes."), 64, upper, 8, permgen, &view->permgen_row);
   gtk_widget_set_visible (view->permgen_row, FALSE);
   gtk_box_append (GTK_BOX (widget), GTK_WIDGET (memory));
 
@@ -356,14 +375,12 @@ mesh_java_settings_widget_validate_async (GtkWidget *widget, GCancellable *cance
       return;
     }
   const gchar *args[] = { mesh_build_config.launcher_name, NULL };
-  g_autofree gchar *body = mesh_tr_format ("JavaSettingsWidget|",
-                                           "You didn't select a Java version or selected something that doesn't work.\n"
+  g_autofree gchar *body = mesh_format (C_ ("JavaSettingsWidget|", "You didn't select a Java version or selected something that doesn't work.\n"
                                            "%1 will not be able to start Minecraft.\n"
                                            "Do you wish to proceed without any Java?\n\n"
-                                           "You can change the Java version in the settings later.\n",
-                                           args);
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("JavaSettingsWidget|", "No Java version selected"), body));
-  adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+                                           "You can change the Java version in the settings later.\n"), args);
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("JavaSettingsWidget|", "No Java version selected"), body));
+  adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "no");
   adw_alert_dialog_set_default_response (dialog, "no");
   adw_alert_dialog_choose (dialog, widget, cancel, validation_answered, g_steal_pointer (&task));

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
   <gresource prefix="/org/projecttick/MeshMC">
-    <file alias="COPYING.md" compressed="true">COPYING.md</file>
     <file alias="icons/scalable/apps/org.projecttick.MeshMC.svg">data/icons/hicolor/scalable/apps/org.projecttick.MeshMC.svg</file>
   </gresource>
 </gresources>

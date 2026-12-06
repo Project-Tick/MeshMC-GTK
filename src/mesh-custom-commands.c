@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <adwaita.h>
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-widgets.h"
 
 typedef struct
@@ -16,7 +35,7 @@ static GtkEditable *
 append_entry (AdwPreferencesGroup *group, const gchar *label, const gchar *value)
 {
   GtkWidget *row = adw_entry_row_new ();
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), mesh_tr_context ("CustomCommands|", label));
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), g_dpgettext2 (GETTEXT_PACKAGE, "CustomCommands|", label));
   gtk_editable_set_text (GTK_EDITABLE (row), value ? value : "");
   adw_preferences_group_add (group, row);
   return GTK_EDITABLE (row);
@@ -26,8 +45,7 @@ static gchar *
 command_description (void)
 {
   /* Keep the catalog key and convert the Qt rich-text paragraph into selectable GTK text. */
-  const gchar *source = mesh_tr_context ("CustomCommands|",
-                                         "<html><head/><body><p>Pre-launch command runs before the instance launches and post-exit command runs after it exits.</p><p>Both will be run in the launcher's working folder with extra environment variables:</p><ul><li>$INST_NAME - Name of the instance</li><li>$INST_ID - ID of the instance (its folder name)</li><li>$INST_DIR - absolute path of the instance</li><li>$INST_MC_DIR - absolute path of minecraft</li><li>$INST_JAVA - java binary used for launch</li><li>$INST_JAVA_ARGS - command-line parameters used for launch</li></ul><p>Wrapper command allows launching using an extra wrapper program (like 'optirun' on Linux)</p></body></html>");
+  const gchar *source = C_ ("CustomCommands|", "<html><head/><body><p>Pre-launch command runs before the instance launches and post-exit command runs after it exits.</p><p>Both will be run in the launcher's working folder with extra environment variables:</p><ul><li>$INST_NAME - Name of the instance</li><li>$INST_ID - ID of the instance (its folder name)</li><li>$INST_DIR - absolute path of the instance</li><li>$INST_MC_DIR - absolute path of minecraft</li><li>$INST_JAVA - java binary used for launch</li><li>$INST_JAVA_ARGS - command-line parameters used for launch</li></ul><p>Wrapper command allows launching using an extra wrapper program (like 'optirun' on Linux)</p></body></html>");
   GString *text = g_string_new (NULL);
   while (*source)
     {
@@ -56,7 +74,7 @@ mesh_custom_commands_new (gboolean checkable, gboolean checked, const gchar *pre
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
   CommandWidgets *commands = g_new0 (CommandWidgets, 1);
   commands->group = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
-  const gchar *title = mesh_tr_context ("CustomCommands|", "Cus&tom Commands");
+  const gchar *title = C_ ("CustomCommands|", "Cus&tom Commands");
   g_auto (GStrv) title_parts = g_strsplit (title, "&", -1);
   g_autofree gchar *plain_title = g_strjoinv ("", title_parts);
   adw_preferences_group_set_title (commands->group, plain_title);

@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-icon-utils.h"
 
@@ -95,7 +114,7 @@ import_icon (GtkWindow *window)
   g_autofree gchar *key = mesh_icon_list_install_unique (view->icons, view->suggested_icon_file, view->suggested_icon_name, &error);
   if (!key)
     {
-      mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("IconPickerDialog|", "Add Icon"), error->message);
+      mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("IconPickerDialog|", "Add Icon"), error->message);
       return FALSE;
     }
   mesh_instance_identity_set_icon (view->form, key);
@@ -162,7 +181,7 @@ prepared (GObject *source, GAsyncResult *result, gpointer data)
   if (task)
     finish_accept (window, task);
   else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
 }
 
 static void
@@ -177,7 +196,7 @@ accept (GtkButton *button, GtkWindow *window)
   if (!mesh_page_container_save (view->pages, &error))
     {
       if (error)
-        mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+        mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
       return;
     }
   if (!import_icon (window))
@@ -213,7 +232,7 @@ help (GtkButton *button, GtkWindow *window)
 {
   g_autoptr (GError) error = NULL;
   if (!mesh_page_container_help (dialog_widgets (window)->pages, &error) && error)
-    mesh_custom_message_box_show (GTK_WIDGET (button), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (button), _ ("Error"), error->message);
 }
 
 static gboolean
@@ -237,7 +256,7 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   gtk_window_set_modal (window, TRUE);
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
-  gtk_window_set_title (window, mesh_tr_context ("NewInstanceDialog|", "New Instance"));
+  gtk_window_set_title (window, C_ ("NewInstanceDialog|", "New Instance"));
   gtk_window_set_default_size (window, 730, 520);
 
   NewInstanceDialog *view = g_new0 (NewInstanceDialog, 1);
@@ -273,7 +292,7 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   mesh_instance_identity_before_icon_picker (view->form, before_picker, window);
   if (roots->len > 1)
     {
-      GtkWidget *label = gtk_label_new (mesh_tr_context ("NewInstanceDialog|", "Folder:"));
+      GtkWidget *label = gtk_label_new (C_ ("NewInstanceDialog|", "Folder:"));
       gtk_label_set_xalign (GTK_LABEL (label), 0);
       gtk_label_set_mnemonic_widget (GTK_LABEL (label), GTK_WIDGET (view->directory));
       gtk_grid_attach (GTK_GRID (view->form), label, 1, 2, 1, 1);
@@ -281,19 +300,19 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   gtk_widget_set_visible (GTK_WIDGET (view->directory), roots->len > 1);
   gtk_widget_set_hexpand (GTK_WIDGET (view->directory), TRUE);
   gtk_grid_attach (GTK_GRID (view->form), GTK_WIDGET (view->directory), 2, 2, 2, 1);
-  GtkWidget *reset = gtk_button_new_with_label (mesh_tr_context ("NewInstanceDialog|", "Reset"));
+  GtkWidget *reset = gtk_button_new_with_label (C_ ("NewInstanceDialog|", "Reset"));
   gtk_grid_attach (GTK_GRID (view->form), reset, 3, 0, 1, 1);
   g_signal_connect_object (reset, "clicked", G_CALLBACK (reset_name), window, 0);
   mesh_page_container_prepend_content (view->pages, view->form);
   GtkEditable *name = mesh_instance_identity_name_entry (view->form);
   g_signal_connect_object (name, "changed", G_CALLBACK (name_changed), window, 0);
 
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr ("Cancel"));
+  GtkWidget *cancel = gtk_button_new_with_label (_ ("Cancel"));
   adw_header_bar_pack_start (header, cancel);
   GtkWidget *help_button = gtk_button_new_from_icon_name ("help-browser-symbolic");
-  gtk_widget_set_tooltip_text (help_button, mesh_tr ("Help"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (help_button), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Help"), -1);
-  view->create = gtk_button_new_with_label (mesh_tr ("Create"));
+  gtk_widget_set_tooltip_text (help_button, _ ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (help_button), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Help"), -1);
+  view->create = gtk_button_new_with_label (_ ("Create"));
   gtk_widget_add_css_class (view->create, "suggested-action");
   gtk_widget_set_sensitive (view->create, FALSE);
   adw_header_bar_pack_end (header, view->create);

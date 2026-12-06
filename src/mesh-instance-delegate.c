@@ -1,7 +1,26 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-icon-engine.h"
 #include "mesh-instance-view-api.h"
 #include "mesh-launch-task.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-widgets.h"
 
 typedef struct
@@ -94,8 +113,8 @@ refresh_card (MeshInstance *instance, GtkWidget *widget)
   gtk_widget_set_visible (card->update, update);
   gtk_accessible_update_property (GTK_ACCESSIBLE (widget), GTK_ACCESSIBLE_PROPERTY_LABEL, name,
                                   GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
-                                  running ? mesh_tr ("Running") : broken ? mesh_tr ("Broken")
-                                                              : update   ? mesh_tr ("Update available")
+                                  running ? _ ("Running") : broken ? _ ("Broken")
+                                                              : update   ? _ ("Update available")
                                                                          : "",
                                   -1);
 

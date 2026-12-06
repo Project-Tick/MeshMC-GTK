@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 #include "mesh-settings-page.h"
 #include "mesh-wizard.h"
@@ -6,43 +25,19 @@
 typedef struct
 {
   GtkWindow *window;
-  GtkWidget *back, *next, *refresh;
-  GtkLabel *title, *subtitle;
-  GtkStack *stack;
+  GtkWidget *java, *finish, *refresh;
   MeshSettings *settings;
-  MeshWizardPage pages[2];
-  guint count, current;
   gboolean checking, closed;
   void (*finished) (gpointer);
   gpointer data;
 } Wizard;
 
 static void
-set_page (Wizard *wizard)
+set_checking (Wizard *wizard, gboolean checking)
 {
-  MeshWizardPage *page = &wizard->pages[wizard->current];
-  const gchar *args[] = { mesh_build_config.launcher_name, NULL };
-  g_autofree gchar *subtitle = mesh_tr_format (page->context, page->subtitle, args);
-  g_autofree gchar *title = mesh_tr_format ("SetupWizard|", "%1 Quick Setup", args);
-  gtk_window_set_title (wizard->window, title);
-  gtk_label_set_text (wizard->title, mesh_tr_context (page->context, page->title));
-  gtk_label_set_text (wizard->subtitle, subtitle);
-  gtk_stack_set_visible_child (wizard->stack, page->widget);
-  gtk_widget_set_sensitive (wizard->back, wizard->current > 0 && !wizard->checking);
-  gtk_widget_set_sensitive (wizard->next, !wizard->checking);
-  gtk_widget_set_sensitive (wizard->refresh, !wizard->checking);
-  gtk_widget_set_visible (wizard->refresh, page->refresh != NULL);
-  gtk_button_set_label (GTK_BUTTON (wizard->back), mesh_tr_context ("SetupWizard|", "Back"));
-  gtk_button_set_label (GTK_BUTTON (wizard->next), (wizard->current + 1 < wizard->count ? mesh_tr_context ("SetupWizard|", "Next") : mesh_tr_context ("SetupWizard|", "Finish")));
-  gtk_button_set_label (GTK_BUTTON (wizard->refresh), mesh_tr_context ("SetupWizard|", "Refresh"));
-}
-
-static void
-language_changed (MeshTranslationsModel *translations, const gchar *key, GtkWindow *window)
-{
-  (void) translations;
-  (void) key;
-  set_page (g_object_get_data (G_OBJECT (window), "mesh-wizard"));
+  wizard->checking = checking;
+  gtk_widget_set_sensitive (wizard->finish, !checking);
+  gtk_widget_set_sensitive (wizard->refresh, !checking);
 }
 
 static gboolean
@@ -59,26 +54,13 @@ close_requested (GtkWindow *window, Wizard *wizard)
 }
 
 static void
-next_page (Wizard *wizard)
-{
-  if (wizard->current + 1 == wizard->count)
-    gtk_window_close (wizard->window);
-  else
-    {
-      ++wizard->current;
-      set_page (wizard);
-    }
-}
-
-static void
 java_validated (GObject *source, GAsyncResult *result, gpointer data)
 {
   g_autoptr (GtkWindow) window = data;
   Wizard *wizard = g_object_get_data (G_OBJECT (window), "mesh-wizard");
   if (wizard->closed)
     return;
-  wizard->checking = FALSE;
-  set_page (wizard);
+  set_checking (wizard, FALSE);
   GtkWidget *widget = GTK_WIDGET (source);
   g_autoptr (GError) error = NULL;
   MeshJavaValidation validation = mesh_java_settings_widget_validate_finish (widget, result, &error);
@@ -92,49 +74,27 @@ java_validated (GObject *source, GAsyncResult *result, gpointer data)
           write_setting (settings, "MinMemAlloc", g_variant_new_int32 (min), &error) &&
           write_setting (settings, "MaxMemAlloc", g_variant_new_int32 (max), &error) &&
           (permgen > 0 ? write_setting (settings, "PermGen", g_variant_new_int32 (permgen), &error) : mesh_settings_reset (settings, "PermGen", &error)))
-        next_page (wizard);
+        gtk_window_close (wizard->window);
     }
   if (error)
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), _("Error"), error->message);
 }
 
 static void
-next_clicked (GtkButton *button, Wizard *wizard)
+finish_clicked (GtkButton *button, Wizard *wizard)
 {
   (void) button;
-  const MeshWizardPage *page = &wizard->pages[wizard->current];
-  if (page->validate_java)
-    {
-      wizard->checking = TRUE;
-      set_page (wizard);
-      mesh_java_settings_widget_validate_async (page->widget, NULL, java_validated, g_object_ref (wizard->window));
-      return;
-    }
-  g_autoptr (GError) error = NULL;
-  if (!page->apply || page->apply (page->widget, wizard->settings, &error))
-    next_page (wizard);
-  else if (error)
-    mesh_custom_message_box_show (GTK_WIDGET (wizard->window), mesh_tr ("Error"), error->message);
-}
-
-static void
-back_clicked (GtkButton *button, Wizard *wizard)
-{
-  (void) button;
-  if (wizard->current)
-    {
-      --wizard->current;
-      set_page (wizard);
-    }
+  if (wizard->checking)
+    return;
+  set_checking (wizard, TRUE);
+  mesh_java_settings_widget_validate_async (wizard->java, NULL, java_validated, g_object_ref (wizard->window));
 }
 
 static void
 refresh_clicked (GtkButton *button, Wizard *wizard)
 {
   (void) button;
-  MeshWizardPage *page = &wizard->pages[wizard->current];
-  if (page->refresh)
-    page->refresh (page->widget);
+  mesh_java_settings_widget_refresh (wizard->java);
 }
 
 static void
@@ -146,14 +106,12 @@ wizard_free (gpointer data)
 }
 
 GtkWindow *
-mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache, MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram, void (*finished) (gpointer), gpointer data)
+mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram, void (*finished) (gpointer), gpointer data)
 {
-  g_autofree gchar *saved_language = setting_string (settings, "Language");
   g_autofree gchar *host = setting_string (settings, "LastHostname");
   g_autofree gchar *java_path = setting_string (settings, "JavaPath");
   g_autofree gchar *executable = mesh_fs_resolve_executable (java_path);
-  gboolean java_required = !executable || g_strcmp0 (host, g_get_host_name ()) != 0;
-  if (!java_required && *saved_language)
+  if (executable && g_strcmp0 (host, g_get_host_name ()) == 0)
     return NULL;
   if (g_strcmp0 (host, g_get_host_name ()) != 0)
     write_setting (settings, "LastHostname", g_variant_new_string (g_get_host_name ()), NULL);
@@ -167,10 +125,13 @@ mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshTranslat
   wizard->data = data;
   g_object_set_data_full (G_OBJECT (window), "mesh-wizard", wizard, wizard_free);
 
-  if (!*saved_language)
-    wizard->pages[wizard->count++] = mesh_language_wizard_page_new (translations, session, cache);
-  if (java_required)
-    wizard->pages[wizard->count++] = mesh_java_wizard_page_new (settings, runtimes, jar, directory, ram);
+  wizard->java = mesh_java_settings_widget_new (runtimes, jar, directory, ram,
+                                                setting_integer (settings, "MinMemAlloc"),
+                                                setting_integer (settings, "MaxMemAlloc"),
+                                                setting_integer (settings, "PermGen"));
+  const gchar *args[] = { mesh_build_config.launcher_name, NULL };
+  g_autofree gchar *title = mesh_format (C_ ("SetupWizard|", "%1 Quick Setup"), args);
+  gtk_window_set_title (window, title);
 
   GtkWidget *toolbar = adw_toolbar_view_new ();
   adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
@@ -179,41 +140,33 @@ mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshTranslat
   gtk_widget_set_margin_bottom (body, 18);
   gtk_widget_set_margin_start (body, 18);
   gtk_widget_set_margin_end (body, 18);
-  wizard->title = GTK_LABEL (gtk_label_new (NULL));
-  gtk_widget_add_css_class (GTK_WIDGET (wizard->title), "title-1");
-  gtk_label_set_xalign (wizard->title, 0);
-  gtk_box_append (GTK_BOX (body), GTK_WIDGET (wizard->title));
-  wizard->subtitle = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_wrap (wizard->subtitle, TRUE);
-  gtk_label_set_xalign (wizard->subtitle, 0);
-  gtk_box_append (GTK_BOX (body), GTK_WIDGET (wizard->subtitle));
-  wizard->stack = GTK_STACK (gtk_stack_new ());
-  gtk_widget_set_vexpand (GTK_WIDGET (wizard->stack), TRUE);
-  for (guint i = 0; i < wizard->count; ++i)
-    gtk_stack_add_child (wizard->stack, wizard->pages[i].widget);
-  gtk_box_append (GTK_BOX (body), GTK_WIDGET (wizard->stack));
+  GtkWidget *heading = gtk_label_new (C_ ("JavaWizardPage|", "Java"));
+  gtk_widget_add_css_class (heading, "title-1");
+  gtk_label_set_xalign (GTK_LABEL (heading), 0);
+  gtk_box_append (GTK_BOX (body), heading);
+  GtkWidget *subtitle = gtk_label_new (C_ ("JavaWizardPage|", "You do not have a working Java set up yet or it went missing.\nPlease select one of the following or browse for a java executable."));
+  gtk_label_set_wrap (GTK_LABEL (subtitle), TRUE);
+  gtk_label_set_xalign (GTK_LABEL (subtitle), 0);
+  gtk_box_append (GTK_BOX (body), subtitle);
+  gtk_widget_set_vexpand (wizard->java, TRUE);
+  gtk_box_append (GTK_BOX (body), wizard->java);
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  wizard->refresh = gtk_button_new ();
-  wizard->back = gtk_button_new ();
-  wizard->next = gtk_button_new ();
-  gtk_widget_add_css_class (wizard->next, "suggested-action");
+  wizard->refresh = gtk_button_new_with_label (C_ ("SetupWizard|", "Refresh"));
+  wizard->finish = gtk_button_new_with_label (C_ ("SetupWizard|", "Finish"));
+  gtk_widget_add_css_class (wizard->finish, "suggested-action");
   GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_hexpand (spacer, TRUE);
   gtk_box_append (GTK_BOX (buttons), wizard->refresh);
   gtk_box_append (GTK_BOX (buttons), spacer);
-  gtk_box_append (GTK_BOX (buttons), wizard->back);
-  gtk_box_append (GTK_BOX (buttons), wizard->next);
+  gtk_box_append (GTK_BOX (buttons), wizard->finish);
   gtk_box_append (GTK_BOX (body), buttons);
 
   adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), body);
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), toolbar);
-  gtk_window_set_default_widget (window, wizard->next);
-  g_signal_connect (wizard->back, "clicked", G_CALLBACK (back_clicked), wizard);
-  g_signal_connect (wizard->next, "clicked", G_CALLBACK (next_clicked), wizard);
+  gtk_window_set_default_widget (window, wizard->finish);
+  g_signal_connect (wizard->finish, "clicked", G_CALLBACK (finish_clicked), wizard);
   g_signal_connect (wizard->refresh, "clicked", G_CALLBACK (refresh_clicked), wizard);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), wizard);
-  g_signal_connect_object (translations, "language-changed", G_CALLBACK (language_changed), window, 0);
-  set_page (wizard);
   return window;
 }

@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-nbt.h"
@@ -42,7 +61,7 @@ server_row_class_init (ServerRowClass *klass)
 static void
 server_row_init (ServerRow *row)
 {
-  row->name = g_strdup (mesh_tr_context ("ServersPage", "Minecraft Server"));
+  row->name = g_strdup (C_ ("ServersPage", "Minecraft Server"));
   row->address = g_strdup ("");
 }
 
@@ -342,7 +361,7 @@ static void
 report (GtkWidget *page, const GError *error)
 {
   if (error && gtk_widget_get_root (page))
-    mesh_custom_message_box_show (page, mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (page, _ ("Error"), error->message);
 }
 
 static gboolean
@@ -586,7 +605,7 @@ append_column (GtkColumnView *table, gboolean address)
   g_signal_connect (factory, "bind", G_CALLBACK (bind_cell), GINT_TO_POINTER (address));
   g_signal_connect (factory, "unbind", G_CALLBACK (unbind_cell), GINT_TO_POINTER (address));
   g_autoptr (GtkColumnViewColumn) column = gtk_column_view_column_new (
-      (address ? mesh_tr_context ("ServersModel|", "Address") : mesh_tr_context ("ServersModel|", "Name")), factory);
+      (address ? C_ ("ServersModel|", "Address") : C_ ("ServersModel|", "Name")), factory);
   gtk_column_view_column_set_expand (column, !address);
   gtk_column_view_column_set_resizable (column, TRUE);
   gtk_column_view_append_column (table, column);
@@ -644,7 +663,7 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   gtk_single_selection_set_can_unselect (view->selection, TRUE);
   g_object_set_data_full (G_OBJECT (page), "mesh-servers-page", view, free_view);
   view->actions = g_simple_action_group_new ();
-  const gchar *labels[] = { mesh_tr_context_noop ("ServersPage|", "Add"), mesh_tr_context_noop ("ServersPage|", "Remove"), mesh_tr_context_noop ("ServersPage|", "Move Up"), mesh_tr_context_noop ("ServersPage|", "Move Down"), mesh_tr_context_noop ("ServersPage|", "Join") };
+  const gchar *labels[] = { NC_ ("ServersPage|", "Add"), NC_ ("ServersPage|", "Remove"), NC_ ("ServersPage|", "Move Up"), NC_ ("ServersPage|", "Move Down"), NC_ ("ServersPage|", "Join") };
   const gchar *keys[] = { "add", "remove", "up", "down", "join" };
   view->toolbar = mesh_action_bar_new (GTK_BOX (page), GTK_WIDGET (content), "serversToolBar");
   for (guint i = 0; i < G_N_ELEMENTS (labels); ++i)
@@ -653,7 +672,7 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
       g_signal_connect_object (action, "activate", G_CALLBACK (server_action), page, 0);
       g_action_map_add_action (G_ACTION_MAP (view->actions), G_ACTION (action));
       g_autofree gchar *detailed = g_strconcat ("server-page.", keys[i], NULL);
-      GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("ServersPage|", labels[i]), NULL, NULL, detailed, FALSE, NULL);
+      GtkWidget *button = mesh_action_bar_add_action (view->toolbar, g_dpgettext2 (GETTEXT_PACKAGE, "ServersPage|", labels[i]), NULL, NULL, detailed, FALSE, NULL);
       if (i == 0 || i == G_N_ELEMENTS (labels) - 1)
         mesh_action_bar_promote (view->toolbar, button);
     }
@@ -671,12 +690,12 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   view->name = GTK_EDITABLE (gtk_entry_new ());
   view->address = GTK_EDITABLE (gtk_entry_new ());
   view->resources = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){
-      mesh_tr_context ("ServersPage|", "Ask to download"), mesh_tr_context ("ServersPage|", "Always download"), mesh_tr_context ("ServersPage|", "Never download"), NULL }));
-  const gchar *field_names[] = { mesh_tr_context_noop ("ServersPage|", "Name"), mesh_tr_context_noop ("ServersPage|", "Address"), mesh_tr_context_noop ("ServersPage|", "Resources") };
+      C_ ("ServersPage|", "Ask to download"), C_ ("ServersPage|", "Always download"), C_ ("ServersPage|", "Never download"), NULL }));
+  const gchar *field_names[] = { NC_ ("ServersPage|", "Name"), NC_ ("ServersPage|", "Address"), NC_ ("ServersPage|", "Resources") };
   GtkWidget *fields[] = { GTK_WIDGET (view->name), GTK_WIDGET (view->address), GTK_WIDGET (view->resources) };
   for (guint i = 0; i < G_N_ELEMENTS (fields); ++i)
     {
-      GtkWidget *label = gtk_label_new (mesh_tr_context ("ServersPage|", field_names[i]));
+      GtkWidget *label = gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, "ServersPage|", field_names[i]));
       gtk_label_set_xalign (GTK_LABEL (label), 0);
       gtk_label_set_mnemonic_widget (GTK_LABEL (label), fields[i]);
       gtk_widget_set_hexpand (fields[i], TRUE);
@@ -694,5 +713,5 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   g_signal_connect_object (click, "pressed", G_CALLBACK (context_menu), page, 0);
   gtk_widget_add_controller (view->table, GTK_EVENT_CONTROLLER (click));
   update_form (page);
-  return (MeshPageSpec){ .id = "servers", .title = mesh_tr_context ("ServersPage|", "Servers"), .help = "Servers-management", .apply = save, .opened = opened, .closed = closed, .content = page };
+  return (MeshPageSpec){ .id = "servers", .title = C_ ("ServersPage|", "Servers"), .help = "Servers-management", .apply = save, .opened = opened, .closed = closed, .content = page };
 }

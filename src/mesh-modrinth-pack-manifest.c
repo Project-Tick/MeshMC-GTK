@@ -1,8 +1,27 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-modrinth-pack-manifest.h"
 
 #include "mesh-mod-metadata-index.h"
 #include "mesh-modrinth-api.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-zip.h"
 
 #define MAX_INDEX_SIZE (16 * 1024 * 1024)
@@ -214,7 +233,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         return FALSE;
     }
   const gchar *source = archive ? archive : pack->archive;
-  mesh_pack_report_progress (task, mesh_tr_context ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
+  mesh_pack_report_progress (task, C_ ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
   g_autoptr (GBytes) contents = mesh_zip_read_file (source, "modrinth.index.json", MAX_INDEX_SIZE, NULL, error);
   g_autoptr (JsonNode) document = contents ? mesh_json_parse (contents, TRUE, error) : NULL;
   JsonObject *index = document ? mesh_json_require_object (document, "Modrinth pack", error) : NULL;
@@ -278,7 +297,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
     }
   g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   guint completed = 0;
-  const gchar *downloading = mesh_tr_context ("InstanceImportTask|", "Downloading mods...");
+  const gchar *downloading = C_ ("InstanceImportTask|", "Downloading mods...");
   if (count)
     mesh_pack_report_files (task, downloading, 0, count);
   for (guint i = 0; i < json_array_get_length (files); ++i)

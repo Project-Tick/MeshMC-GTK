@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-widgets.h"
 
 typedef struct
@@ -51,7 +70,7 @@ static GtkBox *
 group_new (GtkBox *parent, const gchar *title)
 {
   GtkWidget *group = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  GtkWidget *label = gtk_label_new (mesh_tr_context ("ContentFilterWidget|", title));
+  GtkWidget *label = gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, "ContentFilterWidget|", title));
   gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
   gtk_widget_add_css_class (label, "heading");
   gtk_box_append (GTK_BOX (group), label);
@@ -204,7 +223,7 @@ refresh_versions (GtkWidget *widget)
         ++row;
       else
         row = 0;
-      g_ptr_array_insert (names, 0, (gpointer) mesh_tr_context ("ContentFilterWidget|", "All Versions"));
+      g_ptr_array_insert (names, 0, (gpointer) C_ ("ContentFilterWidget|", "All Versions"));
       g_ptr_array_add (names, NULL);
       g_autoptr (GtkStringList) model = gtk_string_list_new ((const gchar *const *) names->pdata);
       gtk_drop_down_set_model (filter->single_version, G_LIST_MODEL (model));
@@ -255,16 +274,16 @@ static void
 build_loaders (GtkWidget *widget, const gchar *instance_loader)
 {
   ContentFilter *filter = filter_widgets (widget);
-  filter->loaders = group_new (filter->body, mesh_tr_context_noop ("ContentFilterWidget|", "Loaders"));
+  filter->loaders = group_new (filter->body, NC_ ("ContentFilterWidget|", "Loaders"));
   filter->extra_loaders = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
   const gchar *const ids[] = { "neoforge", "forge", "fabric", "quilt", "liteloader", "babric",
                                "bta-babric", "legacy-fabric", "ornithe", "rift" };
-  const gchar *const labels[] = { mesh_tr_context_noop ("ContentFilterWidget|", "NeoForge"), mesh_tr_context_noop ("ContentFilterWidget|", "Forge"), mesh_tr_context_noop ("ContentFilterWidget|", "Fabric"), mesh_tr_context_noop ("ContentFilterWidget|", "Quilt"), mesh_tr_context_noop ("ContentFilterWidget|", "LiteLoader"), mesh_tr_context_noop ("ContentFilterWidget|", "Babric"),
-                                  mesh_tr_context_noop ("ContentFilterWidget|", "BTA (Babric)"), mesh_tr_context_noop ("ContentFilterWidget|", "Legacy Fabric"), mesh_tr_context_noop ("ContentFilterWidget|", "Ornithe"), mesh_tr_context_noop ("ContentFilterWidget|", "Rift") };
+  const gchar *const labels[] = { NC_ ("ContentFilterWidget|", "NeoForge"), NC_ ("ContentFilterWidget|", "Forge"), NC_ ("ContentFilterWidget|", "Fabric"), NC_ ("ContentFilterWidget|", "Quilt"), NC_ ("ContentFilterWidget|", "LiteLoader"), NC_ ("ContentFilterWidget|", "Babric"),
+                                  NC_ ("ContentFilterWidget|", "BTA (Babric)"), NC_ ("ContentFilterWidget|", "Legacy Fabric"), NC_ ("ContentFilterWidget|", "Ornithe"), NC_ ("ContentFilterWidget|", "Rift") };
   for (guint i = 0; i < G_N_ELEMENTS (ids); ++i)
-    add_check (i < 4 ? filter->loaders : filter->extra_loaders, mesh_tr_context ("ContentFilterWidget|", labels[i]), ids[i],
+    add_check (i < 4 ? filter->loaders : filter->extra_loaders, g_dpgettext2 (GETTEXT_PACKAGE, "ContentFilterWidget|", labels[i]), ids[i],
                g_strcmp0 (ids[i], instance_loader) == 0, widget, G_CALLBACK (search_changed));
-  GtkWidget *more = gtk_button_new_with_label (mesh_tr_context ("ContentFilterWidget|", "Show More"));
+  GtkWidget *more = gtk_button_new_with_label (C_ ("ContentFilterWidget|", "Show More"));
   gtk_widget_set_halign (more, GTK_ALIGN_START);
   gtk_box_append (filter->loaders, more);
   g_signal_connect_object (more, "clicked", G_CALLBACK (reveal_loaders), widget, 0);
@@ -282,50 +301,50 @@ mesh_content_filter_widget_new (MeshContentType type, const gchar *version, cons
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (widget), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (widget), GTK_WIDGET (filter->body));
   g_object_set_data_full (G_OBJECT (widget), "mesh-content-filter", filter, free_filter);
-  filter->categories = group_new (filter->body, mesh_tr_context_noop ("ContentFilterWidget|", "Categories"));
+  filter->categories = group_new (filter->body, NC_ ("ContentFilterWidget|", "Categories"));
   gtk_widget_set_visible (GTK_WIDGET (filter->categories), FALSE);
 
   const gboolean uses_loader = mesh_content_type_uses_loader (type);
   if (uses_loader)
     build_loaders (widget, loader);
 
-  GtkBox *versions = group_new (filter->body, mesh_tr_context_noop ("ContentFilterWidget|", "Versions"));
-  filter->all_versions = add_check (versions, mesh_tr_context ("ContentFilterWidget|", "Show all versions"), NULL, FALSE,
+  GtkBox *versions = group_new (filter->body, NC_ ("ContentFilterWidget|", "Versions"));
+  filter->all_versions = add_check (versions, C_ ("ContentFilterWidget|", "Show all versions"), NULL, FALSE,
                                     widget, G_CALLBACK (all_versions_toggled));
-  gtk_widget_set_tooltip_text (GTK_WIDGET (filter->all_versions), mesh_tr_context ("ContentFilterWidget|", "Also offer snapshots and other pre-release versions."));
+  gtk_widget_set_tooltip_text (GTK_WIDGET (filter->all_versions), C_ ("ContentFilterWidget|", "Also offer snapshots and other pre-release versions."));
   if (extended)
     {
-      filter->multi_version = mesh_check_combo_box_new (mesh_tr_context ("ContentFilterWidget|", "All Versions"));
-      gtk_widget_set_tooltip_text (filter->multi_version, mesh_tr_context ("ContentFilterWidget|", "Tick every Minecraft version the search should cover. With none ticked, every version is searched."));
+      filter->multi_version = mesh_check_combo_box_new (C_ ("ContentFilterWidget|", "All Versions"));
+      gtk_widget_set_tooltip_text (filter->multi_version, C_ ("ContentFilterWidget|", "Tick every Minecraft version the search should cover. With none ticked, every version is searched."));
       mesh_check_combo_box_set_changed (filter->multi_version, multi_version_changed, widget);
       gtk_box_append (versions, filter->multi_version);
     }
   else
     {
       filter->single_version = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
-      gtk_widget_set_tooltip_text (GTK_WIDGET (filter->single_version), mesh_tr_context ("ContentFilterWidget|", "Which Minecraft version to search for. \"All Versions\" is how a project that has not been updated yet is found."));
+      gtk_widget_set_tooltip_text (GTK_WIDGET (filter->single_version), C_ ("ContentFilterWidget|", "Which Minecraft version to search for. \"All Versions\" is how a project that has not been updated yet is found."));
       g_signal_connect_object (filter->single_version, "notify::selected", G_CALLBACK (single_version_changed), widget, 0);
       gtk_box_append (versions, GTK_WIDGET (filter->single_version));
     }
 
   if (extended && uses_loader)
     {
-      GtkBox *environments = group_new (filter->body, mesh_tr_context_noop ("ContentFilterWidget|", "Environments"));
-      filter->client = add_check (environments, mesh_tr_context ("ContentFilterWidget|", "Client"), NULL, FALSE, widget, G_CALLBACK (search_changed));
-      filter->server = add_check (environments, mesh_tr_context ("ContentFilterWidget|", "Server"), NULL, FALSE, widget, G_CALLBACK (search_changed));
+      GtkBox *environments = group_new (filter->body, NC_ ("ContentFilterWidget|", "Environments"));
+      filter->client = add_check (environments, C_ ("ContentFilterWidget|", "Client"), NULL, FALSE, widget, G_CALLBACK (search_changed));
+      filter->server = add_check (environments, C_ ("ContentFilterWidget|", "Server"), NULL, FALSE, widget, G_CALLBACK (search_changed));
     }
-  filter->hide_installed = add_check (filter->body, mesh_tr_context ("ContentFilterWidget|", "Hide installed items"), NULL, FALSE, widget, G_CALLBACK (view_changed));
-  gtk_widget_set_tooltip_text (GTK_WIDGET (filter->hide_installed), mesh_tr_context ("ContentFilterWidget|", "Leave out results that are already in this instance."));
+  filter->hide_installed = add_check (filter->body, C_ ("ContentFilterWidget|", "Hide installed items"), NULL, FALSE, widget, G_CALLBACK (view_changed));
+  gtk_widget_set_tooltip_text (GTK_WIDGET (filter->hide_installed), C_ ("ContentFilterWidget|", "Leave out results that are already in this instance."));
   if (extended)
     {
-      filter->open_source = add_check (filter->body, mesh_tr_context ("ContentFilterWidget|", "Open source only"), NULL, FALSE, widget, G_CALLBACK (search_changed));
-      gtk_widget_set_tooltip_text (GTK_WIDGET (filter->open_source), mesh_tr_context ("ContentFilterWidget|", "Only show projects published under a licence the provider recognises as open source."));
+      filter->open_source = add_check (filter->body, C_ ("ContentFilterWidget|", "Open source only"), NULL, FALSE, widget, G_CALLBACK (search_changed));
+      gtk_widget_set_tooltip_text (GTK_WIDGET (filter->open_source), C_ ("ContentFilterWidget|", "Only show projects published under a licence the provider recognises as open source."));
     }
-  filter->channels = group_new (filter->body, mesh_tr_context_noop ("ContentFilterWidget|", "Release type"));
-  add_check (filter->channels, mesh_tr_context ("ContentFilterWidget|", "Release"), "release", TRUE, widget, G_CALLBACK (view_changed));
-  add_check (filter->channels, mesh_tr_context ("ContentFilterWidget|", "Beta"), "beta", TRUE, widget, G_CALLBACK (view_changed));
-  add_check (filter->channels, mesh_tr_context ("ContentFilterWidget|", "Alpha"), "alpha", TRUE, widget, G_CALLBACK (view_changed));
-  add_check (filter->channels, mesh_tr_context ("ContentFilterWidget|", "Unknown"), "", TRUE, widget, G_CALLBACK (view_changed));
+  filter->channels = group_new (filter->body, NC_ ("ContentFilterWidget|", "Release type"));
+  add_check (filter->channels, C_ ("ContentFilterWidget|", "Release"), "release", TRUE, widget, G_CALLBACK (view_changed));
+  add_check (filter->channels, C_ ("ContentFilterWidget|", "Beta"), "beta", TRUE, widget, G_CALLBACK (view_changed));
+  add_check (filter->channels, C_ ("ContentFilterWidget|", "Alpha"), "alpha", TRUE, widget, G_CALLBACK (view_changed));
+  add_check (filter->channels, C_ ("ContentFilterWidget|", "Unknown"), "", TRUE, widget, G_CALLBACK (view_changed));
 
   if (metadata)
     {

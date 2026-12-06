@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <adwaita.h>
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-widgets.h"
 
 typedef struct
@@ -33,7 +52,7 @@ show_full_description (GtkLabel *label, const gchar *uri, GtkWidget *widget)
   else if (gtk_widget_get_root (widget))
     {
       AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (NULL, view->full_text));
-      adw_alert_dialog_add_response (dialog, "close", mesh_tr ("Close"));
+      adw_alert_dialog_add_response (dialog, "close", _ ("Close"));
       adw_alert_dialog_set_close_response (dialog, "close");
       g_weak_ref_set (&view->dialog, dialog);
       adw_dialog_present (ADW_DIALOG (dialog), widget);

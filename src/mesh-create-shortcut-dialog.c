@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 #include "mesh-icon-utils.h"
 #include "mesh-instance-shortcuts.h"
@@ -162,7 +181,7 @@ refresh_icon (GtkWindow *window)
                                                                mesh_instance_root (view->instance), 48, gtk_widget_get_scale_factor (GTK_WIDGET (window)));
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_box_append (GTK_BOX (content), gtk_image_new_from_paintable (icon));
-  gtk_box_append (GTK_BOX (content), gtk_label_new (mesh_tr_context ("CreateShortcutDialog|", "Choose Shortcut Icon…")));
+  gtk_box_append (GTK_BOX (content), gtk_label_new (C_ ("CreateShortcutDialog|", "Choose Shortcut Icon…")));
   gtk_button_set_child (view->icon, content);
 }
 
@@ -346,7 +365,7 @@ write_bat (const gchar *path, GPtrArray *command, GError **error)
       if (strpbrk (argument, "\"\r\n"))
         {
           g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
-                               mesh_tr_context ("CreateShortcutDialog|", "The command contains characters a batch file cannot represent. Use a Windows shortcut instead."));
+                               C_ ("CreateShortcutDialog|", "The command contains characters a batch file cannot represent. Use a Windows shortcut instead."));
           return FALSE;
         }
       g_auto (GStrv) pieces = g_strsplit (argument, "%", -1);
@@ -456,7 +475,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
       g_str_has_prefix (program, g_get_tmp_dir ()))
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_FAILED,
-                           mesh_tr_context ("CreateShortcutDialog|", "MeshMC is running from a temporary location or disk image. Move it to Applications first."));
+                           C_ ("CreateShortcutDialog|", "MeshMC is running from a temporary location or disk image. Move it to Applications first."));
       return FALSE;
     }
 #elif !defined(G_OS_WIN32)
@@ -472,7 +491,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
       g_set_str (&program, g_getenv ("APPIMAGE"));
       if (!program || !g_file_test (program, G_FILE_TEST_IS_EXECUTABLE))
         {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, mesh_tr_context ("CreateShortcutDialog|", "Could not locate the original AppImage."));
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, C_ ("CreateShortcutDialog|", "Could not locate the original AppImage."));
           return FALSE;
         }
     }
@@ -529,16 +548,15 @@ write_shortcut (GtkWindow *window, const gchar *path)
   g_autoptr (GError) error = NULL;
   if (!create_shortcut (view, path, &error))
     {
-      g_autofree gchar *message = mesh_tr_format ("CreateShortcutDialog|", "Could not write the shortcut to %1.",
-                                                  (const gchar *const[]){ path, NULL });
-      mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("CreateShortcutDialog|", "Create Shortcut"), error ? error->message : message);
+      g_autofree gchar *message = mesh_format (C_ ("CreateShortcutDialog|", "Could not write the shortcut to %1."), (const gchar *const[]){ path, NULL });
+      mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("CreateShortcutDialog|", "Create Shortcut"), error ? error->message : message);
       return;
     }
   if (!mesh_instance_shortcuts_record (mesh_instance_root (view->instance), path, &error))
     {
       GtkWindow *parent = gtk_window_get_transient_for (window);
-      mesh_custom_message_box_show (parent ? GTK_WIDGET (parent) : NULL, mesh_tr_context ("CreateShortcutDialog|", "Create Shortcut"),
-                                    mesh_tr_context ("CreateShortcutDialog|", "The shortcut was created, but it could not be registered for automatic removal."));
+      mesh_custom_message_box_show (parent ? GTK_WIDGET (parent) : NULL, C_ ("CreateShortcutDialog|", "Create Shortcut"),
+                                    C_ ("CreateShortcutDialog|", "The shortcut was created, but it could not be registered for automatic removal."));
     }
   gtk_window_close (window);
 }
@@ -574,16 +592,14 @@ confirm_shortcut (GtkButton *button, GtkWindow *window)
   GFileType type = g_file_query_file_type (file, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL);
   if (type == G_FILE_TYPE_DIRECTORY || type == G_FILE_TYPE_SYMBOLIC_LINK)
     {
-      g_autofree gchar *message = mesh_tr_format ("CreateShortcutDialog|", "A folder or symbolic link already exists at %1.",
-                                                  (const gchar *const[]){ path, NULL });
-      mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("CreateShortcutDialog|", "Create Shortcut"), message);
+      g_autofree gchar *message = mesh_format (C_ ("CreateShortcutDialog|", "A folder or symbolic link already exists at %1."), (const gchar *const[]){ path, NULL });
+      mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("CreateShortcutDialog|", "Create Shortcut"), message);
     }
   else if (type != G_FILE_TYPE_UNKNOWN)
     {
-      g_autofree gchar *message = mesh_tr_format ("CreateShortcutDialog|", "Replace the existing file at %1?",
-                                                  (const gchar *const[]){ path, NULL });
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("CreateShortcutDialog|", "Replace Shortcut"), message));
-      adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+      g_autofree gchar *message = mesh_format (C_ ("CreateShortcutDialog|", "Replace the existing file at %1?"), (const gchar *const[]){ path, NULL });
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("CreateShortcutDialog|", "Replace Shortcut"), message));
+      adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "no");
       adw_alert_dialog_set_default_response (dialog, "no");
       Overwrite *request = g_new0 (Overwrite, 1);
@@ -613,8 +629,8 @@ choose_path (GtkButton *button, GtkWindow *window)
   g_autofree gchar *folder = applications ? g_build_filename (g_get_user_data_dir (), "applications", NULL) : NULL;
   if (folder && !mesh_fs_ensure_directory (folder, NULL))
     {
-      g_autofree gchar *message = mesh_tr_format ("CreateShortcutDialog|", "Could not open %1.", (const gchar *const[]){ folder, NULL });
-      mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("CreateShortcutDialog|", "Create Shortcut"), message);
+      g_autofree gchar *message = mesh_format (C_ ("CreateShortcutDialog|", "Could not open %1."), (const gchar *const[]){ folder, NULL });
+      mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("CreateShortcutDialog|", "Create Shortcut"), message);
       return;
     }
   const gchar *directory = folder ? folder : mesh_fs_desktop_directory ();
@@ -623,7 +639,7 @@ choose_path (GtkButton *button, GtkWindow *window)
     directory = NULL;
 #endif
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (chooser, mesh_tr_context ("CreateShortcutDialog|", "Select shortcut path"));
+  gtk_file_dialog_set_title (chooser, C_ ("CreateShortcutDialog|", "Select shortcut path"));
   g_autoptr (GFile) initial = g_file_new_for_path (directory && *directory ? directory : g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (chooser, initial);
   g_autofree gchar *name = mesh_instance_name (view->instance);
@@ -682,7 +698,7 @@ mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_modal (window, TRUE);
   gtk_window_set_destroy_with_parent (window, TRUE);
-  gtk_window_set_title (window, mesh_tr_context ("CreateShortcutDialog|", "Create Shortcut"));
+  gtk_window_set_title (window, C_ ("CreateShortcutDialog|", "Create Shortcut"));
   gtk_window_set_default_size (window, 540, -1);
   ShortcutDialog *view = g_new0 (ShortcutDialog, 1);
   view->instance = g_object_ref (instance);
@@ -710,20 +726,20 @@ mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   gtk_box_append (box, GTK_WIDGET (view->icon));
 
   view->path = GTK_ENTRY (gtk_entry_new ());
-  GtkWidget *path_row = labelled_row (box, gtk_label_new (mesh_tr_context ("CreateShortcutDialog|", "Shortcut path:")), GTK_WIDGET (view->path));
-  GtkWidget *browse_button = gtk_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Browse"));
+  GtkWidget *path_row = labelled_row (box, gtk_label_new (C_ ("CreateShortcutDialog|", "Shortcut path:")), GTK_WIDGET (view->path));
+  GtkWidget *browse_button = gtk_button_new_with_label (C_ ("CreateShortcutDialog|", "Browse"));
   gtk_box_append (GTK_BOX (path_row), browse_button);
   g_signal_connect_object (browse_button, "clicked", G_CALLBACK (choose_path), window, 0);
 #if defined(G_OS_UNIX) && !defined(__APPLE__)
   if (!g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
     {
-      GtkWidget *applications = gtk_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Applications folder…"));
+      GtkWidget *applications = gtk_button_new_with_label (C_ ("CreateShortcutDialog|", "Applications folder…"));
       g_object_set_data (G_OBJECT (applications), "mesh-shortcut-applications", GINT_TO_POINTER (TRUE));
       gtk_box_append (GTK_BOX (path_row), applications);
       g_signal_connect_object (applications, "clicked", G_CALLBACK (choose_path), window, 0);
     }
 #endif
-  view->use_profile = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Use specific profile:")));
+  view->use_profile = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Use specific profile:")));
   GtkStringList *profiles = gtk_string_list_new (NULL);
   GListModel *account_items = accounts ? mesh_account_list_model (accounts) : NULL;
   MeshMinecraftAccount *default_account = accounts ? mesh_account_list_default (accounts) : NULL;
@@ -740,18 +756,18 @@ mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   gtk_drop_down_set_selected (view->profile, default_index);
   labelled_row (box, GTK_WIDGET (view->use_profile), GTK_WIDGET (view->profile));
 
-  view->offline = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Launch in offline mode")));
+  view->offline = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Launch in offline mode")));
   gtk_box_append (box, GTK_WIDGET (view->offline));
-  view->custom_name = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Set offline mode username:")));
+  view->custom_name = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Set offline mode username:")));
   view->offline_name = GTK_ENTRY (gtk_entry_new ());
   labelled_row (box, GTK_WIDGET (view->custom_name), GTK_WIDGET (view->offline_name));
 
-  view->join = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Join world on launch:")));
+  view->join = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Join world on launch:")));
   gtk_box_append (box, GTK_WIDGET (view->join));
-  view->server_choice = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Server address:")));
+  view->server_choice = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Server address:")));
   view->server = GTK_ENTRY (gtk_entry_new ());
   labelled_row (box, GTK_WIDGET (view->server_choice), GTK_WIDGET (view->server));
-  view->world_choice = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Singleplayer world:")));
+  view->world_choice = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Singleplayer world:")));
   gtk_check_button_set_group (view->world_choice, view->server_choice);
   gtk_check_button_set_active (view->server_choice, TRUE);
   view->world = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (gtk_string_list_new (NULL)), NULL));
@@ -760,16 +776,16 @@ mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   gtk_widget_set_visible (world_row, view->world_folders->len > 0);
 
 #if defined(__APPLE__)
-  view->script = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Create a .command script instead of an app")));
+  view->script = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Create a .command script instead of an app")));
 #else
-  view->script = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CreateShortcutDialog|", "Create script instead of shortcut")));
+  view->script = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CreateShortcutDialog|", "Create script instead of shortcut")));
 #endif
   gtk_box_append (box, GTK_WIDGET (view->script));
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_halign (buttons, GTK_ALIGN_END);
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr ("Cancel"));
-  view->ok = gtk_button_new_with_label (mesh_tr ("OK"));
+  GtkWidget *cancel = gtk_button_new_with_label (_ ("Cancel"));
+  view->ok = gtk_button_new_with_label (_ ("OK"));
   gtk_widget_add_css_class (view->ok, "suggested-action");
   gtk_box_append (GTK_BOX (buttons), cancel);
   gtk_box_append (GTK_BOX (buttons), view->ok);

@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
@@ -7,7 +26,7 @@
 #include "mesh-ui.h"
 
 #ifdef MESH_MINECRAFT_HTTP
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-imgur-album-creation.h"
 #include "mesh-net-job.h"
 #endif
@@ -110,7 +129,7 @@ open_folder (GtkButton *button, GtkWidget *page)
   (void) button;
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_open_directory (view_for (page)->directory, &error) && error)
-    mesh_custom_message_box_show (page, mesh_tr_context ("ScreenshotsPage|", "View Folder"), error->message);
+    mesh_custom_message_box_show (page, C_ ("ScreenshotsPage|", "View Folder"), error->message);
 }
 
 static void
@@ -137,7 +156,7 @@ copy_image (GtkButton *button, GtkWidget *page)
   if (texture)
     gdk_clipboard_set_texture (gtk_widget_get_clipboard (page), texture);
   else
-    mesh_custom_message_box_show (page, mesh_tr_context ("ScreenshotsPage|", "Copy Image"), error->message);
+    mesh_custom_message_box_show (page, C_ ("ScreenshotsPage|", "Copy Image"), error->message);
 }
 
 static void
@@ -164,7 +183,7 @@ delete_answered (GObject *source, GAsyncResult *result, gpointer data)
       {
         g_autoptr (GError) error = NULL;
         if (!g_file_delete (mesh_screenshot_file (request->shots->pdata[i]), NULL, &error) && gtk_widget_get_root (request->page))
-          mesh_custom_message_box_show (request->page, mesh_tr_context ("ScreenshotsPage|", "Delete"), error->message);
+          mesh_custom_message_box_show (request->page, C_ ("ScreenshotsPage|", "Delete"), error->message);
       }
   request_free (request);
 }
@@ -179,8 +198,8 @@ delete_screenshots (GtkButton *button, GtkWidget *page)
       request_free (request);
       return;
     }
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ScreenshotsPage|", "Are you sure?"), mesh_tr_context ("ScreenshotsPage|", "This will delete all selected screenshots.")));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "delete", mesh_tr ("Yes"), NULL);
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ScreenshotsPage|", "Are you sure?"), C_ ("ScreenshotsPage|", "This will delete all selected screenshots.")));
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "delete", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);
@@ -202,7 +221,7 @@ rename_answered (GObject *source, GAsyncResult *result, gpointer data)
           GFile *file = mesh_screenshot_file (request->shots->pdata[0]);
           g_autoptr (GFile) location = g_file_set_display_name (file, name, NULL, &error);
           if (!location && gtk_widget_get_root (request->page))
-            mesh_custom_message_box_show (request->page, mesh_tr_context ("ScreenshotsPage|", "Rename"), error->message);
+            mesh_custom_message_box_show (request->page, C_ ("ScreenshotsPage|", "Rename"), error->message);
         }
     }
   request_free (request);
@@ -219,13 +238,13 @@ rename_screenshot (GtkButton *button, GtkWidget *page)
       return;
     }
   g_autofree gchar *base = g_file_get_basename (mesh_screenshot_file (request->shots->pdata[0]));
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ScreenshotsPage|", "Rename"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ScreenshotsPage|", "Rename"), NULL));
   GtkWidget *field = gtk_entry_new ();
   gtk_editable_set_text (GTK_EDITABLE (field), base);
   gtk_entry_set_activates_default (GTK_ENTRY (field), TRUE);
   gtk_editable_select_region (GTK_EDITABLE (field), 0, g_utf8_strlen (base, -1) - 4);
   adw_alert_dialog_set_extra_child (dialog, field);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "rename", mesh_tr_context ("ScreenshotsPage|", "Rename"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "rename", C_ ("ScreenshotsPage|", "Rename"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "rename");
   adw_alert_dialog_set_response_appearance (dialog, "rename", ADW_RESPONSE_SUGGESTED);
@@ -253,7 +272,7 @@ upload_task_finish_error (MeshTask *base, GError *error)
   else if (error)
     mesh_task_fail (base, error);
   else
-    mesh_task_fail_message (base, mesh_tr_context ("ScreenshotsPage|", "Unknown error"));
+    mesh_task_fail_message (base, C_ ("ScreenshotsPage|", "Unknown error"));
 }
 
 static void
@@ -292,7 +311,7 @@ shots_done (GObject *source, GAsyncResult *result, gpointer data)
     {
       const MeshImgurOptions options = { .user_agent = mesh_build_config.user_agent };
       self->album = mesh_imgur_album_new (self->session, &options, self->shots);
-      mesh_task_set_status (base, mesh_tr_context ("ScreenshotsPage|", "Imgur Album Creation"));
+      mesh_task_set_status (base, C_ ("ScreenshotsPage|", "Imgur Album Creation"));
       mesh_task_set_progress (base, 0, 0);
       mesh_net_action_run_async (MESH_NET_ACTION (self->album), mesh_task_cancellable (base), NULL, NULL, album_done, g_object_ref (base));
     }
@@ -321,7 +340,7 @@ run_upload (MeshTask *base)
   g_autoptr (GPtrArray) actions = g_ptr_array_new_with_free_func (g_object_unref);
   for (guint i = 0; i < self->shots->len; ++i)
     g_ptr_array_add (actions, mesh_imgur_upload_new (self->session, &options, self->shots->pdata[i]));
-  mesh_task_set_status (base, mesh_tr_context ("ScreenshotsPage|", "Screenshot Upload"));
+  mesh_task_set_status (base, C_ ("ScreenshotsPage|", "Screenshot Upload"));
   mesh_task_set_progress (base, 0, self->shots->len);
   mesh_net_job_run_async ("Screenshot Upload", actions, mesh_task_cancellable (base), shot_progress, base, shots_done, g_object_ref (base));
 }
@@ -382,14 +401,13 @@ uploaded (GObject *source, GAsyncResult *result, gpointer data)
         {
           mesh_gui_copy_text (page, link);
           g_autofree gchar *escaped = g_markup_escape_text (link, -1);
-          g_autofree gchar *message = mesh_tr_format ("ScreenshotsPage|", progress->task->shots->len == 1 ? "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in your clipboard." : "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your clipboard.",
-                                                      (const gchar *[]){ escaped, NULL });
-          AdwAlertDialog *box = mesh_custom_message_box_new (mesh_tr_context ("ScreenshotsPage|", "Upload finished"), message, TRUE);
-          adw_alert_dialog_add_response (box, "ok", mesh_tr ("OK"));
+          g_autofree gchar *message = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ScreenshotsPage|", progress->task->shots->len == 1 ? "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in your clipboard." : "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your clipboard."), (const gchar *[]){ escaped, NULL });
+          AdwAlertDialog *box = mesh_custom_message_box_new (C_ ("ScreenshotsPage|", "Upload finished"), message, TRUE);
+          adw_alert_dialog_add_response (box, "ok", _ ("OK"));
           adw_dialog_present (ADW_DIALOG (box), page);
         }
       else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        mesh_custom_message_box_show (page, mesh_tr_context ("ScreenshotsPage|", "Failed to upload screenshots!"), error ? error->message : mesh_tr_context ("ScreenshotsPage|", "Unknown error"));
+        mesh_custom_message_box_show (page, C_ ("ScreenshotsPage|", "Failed to upload screenshots!"), error ? error->message : C_ ("ScreenshotsPage|", "Unknown error"));
     }
   g_object_unref (progress->task);
   g_object_unref (page);
@@ -427,9 +445,9 @@ upload (GtkButton *button, GtkWidget *page)
       return;
     }
   g_autofree gchar *number = g_strdup_printf ("%u", request->shots->len);
-  g_autofree gchar *question = request->shots->len == 1 ? g_strdup (mesh_tr_context ("ScreenshotsPage|", "Upload screenshot to imgur.com?")) : mesh_tr_format ("ScreenshotsPage|", "Upload %1 screenshots to imgur.com?", (const gchar *[]){ number, NULL });
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ScreenshotsPage|", "Upload?"), question));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "upload", mesh_tr ("Yes"), NULL);
+  g_autofree gchar *question = request->shots->len == 1 ? g_strdup (C_ ("ScreenshotsPage|", "Upload screenshot to imgur.com?")) : mesh_format (C_ ("ScreenshotsPage|", "Upload %1 screenshots to imgur.com?"), (const gchar *[]){ number, NULL });
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ScreenshotsPage|", "Upload?"), question));
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "upload", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_choose (dialog, page, NULL, upload_answered, request);
@@ -626,7 +644,7 @@ context_menu (GtkGestureClick *gesture, gint presses, gdouble x, gdouble y, GtkW
         g_signal_connect_swapped (entry, "clicked", G_CALLBACK (gtk_widget_activate), actions[i]);
         gtk_box_append (list, entry);
       }
-  GtkWidget *folder = gtk_button_new_with_label (mesh_tr_context ("ScreenshotsPage|", "View Folder"));
+  GtkWidget *folder = gtk_button_new_with_label (C_ ("ScreenshotsPage|", "View Folder"));
   gtk_widget_add_css_class (folder, "flat");
   g_signal_connect_swapped (folder, "clicked", G_CALLBACK (gtk_popover_popdown), view->menu);
   g_signal_connect_object (folder, "clicked", G_CALLBACK (open_folder), page, 0);
@@ -642,7 +660,7 @@ context_menu (GtkGestureClick *gesture, gint presses, gdouble x, gdouble y, GtkW
 static GtkWidget *
 add_action (GtkBox *bar, const gchar *title, GCallback callback, GtkWidget *page)
 {
-  GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("ScreenshotsPage|", title));
+  GtkWidget *button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "ScreenshotsPage|", title));
   g_signal_connect_object (button, "clicked", callback, page, 0);
   gtk_widget_add_css_class (button, "flat");
   gtk_box_append (bar, button);
@@ -670,13 +688,13 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
   g_object_set_data_full (G_OBJECT (page), "mesh-screenshots", view, free_view);
   GtkBox *actions = GTK_BOX (mesh_action_bar_new (GTK_BOX (page), scroll, "screenshotsToolBar"));
 #ifdef MESH_MINECRAFT_HTTP
-  view->upload = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Upload"), G_CALLBACK (upload), page);
+  view->upload = add_action (actions, NC_ ("ScreenshotsPage|", "Upload"), G_CALLBACK (upload), page);
 #endif
-  view->copy_image = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Copy Image"), G_CALLBACK (copy_image), page);
-  view->copy_files = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Copy File(s)"), G_CALLBACK (copy_files), page);
-  view->remove = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Delete"), G_CALLBACK (delete_screenshots), page);
-  view->rename = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "Rename"), G_CALLBACK (rename_screenshot), page);
-  GtkWidget *folder_action = add_action (actions, mesh_tr_context_noop ("ScreenshotsPage|", "View Folder"), G_CALLBACK (open_folder), page);
+  view->copy_image = add_action (actions, NC_ ("ScreenshotsPage|", "Copy Image"), G_CALLBACK (copy_image), page);
+  view->copy_files = add_action (actions, NC_ ("ScreenshotsPage|", "Copy File(s)"), G_CALLBACK (copy_files), page);
+  view->remove = add_action (actions, NC_ ("ScreenshotsPage|", "Delete"), G_CALLBACK (delete_screenshots), page);
+  view->rename = add_action (actions, NC_ ("ScreenshotsPage|", "Rename"), G_CALLBACK (rename_screenshot), page);
+  GtkWidget *folder_action = add_action (actions, NC_ ("ScreenshotsPage|", "View Folder"), G_CALLBACK (open_folder), page);
   mesh_action_bar_promote (GTK_WIDGET (actions), folder_action);
 
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
@@ -701,5 +719,5 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
 
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), view->grid);
-  return (MeshPageSpec){ .id = "screenshots", .title = mesh_tr_context ("ScreenshotsPage|", "Screenshots"), .help = "Screenshots-management", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "screenshots", .title = C_ ("ScreenshotsPage|", "Screenshots"), .help = "Screenshots-management", .content = page, .opened = opened, .closed = closed };
 }

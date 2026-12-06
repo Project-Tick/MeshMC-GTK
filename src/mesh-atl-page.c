@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-atl-pack-install-task.h"
 #include "mesh-atl-pack-manifest.h"
 #include "mesh-atl-pages.h"
@@ -218,8 +237,8 @@ manifest_ready (GObject *source, GAsyncResult *result, gpointer data)
   g_autoptr (MeshVersionProxy) proxy = mesh_meta_version_list_proxy (versions);
   if (!fabric)
     mesh_version_proxy_set_filter (proxy, MESH_VERSION_PARENT, mesh_filter_new_exact (version));
-  g_autofree gchar *empty = fabric ? g_strdup (mesh_tr_context ("AtlPage|", "No versions are currently available")) : mesh_tr_format ("AtlPage|", "No versions are currently available for Minecraft %1", (const gchar *[]){ version, NULL });
-  const MeshVersionDialogOptions options = { .title = mesh_tr ("Choose Version"), .expand_column = -1, .empty = empty, .empty_error = mesh_tr_context ("AtlPage|", "Couldn't load or download the version lists!") };
+  g_autofree gchar *empty = fabric ? g_strdup (C_ ("AtlPage|", "No versions are currently available")) : mesh_format (C_ ("AtlPage|", "No versions are currently available for Minecraft %1"), (const gchar *[]){ version, NULL });
+  const MeshVersionDialogOptions options = { .title = _ ("Choose Version"), .expand_column = -1, .empty = empty, .empty_error = C_ ("AtlPage|", "Couldn't load or download the version lists!") };
   mesh_version_select_dialog_choose (window, MESH_VERSION_LIST (versions), proxy, &options, g_task_get_cancellable (task),
                                      choose_loader_done, g_object_ref (task));
 }
@@ -452,14 +471,14 @@ mesh_atl_page_new (GtkWindow *dialog, MeshMetaIndex *metadata, SoupSession *sess
   GtkWidget *page = view->controls.widget;
   g_object_set_data_full (G_OBJECT (page), "mesh-atl-page", view, free_view);
   const gchar *labels[] = {
-    mesh_tr_context ("Atl::FilterModel|", "Sort by popularity"),
-    mesh_tr_context ("Atl::FilterModel|", "Sort by name"),
-    mesh_tr_context ("Atl::FilterModel|", "Sort by game version"),
+    C_ ("Atl::FilterModel|", "Sort by popularity"),
+    C_ ("Atl::FilterModel|", "Sort by name"),
+    C_ ("Atl::FilterModel|", "Sort by game version"),
     NULL,
   };
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
   gtk_box_append (GTK_BOX (view->controls.header), GTK_WIDGET (view->sort));
-  GtkWidget *note = gtk_label_new (mesh_tr_context ("AtlPage|", "Warning: This is still a work in progress. If you run into issues with the imported modpack, it may be a bug."));
+  GtkWidget *note = gtk_label_new (C_ ("AtlPage|", "Warning: This is still a work in progress. If you run into issues with the imported modpack, it may be a bug."));
   gtk_label_set_wrap (GTK_LABEL (note), TRUE);
   gtk_label_set_xalign (GTK_LABEL (note), 0);
   gtk_box_insert_child_after (GTK_BOX (page), note, view->controls.header);
@@ -468,5 +487,5 @@ mesh_atl_page_new (GtkWindow *dialog, MeshMetaIndex *metadata, SoupSession *sess
   g_signal_connect (view->controls.search, "activate", G_CALLBACK (search), view);
   g_signal_connect (view->controls.search_button, "clicked", G_CALLBACK (search), view);
   g_signal_connect (view->sort, "notify::selected", G_CALLBACK (sort_changed), view);
-  return (MeshPageSpec){ .id = "atl", .title = mesh_tr_context ("AtlPage|", "ATLauncher"), .help = "ATL-platform", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "atl", .title = C_ ("AtlPage|", "ATLauncher"), .help = "ATL-platform", .content = page, .opened = opened, .closed = closed };
 }

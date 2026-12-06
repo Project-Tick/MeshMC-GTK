@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 static void
@@ -26,7 +45,7 @@ answer (GObject *source, GAsyncResult *result, gpointer data)
 static gchar *
 as_markup (const gchar *source)
 {
-  const gchar *translated = mesh_tr_context ("UntrustedModsDialog|", source);
+  const gchar *translated = g_dpgettext2 (GETTEXT_PACKAGE, "UntrustedModsDialog|", source);
   g_autoptr (GRegex) outer = g_regex_new ("</?(?:html|body)>|<head/>|<p>|</p>$", G_REGEX_OPTIMIZE, 0, NULL);
   g_autofree gchar *body = g_regex_replace_literal (outer, translated, -1, 0, "", 0, NULL);
   g_auto (GStrv) paragraphs = g_strsplit (body, "</p>", -1);
@@ -42,7 +61,7 @@ mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths,
     return;
   const gchar *context = "UntrustedModsDialog|";
   g_autofree gchar *body = as_markup ("<html><head/><body><p>This modpack installs code that is not hosted on Modrinth or CurseForge - either downloaded from another host, or carried inside the pack itself:</p></body></html>");
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context (context, "Easy There!"), body));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Easy There!"), body));
   adw_alert_dialog_set_body_use_markup (dialog, TRUE);
 
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
@@ -71,12 +90,12 @@ mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths,
   gtk_label_set_xalign (label, 0.0f);
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (label));
 
-  GtkWidget *check = gtk_check_button_new_with_label (mesh_tr_context (context, "I trust this modpack and wish to proceed regardless"));
+  GtkWidget *check = gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "I trust this modpack and wish to proceed regardless"));
   gtk_widget_set_sensitive (check, FALSE);
   gtk_box_append (GTK_BOX (content), check);
   adw_alert_dialog_set_extra_child (dialog, content);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"),
-                                  "install", mesh_tr_context (context, "Install anyway"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"),
+                                  "install", g_dpgettext2 (GETTEXT_PACKAGE, context, "Install anyway"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_enabled (dialog, "install", FALSE);

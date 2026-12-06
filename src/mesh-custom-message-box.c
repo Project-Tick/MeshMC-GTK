@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 AdwAlertDialog *
@@ -26,7 +45,7 @@ void
 mesh_custom_message_box_show (GtkWidget *parent, const gchar *title, const gchar *text)
 {
   AdwAlertDialog *dialog = mesh_custom_message_box_new (title, text, FALSE);
-  adw_alert_dialog_add_response (dialog, "ok", mesh_tr ("OK"));
+  adw_alert_dialog_add_response (dialog, "ok", _ ("OK"));
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "ok");
   adw_dialog_present (ADW_DIALOG (dialog), parent);

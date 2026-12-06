@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-export-to-zip-task.h"
 #include "mesh-file-ignore-proxy.h"
@@ -85,7 +104,7 @@ file_toggled (GtkCheckButton *check, GtkListItem *item)
                                    gtk_check_button_get_active (check) ? MESH_EXPORT_INCLUDED : MESH_EXPORT_EXCLUDED, &error))
     {
       check_state (filter, item);
-      mesh_custom_message_box_show (GTK_WIDGET (check), mesh_tr_context ("ExportInstanceDialog|", "Error"), error->message);
+      mesh_custom_message_box_show (GTK_WIDGET (check), C_ ("ExportInstanceDialog|", "Error"), error->message);
     }
 }
 
@@ -219,7 +238,7 @@ zip_done (GObject *source, GAsyncResult *result, gpointer data)
   if (g_task_propagate_boolean (G_TASK (result), &error))
     gtk_window_close (window);
   else
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("ExportInstanceDialog|", "Unable to export instance"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("ExportInstanceDialog|", "Unable to export instance"), error->message);
 }
 
 static void
@@ -278,7 +297,7 @@ begin_save (GtkButton *button, GtkWindow *window)
   mesh_file_ignore_save (view->filter, view->ignore_path, NULL);
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
   g_autofree gchar *name = mesh_instance_name (view->instance);
-  g_autofree gchar *title = mesh_tr_format ("ExportInstanceDialog|", "Export %1", (const gchar *const[]){ name, NULL });
+  g_autofree gchar *title = mesh_format (C_ ("ExportInstanceDialog|", "Export %1"), (const gchar *const[]){ name, NULL });
   gtk_file_dialog_set_title (chooser, title);
   g_autofree gchar *stem = mesh_fs_clean_filename (name, '_');
   g_autofree gchar *suggested = g_strconcat (stem, ".zip", NULL);
@@ -308,7 +327,7 @@ mesh_export_instance_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
   gtk_window_set_modal (window, TRUE);
-  gtk_window_set_title (window, mesh_tr_context ("ExportInstanceDialog|", "Export Instance"));
+  gtk_window_set_title (window, C_ ("ExportInstanceDialog|", "Export Instance"));
   gtk_window_set_default_size (window, 650, 484);
   ExportInstance *view = g_new0 (ExportInstance, 1);
   view->instance = g_object_ref (instance);
@@ -337,8 +356,8 @@ mesh_export_instance_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_halign (buttons, GTK_ALIGN_END);
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr ("Cancel"));
-  view->save = gtk_button_new_with_label (mesh_tr ("OK"));
+  GtkWidget *cancel = gtk_button_new_with_label (_ ("Cancel"));
+  view->save = gtk_button_new_with_label (_ ("OK"));
   gtk_widget_add_css_class (view->save, "suggested-action");
   gtk_box_append (GTK_BOX (buttons), cancel);
   gtk_box_append (GTK_BOX (buttons), view->save);
@@ -361,7 +380,7 @@ mesh_export_file_tree_new (MeshFileIgnore *filter, const gchar *relative)
   g_signal_connect_object (name_factory, "setup", G_CALLBACK (name_setup), filter, 0);
   g_signal_connect_object (name_factory, "bind", G_CALLBACK (name_bind), filter, 0);
   g_signal_connect (name_factory, "unbind", G_CALLBACK (name_unbind), NULL);
-  g_autoptr (GtkColumnViewColumn) name = gtk_column_view_column_new (mesh_tr ("Name"), name_factory);
+  g_autoptr (GtkColumnViewColumn) name = gtk_column_view_column_new (_ ("Name"), name_factory);
   gtk_column_view_column_set_expand (name, TRUE);
   g_autoptr (GtkCustomSorter) by_name = gtk_custom_sorter_new (header_compare, NULL, NULL);
   gtk_column_view_column_set_sorter (name, GTK_SORTER (by_name));
@@ -370,7 +389,7 @@ mesh_export_file_tree_new (MeshFileIgnore *filter, const gchar *relative)
   GtkListItemFactory *size_factory = gtk_signal_list_item_factory_new ();
   g_signal_connect (size_factory, "setup", G_CALLBACK (size_setup), NULL);
   g_signal_connect (size_factory, "bind", G_CALLBACK (size_bind), NULL);
-  g_autoptr (GtkColumnViewColumn) size = gtk_column_view_column_new (mesh_tr ("Size"), size_factory);
+  g_autoptr (GtkColumnViewColumn) size = gtk_column_view_column_new (_ ("Size"), size_factory);
   tree->size_column = size;
   g_autoptr (GtkCustomSorter) by_size = gtk_custom_sorter_new (header_compare, NULL, NULL);
   gtk_column_view_column_set_sorter (size, GTK_SORTER (by_size));

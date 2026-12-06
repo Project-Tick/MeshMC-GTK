@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-icon-utils.h"
 #include "mesh-java-common.h"
 #include "mesh-launcher-runtime.h"
@@ -77,7 +96,7 @@ static void
 progress_requested (MeshLaunchTask *task, MeshTask *child, MeshLaunchController *self)
 {
   g_autoptr (GtkWindow) parent = parent_window (self);
-  mesh_progress_dialog_run_async (GTK_WIDGET (parent), child, mesh_tr_context ("LaunchController|", "Stop"), mesh_task_cancellable (MESH_TASK (self)), NULL, NULL);
+  mesh_progress_dialog_run_async (GTK_WIDGET (parent), child, C_ ("LaunchController|", "Stop"), mesh_task_cancellable (MESH_TASK (self)), NULL, NULL);
   mesh_launch_task_proceed (task);
 }
 
@@ -99,11 +118,9 @@ static void
 profiler_ready (MeshProfiler *profiler, const gchar *status, MeshLaunchController *self)
 {
   (void) profiler;
-  g_autofree gchar *message = mesh_tr_format ("LaunchController|",
-                                              "The game launch is delayed until you press the button. This is the right time to setup the profiler, as the profiler server is running now.\n\n%1",
-                                              (const gchar *[]){ status ? status : "", NULL });
-  AdwAlertDialog *dialog = mesh_custom_message_box_new (mesh_tr_context ("LaunchController|", "Waiting."), message, FALSE);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "launch", mesh_tr_context ("LaunchController|", "Launch"), NULL);
+  g_autofree gchar *message = mesh_format (C_ ("LaunchController|", "The game launch is delayed until you press the button. This is the right time to setup the profiler, as the profiler server is running now.\n\n%1"), (const gchar *[]){ status ? status : "", NULL });
+  AdwAlertDialog *dialog = mesh_custom_message_box_new (C_ ("LaunchController|", "Waiting."), message, FALSE);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "launch", C_ ("LaunchController|", "Launch"), NULL);
   adw_alert_dialog_set_default_response (dialog, "launch");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   g_autoptr (GtkWindow) parent = parent_window (self);
@@ -115,9 +132,8 @@ profiler_error (MeshProfiler *profiler, const gchar *message, MeshLaunchControll
 {
   (void) profiler;
   g_autoptr (GtkWindow) parent = parent_window (self);
-  g_autofree gchar *reason = mesh_tr_format ("LaunchController|", "Couldn't start the profiler: %1",
-                                             (const gchar *[]){ message, NULL });
-  mesh_custom_message_box_show (GTK_WIDGET (parent), mesh_tr_context ("LaunchController|", "Error"), reason);
+  g_autofree gchar *reason = mesh_format (C_ ("LaunchController|", "Couldn't start the profiler: %1"), (const gchar *[]){ message, NULL });
+  mesh_custom_message_box_show (GTK_WIDGET (parent), C_ ("LaunchController|", "Error"), reason);
 }
 
 static void
@@ -161,7 +177,7 @@ launch_game (MeshLaunchController *self)
   self->launch = mesh_instance_create_launch_task (self->instance, G_OBJECT (self->auth), self->target);
   if (!self->launch)
     {
-      mesh_task_fail_message (MESH_TASK (self), mesh_tr_context ("LaunchController|", "Couldn't instantiate a launcher."));
+      mesh_task_fail_message (MESH_TASK (self), C_ ("LaunchController|", "Couldn't instantiate a launcher."));
       return;
     }
   write_launch_icons (self);
@@ -192,7 +208,7 @@ launch_game (MeshLaunchController *self)
   if (mesh_instance_setting_boolean (self->instance, "ShowConsole"))
     request_logging (self->launch, self);
   if (!mesh_task_start (MESH_TASK (self->launch)))
-    mesh_task_fail_message (MESH_TASK (self), mesh_tr_context ("LaunchController|", "Failed to launch."));
+    mesh_task_fail_message (MESH_TASK (self), C_ ("LaunchController|", "Failed to launch."));
 }
 
 static gboolean
@@ -231,18 +247,18 @@ demo_name (MeshLaunchController *self, const gchar *suggestion)
 {
   if (!supports_demo (self))
     {
-      mesh_task_fail_message (MESH_TASK (self), mesh_tr_context ("LaunchController|", "This Minecraft version does not support demo mode."));
+      mesh_task_fail_message (MESH_TASK (self), C_ ("LaunchController|", "This Minecraft version does not support demo mode."));
       return;
     }
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("LaunchController|", "Demo Player Name"),
-                                                                   mesh_tr_context ("LaunchController|", "Enter a player name using 1 to 16 letters, numbers or underscores.")));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("LaunchController|", "Demo Player Name"),
+                                                                   C_ ("LaunchController|", "Enter a player name using 1 to 16 letters, numbers or underscores.")));
   GtkWidget *entry = gtk_entry_new ();
   gtk_editable_set_text (GTK_EDITABLE (entry), suggestion ? suggestion : "Player");
   gtk_entry_set_max_length (GTK_ENTRY (entry), 16);
   gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
   adw_alert_dialog_set_extra_child (dialog, entry);
   g_object_set_data (G_OBJECT (dialog), "mesh-demo-name", entry);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   g_autoptr (GtkWindow) parent = parent_window (self);
@@ -313,11 +329,11 @@ auth_prompt (MeshLaunchController *self, const gchar *kind, const gchar *title, 
 {
   AdwAlertDialog *dialog = mesh_custom_message_box_new (title, body, FALSE);
   g_object_set_data (G_OBJECT (dialog), "mesh-auth-prompt", (gpointer) kind);
-  adw_alert_dialog_add_response (dialog, "cancel", mesh_tr ("Cancel"));
+  adw_alert_dialog_add_response (dialog, "cancel", _ ("Cancel"));
   if (account_button)
     adw_alert_dialog_add_response (dialog, "accounts", account_button);
   if (show_demo)
-    adw_alert_dialog_add_response (dialog, "demo", mesh_tr_context ("LaunchController|", "Play Demo"));
+    adw_alert_dialog_add_response (dialog, "demo", C_ ("LaunchController|", "Play Demo"));
   adw_alert_dialog_set_default_response (dialog, account_button ? "accounts" : "cancel");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   g_autoptr (GtkWindow) parent = parent_window (self);
@@ -389,7 +405,7 @@ refresh_account (MeshLaunchController *self)
   const MeshAccountOptions options = { .operation = MESH_ACCOUNT_REFRESH };
   g_autoptr (MeshTask) task = mesh_account_task_new (self->account, self->services->session, &options);
   g_autoptr (GtkWindow) parent = parent_window (self);
-  mesh_progress_dialog_run_async (GTK_WIDGET (parent), task, self->online ? mesh_tr_context ("LaunchController|", "Play Offline") : NULL,
+  mesh_progress_dialog_run_async (GTK_WIDGET (parent), task, self->online ? C_ ("LaunchController|", "Play Offline") : NULL,
                                   mesh_task_cancellable (MESH_TASK (self)), refresh_done, g_object_ref (self));
 }
 
@@ -426,7 +442,7 @@ set_offline_name (MeshLaunchController *self)
       if (mesh_auth_session_make_offline (self->auth, self->offline_name))
         launch_game (self);
       else
-        mesh_task_fail_message (MESH_TASK (self), mesh_tr_context ("LaunchController|", "Invalid player name."));
+        mesh_task_fail_message (MESH_TASK (self), C_ ("LaunchController|", "Invalid player name."));
       return;
     }
   g_autofree gchar *last = setting_string (self->services->settings, "LastOfflinePlayerName");
@@ -450,16 +466,16 @@ authenticate (MeshLaunchController *self)
         self->account = g_object_ref (account);
       else if (g_list_model_get_n_items (mesh_account_list_model (self->services->accounts)) == 0)
         {
-          auth_prompt (self, "empty", mesh_tr_context ("LaunchController|", "No Accounts"),
-                       mesh_tr_context ("LaunchController|", "Add a Minecraft account to play the full game. You can try the demo on supported versions."),
-                       mesh_tr_context ("LaunchController|", "Add Account"), supports_demo (self));
+          auth_prompt (self, "empty", C_ ("LaunchController|", "No Accounts"),
+                       C_ ("LaunchController|", "Add a Minecraft account to play the full game. You can try the demo on supported versions."),
+                       C_ ("LaunchController|", "Add Account"), supports_demo (self));
           return;
         }
       else
         {
           g_autoptr (GtkWindow) parent = parent_window (self);
           mesh_profile_select_dialog_choose (GTK_WIDGET (parent), self->services->accounts,
-                                             mesh_tr_context ("LaunchController|", "Which account would you like to use?"), TRUE, FALSE, mesh_task_cancellable (MESH_TASK (self)),
+                                             C_ ("LaunchController|", "Which account would you like to use?"), TRUE, FALSE, mesh_task_cancellable (MESH_TASK (self)),
                                              profile_chosen, g_object_ref (self));
           return;
         }
@@ -468,14 +484,14 @@ authenticate (MeshLaunchController *self)
   MeshAccountState state = mesh_minecraft_account_state (self->account);
   if (state == MESH_ACCOUNT_GONE)
     {
-      mesh_task_fail_message (MESH_TASK (self), mesh_tr_context ("LaunchController|", "The account no longer exists on the servers. It may have been migrated, in which case please add the new account you migrated this one to."));
+      mesh_task_fail_message (MESH_TASK (self), C_ ("LaunchController|", "The account no longer exists on the servers. It may have been migrated, in which case please add the new account you migrated this one to."));
       return;
     }
   if (state == MESH_ACCOUNT_EXPIRED)
     {
-      auth_prompt (self, "expired", mesh_tr_context ("LaunchController|", "Account refresh failed"),
-                   mesh_tr_context ("LaunchController|", "The account has expired and needs to be logged into manually. Press OK to open the accounts window."),
-                   mesh_tr_context ("LaunchController|", "Open Accounts"), FALSE);
+      auth_prompt (self, "expired", C_ ("LaunchController|", "Account refresh failed"),
+                   C_ ("LaunchController|", "The account has expired and needs to be logged into manually. Press OK to open the accounts window."),
+                   C_ ("LaunchController|", "Open Accounts"), FALSE);
       return;
     }
   if (!self->refreshed && (state == MESH_ACCOUNT_WORKING ||
@@ -496,16 +512,16 @@ authenticate (MeshLaunchController *self)
       set_offline_name (self);
       break;
     case MESH_AUTH_REQUIRES_PROFILE:
-      auth_prompt (self, "profile", mesh_tr_context ("LaunchController|", "Account doesn't have a Minecraft profile"),
-                   mesh_tr_context ("LaunchController|", "The account doesn't have a Minecraft profile yet.\nYou need to create a profile first to play.\n\nDo you want to open the Accounts dialog?"),
-                   mesh_tr_context ("LaunchController|", "Open Accounts"), FALSE);
+      auth_prompt (self, "profile", C_ ("LaunchController|", "Account doesn't have a Minecraft profile"),
+                   C_ ("LaunchController|", "The account doesn't have a Minecraft profile yet.\nYou need to create a profile first to play.\n\nDo you want to open the Accounts dialog?"),
+                   C_ ("LaunchController|", "Open Accounts"), FALSE);
       break;
     default:
       if (state == MESH_ACCOUNT_ONLINE)
-        auth_prompt (self, "demo", mesh_tr_context ("LaunchController|", "Play demo?"), supports_demo (self) ? mesh_tr_context ("LaunchController|", "This account does not own Minecraft.\nYou need to purchase the game first to play it.\n\nDo you want to play the demo?") : mesh_tr_context ("LaunchController|", "This account does not own Minecraft and this version does not support demo mode."),
+        auth_prompt (self, "demo", C_ ("LaunchController|", "Play demo?"), supports_demo (self) ? C_ ("LaunchController|", "This account does not own Minecraft.\nYou need to purchase the game first to play it.\n\nDo you want to play the demo?") : C_ ("LaunchController|", "This account does not own Minecraft and this version does not support demo mode."),
                      NULL, supports_demo (self));
       else
-        mesh_task_fail_message (MESH_TASK (self), mesh_tr_context ("LaunchController|", "Account refresh failed"));
+        mesh_task_fail_message (MESH_TASK (self), C_ ("LaunchController|", "Account refresh failed"));
       break;
     }
 }
@@ -519,7 +535,7 @@ execute (MeshTask *task)
   if (mesh_java_check_jvm_args (args, parent))
     authenticate (self);
   else
-    mesh_task_fail_message (task, mesh_tr_context ("LaunchController|", "Invalid Java arguments specified. Please fix this first."));
+    mesh_task_fail_message (task, C_ ("LaunchController|", "Invalid Java arguments specified. Please fix this first."));
 }
 
 static gboolean
@@ -562,9 +578,9 @@ mesh_launch_controller_kill (MeshTask *task)
       return;
     }
   self->kill_prompt = TRUE;
-  AdwAlertDialog *dialog = mesh_custom_message_box_new (mesh_tr_context ("LaunchController|", "Kill Minecraft?"),
-                                                        mesh_tr_context ("LaunchController|", "This can cause the instance to get corrupted and should only be used if Minecraft is frozen for some reason"), FALSE);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "kill", mesh_tr_context ("LaunchController|", "Kill"), NULL);
+  AdwAlertDialog *dialog = mesh_custom_message_box_new (C_ ("LaunchController|", "Kill Minecraft?"),
+                                                        C_ ("LaunchController|", "This can cause the instance to get corrupted and should only be used if Minecraft is frozen for some reason"), FALSE);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "kill", C_ ("LaunchController|", "Kill"), NULL);
   adw_alert_dialog_set_response_appearance (dialog, "kill", ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_close_response (dialog, "cancel");

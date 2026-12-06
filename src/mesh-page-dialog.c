@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <adwaita.h>
 
 #include "mesh-ui.h"
@@ -24,8 +43,8 @@ show_error (GtkWidget *parent, const GError *error)
 {
   if (!error)
     return;
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr ("Error"), error->message));
-  adw_alert_dialog_add_response (dialog, "close", mesh_tr ("Close"));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Error"), error->message));
+  adw_alert_dialog_add_response (dialog, "close", _ ("Close"));
   adw_alert_dialog_set_close_response (dialog, "close");
   adw_dialog_present (ADW_DIALOG (dialog), parent);
 }
@@ -114,8 +133,8 @@ mesh_page_dialog_new_full (GtkWindow *parent, const gchar *title, MeshSettings *
   mesh_page_container_set_callbacks (view->pages, NULL, page_close_requested, window);
 
   GtkWidget *help = gtk_button_new_from_icon_name ("help-browser-symbolic");
-  gtk_widget_set_tooltip_text (help, mesh_tr ("Help"));
-  gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Help"), -1);
+  gtk_widget_set_tooltip_text (help, _ ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Help"), -1);
   adw_header_bar_pack_end (header, help);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
   g_signal_connect_object (help, "clicked", G_CALLBACK (help_clicked), view->pages, 0);

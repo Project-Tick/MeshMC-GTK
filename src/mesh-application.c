@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <errno.h>
 #include <glib/gstdio.h>
 #include <stdio.h>
@@ -12,7 +31,7 @@
 #include <windows.h>
 #endif
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-base-external-tool.h"
 #include "mesh-commandline.h"
 #include "mesh-desktop-integration.h"
@@ -131,7 +150,6 @@ register_settings (MeshSettings *settings)
     { "DefaultInstanceIcon", NULL, "" },
     { "SkinsDir", NULL, "skins" },
     { "JsonEditor", NULL, "" },
-    { "Language", NULL, "" },
     { "ProxyType", NULL, "None" },
     { "ProxyAddr", "ProxyHostName", "127.0.0.1" },
     { "ProxyUser", "ProxyUsername", "" },
@@ -276,7 +294,6 @@ add_cache_bases (MeshApplication *app)
     { "ModrinthModIcons", "cache/ModrinthModIcons" },
     { "ContentImages", "cache/ContentImages" },
     { "root", "." },
-    { "translations", "translations" },
     { "icons", "cache/icons" },
     { "meta", "meta" },
   };
@@ -409,12 +426,7 @@ initialize (MeshApplication *app, GError **error)
   g_autoptr (MeshMetaSource) source = mesh_meta_source_new (meta, s->session, s->cache, mirrors, mesh_build_config.meta_mirrors);
   s->metadata = mesh_meta_index_new (source);
 
-  g_autofree gchar *translations = g_build_filename (app->directory, "translations", NULL);
   gboolean in_build = g_str_equal (app->resources, MESH_BUILD_RESOURCES);
-  g_autofree gchar *locales = in_build ? g_strdup (MESH_BUILD_LOCALE) : g_build_filename (app->resources, "locale", NULL);
-  s->translations = mesh_translations_model_new (translations, locales, s->settings, error);
-  if (!s->translations)
-    return FALSE;
   GdkDisplay *display = gdk_display_get_default ();
   mesh_gui_configure_text_focus (display);
   s->themes = mesh_theme_manager_new (display);
@@ -463,8 +475,6 @@ initialize (MeshApplication *app, GError **error)
                                           mesh_build_config.build_platform, mesh_build_config.full_version };
       s->notifications = mesh_notification_checker_new (s->session, s->cache, &options);
     }
-  mesh_translations_update_async (s->translations, s->session, s->cache, NULL,
-                                  mesh_translations_selected (s->translations), app->cancel, NULL, NULL);
   return TRUE;
 }
 
@@ -523,19 +533,18 @@ mesh_application_show_settings (MeshApplication *app, GtkWindow *parent, const g
     mesh_launcher_page_new (s->settings, app->root, mesh_application_restart, app),
     mesh_minecraft_page_new (s->settings),
     mesh_java_page_new (s->settings, s->runtimes, s->session, s->checker_jar, s->binary_directory, s->ram),
-    mesh_language_page_new (s->settings, s->translations, s->session, s->cache),
     mesh_custom_commands_page_new (s->settings),
     mesh_proxy_page_new (s->settings, apply_proxy, app),
     mesh_external_tools_page_new (s->settings),
     mesh_paste_ee_page_new (s->settings),
   };
   const gchar *icons[] = {
-    "launcher", "minecraft", "java", "language", "custom-commands", "proxy", "externaltools", "log"
+    "launcher", "minecraft", "java", "custom-commands", "proxy", "externaltools", "log"
   };
   G_STATIC_ASSERT (G_N_ELEMENTS (icons) == G_N_ELEMENTS (pages));
   for (guint i = 0; i < G_N_ELEMENTS (pages); ++i)
     pages[i].icon_name = icons[i];
-  GtkWindow *window = mesh_page_dialog_new_full (parent, mesh_tr_context ("MainWindow|", "Preferences"), s->settings, pages, G_N_ELEMENTS (pages),
+  GtkWindow *window = mesh_page_dialog_new_full (parent, C_ ("MainWindow|", "Preferences"), s->settings, pages, G_N_ELEMENTS (pages),
                                                  page ? page : pages[0].id, "SettingsGeometry");
   mesh_gui_set_window_theme (window, s->themes);
   mesh_page_container_set_theme (mesh_page_dialog_container (window), s->themes);
@@ -599,7 +608,7 @@ launch_finished (MeshTask *task, gpointer data)
         console = mesh_application_show_instance (app, instance, "console");
       GtkWindow *parent = console ? console : app->main;
       if (parent && error)
-        mesh_custom_message_box_show (GTK_WIDGET (parent), mesh_tr ("Error"), error->message);
+        mesh_custom_message_box_show (GTK_WIDGET (parent), _ ("Error"), error->message);
       if (!gtk_application_get_windows (app->services.gtk))
         app->status = 1;
     }
@@ -629,7 +638,7 @@ launch_instance (MeshApplication *app, MeshInstance *instance, GtkWindow *parent
   if (console && !mesh_instance_window_save (console, &error))
     {
       if (error)
-        mesh_custom_message_box_show (GTK_WIDGET (console), mesh_tr ("Error"), error->message);
+        mesh_custom_message_box_show (GTK_WIDGET (console), _ ("Error"), error->message);
       return;
     }
   g_autoptr (MeshMinecraftAccount) account = profile ? mesh_account_list_find_id (app->services.accounts, profile) : NULL;
@@ -637,9 +646,8 @@ launch_instance (MeshApplication *app, MeshInstance *instance, GtkWindow *parent
     account = mesh_account_list_find_profile (app->services.accounts, profile);
   if (profile && !account)
     {
-      g_autofree gchar *description = mesh_tr_format ("MainWindow|", "Account '%1' could not be found.",
-                                                      (const gchar *[]){ profile, NULL });
-      mesh_custom_message_box_show (GTK_WIDGET (parent ? parent : mesh_application_main (app, TRUE)), mesh_tr ("Error"), description);
+      g_autofree gchar *description = mesh_format (C_ ("MainWindow|", "Account '%1' could not be found."), (const gchar *[]){ profile, NULL });
+      mesh_custom_message_box_show (GTK_WIDGET (parent ? parent : mesh_application_main (app, TRUE)), _ ("Error"), description);
       return;
     }
 
@@ -709,9 +717,8 @@ startup_finished (gpointer data)
           GtkWindow *window = mesh_application_main (app, TRUE);
           if (request->instance)
             {
-              g_autofree gchar *message = mesh_tr_format ("MainWindow|", "Instance '%1' could not be found.",
-                                                          (const gchar *[]){ request->instance, NULL });
-              mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), message);
+              g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "Instance '%1' could not be found."), (const gchar *[]){ request->instance, NULL });
+              mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), message);
             }
         }
       if (request->import)
@@ -735,8 +742,8 @@ begin_request (MeshApplication *app, StartupRequest *request, GError **error)
       app->initialized = TRUE;
       install_menu_entry (app);
       const MeshServices *s = &app->services;
-      app->wizard = mesh_setup_wizard_new (s->gtk, s->settings, s->translations, s->session, s->cache,
-                                           s->runtimes, s->checker_jar, s->binary_directory, s->ram, startup_finished, app);
+      app->wizard = mesh_setup_wizard_new (s->gtk, s->settings, s->runtimes, s->checker_jar,
+                                          s->binary_directory, s->ram, startup_finished, app);
     }
   g_queue_push_tail (&app->pending, request);
   if (app->wizard)
@@ -890,8 +897,25 @@ resources_path (const gchar *binary)
   const gchar *relative = "../share/meshmc";
 #endif
   g_autofree gchar *path = g_canonicalize_filename (relative, binary);
-  g_autofree gchar *translations = g_build_filename (path, "locale", NULL);
-  return g_file_test (translations, G_FILE_TEST_IS_DIR) ? g_steal_pointer (&path) : g_strdup (MESH_INSTALLED_RESOURCES);
+  g_autofree gchar *runtime = g_build_filename (path, "loaders.cache.in", NULL);
+  return g_file_test (runtime, G_FILE_TEST_IS_REGULAR) ? g_steal_pointer (&path) : g_strdup (MESH_INSTALLED_RESOURCES);
+}
+
+static gchar *
+locale_path (const gchar *binary)
+{
+  if (g_str_equal (binary, MESH_BUILD_BINARY))
+    return g_strdup (MESH_BUILD_LOCALE);
+#ifdef __APPLE__
+  g_autofree gchar *path = g_canonicalize_filename ("../Resources/share/locale", binary);
+#elif defined(G_OS_WIN32)
+  g_autofree gchar *path = g_canonicalize_filename ("../share/locale", binary);
+#endif
+#if defined(__APPLE__) || defined(G_OS_WIN32)
+  if (g_file_test (path, G_FILE_TEST_IS_DIR))
+    return g_steal_pointer (&path);
+#endif
+  return g_strdup (MESH_INSTALLED_LOCALE);
 }
 
 static void
@@ -990,7 +1014,6 @@ application_clear (MeshApplication *app)
   g_clear_object (&s->instances);
   g_clear_object (&s->icons);
   g_clear_object (&s->themes);
-  g_clear_object (&s->translations);
   g_clear_object (&s->metadata);
   g_clear_object (&s->cache);
   g_clear_object (&s->session);
@@ -1012,6 +1035,12 @@ application_clear (MeshApplication *app)
 gint
 mesh_application_run (gint argc, gchar **argv)
 {
+  MeshApplication app = { 0 };
+  g_autofree gchar *program = program_path (argv[0]);
+  g_autofree gchar *binary = g_path_get_dirname (program);
+  g_autofree gchar *locales = locale_path (binary);
+  mesh_i18n_init (locales);
+
   g_autoptr (GError) error = NULL;
   g_autoptr (GHashTable) args = mesh_command_parse (&command, (const gchar *const *) argv, &error);
   if (!args)
@@ -1038,9 +1067,8 @@ mesh_application_run (gint argc, gchar **argv)
     }
 
   g_set_application_name (mesh_build_config.launcher_display_name);
-  MeshApplication app = { 0 };
-  app.program = program_path (argv[0]);
-  app.binary = g_path_get_dirname (app.program);
+  app.program = g_steal_pointer (&program);
+  app.binary = g_steal_pointer (&binary);
   app.root = root_path (app.binary);
   app.directory = data_directory (argument (args, "dir"), app.binary, app.root);
   app.resources = resources_path (app.binary);

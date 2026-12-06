@@ -1,10 +1,29 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-instance-import-task.h"
 
 #include "mesh-flame-pack-manifest.h"
 #include "mesh-ini-file.h"
 #include "mesh-modrinth-pack-manifest.h"
 #include "mesh-pack-contents.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-single-zip-pack-install-task.h"
 #include "mesh-zip.h"
 
@@ -116,7 +135,7 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         return FALSE;
       archive = local;
     }
-  mesh_pack_report_progress (task, mesh_tr_context ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
+  mesh_pack_report_progress (task, C_ ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
   g_autoptr (GPtrArray) files = mesh_zip_list_entries (archive, error);
   if (!files)
     return FALSE;

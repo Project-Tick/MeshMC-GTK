@@ -47,8 +47,6 @@ src/mesh-java-page.c
 src/mesh-java-settings-widget.c
 src/mesh-jprofiler.c
 src/mesh-jvisualvm.c
-src/mesh-language-page.c
-src/mesh-language-selection-widget.c
 src/mesh-launch-controller.c
 src/mesh-launch-task.c
 src/mesh-launcher-page.c
@@ -80,8 +78,6 @@ src/mesh-pack-browser-page.c
 src/mesh-pack-contents.c
 src/mesh-page-dialog.c
 src/mesh-paste-ee-page.c
-src/mesh-po-translator.c
-src/mesh-po-translator.h
 src/mesh-pre-launch-command.c
 src/mesh-profile-select-dialog.c
 src/mesh-progress-dialog.c
@@ -92,7 +88,6 @@ src/mesh-servers-page.c
 src/mesh-setup-wizard.c
 src/mesh-technic-page.c
 src/mesh-time.c
-src/mesh-translations-model.c
 src/mesh-untrusted-mods-dialog.c
 src/mesh-update.c
 src/mesh-vanilla-page.c

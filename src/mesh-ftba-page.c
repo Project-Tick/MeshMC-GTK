@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
 #include "mesh-dialogs.h"
@@ -112,5 +131,5 @@ mesh_ftba_page_new (GtkWindow *dialog)
   g_object_set_data_full (G_OBJECT (page), "mesh-ftba-page", view, free_view);
   gtk_widget_set_visible (view->controls.header, FALSE);
   g_signal_connect (view->controls.selection, "notify::selected-item", G_CALLBACK (selection_changed), view);
-  return (MeshPageSpec){ .id = "import_ftb", .title = mesh_tr_context ("ImportFTB::FTBAPage|", "FTB App Import"), .help = "FTB-app", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "import_ftb", .title = C_ ("ImportFTB::FTBAPage|", "FTB App Import"), .help = "FTB-app", .content = page, .opened = opened, .closed = closed };
 }

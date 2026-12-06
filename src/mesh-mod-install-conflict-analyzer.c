@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-mod-install-conflict-analyzer.h"
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 MeshDownloadItem *
 mesh_download_item_copy (const MeshDownloadItem *item)
@@ -37,15 +56,15 @@ mesh_mod_install_status_label (MeshInstallStatus status)
   switch (status)
     {
     case MESH_INSTALL_FRESH:
-      return mesh_tr ("Fresh");
+      return _ ("Fresh");
     case MESH_INSTALL_ALREADY_INSTALLED:
-      return mesh_tr ("Already installed");
+      return _ ("Already installed");
     case MESH_INSTALL_UPDATE:
-      return mesh_tr ("Update available");
+      return _ ("Update available");
     case MESH_INSTALL_NAME_CONFLICT:
-      return mesh_tr ("Name conflict");
+      return _ ("Name conflict");
     case MESH_INSTALL_FILENAME_CLASH:
-      return mesh_tr ("File name clash");
+      return _ ("File name clash");
     }
   return "?";
 }
@@ -82,14 +101,12 @@ classify (MeshInstallDecision *decision, MeshModMetadataIndex *index)
       if (nonempty (requested->version_id) && g_strcmp0 (project->version_id, requested->version_id) == 0)
         {
           decision->status = MESH_INSTALL_ALREADY_INSTALLED;
-          decision->reason = mesh_tr_format (NULL, "Same version already installed (%1)",
-                                             (const gchar *const[]){ project->filename, NULL });
+          decision->reason = mesh_format (_ ("Same version already installed (%1)"), (const gchar *const[]){ project->filename, NULL });
         }
       else
         {
           replace (decision, MESH_INSTALL_UPDATE, project->filename);
-          decision->reason = mesh_tr_format (NULL, "Will replace %1 (version %2 → %3)",
-                                             (const gchar *const[]){ project->filename, project->version_id ? project->version_id : "",
+          decision->reason = mesh_format (_ ("Will replace %1 (version %2 → %3)"), (const gchar *const[]){ project->filename, project->version_id ? project->version_id : "",
                                                                      requested->version_id ? requested->version_id : "", NULL });
         }
       return;
@@ -100,8 +117,7 @@ classify (MeshInstallDecision *decision, MeshModMetadataIndex *index)
   if (name && !same_project (name, requested))
     {
       replace (decision, MESH_INSTALL_NAME_CONFLICT, name->filename);
-      decision->reason = mesh_tr_format (NULL, "%1 already provides this mod (%2)",
-                                         (const gchar *const[]){ nonempty (name->platform) ? name->platform : mesh_tr ("Local copy"),
+      decision->reason = mesh_format (_ ("%1 already provides this mod (%2)"), (const gchar *const[]){ nonempty (name->platform) ? name->platform : _ ("Local copy"),
                                                                  name->filename, NULL });
       return;
     }
@@ -110,8 +126,7 @@ classify (MeshInstallDecision *decision, MeshModMetadataIndex *index)
   if (filename)
     {
       replace (decision, MESH_INSTALL_FILENAME_CLASH, filename->filename);
-      decision->reason = mesh_tr_format (NULL, "A different file named %1 is already installed and will be replaced",
-                                         (const gchar *const[]){ requested->filename, NULL });
+      decision->reason = mesh_format (_ ("A different file named %1 is already installed and will be replaced"), (const gchar *const[]){ requested->filename, NULL });
     }
 }
 

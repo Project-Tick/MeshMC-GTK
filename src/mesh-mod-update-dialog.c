@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -64,11 +83,10 @@ mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, Mesh
     return;
   guint length = updates ? updates->len : 0;
   g_autofree gchar *count = g_strdup_printf ("%u", length);
-  g_autofree gchar *summary = length ? mesh_tr_format ("ModUpdateDialog|",
-                                                       "%1 mod(s) have newer compatible versions. Tick the ones you want to update.", (const gchar *const[]){ count, NULL })
+  g_autofree gchar *summary = length ? mesh_format (C_ ("ModUpdateDialog|", "%1 mod(s) have newer compatible versions. Tick the ones you want to update."), (const gchar *const[]){ count, NULL })
                                      : NULL;
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ModUpdateDialog|", "Available Mod Updates"),
-                                                                   summary ? summary : mesh_tr_context ("ModUpdateDialog|", "All mods are up to date.")));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ModUpdateDialog|", "Available Mod Updates"),
+                                                                   summary ? summary : C_ ("ModUpdateDialog|", "All mods are up to date.")));
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 620);
   GPtrArray *rows = g_ptr_array_new_with_free_func (row_free);
   g_object_set_data_full (G_OBJECT (dialog), "mesh-update-rows", rows, (GDestroyNotify) g_ptr_array_unref);
@@ -81,10 +99,10 @@ mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, Mesh
   gtk_widget_set_valign (GTK_WIDGET (grid), GTK_ALIGN_START);
   gtk_grid_set_column_spacing (grid, 12);
   gtk_grid_set_row_spacing (grid, 6);
-  grid_text (grid, 0, 0, mesh_tr_context ("ModUpdateDialog|", "Mod"));
-  grid_text (grid, 1, 0, mesh_tr_context ("ModUpdateDialog|", "Source"));
-  grid_text (grid, 2, 0, mesh_tr_context ("ModUpdateDialog|", "Current"));
-  grid_text (grid, 3, 0, mesh_tr_context ("ModUpdateDialog|", "New"));
+  grid_text (grid, 0, 0, C_ ("ModUpdateDialog|", "Mod"));
+  grid_text (grid, 1, 0, C_ ("ModUpdateDialog|", "Source"));
+  grid_text (grid, 2, 0, C_ ("ModUpdateDialog|", "Current"));
+  grid_text (grid, 3, 0, C_ ("ModUpdateDialog|", "New"));
   for (guint i = 0; i < length; ++i)
     {
       const MeshDownloadItem *item = updates->pdata[i];
@@ -100,7 +118,7 @@ mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, Mesh
       const gchar *current = old && old->version_id ? old->version_id : "";
       const gchar *next = origin->version_id ? origin->version_id : "";
       const gchar *args[] = { current, next, item->replaces_filename ? item->replaces_filename : "", origin->filename, NULL };
-      g_autofree gchar *tooltip = mesh_tr_format ("ModUpdateDialog|", "%1 → %2\nFile: %3 → %4", args);
+      g_autofree gchar *tooltip = mesh_format (C_ ("ModUpdateDialog|", "%1 → %2\nFile: %3 → %4"), args);
       gtk_widget_set_tooltip_text (GTK_WIDGET (row->check), tooltip);
       gtk_grid_attach (grid, GTK_WIDGET (row->check), 0, i + 1, 1, 1);
       grid_text (grid, 1, i + 1, origin->platform);
@@ -111,8 +129,8 @@ mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, Mesh
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (grid));
   gtk_box_append (GTK_BOX (box), scroll);
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *all = gtk_button_new_with_label (mesh_tr_context ("ModUpdateDialog|", "Select all"));
-  GtkWidget *none = gtk_button_new_with_label (mesh_tr_context ("ModUpdateDialog|", "Select none"));
+  GtkWidget *all = gtk_button_new_with_label (C_ ("ModUpdateDialog|", "Select all"));
+  GtkWidget *none = gtk_button_new_with_label (C_ ("ModUpdateDialog|", "Select none"));
   g_object_set_data (G_OBJECT (all), "mesh-select-all", GINT_TO_POINTER (TRUE));
   gtk_box_append (GTK_BOX (buttons), all);
   gtk_box_append (GTK_BOX (buttons), none);
@@ -121,7 +139,7 @@ mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, Mesh
   g_signal_connect_object (none, "clicked", G_CALLBACK (choose_rows), dialog, 0);
 
   adw_alert_dialog_set_extra_child (dialog, box);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "update", mesh_tr_context ("ModUpdateDialog|", "Update"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "update", C_ ("ModUpdateDialog|", "Update"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_response_enabled (dialog, "update", length > 0);
   adw_alert_dialog_set_response_appearance (dialog, "update", ADW_RESPONSE_SUGGESTED);

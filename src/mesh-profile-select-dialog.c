@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -64,7 +83,7 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
   if (g_task_return_error_if_cancelled (task))
     return;
   const gchar *context = "ProfileSelectDialog|";
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context (context, "Select an Account"), message));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Select an Account"), message));
   ProfileFields *fields = g_new0 (ProfileFields, 1);
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   GtkWidget *scroll = gtk_scrolled_window_new ();
@@ -83,7 +102,7 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
     {
       g_autoptr (MeshMinecraftAccount) account = g_list_model_get_item (model, i);
       const gchar *name = mesh_minecraft_account_profile_name (account);
-      g_autofree gchar *in_use = mesh_minecraft_account_is_in_use (account) ? mesh_tr_format (context, "%1 (in use)", (const gchar *const[]){ name, NULL }) : NULL;
+      g_autofree gchar *in_use = mesh_minecraft_account_is_in_use (account) ? mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, context, "%1 (in use)"), (const gchar *const[]){ name, NULL }) : NULL;
       g_autoptr (GdkPixbuf) face = mesh_minecraft_account_face (account);
       g_autoptr (GdkTexture) texture = NULL;
       if (face)
@@ -103,8 +122,8 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
       g_object_set_data_full (G_OBJECT (row), "mesh-account", g_steal_pointer (&account), g_object_unref);
       gtk_list_box_append (fields->accounts, row);
     }
-  fields->global = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context (context, "Use as default?")));
-  fields->instance = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context (context, "Use as default for this instance only?")));
+  fields->global = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Use as default?")));
+  fields->instance = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Use as default for this instance only?")));
   gtk_widget_set_visible (GTK_WIDGET (fields->global), global_option);
   gtk_widget_set_visible (GTK_WIDGET (fields->instance), instance_option);
   gtk_box_append (GTK_BOX (box), GTK_WIDGET (fields->global));
@@ -112,7 +131,7 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
   adw_alert_dialog_set_extra_child (dialog, box);
 
   g_object_set_data_full (G_OBJECT (dialog), "mesh-profile-fields", fields, g_free);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_response_enabled (dialog, "ok", count != 0);

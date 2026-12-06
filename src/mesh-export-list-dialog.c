@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-modrinth-content-model.h"
@@ -168,7 +187,7 @@ file_chosen (GObject *source, GAsyncResult *result, gpointer data)
   g_autofree gchar *text = buffer_text (view->raw);
   g_autoptr (GError) error = NULL;
   if (!g_file_replace_contents (file, text, strlen (text), NULL, FALSE, G_FILE_CREATE_NONE, NULL, NULL, &error))
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("ExportListDialog|", "Could not save the exported list"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("ExportListDialog|", "Could not save the exported list"), error->message);
   else
     gtk_window_close (window);
 }
@@ -183,7 +202,7 @@ save_clicked (GtkButton *button, GtkWindow *window)
   view->choosing = TRUE;
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
   const gchar *args[] = { view->name, NULL };
-  g_autofree gchar *title = mesh_tr_format ("ExportListDialog|", "Export %1", args);
+  g_autofree gchar *title = mesh_format (C_ ("ExportListDialog|", "Export %1"), args);
   gtk_file_dialog_set_title (chooser, title);
   g_autofree gchar *name = mesh_fs_clean_filename (view->name, '_');
   g_autofree gchar *filename = g_strconcat (name, mesh_content_list_extension (gtk_drop_down_get_selected (view->format)), NULL);
@@ -193,7 +212,7 @@ save_clicked (GtkButton *button, GtkWindow *window)
 
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, mesh_tr_context ("ExportListDialog|", "File"));
+  gtk_file_filter_set_name (filter, C_ ("ExportListDialog|", "File"));
   const gchar *const patterns[] = { "*.txt", "*.html", "*.md", "*.json", "*.csv" };
   for (guint i = 0; i < G_N_ELEMENTS (patterns); ++i)
     gtk_file_filter_add_pattern (filter, patterns[i]);
@@ -229,7 +248,7 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
   gtk_window_set_modal (window, TRUE);
-  gtk_window_set_title (window, mesh_tr_context ("ExportListDialog|", "Export Pack to ModList"));
+  gtk_window_set_title (window, C_ ("ExportListDialog|", "Export Pack to ModList"));
   gtk_window_set_default_size (window, 650, 522);
 
   ListExport *view = g_new0 (ListExport, 1);
@@ -257,9 +276,9 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
   adw_window_set_content (ADW_WINDOW (window), toolbar);
 
   GtkWidget *format_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-  GtkWidget *format_label = gtk_label_new (mesh_tr_context ("ExportListDialog|", "Format"));
+  GtkWidget *format_label = gtk_label_new (C_ ("ExportListDialog|", "Format"));
   gtk_box_append (GTK_BOX (format_row), format_label);
-  const gchar *formats[] = { mesh_tr_context ("ExportListDialog|", "HTML"), mesh_tr_context ("ExportListDialog|", "Markdown"), mesh_tr_context ("ExportListDialog|", "Plaintext"), mesh_tr_context ("ExportListDialog|", "JSON"), mesh_tr_context ("ExportListDialog|", "CSV"), mesh_tr_context ("ExportListDialog|", "Custom"), NULL };
+  const gchar *formats[] = { C_ ("ExportListDialog|", "HTML"), C_ ("ExportListDialog|", "Markdown"), C_ ("ExportListDialog|", "Plaintext"), C_ ("ExportListDialog|", "JSON"), C_ ("ExportListDialog|", "CSV"), C_ ("ExportListDialog|", "Custom"), NULL };
   view->format = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (formats));
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->format), GTK_ACCESSIBLE_RELATION_LABELLED_BY, format_label, NULL, -1);
   gtk_box_append (GTK_BOX (format_row), GTK_WIDGET (view->format));
@@ -267,15 +286,15 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
 
   GtkWidget *settings = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
   GtkWidget *pattern = text_area (&view->pattern, TRUE);
-  gtk_widget_set_tooltip_text (pattern, mesh_tr_context ("ExportListDialog|", "This text supports the following placeholders:\n"
+  gtk_widget_set_tooltip_text (pattern, C_ ("ExportListDialog|", "This text supports the following placeholders:\n"
                                                                               "{name}     - Mod name\n{mod_id}   - Mod ID\n{url}      - Mod URL\n{version}  - Mod version\n{authors}  - Mod authors"));
-  GtkWidget *frame = gtk_frame_new (mesh_tr_context ("ExportListDialog|", "Template"));
+  GtkWidget *frame = gtk_frame_new (C_ ("ExportListDialog|", "Template"));
   gtk_frame_set_child (GTK_FRAME (frame), pattern);
   gtk_widget_set_hexpand (frame, TRUE);
   gtk_box_append (GTK_BOX (settings), frame);
 
   GtkWidget *options = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4);
-  const gchar *field_names[] = { mesh_tr_context ("ExportListDialog|", "Version"), mesh_tr_context ("ExportListDialog|", "Authors"), mesh_tr_context ("ExportListDialog|", "URL"), mesh_tr_context ("ExportListDialog|", "Filename") };
+  const gchar *field_names[] = { C_ ("ExportListDialog|", "Version"), C_ ("ExportListDialog|", "Authors"), C_ ("ExportListDialog|", "URL"), C_ ("ExportListDialog|", "Filename") };
   for (guint i = 0; i < G_N_ELEMENTS (fields); ++i)
     {
       view->choices[i] = gtk_check_button_new_with_label (field_names[i]);
@@ -286,7 +305,7 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
       gtk_box_append (GTK_BOX (options), view->choices[i]);
       gtk_box_append (GTK_BOX (options), view->placeholders[i]);
     }
-  GtkWidget *optional = gtk_frame_new (mesh_tr_context ("ExportListDialog|", "Optional Info"));
+  GtkWidget *optional = gtk_frame_new (C_ ("ExportListDialog|", "Optional Info"));
   gtk_frame_set_child (GTK_FRAME (optional), options);
   gtk_box_append (GTK_BOX (settings), optional);
   gtk_box_append (box, settings);
@@ -299,22 +318,22 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
   mesh_project_description_page_set_link_handler (view->rendered, open_preview_link, NULL);
   gtk_widget_set_hexpand (view->rendered, TRUE);
   gtk_box_append (GTK_BOX (results), view->rendered);
-  GtkWidget *result_frame = gtk_frame_new (mesh_tr_context ("ExportListDialog|", "Result"));
+  GtkWidget *result_frame = gtk_frame_new (C_ ("ExportListDialog|", "Result"));
   gtk_frame_set_child (GTK_FRAME (result_frame), results);
   gtk_widget_set_vexpand (result_frame, TRUE);
   gtk_box_append (box, result_frame);
 
-  GtkWidget *warning = gtk_label_new (mesh_tr_context ("ExportListDialog|", "This depends on the mods' metadata. To ensure it is available, run an update on the instance. Installing the updates isn't necessary."));
+  GtkWidget *warning = gtk_label_new (C_ ("ExportListDialog|", "This depends on the mods' metadata. To ensure it is available, run an update on the instance. Installing the updates isn't necessary."));
   gtk_label_set_wrap (GTK_LABEL (warning), TRUE);
   gtk_label_set_xalign (GTK_LABEL (warning), 0.0f);
   gtk_box_append (box, warning);
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *copy = gtk_button_new_with_label (mesh_tr_context ("ExportListDialog|", "Copy"));
+  GtkWidget *copy = gtk_button_new_with_label (C_ ("ExportListDialog|", "Copy"));
   GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_hexpand (spacer, TRUE);
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr_context ("ExportListDialog|", "Cancel"));
-  GtkWidget *save = gtk_button_new_with_label (mesh_tr_context ("ExportListDialog|", "Save"));
+  GtkWidget *cancel = gtk_button_new_with_label (C_ ("ExportListDialog|", "Cancel"));
+  GtkWidget *save = gtk_button_new_with_label (C_ ("ExportListDialog|", "Save"));
   gtk_widget_add_css_class (save, "suggested-action");
   gtk_box_append (GTK_BOX (buttons), copy);
   gtk_box_append (GTK_BOX (buttons), spacer);

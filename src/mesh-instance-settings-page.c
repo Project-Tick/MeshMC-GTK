@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-java-common.h"
 #include "mesh-settings-page.h"
@@ -53,22 +72,22 @@ typedef struct
 } FieldSpec;
 
 static const FieldSpec fields[FIELD_COUNT] = {
-  [JAVA_PATH] = { JAVA_LOCATION, FIELD_TEXT, "JavaPath", mesh_tr_context_noop ("InstanceSettingsPage|", "Java path:"), 0, 0 },
-  [JVM_ARGS] = { JAVA_ARGUMENTS, FIELD_TEXT, "JvmArgs", mesh_tr_context_noop ("InstanceSettingsPage|", "Java arguments"), 0, 0 },
-  [MEMORY_MIN] = { MEMORY, FIELD_INT, "MinMemAlloc", mesh_tr_context_noop ("InstanceSettingsPage|", "Minimum memory allocation:"), 128, 65536 },
-  [MEMORY_MAX] = { MEMORY, FIELD_INT, "MaxMemAlloc", mesh_tr_context_noop ("InstanceSettingsPage|", "Maximum memory allocation:"), 128, 65536 },
-  [PERMGEN] = { MEMORY, FIELD_INT, "PermGen", mesh_tr_context_noop ("InstanceSettingsPage|", "PermGen:"), 64, 999999999 },
-  [MAXIMIZED] = { WINDOW, FIELD_BOOL, "LaunchMaximized", mesh_tr_context_noop ("InstanceSettingsPage|", "Start Minecraft maximized?"), 0, 0 },
-  [WIDTH] = { WINDOW, FIELD_INT, "MinecraftWinWidth", mesh_tr_context_noop ("InstanceSettingsPage|", "Window width:"), MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE },
-  [HEIGHT] = { WINDOW, FIELD_INT, "MinecraftWinHeight", mesh_tr_context_noop ("InstanceSettingsPage|", "Window height:"), MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE },
-  [SHOW_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsole", mesh_tr_context_noop ("InstanceSettingsPage|", "Show console while the game is running?"), 0, 0 },
-  [CLOSE_CONSOLE] = { CONSOLE, FIELD_BOOL, "AutoCloseConsole", mesh_tr_context_noop ("InstanceSettingsPage|", "Automatically close console when the game quits?"), 0, 0 },
-  [ERROR_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsoleOnError", mesh_tr_context_noop ("InstanceSettingsPage|", "Show console when the game crashes?"), 0, 0 },
-  [GLFW] = { NATIVE, FIELD_BOOL, "UseNativeGLFW", mesh_tr_context_noop ("InstanceSettingsPage|", "Use system installation of GLFW"), 0, 0 },
-  [OPENAL] = { NATIVE, FIELD_BOOL, "UseNativeOpenAL", mesh_tr_context_noop ("InstanceSettingsPage|", "Use system installation of OpenAL"), 0, 0 },
-  [SHOW_TIME] = { GAME_TIME, FIELD_BOOL, "ShowGameTime", mesh_tr_context_noop ("InstanceSettingsPage|", "Show time spent playing this instance"), 0, 0 },
-  [RECORD_TIME] = { GAME_TIME, FIELD_BOOL, "RecordGameTime", mesh_tr_context_noop ("InstanceSettingsPage|", "Record time spent playing this instance"), 0, 0 },
-  [DATA_PATH] = { DATA_PACKS, FIELD_TEXT, "GlobalDataPacksPath", mesh_tr_context_noop ("InstanceSettingsPage|", "Folder (relative to .minecraft):"), 0, 0 },
+  [JAVA_PATH] = { JAVA_LOCATION, FIELD_TEXT, "JavaPath", NC_ ("InstanceSettingsPage|", "Java path:"), 0, 0 },
+  [JVM_ARGS] = { JAVA_ARGUMENTS, FIELD_TEXT, "JvmArgs", NC_ ("InstanceSettingsPage|", "Java arguments"), 0, 0 },
+  [MEMORY_MIN] = { MEMORY, FIELD_INT, "MinMemAlloc", NC_ ("InstanceSettingsPage|", "Minimum memory allocation:"), 128, 65536 },
+  [MEMORY_MAX] = { MEMORY, FIELD_INT, "MaxMemAlloc", NC_ ("InstanceSettingsPage|", "Maximum memory allocation:"), 128, 65536 },
+  [PERMGEN] = { MEMORY, FIELD_INT, "PermGen", NC_ ("InstanceSettingsPage|", "PermGen:"), 64, 999999999 },
+  [MAXIMIZED] = { WINDOW, FIELD_BOOL, "LaunchMaximized", NC_ ("InstanceSettingsPage|", "Start Minecraft maximized?"), 0, 0 },
+  [WIDTH] = { WINDOW, FIELD_INT, "MinecraftWinWidth", NC_ ("InstanceSettingsPage|", "Window width:"), MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE },
+  [HEIGHT] = { WINDOW, FIELD_INT, "MinecraftWinHeight", NC_ ("InstanceSettingsPage|", "Window height:"), MESH_GAME_WINDOW_MIN_SIZE, MESH_GAME_WINDOW_MAX_SIZE },
+  [SHOW_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsole", NC_ ("InstanceSettingsPage|", "Show console while the game is running?"), 0, 0 },
+  [CLOSE_CONSOLE] = { CONSOLE, FIELD_BOOL, "AutoCloseConsole", NC_ ("InstanceSettingsPage|", "Automatically close console when the game quits?"), 0, 0 },
+  [ERROR_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsoleOnError", NC_ ("InstanceSettingsPage|", "Show console when the game crashes?"), 0, 0 },
+  [GLFW] = { NATIVE, FIELD_BOOL, "UseNativeGLFW", NC_ ("InstanceSettingsPage|", "Use system installation of GLFW"), 0, 0 },
+  [OPENAL] = { NATIVE, FIELD_BOOL, "UseNativeOpenAL", NC_ ("InstanceSettingsPage|", "Use system installation of OpenAL"), 0, 0 },
+  [SHOW_TIME] = { GAME_TIME, FIELD_BOOL, "ShowGameTime", NC_ ("InstanceSettingsPage|", "Show time spent playing this instance"), 0, 0 },
+  [RECORD_TIME] = { GAME_TIME, FIELD_BOOL, "RecordGameTime", NC_ ("InstanceSettingsPage|", "Record time spent playing this instance"), 0, 0 },
+  [DATA_PATH] = { DATA_PACKS, FIELD_TEXT, "GlobalDataPacksPath", NC_ ("InstanceSettingsPage|", "Folder (relative to .minecraft):"), 0, 0 },
 };
 
 static const gchar *const group_keys[] = {
@@ -83,15 +102,15 @@ static const gchar *const group_keys[] = {
   "GlobalDataPacksEnabled",
 };
 static const gchar *const group_titles[] = {
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Java installation"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Java arguments"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Memory"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Game Window"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Console Settings"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Native libraries"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Override global game time settings"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Set a world to join on launch"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Global data packs folder"),
+  NC_ ("InstanceSettingsPage|", "Java installation"),
+  NC_ ("InstanceSettingsPage|", "Java arguments"),
+  NC_ ("InstanceSettingsPage|", "Memory"),
+  NC_ ("InstanceSettingsPage|", "Game Window"),
+  NC_ ("InstanceSettingsPage|", "Console Settings"),
+  NC_ ("InstanceSettingsPage|", "Native libraries"),
+  NC_ ("InstanceSettingsPage|", "Override global game time settings"),
+  NC_ ("InstanceSettingsPage|", "Set a world to join on launch"),
+  NC_ ("InstanceSettingsPage|", "Global data packs folder"),
 };
 
 typedef struct
@@ -371,7 +390,7 @@ detect (GtkButton *button, GtkWidget *page)
   (void) button;
   InstanceSettingsPage *view = view_for (page);
   g_autoptr (MeshVersionProxy) proxy = mesh_java_install_list_proxy (view->runtimes);
-  const MeshVersionDialogOptions options = { .title = mesh_tr_context ("InstanceSettingsPage|", "Select a Java version"), .expand_column = 2 };
+  const MeshVersionDialogOptions options = { .title = C_ ("InstanceSettingsPage|", "Select a Java version"), .expand_column = 2 };
   mesh_version_select_dialog_choose (page, MESH_VERSION_LIST (view->runtimes), proxy, &options, NULL, version_picked, g_object_ref (page));
 }
 
@@ -394,7 +413,7 @@ browse (GtkButton *button, GtkWidget *page)
 {
   (void) button;
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("InstanceSettingsPage|", "Find Java executable"));
+  gtk_file_dialog_set_title (picker, C_ ("InstanceSettingsPage|", "Find Java executable"));
   gtk_file_dialog_open (picker, window_for (page), NULL, file_picked, g_object_ref (page));
 }
 
@@ -417,7 +436,7 @@ test_java (GtkButton *button, GtkWidget *page)
     return;
   if (!view->checker_jar)
     {
-      mesh_custom_message_box_show (page, mesh_tr ("Java test failure"), mesh_tr ("Java executable or checker JAR is missing"));
+      mesh_custom_message_box_show (page, _ ("Java test failure"), _ ("Java executable or checker JAR is missing"));
       return;
     }
   MeshSettings *settings = page_settings (page);
@@ -464,7 +483,7 @@ open_global (GtkButton *button, GtkWidget *page)
       if (apply (page, &error))
         view->open_global (window_for (page), destination, view->data);
       else
-        mesh_custom_message_box_show (page, mesh_tr_context ("InstanceSettingsPage|", "Settings"), error->message);
+        mesh_custom_message_box_show (page, C_ ("InstanceSettingsPage|", "Settings"), error->message);
     }
 }
 
@@ -473,7 +492,7 @@ tab (InstanceSettingsPage *view, const gchar *id, const gchar *title, const gcha
 {
   GtkWidget *widget = form ? adw_preferences_page_new () : gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   g_object_set_data (G_OBJECT (widget), "mesh-global-destination", (gpointer) destination);
-  gtk_stack_add_titled (view->tabs, widget, id, mesh_tr_context ("InstanceSettingsPage|", title));
+  gtk_stack_add_titled (view->tabs, widget, id, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title));
   return widget;
 }
 
@@ -481,7 +500,7 @@ static AdwPreferencesGroup *
 overridden_group (InstanceSettingsPage *view, GtkWidget *page, guint group)
 {
   AdwPreferencesGroup *toggle = page_group (page, NULL);
-  view->groups[group] = page_switch (toggle, mesh_tr_context ("InstanceSettingsPage|", group_titles[group]), FALSE);
+  view->groups[group] = page_switch (toggle, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", group_titles[group]), FALSE);
   AdwPreferencesGroup *fields_group = page_group (page, NULL);
   view->options[group] = GTK_WIDGET (fields_group);
   g_object_bind_property (view->groups[group], "active", fields_group, "sensitive", G_BINDING_SYNC_CREATE);
@@ -491,7 +510,7 @@ overridden_group (InstanceSettingsPage *view, GtkWidget *page, guint group)
 static GtkWidget *
 button (GtkBox *row, const gchar *title, GCallback callback, GtkWidget *page)
 {
-  GtkWidget *widget = gtk_button_new_with_label (mesh_tr_context ("InstanceSettingsPage|", title));
+  GtkWidget *widget = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title));
   gtk_box_append (row, widget);
   g_signal_connect_object (widget, "clicked", callback, page, 0);
   return widget;
@@ -514,16 +533,16 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   GtkWidget *switcher = gtk_stack_switcher_new ();
   gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (switcher), view->tabs);
   gtk_widget_set_halign (switcher, GTK_ALIGN_START);
-  view->global_button = button (GTK_BOX (page), mesh_tr_context_noop ("InstanceSettingsPage|", "Open Global Settings"), G_CALLBACK (open_global), page);
+  view->global_button = button (GTK_BOX (page), NC_ ("InstanceSettingsPage|", "Open Global Settings"), G_CALLBACK (open_global), page);
   gtk_widget_set_halign (view->global_button, GTK_ALIGN_START);
   gtk_box_append (GTK_BOX (page), switcher);
   gtk_widget_set_vexpand (GTK_WIDGET (view->tabs), TRUE);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
-  GtkWidget *java = tab (view, "java", mesh_tr_context_noop ("InstanceSettingsPage|", "Java"), "java-settings", TRUE);
-  GtkWidget *window = tab (view, "window", mesh_tr_context_noop ("InstanceSettingsPage|", "Game windows"), "minecraft-settings", TRUE);
-  view->commands_tab = tab (view, "commands", mesh_tr_context_noop ("InstanceSettingsPage|", "Custom commands"), "custom-commands", FALSE);
-  GtkWidget *native = tab (view, "native", mesh_tr_context_noop ("InstanceSettingsPage|", "Workarounds"), NULL, TRUE);
-  GtkWidget *misc = tab (view, "misc", mesh_tr_context_noop ("InstanceSettingsPage|", "Miscellaneous"), NULL, TRUE);
+  GtkWidget *java = tab (view, "java", NC_ ("InstanceSettingsPage|", "Java"), "java-settings", TRUE);
+  GtkWidget *window = tab (view, "window", NC_ ("InstanceSettingsPage|", "Game windows"), "minecraft-settings", TRUE);
+  view->commands_tab = tab (view, "commands", NC_ ("InstanceSettingsPage|", "Custom commands"), "custom-commands", FALSE);
+  GtkWidget *native = tab (view, "native", NC_ ("InstanceSettingsPage|", "Workarounds"), NULL, TRUE);
+  GtkWidget *misc = tab (view, "misc", NC_ ("InstanceSettingsPage|", "Miscellaneous"), NULL, TRUE);
   GtkWidget *sections[] = { java, java, java, window, window, native, misc, misc, misc };
   for (guint i = 0; i < GROUP_COUNT; ++i)
     if (i != DATA_PACKS || MESH_IS_MINECRAFT_INSTANCE (instance))
@@ -535,42 +554,42 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
         continue;
       AdwPreferencesGroup *group = ADW_PREFERENCES_GROUP (view->options[spec->group]);
       if (spec->kind == FIELD_BOOL)
-        view->fields[i] = page_switch (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), FALSE);
+        view->fields[i] = page_switch (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), FALSE);
       else if (i == MEMORY_MIN || i == MEMORY_MAX || i == PERMGEN)
         {
-          const gchar *tooltip = i == MEMORY_MIN ? mesh_tr_context ("InstanceSettingsPage|", "The amount of memory Minecraft is started with.") : i == MEMORY_MAX ? mesh_tr_context ("InstanceSettingsPage|", "The maximum amount of memory Minecraft is allowed to use.")
-                                                                                                                                                                  : mesh_tr_context ("InstanceSettingsPage|", "The amount of memory available to store loaded Java classes.");
+          const gchar *tooltip = i == MEMORY_MIN ? C_ ("InstanceSettingsPage|", "The amount of memory Minecraft is started with.") : i == MEMORY_MAX ? C_ ("InstanceSettingsPage|", "The maximum amount of memory Minecraft is allowed to use.")
+                                                                                                                                                                  : C_ ("InstanceSettingsPage|", "The amount of memory available to store loaded Java classes.");
           gint maximum = i != PERMGEN && ram > 0 ? MAX (ram, spec->min) : spec->max;
-          view->fields[i] = page_memory (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), tooltip,
+          view->fields[i] = page_memory (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), tooltip,
                                          spec->min, maximum, i == PERMGEN ? 8 : 128, spec->min);
         }
       else if (spec->kind == FIELD_INT)
-        view->fields[i] = page_spin (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), spec->min, spec->max, spec->min);
+        view->fields[i] = page_spin (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), spec->min, spec->max, spec->min);
       else
-        view->fields[i] = page_entry (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), "", FALSE);
+        view->fields[i] = page_entry (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), "", FALSE);
     }
   if (view->groups[DATA_PACKS])
-    gtk_widget_set_tooltip_text (view->groups[DATA_PACKS], mesh_tr_context ("InstanceSettingsPage|", "Manage one data pack folder shared by every world. Minecraft only reads data packs from each world's own folder, so this needs a loader such as Paxi or OpenLoader to have any effect. Use the Worlds page to manage a single world's data packs."));
+    gtk_widget_set_tooltip_text (view->groups[DATA_PACKS], C_ ("InstanceSettingsPage|", "Manage one data pack folder shared by every world. Minecraft only reads data packs from each world's own folder, so this needs a loader such as Paxi or OpenLoader to have any effect. Use the Worlds page to manage a single world's data packs."));
   g_object_bind_property (view->fields[MAXIMIZED], "active", view->fields[WIDTH], "sensitive", G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
   g_object_bind_property (view->fields[MAXIMIZED], "active", view->fields[HEIGHT], "sensitive", G_BINDING_SYNC_CREATE | G_BINDING_INVERT_BOOLEAN);
-  view->permgen_note = gtk_label_new (mesh_tr_context ("InstanceSettingsPage|", "Note: Permgen is set automatically by Java 8 and later"));
+  view->permgen_note = gtk_label_new (C_ ("InstanceSettingsPage|", "Note: Permgen is set automatically by Java 8 and later"));
   gtk_label_set_wrap (GTK_LABEL (view->permgen_note), TRUE);
   adw_preferences_group_add (ADW_PREFERENCES_GROUP (view->options[MEMORY]), view->permgen_note);
   GtkBox *java_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  button (java_actions, mesh_tr_context_noop ("InstanceSettingsPage|", "Auto-detect..."), G_CALLBACK (detect), page);
-  button (java_actions, mesh_tr_context_noop ("InstanceSettingsPage|", "Browse..."), G_CALLBACK (browse), page);
+  button (java_actions, NC_ ("InstanceSettingsPage|", "Auto-detect..."), G_CALLBACK (detect), page);
+  button (java_actions, NC_ ("InstanceSettingsPage|", "Browse..."), G_CALLBACK (browse), page);
   adw_preferences_group_add (ADW_PREFERENCES_GROUP (view->options[JAVA_LOCATION]), GTK_WIDGET (java_actions));
   GtkBox *test = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->java_test = button (test, mesh_tr_context_noop ("InstanceSettingsPage|", "Test Java Settings"), G_CALLBACK (test_java), page);
-  gtk_widget_set_tooltip_text (view->java_test, mesh_tr_context ("InstanceSettingsPage|", "Test Java with the settings this instance would use, including the global ones it doesn't override."));
+  view->java_test = button (test, NC_ ("InstanceSettingsPage|", "Test Java Settings"), G_CALLBACK (test_java), page);
+  gtk_widget_set_tooltip_text (view->java_test, C_ ("InstanceSettingsPage|", "Test Java with the settings this instance would use, including the global ones it doesn't override."));
   adw_preferences_group_add (page_group (java, NULL), GTK_WIDGET (test));
 
   AdwPreferencesGroup *quick = ADW_PREFERENCES_GROUP (view->options[QUICK_PLAY]);
-  view->server_radio = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("InstanceSettingsPage|", "Server address:")));
-  view->world_radio = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("InstanceSettingsPage|", "Singleplayer world:")));
+  view->server_radio = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("InstanceSettingsPage|", "Server address:")));
+  view->world_radio = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("InstanceSettingsPage|", "Singleplayer world:")));
   gtk_check_button_set_group (view->world_radio, view->server_radio);
   adw_preferences_group_add (quick, GTK_WIDGET (view->server_radio));
-  view->server = GTK_EDITABLE (page_entry (quick, mesh_tr_context ("InstanceSettingsPage|", "Server address:"), "", FALSE));
+  view->server = GTK_EDITABLE (page_entry (quick, C_ ("InstanceSettingsPage|", "Server address:"), "", FALSE));
   adw_preferences_group_add (quick, GTK_WIDGET (view->world_radio));
   view->worlds = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->worlds), GTK_ACCESSIBLE_RELATION_LABELLED_BY, view->world_radio, NULL, -1);
@@ -582,5 +601,5 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   g_signal_connect (view->tabs, "notify::visible-child", G_CALLBACK (tab_changed), view);
   tab_changed (view->tabs, NULL, view);
   mesh_instance_settings_page_reload (page);
-  return (MeshPageSpec){ .id = "settings", .title = mesh_tr_context ("InstanceSettingsPage|", "Settings"), .help = "Instance-settings", .content = page, .should_display = visible, .apply = apply };
+  return (MeshPageSpec){ .id = "settings", .title = C_ ("InstanceSettingsPage|", "Settings"), .help = "Instance-settings", .content = page, .should_display = visible, .apply = apply };
 }

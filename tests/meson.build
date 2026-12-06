@@ -31,8 +31,16 @@ test('icon-list', icon_list_test)
 launch_test = executable('launch-test', 'mesh-launch-task-test.c', dependencies: launcher_support_dep)
 test('launch', launch_test, env: java_test_env, depends: java_targets)
 
-translations_test = executable('translations-test', 'mesh-translations-model-test.c', dependencies: launcher_support_dep)
-test('translations', translations_test, env: ['MESH_TEST_LOCALE_DIR=' + po_source_dir])
+translation_fixture = custom_target('i18n-test-catalog',
+  input: 'fixtures/i18n-tr.po',
+  output: 'i18n-tr.mo',
+  command: [msgfmt, '-o', '@OUTPUT@', '@INPUT@'],
+)
+translations_test = executable('translations-test', 'mesh-i18n-test.c', dependencies: launcher_support_dep)
+test('translations', translations_test,
+  args: [translation_fixture],
+  env: ['LC_ALL=en_US.UTF-8', 'LANGUAGE=tr'],
+)
 
 news_test = executable('news-test', 'mesh-news-entry-test.c', dependencies: launcher_support_dep)
 test('news', news_test)

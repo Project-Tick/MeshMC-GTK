@@ -19,7 +19,6 @@ metainfo_file = i18n.merge_file(
 
 install_data('icons/hicolor/scalable/apps' / (app_id + '.svg'),
   install_dir: datadir / 'icons' / 'hicolor' / 'scalable' / 'apps')
-install_data('../COPYING.md', install_dir: resource_dir)
 
 if desktop_menu_supported
   desktop_file_validate = find_program('desktop-file-validate', native: true, required: false)

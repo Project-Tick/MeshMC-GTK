@@ -1,8 +1,27 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
 #include "mesh-desktop-integration.h"
 #include "mesh-file-system.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 static const gchar desktop_id[] = "org.projecttick.MeshMC";
 static const gchar desktop_file[] = "org.projecttick.MeshMC.desktop";
@@ -77,11 +96,11 @@ unavailable (const gchar *root, const MeshMenuLocations *locations)
   g_autofree gchar *folded = g_ascii_strdown (root, -1);
   if (g_file_equal (root_file, temp_file) || g_file_has_prefix (root_file, temp_file) ||
       strstr (root, "/TempState/") || strstr (folded, "rar$"))
-    return g_strdup (mesh_tr ("This copy of MeshMC is in a temporary folder."));
+    return g_strdup (_ ("This copy of MeshMC is in a temporary folder."));
 
   g_autofree gchar *script = start_script (root);
   if (!(g_file_test (script, G_FILE_TEST_IS_REGULAR) && g_file_test (script, G_FILE_TEST_IS_EXECUTABLE)))
-    return mesh_tr_format ("DesktopIntegration", "This copy of MeshMC has no start script (%1).", (const gchar *const[]){ script, NULL });
+    return mesh_format (C_ ("DesktopIntegration", "This copy of MeshMC has no start script (%1)."), (const gchar *const[]){ script, NULL });
   return NULL;
 }
 

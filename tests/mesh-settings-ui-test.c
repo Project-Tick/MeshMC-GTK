@@ -203,7 +203,6 @@ system_appearance_and_setup (void)
   g_autoptr (GHashTable) values = mesh_ini_read (config, &error);
   g_assert_no_error (error);
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
-  mesh_settings_register_key (settings, "Language", g_variant_new_string ("en"));
   mesh_settings_register_key (settings, "LastHostname", g_variant_new_string (g_get_host_name ()));
   mesh_settings_register_key (settings, "JavaPath", g_variant_new_string (test_executable));
   mesh_settings_attach_ini (settings, config, values);
@@ -216,7 +215,7 @@ system_appearance_and_setup (void)
   g_assert_cmpint (adw_style_manager_get_dark (style), ==, dark);
   g_assert_cmpint (adw_style_manager_get_high_contrast (style), ==, high_contrast);
   g_assert_false (mesh_settings_contains (settings, "Theme"));
-  g_assert_null (mesh_setup_wizard_new (NULL, settings, NULL, NULL, NULL, NULL, NULL, root, 8192, NULL, NULL));
+  g_assert_null (mesh_setup_wizard_new (NULL, settings, NULL, NULL, root, 8192, NULL, NULL));
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
 }

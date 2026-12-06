@@ -36,7 +36,7 @@ def install_tree(build, stage):
         absolute = Path(options["prefix"]) / options[key]
         return stage.joinpath(*absolute.parts[1:])
 
-    return installed("bindir"), installed("datadir")
+    return installed("bindir"), installed("datadir"), installed("localedir")
 
 
 def runtime_data(share, lib, sdk_share):
@@ -149,7 +149,7 @@ def package_macho(executable, frameworks, modules):
         run("codesign", "--force", "--sign", "-", binary)
 
 
-def macos(source, version, binaries, data, work):
+def macos(source, version, binaries, data, locales, work):
     app = work / "MeshMC.app"
     contents = app / "Contents"
     framework = contents / "Frameworks"
@@ -159,6 +159,7 @@ def macos(source, version, binaries, data, work):
     shutil.copy2(binaries / "meshmc", main)
     share = contents / "Resources" / "share"
     shutil.copytree(data, share)
+    shutil.copytree(locales, share / "locale", dirs_exist_ok=True)
     shutil.copy2(source / "data" / "branding" / "MeshMC.icns", contents / "Resources")
     prefix = Path(output("brew", "--prefix"))
     shutil.copy2(prefix / "etc" / "ca-certificates" / "cert.pem", share / "meshmc" / "ca-bundle.pem")
@@ -213,7 +214,7 @@ def package_dlls(executable, modules):
                 raise ValueError(f"Cannot resolve {name} needed by {binary}")
 
 
-def windows(source, version, binaries, data, work):
+def windows(source, version, binaries, data, locales, work):
     app = work / "payload"
     executable = app / "bin" / "meshmc.exe"
     executable.parent.mkdir(parents=True)
@@ -221,6 +222,7 @@ def windows(source, version, binaries, data, work):
     shutil.copy2(source / "data" / "branding" / "MeshMC.ico", app / "MeshMC.ico")
     share = app / "share"
     shutil.copytree(data, share)
+    shutil.copytree(locales, share / "locale", dirs_exist_ok=True)
     modules = runtime_data(share, app / "lib", pkg_path("gtk4", "prefix") / "share")
     package_dlls(executable, modules)
 
@@ -246,9 +248,9 @@ def main():
     packages.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".package-", dir=packages) as temporary:
         work = Path(temporary)
-        binaries, data = install_tree(build, work / "stage")
+        binaries, data, locales = install_tree(build, work / "stage")
         packager = macos if args.platform == "macos" else windows
-        result = packager(source, args.version, binaries, data, work)
+        result = packager(source, args.version, binaries, data, locales, work)
         destination = packages / result.name
         if destination.is_dir():
             shutil.rmtree(destination)

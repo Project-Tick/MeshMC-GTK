@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <string.h>
 
 #include "mesh-desktop-services.h"
@@ -118,7 +137,7 @@ install_icon (AdwAlertDialog *dialog, GFile *file)
     return;
   if (!mesh_icon_list_install (picker (dialog)->icons, path, NULL, &error))
     {
-      mesh_custom_message_box_show (GTK_WIDGET (dialog), mesh_tr_context ("IconPickerDialog|", "Add Icon"), error->message);
+      mesh_custom_message_box_show (GTK_WIDGET (dialog), C_ ("IconPickerDialog|", "Add Icon"), error->message);
       return;
     }
   g_autofree gchar *key = g_path_get_basename (path);
@@ -150,7 +169,7 @@ add_icons (GtkButton *button, AdwAlertDialog *dialog)
 {
   (void) button;
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (chooser, mesh_tr_context ("IconPickerDialog|", "Select Icons"));
+  gtk_file_dialog_set_title (chooser, C_ ("IconPickerDialog|", "Select Icons"));
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
   g_autoptr (GtkFileFilter) filter = mesh_icon_file_filter ();
   g_list_store_append (filters, filter);
@@ -187,7 +206,7 @@ remove_icon (GtkButton *button, AdwAlertDialog *dialog)
   g_autofree gchar *key = g_strdup (mesh_icon_key (icon));
   g_autoptr (GError) error = NULL;
   if (!mesh_icon_list_delete (view->icons, key, &error))
-    mesh_custom_message_box_show (GTK_WIDGET (dialog), mesh_tr_context ("IconPickerDialog|", "Remove Icon"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (dialog), C_ ("IconPickerDialog|", "Remove Icon"), error->message);
 }
 
 static void
@@ -214,7 +233,7 @@ set_default (GtkButton *button, AdwAlertDialog *dialog)
       g_autoptr (GError) error = NULL;
       if (!mesh_settings_set (view->settings, "DefaultInstanceIcon", g_variant_new_string (g_str_equal (key, "logo") ? "" : key), &error))
         {
-          mesh_custom_message_box_show (GTK_WIDGET (dialog), mesh_tr_context ("IconPickerDialog|", "Set as Default"), error->message);
+          mesh_custom_message_box_show (GTK_WIDGET (dialog), C_ ("IconPickerDialog|", "Set as Default"), error->message);
           return;
         }
     }
@@ -227,7 +246,7 @@ open_folder (GtkButton *button, AdwAlertDialog *dialog)
   (void) button;
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_open_directory (mesh_icon_list_directory (picker (dialog)->icons), &error))
-    mesh_custom_message_box_show (GTK_WIDGET (dialog), mesh_tr_context ("IconPickerDialog|", "Open Folder"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (dialog), C_ ("IconPickerDialog|", "Open Folder"), error->message);
 }
 
 static gboolean
@@ -278,7 +297,7 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
 static GtkWidget *
 button_new (GtkFlowBox *buttons, const gchar *title, GCallback action, AdwAlertDialog *dialog)
 {
-  GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("IconPickerDialog|", title));
+  GtkWidget *button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "IconPickerDialog|", title));
   gtk_flow_box_append (buttons, button);
   g_signal_connect_object (button, "clicked", action, dialog, 0);
   return button;
@@ -290,7 +309,7 @@ mesh_icon_picker_dialog_choose (GtkWidget *parent, MeshIconList *icons, MeshSett
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("IconPickerDialog|", "Pick icon"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("IconPickerDialog|", "Pick icon"), NULL));
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 630);
   Picker *view = g_new0 (Picker, 1);
   view->icons = g_object_ref (icons);
@@ -319,16 +338,16 @@ mesh_icon_picker_dialog_choose (GtkWidget *parent, MeshIconList *icons, MeshSett
   gtk_flow_box_set_selection_mode (controls, GTK_SELECTION_NONE);
   gtk_flow_box_set_column_spacing (controls, 6);
   gtk_flow_box_set_row_spacing (controls, 4);
-  button_new (controls, mesh_tr_context_noop ("IconPickerDialog|", "Add Icon"), G_CALLBACK (add_icons), dialog);
-  view->remove = button_new (controls, mesh_tr_context_noop ("IconPickerDialog|", "Remove Icon"), G_CALLBACK (remove_icon), dialog);
-  view->rename = button_new (controls, mesh_tr_context_noop ("IconPickerDialog|", "Rename Icon"), G_CALLBACK (rename_icon), dialog);
-  view->set_default = button_new (controls, mesh_tr_context_noop ("IconPickerDialog|", "Set as Default"), G_CALLBACK (set_default), dialog);
-  gtk_widget_set_tooltip_text (view->set_default, mesh_tr_context ("IconPickerDialog|", "Show this icon for new instances, and for instances without an icon of their own."));
-  button_new (controls, mesh_tr_context_noop ("IconPickerDialog|", "Open Folder"), G_CALLBACK (open_folder), dialog);
+  button_new (controls, NC_ ("IconPickerDialog|", "Add Icon"), G_CALLBACK (add_icons), dialog);
+  view->remove = button_new (controls, NC_ ("IconPickerDialog|", "Remove Icon"), G_CALLBACK (remove_icon), dialog);
+  view->rename = button_new (controls, NC_ ("IconPickerDialog|", "Rename Icon"), G_CALLBACK (rename_icon), dialog);
+  view->set_default = button_new (controls, NC_ ("IconPickerDialog|", "Set as Default"), G_CALLBACK (set_default), dialog);
+  gtk_widget_set_tooltip_text (view->set_default, C_ ("IconPickerDialog|", "Show this icon for new instances, and for instances without an icon of their own."));
+  button_new (controls, NC_ ("IconPickerDialog|", "Open Folder"), G_CALLBACK (open_folder), dialog);
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (controls));
   adw_alert_dialog_set_extra_child (dialog, content);
 
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);

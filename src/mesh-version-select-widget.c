@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <adwaita.h>
 
 #include "mesh-widgets.h"
@@ -83,9 +102,9 @@ versions_loaded (GObject *source, GAsyncResult *result, gpointer data)
   if (!ok && error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) && gtk_widget_get_root (widget))
     {
       const gchar *args[] = { error->message, NULL };
-      g_autofree gchar *message = mesh_tr_format ("VersionSelectWidget|", "List update failed:\n%1", args);
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("VersionSelectWidget|", "Error"), message));
-      adw_alert_dialog_add_response (dialog, "ok", mesh_tr ("OK"));
+      g_autofree gchar *message = mesh_format (C_ ("VersionSelectWidget|", "List update failed:\n%1"), args);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("VersionSelectWidget|", "Error"), message));
+      adw_alert_dialog_add_response (dialog, "ok", _ ("OK"));
       adw_dialog_present (ADW_DIALOG (dialog), widget);
     }
   preselect (view);
@@ -97,7 +116,7 @@ mesh_version_select_widget_new (MeshVersionProxy *proxy)
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   VersionSelectWidgets *view = g_new0 (VersionSelectWidgets, 1);
   view->proxy = g_object_ref (proxy);
-  view->empty_text = g_strdup (mesh_tr_context ("VersionListView|", "No versions are currently available."));
+  view->empty_text = g_strdup (C_ ("VersionListView|", "No versions are currently available."));
   view->list = mesh_version_list_view_new (proxy);
   view->progress = GTK_PROGRESS_BAR (gtk_progress_bar_new ());
   gtk_widget_set_visible (GTK_WIDGET (view->progress), FALSE);

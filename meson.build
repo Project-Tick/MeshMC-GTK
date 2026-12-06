@@ -3,14 +3,14 @@ project('meshmc', 'c', version: '12.0.0', meson_version: '>=1.1', default_option
 app_id = 'org.projecttick.MeshMC'
 gnome = import('gnome')
 i18n = import('i18n')
-find_program('msgfmt', native: true)
+msgfmt = find_program('msgfmt', native: true)
 
 datadir = get_option('datadir')
 resource_dir = datadir / meson.project_name()
 java_install_dir = resource_dir / 'jars'
-locale_install_dir = resource_dir / 'locale'
 resource_source_dir = meson.project_source_root() / 'data' / 'resources'
 po_source_dir = meson.project_source_root() / 'po'
+po_build_dir = meson.project_build_root() / 'po'
 desktop_menu_supported = host_machine.system() not in ['windows', 'darwin']
 
 cc = meson.get_compiler('c')

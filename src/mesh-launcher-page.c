@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-integration.h"
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
@@ -30,11 +49,11 @@ typedef struct
 } LauncherPage;
 
 static const gchar *const folder_keys[] = { "InstanceDir", "CentralModsDir", "IconsDir", "SkinsDir" };
-static const gchar *const folder_labels[] = { mesh_tr_context_noop ("LauncherPage|", "Instances"), mesh_tr_context_noop ("LauncherPage|", "Mods"), mesh_tr_context_noop ("LauncherPage|", "Icons"), mesh_tr_context_noop ("LauncherPage|", "Skins") };
-static const gchar *const folder_titles[] = { mesh_tr_context_noop ("LauncherPage|", "Instance Folder"), mesh_tr_context_noop ("LauncherPage|", "Mods Folder"), mesh_tr_context_noop ("LauncherPage|", "Icons Folder"), mesh_tr_context_noop ("LauncherPage|", "Skins Folder"), mesh_tr_context_noop ("LauncherPage|", "Add Instance Folder") };
+static const gchar *const folder_labels[] = { NC_ ("LauncherPage|", "Instances"), NC_ ("LauncherPage|", "Mods"), NC_ ("LauncherPage|", "Icons"), NC_ ("LauncherPage|", "Skins") };
+static const gchar *const folder_titles[] = { NC_ ("LauncherPage|", "Instance Folder"), NC_ ("LauncherPage|", "Mods Folder"), NC_ ("LauncherPage|", "Icons Folder"), NC_ ("LauncherPage|", "Skins Folder"), NC_ ("LauncherPage|", "Add Instance Folder") };
 static const gchar *const console_keys[] = { "ShowConsole", "AutoCloseConsole", "ShowConsoleOnError", "ConsoleOverflowStop" };
-static const gchar *const console_labels[] = { mesh_tr_context_noop ("LauncherPage|", "Show console while the game is running?"), mesh_tr_context_noop ("LauncherPage|", "Automatically close console when the game quits?"),
-                                               mesh_tr_context_noop ("LauncherPage|", "Show console when the game crashes?"), mesh_tr_context_noop ("LauncherPage|", "Stop logging when log overflows") };
+static const gchar *const console_labels[] = { NC_ ("LauncherPage|", "Show console while the game is running?"), NC_ ("LauncherPage|", "Automatically close console when the game quits?"),
+                                               NC_ ("LauncherPage|", "Show console when the game crashes?"), NC_ ("LauncherPage|", "Stop logging when log overflows") };
 
 static LauncherPage *
 view_for (GtkWidget *page)
@@ -96,8 +115,7 @@ menu_update (GtkWidget *page)
   gboolean usable = status.state == MESH_MENU_OURS || status.state == MESH_MENU_OTHER;
   gtk_widget_set_sensitive (GTK_WIDGET (view->shown), usable);
   gtk_widget_set_visible (view->use_copy, status.state == MESH_MENU_OTHER);
-  g_autofree gchar *other = status.other && *status.other ? mesh_tr_format ("LauncherPage|",
-                                                                            "The applications menu starts another copy of MeshMC, in %1.", (const gchar *[]){ status.other, NULL })
+  g_autofree gchar *other = status.other && *status.other ? mesh_format (C_ ("LauncherPage|", "The applications menu starts another copy of MeshMC, in %1."), (const gchar *[]){ status.other, NULL })
                                                           : NULL;
   const gchar *text = "";
   switch (status.state)
@@ -108,13 +126,13 @@ menu_update (GtkWidget *page)
       text = status.why;
       break;
     case MESH_MENU_PACKAGED:
-      text = mesh_tr_context ("LauncherPage|", "MeshMC is installed as a package here: the package provides its applications menu entry.");
+      text = C_ ("LauncherPage|", "MeshMC is installed as a package here: the package provides its applications menu entry.");
       break;
     case MESH_MENU_OURS:
-      text = adw_switch_row_get_active (view->shown) ? mesh_tr_context ("LauncherPage|", "The applications menu starts this copy of MeshMC.") : mesh_tr_context ("LauncherPage|", "MeshMC is hidden from the applications menu. Its entry stays, to give MeshMC's windows their icon.");
+      text = adw_switch_row_get_active (view->shown) ? C_ ("LauncherPage|", "The applications menu starts this copy of MeshMC.") : C_ ("LauncherPage|", "MeshMC is hidden from the applications menu. Its entry stays, to give MeshMC's windows their icon.");
       break;
     case MESH_MENU_OTHER:
-      text = other ? other : mesh_tr_context ("LauncherPage|", "The applications menu has an entry for MeshMC that MeshMC didn't make. It is left as it is.");
+      text = other ? other : C_ ("LauncherPage|", "The applications menu has an entry for MeshMC that MeshMC didn't make. It is left as it is.");
       break;
     }
   gtk_label_set_text (view->menu_status, text ? text : "");
@@ -135,7 +153,7 @@ take_over (GtkButton *button, GtkWidget *page)
   LauncherPage *view = view_for (page);
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_menu_take_over (view->binary_root, adw_switch_row_get_active (view->shown), NULL, &error))
-    mesh_custom_message_box_show (page, mesh_tr_context ("LauncherPage|", "Applications menu"), error->message);
+    mesh_custom_message_box_show (page, C_ ("LauncherPage|", "Applications menu"), error->message);
   menu_update (page);
 }
 
@@ -145,7 +163,7 @@ folder_open (GtkButton *button, Folder *folder)
   (void) button;
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_open_directory (gtk_editable_get_text (folder->path), &error) && error)
-    mesh_custom_message_box_show (folder->page, mesh_tr_context ("LauncherPage|", folder_titles[folder->index]), error->message);
+    mesh_custom_message_box_show (folder->page, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_titles[folder->index]), error->message);
 }
 
 static void
@@ -200,9 +218,9 @@ accept_folder (GtkWidget *page, guint index, const gchar *path)
           gtk_editable_set_text (view->folders[0].path, path);
           return;
         }
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("LauncherPage|", "Invalid Instance Folder"),
-                                                                       mesh_tr_context ("LauncherPage|", "You're trying to specify an instance folder which's path contains at least one '!'. Java is known to cause problems if that is the case, your instances (probably) won't start!")));
-      adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("LauncherPage|", "Invalid Instance Folder"),
+                                                                       C_ ("LauncherPage|", "You're trying to specify an instance folder which's path contains at least one '!'. Java is known to cause problems if that is the case, your instances (probably) won't start!")));
+      adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "no");
       adw_alert_dialog_set_default_response (dialog, "no");
       FolderConfirmation *confirm = g_new0 (FolderConfirmation, 1);
@@ -213,8 +231,8 @@ accept_folder (GtkWidget *page, guint index, const gchar *path)
     }
   if (unsafe)
     {
-      mesh_custom_message_box_show (page, mesh_tr_context ("LauncherPage|", "Invalid Instance Folder"),
-                                    mesh_tr_context ("LauncherPage|", "Choose a folder without an exclamation mark. Java may fail to launch from this folder."));
+      mesh_custom_message_box_show (page, C_ ("LauncherPage|", "Invalid Instance Folder"),
+                                    C_ ("LauncherPage|", "Choose a folder without an exclamation mark. Java may fail to launch from this folder."));
       return;
     }
   g_autofree gchar *primary = g_canonicalize_filename (gtk_editable_get_text (view->folders[0].path), NULL);
@@ -245,7 +263,7 @@ static void
 choose_folder (GtkWidget *page, guint index, const gchar *path)
 {
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("LauncherPage|", folder_titles[index]));
+  gtk_file_dialog_set_title (picker, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_titles[index]));
   if (path && *path && g_file_test (path, G_FILE_TEST_IS_DIR))
     {
       g_autoptr (GFile) initial = g_file_new_for_path (path);
@@ -296,7 +314,7 @@ migrate (GtkButton *button, GtkWidget *page)
   LauncherPage *view = view_for (page);
   g_autoptr (GError) error = NULL;
   if (!mesh_fs_remove ("dontmovemacdata", &error))
-    mesh_custom_message_box_show (page, mesh_tr_context ("LauncherPage|", "Move the data to new location (will restart the launcher)"), error->message);
+    mesh_custom_message_box_show (page, C_ ("LauncherPage|", "Move the data to new location (will restart the launcher)"), error->message);
   else if (view->restart)
     view->restart (view->restart_data);
 }
@@ -304,7 +322,7 @@ migrate (GtkButton *button, GtkWidget *page)
 static GtkWidget *
 control (const gchar *label, GCallback callback, gpointer data)
 {
-  GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("LauncherPage|", label));
+  GtkWidget *button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", label));
   g_signal_connect (button, "clicked", callback, data);
   return button;
 }
@@ -329,23 +347,23 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (stack));
 
   GtkWidget *features = adw_preferences_page_new ();
-  gtk_stack_add_titled (stack, features, "features", mesh_tr_context ("LauncherPage|", "Features"));
-  AdwPreferencesGroup *folders = page_group (features, mesh_tr_context ("LauncherPage|", "Folders"));
+  gtk_stack_add_titled (stack, features, "features", C_ ("LauncherPage|", "Features"));
+  AdwPreferencesGroup *folders = page_group (features, C_ ("LauncherPage|", "Folders"));
   for (guint i = 0; i < G_N_ELEMENTS (folder_keys); ++i)
     {
       g_autofree gchar *value = setting_string (settings, folder_keys[i]);
-      GtkWidget *row = page_entry (folders, mesh_tr_context ("LauncherPage|", folder_labels[i]), value, FALSE);
+      GtkWidget *row = page_entry (folders, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_labels[i]), value, FALSE);
       view->folders[i] = (Folder){ page, GTK_EDITABLE (row), i };
-      GtkWidget *pick = control (mesh_tr_context_noop ("LauncherPage|", "..."), G_CALLBACK (browse), &view->folders[i]);
-      gtk_widget_set_tooltip_text (pick, mesh_tr_context ("LauncherPage|", folder_titles[i]));
-      GtkWidget *open = control (mesh_tr_context_noop ("LauncherPage|", "Open"), G_CALLBACK (folder_open), &view->folders[i]);
+      GtkWidget *pick = control (NC_ ("LauncherPage|", "..."), G_CALLBACK (browse), &view->folders[i]);
+      gtk_widget_set_tooltip_text (pick, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_titles[i]));
+      GtkWidget *open = control (NC_ ("LauncherPage|", "Open"), G_CALLBACK (folder_open), &view->folders[i]);
       gtk_widget_set_valign (pick, GTK_ALIGN_CENTER);
       gtk_widget_set_valign (open, GTK_ALIGN_CENTER);
       adw_entry_row_add_suffix (ADW_ENTRY_ROW (row), pick);
       adw_entry_row_add_suffix (ADW_ENTRY_ROW (row), open);
     }
 
-  AdwPreferencesGroup *extra = page_group (features, mesh_tr_context ("LauncherPage|", "Additional instance folders:"));
+  AdwPreferencesGroup *extra = page_group (features, C_ ("LauncherPage|", "Additional instance folders:"));
   view->additional = GTK_LIST_BOX (gtk_list_box_new ());
   gtk_widget_add_css_class (GTK_WIDGET (view->additional), "boxed-list");
   GtkWidget *scroll = gtk_scrolled_window_new ();
@@ -359,46 +377,46 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   for (guint i = 0; roots && roots[i]; ++i)
     append_folder (view, roots[i]);
   GtkBox *buttons = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_box_append (buttons, control (mesh_tr_context_noop ("LauncherPage|", "Add…"), G_CALLBACK (add), page));
-  view->remove = control (mesh_tr_context_noop ("LauncherPage|", "Remove"), G_CALLBACK (remove_selected), page);
+  gtk_box_append (buttons, control (NC_ ("LauncherPage|", "Add…"), G_CALLBACK (add), page));
+  view->remove = control (NC_ ("LauncherPage|", "Remove"), G_CALLBACK (remove_selected), page);
   gtk_widget_set_sensitive (view->remove, FALSE);
   gtk_box_append (buttons, view->remove);
   adw_preferences_group_add (extra, GTK_WIDGET (buttons));
   g_signal_connect_object (view->additional, "row-selected", G_CALLBACK (folder_selected), page, 0);
   if (restart && g_file_test ("dontmovemacdata", G_FILE_TEST_EXISTS))
     adw_preferences_group_add (page_group (features, NULL),
-                               control (mesh_tr_context_noop ("LauncherPage|", "Move the data to new location (will restart the launcher)"), G_CALLBACK (migrate), page));
+                               control (NC_ ("LauncherPage|", "Move the data to new location (will restart the launcher)"), G_CALLBACK (migrate), page));
 
   GtkWidget *interface = adw_preferences_page_new ();
-  gtk_stack_add_titled (stack, interface, "interface", mesh_tr_context ("LauncherPage|", "User Interface"));
-  view->reset = ADW_SWITCH_ROW (page_switch (page_group (interface, mesh_tr_context ("LauncherPage|", "Launcher notifications")), mesh_tr_context ("LauncherPage|", "Reset hidden notifications"), FALSE));
-  AdwPreferencesGroup *sort = page_group (interface, mesh_tr_context ("LauncherPage|", "Instance view sorting mode"));
+  gtk_stack_add_titled (stack, interface, "interface", C_ ("LauncherPage|", "User Interface"));
+  view->reset = ADW_SWITCH_ROW (page_switch (page_group (interface, C_ ("LauncherPage|", "Launcher notifications")), C_ ("LauncherPage|", "Reset hidden notifications"), FALSE));
+  AdwPreferencesGroup *sort = page_group (interface, C_ ("LauncherPage|", "Instance view sorting mode"));
   g_autofree gchar *selected = setting_string (settings, "InstSortMode");
-  view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){ mesh_tr_context ("LauncherPage|", "By last launched"), mesh_tr_context ("LauncherPage|", "By name"), NULL }));
+  view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){ C_ ("LauncherPage|", "By last launched"), C_ ("LauncherPage|", "By name"), NULL }));
   gtk_drop_down_set_selected (view->sort, g_str_equal (selected, "LastLaunch") ? 0 : 1);
   adw_preferences_group_add (sort, GTK_WIDGET (view->sort));
-  view->menu_group = page_group (interface, mesh_tr_context ("LauncherPage|", "Applications menu"));
-  view->shown = ADW_SWITCH_ROW (page_switch (view->menu_group, mesh_tr_context ("LauncherPage|", "Show MeshMC in the applications menu"),
+  view->menu_group = page_group (interface, C_ ("LauncherPage|", "Applications menu"));
+  view->shown = ADW_SWITCH_ROW (page_switch (view->menu_group, C_ ("LauncherPage|", "Show MeshMC in the applications menu"),
                                              setting_boolean (settings, "ApplicationsMenuEntry")));
   view->menu_status = GTK_LABEL (gtk_label_new (NULL));
   gtk_label_set_wrap (view->menu_status, TRUE);
   gtk_label_set_xalign (view->menu_status, 0);
   adw_preferences_group_add (view->menu_group, GTK_WIDGET (view->menu_status));
-  view->use_copy = control (mesh_tr_context_noop ("LauncherPage|", "Use this copy"), G_CALLBACK (take_over), page);
+  view->use_copy = control (NC_ ("LauncherPage|", "Use this copy"), G_CALLBACK (take_over), page);
   gtk_widget_set_halign (view->use_copy, GTK_ALIGN_START);
   adw_preferences_group_add (view->menu_group, view->use_copy);
   g_signal_connect_object (view->shown, "notify::active", G_CALLBACK (shown_changed), page, 0);
   menu_update (page);
 
   GtkWidget *console = adw_preferences_page_new ();
-  gtk_stack_add_titled (stack, console, "console", mesh_tr_context ("LauncherPage|", "Console"));
-  AdwPreferencesGroup *console_options = page_group (console, mesh_tr_context ("LauncherPage|", "Console Settings"));
-  AdwPreferencesGroup *limit = page_group (console, mesh_tr_context ("LauncherPage|", "History limit"));
+  gtk_stack_add_titled (stack, console, "console", C_ ("LauncherPage|", "Console"));
+  AdwPreferencesGroup *console_options = page_group (console, C_ ("LauncherPage|", "Console Settings"));
+  AdwPreferencesGroup *limit = page_group (console, C_ ("LauncherPage|", "History limit"));
   for (guint i = 0; i < G_N_ELEMENTS (console_keys); ++i)
-    view->console[i] = ADW_SWITCH_ROW (page_switch (i < 3 ? console_options : limit, mesh_tr_context ("LauncherPage|", console_labels[i]),
+    view->console[i] = ADW_SWITCH_ROW (page_switch (i < 3 ? console_options : limit, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", console_labels[i]),
                                                     setting_boolean (settings, console_keys[i])));
   GtkWidget *font_row = adw_action_row_new ();
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (font_row), mesh_tr_context ("AppearancePage|", "Font"));
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (font_row), C_ ("AppearancePage|", "Font"));
   view->font = GTK_FONT_DIALOG_BUTTON (gtk_font_dialog_button_new (gtk_font_dialog_new ()));
   gtk_font_dialog_button_set_level (view->font, GTK_FONT_LEVEL_FAMILY);
   gtk_widget_set_valign (GTK_WIDGET (view->font), GTK_ALIGN_CENTER);
@@ -410,12 +428,12 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   adw_action_row_add_suffix (ADW_ACTION_ROW (font_row), GTK_WIDGET (view->font));
   adw_preferences_group_add (console_options, font_row);
   gint size = setting_integer (settings, "ConsoleFontSize");
-  view->font_size = ADW_SPIN_ROW (page_spin (console_options, mesh_tr_context ("AppearancePage|", "Font size"), 5, 16, size > 0 ? size : 11));
-  view->line_limit = ADW_SPIN_ROW (page_spin (limit, mesh_tr_context ("LauncherPage|", "History limit"), 10000, 1000000, setting_integer (settings, "ConsoleMaxLines")));
+  view->font_size = ADW_SPIN_ROW (page_spin (console_options, C_ ("AppearancePage|", "Font size"), 5, 16, size > 0 ? size : 11));
+  view->line_limit = ADW_SPIN_ROW (page_spin (limit, C_ ("LauncherPage|", "History limit"), 10000, 1000000, setting_integer (settings, "ConsoleMaxLines")));
   adw_spin_row_set_numeric (view->line_limit, TRUE);
   return (MeshPageSpec){
     .id = "launcher-settings",
-    .title = mesh_tr_context ("LauncherPage|", "Launcher"),
+    .title = C_ ("LauncherPage|", "Launcher"),
     .help = "Launcher-settings",
     .apply = apply,
     .content = page,

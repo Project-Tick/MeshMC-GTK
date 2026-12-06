@@ -1,9 +1,28 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-pack-contents.h"
 #include "mesh-ini-file.h"
 #include "mesh-json.h"
 #include "mesh-net-job.h"
 #include "mesh-pack-profile.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-zip.h"
 
 #ifdef MESH_MODPLATFORM_HTTP
@@ -586,9 +605,9 @@ mesh_pack_download_tracked (MeshInstanceTask *task, const gchar *name, const gch
 gboolean
 mesh_pack_download_archive (MeshInstanceTask *task, const gchar *uri, const gchar *destination, GCancellable *cancel, GError **error)
 {
-  g_autofree gchar *status = mesh_tr_format ("InstanceImportTask|", "Downloading modpack:\n%1", (const gchar *const[]){ uri, NULL });
+  g_autofree gchar *status = mesh_format (C_ ("InstanceImportTask|", "Downloading modpack:\n%1"), (const gchar *const[]){ uri, NULL });
   mesh_pack_report_progress (task, status, NULL, 0, 0);
-  return download_file (task, mesh_tr_context ("InstanceImportTask|", "Modpack download"), uri, NULL, destination, NULL, TRUE, cancel, error);
+  return download_file (task, C_ ("InstanceImportTask|", "Modpack download"), uri, NULL, destination, NULL, TRUE, cancel, error);
 }
 
 GBytes *

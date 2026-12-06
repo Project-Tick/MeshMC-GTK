@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-gzip.h"
 #include "mesh-log-pages.h"
 #include "mesh-recursive-file-system-watcher.h"
@@ -132,15 +151,13 @@ read_done (GObject *source, GAsyncResult *result, gpointer data)
   if (text)
     show_text (view, text);
   else if (g_error_matches (error, G_IO_ERROR, G_IO_ERROR_MESSAGE_TOO_LARGE) || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NO_SPACE))
-    show_text (view, mesh_tr_format ("OtherLogsPage|",
-                                     "The file (%1) is too big. You may want to open it in a viewer optimized for large files.", (const gchar *[]){ log->path, NULL }));
+    show_text (view, mesh_format (C_ ("OtherLogsPage|", "The file (%1) is too big. You may want to open it in a viewer optimized for large files."), (const gchar *[]){ log->path, NULL }));
   else if (log->unreadable)
-    show_text (view, mesh_tr_format ("OtherLogsPage|", "The file (%1) is not readable.", (const gchar *[]){ log->path, NULL }));
+    show_text (view, mesh_format (C_ ("OtherLogsPage|", "The file (%1) is not readable."), (const gchar *[]){ log->path, NULL }));
   else if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) && gtk_widget_get_root (page))
     {
-      g_autofree gchar *message = mesh_tr_format ("OtherLogsPage|", "Unable to open %1 for reading: %2",
-                                                  (const gchar *[]){ view->selected, error->message, NULL });
-      mesh_custom_message_box_show (page, mesh_tr_context ("OtherLogsPage|", "Error"), message);
+      g_autofree gchar *message = mesh_format (C_ ("OtherLogsPage|", "Unable to open %1 for reading: %2"), (const gchar *[]){ view->selected, error->message, NULL });
+      mesh_custom_message_box_show (page, C_ ("OtherLogsPage|", "Error"), message);
     }
 }
 
@@ -239,7 +256,7 @@ static void
 upload_log (GtkButton *button, GtkWidget *page)
 {
   (void) button;
-  AdwAlertDialog *dialog = log_upload_confirmation (mesh_tr_context ("OtherLogsPage|", "Log upload"), mesh_tr_context ("OtherLogsPage|", "Are you sure you want to upload this log file?"));
+  AdwAlertDialog *dialog = log_upload_confirmation (C_ ("OtherLogsPage|", "Log upload"), C_ ("OtherLogsPage|", "Are you sure you want to upload this log file?"));
   adw_alert_dialog_choose (dialog, page, NULL, upload_confirmed, g_object_ref (page));
 }
 #endif
@@ -267,17 +284,15 @@ delete_answered (GObject *source, GAsyncResult *result, gpointer data)
                 g_string_append_printf (failed, "%s\n", request->files[i]);
               else
                 {
-                  g_autofree gchar *message = mesh_tr_format ("OtherLogsPage|", "Unable to delete %1: %2",
-                                                              (const gchar *[]){ request->files[i], error->message, NULL });
-                  mesh_custom_message_box_show (page, mesh_tr_context ("OtherLogsPage|", "Error"), message);
+                  g_autofree gchar *message = mesh_format (C_ ("OtherLogsPage|", "Unable to delete %1: %2"), (const gchar *[]){ request->files[i], error->message, NULL });
+                  mesh_custom_message_box_show (page, C_ ("OtherLogsPage|", "Error"), message);
                 }
             }
         }
       if (failed->len)
         {
-          g_autofree gchar *message = mesh_tr_format ("OtherLogsPage|", "Couldn't delete some files:\n%1",
-                                                      (const gchar *[]){ failed->str, NULL });
-          mesh_custom_message_box_show (page, mesh_tr_context ("OtherLogsPage|", "Error"), message);
+          g_autofree gchar *message = mesh_format (C_ ("OtherLogsPage|", "Couldn't delete some files:\n%1"), (const gchar *[]){ failed->str, NULL });
+          mesh_custom_message_box_show (page, C_ ("OtherLogsPage|", "Error"), message);
         }
     }
   g_strfreev (request->files);
@@ -294,10 +309,9 @@ delete_files (GtkWidget *page, GStrv files, gboolean all)
   request->all = all;
   guint count = g_strv_length (files);
   g_autofree gchar *names = all ? g_strjoinv ("\n", files) : g_strdup (files[0]);
-  g_autofree gchar *question = mesh_tr_format ("OtherLogsPage|",
-                                               all ? "Do you really want to delete these files?\n%1" : "Do you really want to delete %1?", (const gchar *[]){ names, NULL });
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new ((all ? mesh_tr_context ("OtherLogsPage|", "Clean up") : mesh_tr_context ("OtherLogsPage|", "Delete")),
-                                                                   all && count > 5 ? mesh_tr_context ("OtherLogsPage|", "Do you really want to delete all log files?") : question));
+  g_autofree gchar *question = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "OtherLogsPage|", all ? "Do you really want to delete these files?\n%1" : "Do you really want to delete %1?"), (const gchar *[]){ names, NULL });
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new ((all ? C_ ("OtherLogsPage|", "Clean up") : C_ ("OtherLogsPage|", "Delete")),
+                                                                   all && count > 5 ? C_ ("OtherLogsPage|", "Do you really want to delete all log files?") : question));
   if (all && count > 5)
     {
       GtkWidget *list = gtk_label_new (names);
@@ -309,7 +323,7 @@ delete_files (GtkWidget *page, GStrv files, gboolean all)
       gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), list);
       adw_alert_dialog_set_extra_child (dialog, scroll);
     }
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr (all ? "Cancel" : "No"), "delete", mesh_tr (all ? "OK" : "Yes"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ (all ? "Cancel" : "No"), "delete", _ (all ? "OK" : "Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);
@@ -360,7 +374,7 @@ mesh_other_logs_page_new (const gchar *directory, MeshPathFilter filter, gpointe
   g_object_set_data_full (G_OBJECT (page), "mesh-other-logs", view, free_view);
   view->files = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
   gtk_widget_set_hexpand (GTK_WIDGET (view->files), TRUE);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (view->files), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr_context ("OtherLogsPage|", "Other logs"), -1);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->files), GTK_ACCESSIBLE_PROPERTY_LABEL, C_ ("OtherLogsPage|", "Other logs"), -1);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->files));
 
   view->search.view = mesh_log_view_new ();
@@ -369,16 +383,16 @@ mesh_other_logs_page_new (const gchar *directory, MeshPathFilter filter, gpointe
   gtk_widget_set_vexpand (view->search.view, TRUE);
   gtk_box_append (GTK_BOX (page), view->search.view);
   GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->copy = log_button (actions, mesh_tr_context ("OtherLogsPage|", "Copy"), G_CALLBACK (copy_log), page);
-  view->remove = log_button (actions, mesh_tr_context ("OtherLogsPage|", "Delete"), G_CALLBACK (delete_log), page);
+  view->copy = log_button (actions, C_ ("OtherLogsPage|", "Copy"), G_CALLBACK (copy_log), page);
+  view->remove = log_button (actions, C_ ("OtherLogsPage|", "Delete"), G_CALLBACK (delete_log), page);
 #ifdef MESH_MINECRAFT_HTTP
-  view->upload = log_button (actions, mesh_tr_context ("OtherLogsPage|", "Upload"), G_CALLBACK (upload_log), page);
+  view->upload = log_button (actions, C_ ("OtherLogsPage|", "Upload"), G_CALLBACK (upload_log), page);
 #endif
-  view->clean = log_button (actions, mesh_tr_context ("OtherLogsPage|", "Clean"), G_CALLBACK (clean_logs), page);
-  view->reload = log_button (actions, mesh_tr_context ("OtherLogsPage|", "Reload"), G_CALLBACK (reload_log), page);
+  view->clean = log_button (actions, C_ ("OtherLogsPage|", "Clean"), G_CALLBACK (clean_logs), page);
+  view->reload = log_button (actions, C_ ("OtherLogsPage|", "Reload"), G_CALLBACK (reload_log), page);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (actions));
   GtkBox *search = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  log_search_init (&view->search, page, search, mesh_tr_context ("OtherLogsPage|", "Search:"), mesh_tr_context ("OtherLogsPage|", "Find"));
+  log_search_init (&view->search, page, search, C_ ("OtherLogsPage|", "Search:"), C_ ("OtherLogsPage|", "Find"));
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (search));
 
   g_autoptr (GFile) root = g_file_new_for_path (view->directory);
@@ -387,5 +401,5 @@ mesh_other_logs_page_new (const gchar *directory, MeshPathFilter filter, gpointe
   g_signal_connect_object (view->watcher, "files-changed", G_CALLBACK (files_changed), page, 0);
   g_signal_connect_object (view->files, "notify::selected-item", G_CALLBACK (file_selected), page, 0);
   files_changed (view->watcher, page);
-  return (MeshPageSpec){ .id = "logs", .title = mesh_tr_context ("OtherLogsPage|", "Other logs"), .help = "Minecraft-Logs", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "logs", .title = C_ ("OtherLogsPage|", "Other logs"), .help = "Minecraft-Logs", .content = page, .opened = opened, .closed = closed };
 }

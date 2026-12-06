@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-desktop-integration.h"
 #include "mesh-desktop-services.h"
 #include "mesh-instance-copy-task.h"
@@ -44,33 +63,33 @@ typedef struct
 } MenuEntry;
 
 static const MenuEntry instance_entries[] = {
-  { "icon", mesh_tr_context_noop ("MainWindow|", "Change Icon") },
-  { "rename", mesh_tr_context_noop ("MainWindow|", "Rename") },
-  { "group", mesh_tr_context_noop ("MainWindow|", "Change Group") },
-  { "launch", mesh_tr_context_noop ("MainWindow|", "Launch") },
-  { "offline", mesh_tr_context_noop ("MainWindow|", "Launch Offline") },
-  { "edit", mesh_tr_context_noop ("MainWindow|", "Edit Instance") },
-  { "notes", mesh_tr_context_noop ("MainWindow|", "Edit Notes") },
-  { "mods", mesh_tr_context_noop ("MainWindow|", "View Mods") },
-  { "worlds", mesh_tr_context_noop ("MainWindow|", "View Worlds") },
-  { "screenshots", mesh_tr_context_noop ("MainWindow|", "Manage Screenshots") },
-  { "game-folder", mesh_tr_context_noop ("MainWindow|", "Minecraft Folder") },
-  { "config-folder", mesh_tr_context_noop ("MainWindow|", "Config Folder") },
-  { "instance-folder", mesh_tr_context_noop ("MainWindow|", "Instance Folder") },
-  { "shortcut", mesh_tr_context_noop ("MainWindow|", "Create Shortcut") },
-  { "export", mesh_tr_context_noop ("MainWindow|", "Export Instance") },
-  { "delete", mesh_tr_context_noop ("MainWindow|", "Delete") },
-  { "copy", mesh_tr_context_noop ("MainWindow|", "Copy Instance") },
+  { "icon", NC_ ("MainWindow|", "Change Icon") },
+  { "rename", NC_ ("MainWindow|", "Rename") },
+  { "group", NC_ ("MainWindow|", "Change Group") },
+  { "launch", NC_ ("MainWindow|", "Launch") },
+  { "offline", NC_ ("MainWindow|", "Launch Offline") },
+  { "edit", NC_ ("MainWindow|", "Edit Instance") },
+  { "notes", NC_ ("MainWindow|", "Edit Notes") },
+  { "mods", NC_ ("MainWindow|", "View Mods") },
+  { "worlds", NC_ ("MainWindow|", "View Worlds") },
+  { "screenshots", NC_ ("MainWindow|", "Manage Screenshots") },
+  { "game-folder", NC_ ("MainWindow|", "Minecraft Folder") },
+  { "config-folder", NC_ ("MainWindow|", "Config Folder") },
+  { "instance-folder", NC_ ("MainWindow|", "Instance Folder") },
+  { "shortcut", NC_ ("MainWindow|", "Create Shortcut") },
+  { "export", NC_ ("MainWindow|", "Export Instance") },
+  { "delete", NC_ ("MainWindow|", "Delete") },
+  { "copy", NC_ ("MainWindow|", "Copy Instance") },
 };
 
 static const MenuEntry mac_folders[] = {
-  { "root-folder", mesh_tr_context_noop ("MainWindow|", "Launcher Root") },
-  { "instances-folder", mesh_tr_context_noop ("MainWindow|", "Instances") },
-  { "central-mods", mesh_tr_context_noop ("MainWindow|", "Central Mods") },
-  { "skins-folder", mesh_tr_context_noop ("MainWindow|", "Skins") },
-  { "java-folder", mesh_tr_context_noop ("MainWindow|", "Java") },
-  { "icons-folder", mesh_tr_context_noop ("MainWindow|", "Instance Icons") },
-  { "logs", mesh_tr_context_noop ("MainWindow|", "Logs") },
+  { "root-folder", NC_ ("MainWindow|", "Launcher Root") },
+  { "instances-folder", NC_ ("MainWindow|", "Instances") },
+  { "central-mods", NC_ ("MainWindow|", "Central Mods") },
+  { "skins-folder", NC_ ("MainWindow|", "Skins") },
+  { "java-folder", NC_ ("MainWindow|", "Java") },
+  { "icons-folder", NC_ ("MainWindow|", "Instance Icons") },
+  { "logs", NC_ ("MainWindow|", "Logs") },
 };
 
 static MainWindow *
@@ -141,7 +160,7 @@ instance_loaded (GObject *source, GAsyncResult *result, gpointer data)
   g_autoptr (GtkWindow) window = data;
   g_autoptr (GError) error = NULL;
   mesh_progress_dialog_run_finish (result, &error);
-  show_error (view_for (window), mesh_tr_context ("MainWindow|", "Instance load failed"), error);
+  show_error (view_for (window), C_ ("MainWindow|", "Instance load failed"), error);
 }
 
 static void
@@ -156,7 +175,7 @@ instance_created (GObject *source, GAsyncResult *result, gpointer data)
     return;
   if (!id)
     {
-      show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+      show_error (view, C_ ("MainWindow|", "Error"), error);
       return;
     }
   mesh_main_window_select (window, id);
@@ -177,18 +196,18 @@ instance_created (GObject *source, GAsyncResult *result, gpointer data)
     {
       g_autoptr (MeshTask) task = mesh_instance_create_update_task (instance, TRUE);
       if (task)
-        mesh_progress_dialog_run_async (GTK_WIDGET (window), task, mesh_tr_context ("MainWindow|", "Stop"), view->cancel, instance_loaded, g_object_ref (window));
+        mesh_progress_dialog_run_async (GTK_WIDGET (window), task, C_ ("MainWindow|", "Stop"), view->cancel, instance_loaded, g_object_ref (window));
     }
   else
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("MainWindow|", "Error"),
-                                  mesh_tr_context ("MainWindow|", "The launcher cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
+    mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("MainWindow|", "Error"),
+                                  C_ ("MainWindow|", "The launcher cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
 }
 
 static void
 run_instance_task (MainWindow *view, MeshInstanceTask *task)
 {
   mesh_gui_run_instance_task_async (GTK_WIDGET (view->window), view->services->instances, task,
-                                    mesh_tr_context ("MainWindow|", "Creating instance…"), mesh_tr_context ("MainWindow|", "Stop"), instance_created, g_object_ref (view->window));
+                                    C_ ("MainWindow|", "Creating instance…"), C_ ("MainWindow|", "Stop"), instance_created, g_object_ref (view->window));
 }
 
 static void
@@ -206,7 +225,7 @@ new_selected (GObject *source, GAsyncResult *result, gpointer data)
       run_instance_task (view, task);
     }
   else
-    show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+    show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
@@ -261,7 +280,7 @@ copy_selected (GObject *source, GAsyncResult *result, gpointer data)
       run_instance_task (view, task);
     }
   else
-    show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+    show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
@@ -278,14 +297,14 @@ icon_selected (GObject *source, GAsyncResult *result, gpointer data)
       if (mesh_instance_set_setting (action->instance, "iconKey", value, &error))
         mesh_main_window_refresh (view->window);
     }
-  show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+  show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
 confirm (MainWindow *view, const gchar *title, const gchar *message, GAsyncReadyCallback callback, PendingAction *action)
 {
   AdwAlertDialog *dialog = mesh_custom_message_box_new (title, message, FALSE);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "delete", mesh_tr_context ("MainWindow|", "Delete"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "delete", C_ ("MainWindow|", "Delete"), NULL);
   adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_close_response (dialog, "cancel");
@@ -311,19 +330,18 @@ delete_selected (GObject *source, GAsyncResult *result, gpointer data)
           !mesh_instance_is_running (action->instance))
         mesh_instance_list_delete (view->services->instances, id, &error);
     }
-  show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+  show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
 delete_instance (MainWindow *view)
 {
   g_autofree gchar *name = mesh_instance_name (view->instance);
-  g_autofree gchar *message = mesh_tr_format ("MainWindow|",
-                                              "About to delete: %1\nThis is permanent and will completely delete the instance.", (const gchar *[]){ name, NULL });
+  g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "About to delete: %1\nThis is permanent and will completely delete the instance."), (const gchar *[]){ name, NULL });
   guint shortcuts = mesh_instance_shortcuts_count (mesh_instance_root (view->instance));
-  g_autofree gchar *extra = shortcuts ? g_strdup_printf ("\n%u %s", shortcuts, mesh_tr_context ("MainWindow|", "associated shortcut(s) will also be deleted.")) : NULL;
-  g_autofree gchar *body = g_strconcat (message, extra ? extra : "", "\n\n", mesh_tr_context ("MainWindow|", "Are you sure?"), NULL);
-  confirm (view, mesh_tr_context ("MainWindow|", "CAREFUL!"), body, delete_selected, pending_new (view));
+  g_autofree gchar *extra = shortcuts ? g_strdup_printf ("\n%u %s", shortcuts, C_ ("MainWindow|", "associated shortcut(s) will also be deleted.")) : NULL;
+  g_autofree gchar *body = g_strconcat (message, extra ? extra : "", "\n\n", C_ ("MainWindow|", "Are you sure?"), NULL);
+  confirm (view, C_ ("MainWindow|", "CAREFUL!"), body, delete_selected, pending_new (view));
 }
 
 static void
@@ -347,16 +365,16 @@ group_chosen (GObject *source, GAsyncResult *result, gpointer data)
   g_autofree gchar *group = g_strstrip (g_strdup (gtk_editable_get_text (entry)));
   g_autoptr (GError) error = NULL;
   mesh_instance_list_set_group (view->services->instances, mesh_instance_id (action->instance), group, &error);
-  show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+  show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
 change_group (MainWindow *view)
 {
   const gchar *current = mesh_instance_list_group (view->services->instances, mesh_instance_id (view->instance));
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("MainWindow|", "Group name"), mesh_tr_context ("MainWindow|", "Enter a new group name.")));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("MainWindow|", "Group name"), C_ ("MainWindow|", "Enter a new group name.")));
   GtkWidget *group = adw_preferences_group_new ();
-  GtkWidget *entry = page_entry (ADW_PREFERENCES_GROUP (group), mesh_tr_context ("MainWindow|", "Group name"), current ? current : "", FALSE);
+  GtkWidget *entry = page_entry (ADW_PREFERENCES_GROUP (group), C_ ("MainWindow|", "Group name"), current ? current : "", FALSE);
   g_auto (GStrv) groups = mesh_instance_list_groups (view->services->instances);
   g_autoptr (GtkStringList) choices = gtk_string_list_new (NULL);
   gtk_string_list_append (choices, "");
@@ -369,14 +387,14 @@ change_group (MainWindow *view)
         gtk_string_list_append (choices, groups[i]);
       }
   AdwComboRow *existing = ADW_COMBO_ROW (adw_combo_row_new ());
-  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (existing), mesh_tr_context ("MainWindow|", "Group"));
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (existing), C_ ("MainWindow|", "Group"));
   adw_combo_row_set_model (existing, G_LIST_MODEL (choices));
   adw_combo_row_set_selected (existing, selected);
   adw_preferences_group_add (ADW_PREFERENCES_GROUP (group), GTK_WIDGET (existing));
   g_signal_connect_object (existing, "notify::selected", G_CALLBACK (group_list_selected), entry, 0);
   adw_alert_dialog_set_extra_child (dialog, group);
   g_object_set_data (G_OBJECT (dialog), "mesh-group", entry);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);
   adw_alert_dialog_set_close_response (dialog, "cancel");
@@ -388,7 +406,7 @@ open_folder (MainWindow *view, const gchar *path)
 {
   g_autoptr (GError) error = NULL;
   if (path && *path && (!mesh_fs_ensure_directory (path, &error) || !mesh_desktop_open_directory (path, &error)))
-    show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+    show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
@@ -396,7 +414,7 @@ open_uri (MainWindow *view, const gchar *uri)
 {
   g_autoptr (GError) error = NULL;
   if (uri && *uri && !mesh_desktop_open_uri (uri, &error))
-    show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+    show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
 static void
@@ -424,19 +442,19 @@ static void
 show_shortcuts (MainWindow *view)
 {
   const MenuEntry entries[] = {
-    { "win.add", mesh_tr_context_noop ("MainWindow|", "Add Instance") },
-    { "win.rename", mesh_tr_context_noop ("MainWindow|", "Rename Instance") },
-    { "win.reload", mesh_tr_context_noop ("MainWindow|", "Reload Instances") },
-    { "win.instance-menu", mesh_tr_context_noop ("MainWindow|", "Instance Actions") },
-    { "win.search", mesh_tr_context_noop ("MainWindow|", "Search Instances") },
-    { "win.show-menu", mesh_tr_context_noop ("MainWindow|", "Main Menu") },
-    { "app.preferences", mesh_tr_context_noop ("MainWindow|", "Preferences") },
-    { "win.help", mesh_tr_context_noop ("MainWindow|", "Help") },
-    { "win.close", mesh_tr_context_noop ("MainWindow|", "Close Window") },
-    { "app.quit", mesh_tr_context_noop ("MainWindow|", "Quit") },
+    { "win.add", NC_ ("MainWindow|", "Add Instance") },
+    { "win.rename", NC_ ("MainWindow|", "Rename Instance") },
+    { "win.reload", NC_ ("MainWindow|", "Reload Instances") },
+    { "win.instance-menu", NC_ ("MainWindow|", "Instance Actions") },
+    { "win.search", NC_ ("MainWindow|", "Search Instances") },
+    { "win.show-menu", NC_ ("MainWindow|", "Main Menu") },
+    { "app.preferences", NC_ ("MainWindow|", "Preferences") },
+    { "win.help", NC_ ("MainWindow|", "Help") },
+    { "win.close", NC_ ("MainWindow|", "Close Window") },
+    { "app.quit", NC_ ("MainWindow|", "Quit") },
   };
   AdwDialog *dialog = adw_dialog_new ();
-  adw_dialog_set_title (dialog, mesh_tr_context ("MainWindow|", "Keyboard Shortcuts"));
+  adw_dialog_set_title (dialog, C_ ("MainWindow|", "Keyboard Shortcuts"));
   adw_dialog_set_content_width (dialog, 420);
   GtkWidget *layout = adw_toolbar_view_new ();
   adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (layout), adw_header_bar_new ());
@@ -449,7 +467,7 @@ show_shortcuts (MainWindow *view)
       if (!accelerators[0])
         continue;
       AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
-      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), mesh_tr_context ("MainWindow|", entries[i].label));
+      adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", entries[i].label));
       adw_action_row_add_suffix (row, gtk_shortcut_label_new (accelerators[0]));
       adw_preferences_group_add (group, GTK_WIDGET (row));
     }
@@ -471,11 +489,10 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
     add_instance (view, NULL, argument);
   else if (ACTION ("delete-group"))
     {
-      g_autofree gchar *message = mesh_tr_format ("MainWindow|", "Are you sure you want to delete the group %1",
-                                                  (const gchar *[]){ argument, NULL });
+      g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "Are you sure you want to delete the group %1"), (const gchar *[]){ argument, NULL });
       PendingAction *pending = pending_new (view);
       pending->group = g_strdup (argument);
-      confirm (view, mesh_tr_context ("MainWindow|", "Delete group"), message, delete_selected, pending);
+      confirm (view, C_ ("MainWindow|", "Delete group"), message, delete_selected, pending);
     }
   else if (ACTION ("settings"))
     mesh_application_show_settings (view->app, view->window, NULL);
@@ -505,7 +522,7 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
       g_autoptr (MeshMinecraftAccount) account = argument && *argument ? mesh_account_list_find_id (s->accounts, argument) : NULL;
       if (!argument || !*argument || account)
         mesh_account_list_set_default (s->accounts, account, &error);
-      show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+      show_error (view, C_ ("MainWindow|", "Error"), error);
     }
   else if (ACTION ("news") || ACTION ("more-news"))
     open_news (view, ACTION ("news"));
@@ -523,7 +540,7 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
     {
       g_autoptr (GError) error = NULL;
       mesh_instance_list_reload (s->instances, &error);
-      show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+      show_error (view, C_ ("MainWindow|", "Error"), error);
     }
   else if (ACTION ("logs"))
     {
@@ -531,7 +548,7 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
       g_autofree gchar *path = g_build_filename (s->data_directory, filename, NULL);
       g_autoptr (GError) error = NULL;
       mesh_desktop_open_file (path, &error);
-      show_error (view, mesh_tr_context ("MainWindow|", "Error"), error);
+      show_error (view, C_ ("MainWindow|", "Error"), error);
     }
   else
     {
@@ -627,7 +644,7 @@ static void
 append_items (GMenu *menu, const MenuEntry *entries, gsize count)
 {
   for (guint i = 0; i < count; ++i)
-    append_action (menu, mesh_tr_context ("MainWindow|", entries[i].label), entries[i].name);
+    append_action (menu, g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", entries[i].label), entries[i].name);
 }
 
 static void
@@ -647,7 +664,7 @@ refresh_accounts (MainWindow *view)
       const gchar *name = mesh_minecraft_account_profile_name (account);
       const gchar *tag = mesh_minecraft_account_gamertag (account);
       const gchar *label = name && *name ? name : tag && *tag ? tag
-                                                              : mesh_tr_context ("MainWindow|", "Unknown account");
+                                                              : C_ ("MainWindow|", "Unknown account");
       const gchar *id = mesh_minecraft_account_id (account);
       g_autoptr (GdkPixbuf) face = mesh_minecraft_account_face (account);
       g_autofree gchar *png = NULL;
@@ -666,26 +683,26 @@ refresh_accounts (MainWindow *view)
   if (g_menu_model_get_n_items (G_MENU_MODEL (profiles)))
     {
       g_autoptr (GIcon) icon = mesh_theme_manager_icon (view->services->themes, "noaccount");
-      append_target (profiles, mesh_tr_context ("MainWindow|", "No Default Account"), "account", "", icon);
+      append_target (profiles, C_ ("MainWindow|", "No Default Account"), "account", "", icon);
       g_menu_append_section (view->account_items, NULL, G_MENU_MODEL (profiles));
     }
-  append_themed (view, view->account_items, mesh_tr_context ("MainWindow|", "Manage Accounts"), "accounts", "accounts");
+  append_themed (view, view->account_items, C_ ("MainWindow|", "Manage Accounts"), "accounts", "accounts");
 
   g_menu_remove_all (view->launch_items);
-  append_action (view->launch_items, mesh_tr_context ("MainWindow|", "Launch Offline"), "offline");
+  append_action (view->launch_items, C_ ("MainWindow|", "Launch Offline"), "offline");
   if (MESH_IS_MINECRAFT_INSTANCE (view->instance))
-    append_action (view->launch_items, mesh_tr_context ("MainWindow|", "Launch Demo"), "demo");
+    append_action (view->launch_items, C_ ("MainWindow|", "Launch Demo"), "demo");
   if (g_menu_model_get_n_items (G_MENU_MODEL (launch_accounts)) > 1)
-    g_menu_append_submenu (view->launch_items, mesh_tr_context ("MainWindow|", "Launch As"), G_MENU_MODEL (launch_accounts));
+    g_menu_append_submenu (view->launch_items, C_ ("MainWindow|", "Launch As"), G_MENU_MODEL (launch_accounts));
   g_autoptr (GMenu) profilers = g_menu_new ();
   append_action (profilers, "JProfiler", "jprofiler-online");
   append_action (profilers, "JVisualVM", "jvisualvm-online");
-  g_menu_append_section (view->launch_items, mesh_tr_context ("MainWindow|", "Profilers"), G_MENU_MODEL (profilers));
+  g_menu_append_section (view->launch_items, C_ ("MainWindow|", "Profilers"), G_MENU_MODEL (profilers));
 
   g_autoptr (GMenu) offline_profilers = g_menu_new ();
   append_action (offline_profilers, "JProfiler", "jprofiler-offline");
   append_action (offline_profilers, "JVisualVM", "jvisualvm-offline");
-  g_menu_append_section (view->launch_items, mesh_tr ("Offline Profilers"), G_MENU_MODEL (offline_profilers));
+  g_menu_append_section (view->launch_items, _ ("Offline Profilers"), G_MENU_MODEL (offline_profilers));
 }
 
 static gchar *
@@ -693,13 +710,12 @@ status_description (MainWindow *view)
 {
   MeshInstance *instance = view->instance;
   if (!instance)
-    return g_strdup (mesh_tr_context ("MainWindow|", "No instance selected"));
+    return g_strdup (C_ ("MainWindow|", "No instance selected"));
 
   gboolean minecraft = MESH_IS_MINECRAFT_INSTANCE (instance);
   g_autoptr (MeshComponent) component = minecraft ? mesh_pack_profile_lookup (mesh_minecraft_instance_profile (MESH_MINECRAFT_INSTANCE (instance)), "net.minecraft") : NULL;
   const gchar *version = component ? mesh_component_version (component) : NULL;
-  g_autofree gchar *label = version && *version ? mesh_tr_format ("MinecraftInstance|", "Minecraft %1",
-                                                                  (const gchar *[]){ version, NULL })
+  g_autofree gchar *label = version && *version ? mesh_format (C_ ("MinecraftInstance|", "Minecraft %1"), (const gchar *[]){ version, NULL })
                                                 : g_strdup (mesh_instance_description (instance));
   g_autoptr (GString) status = g_string_new (label);
   if (mesh_instance_setting_boolean (instance, "ShowGameTime"))
@@ -714,12 +730,12 @@ status_description (MainWindow *view)
         if (amounts[i] > 0)
           {
             g_autofree gchar *amount = hours ? mesh_time_format_hours (amounts[i]) : mesh_time_format_duration (amounts[i]);
-            g_autofree gchar *value = mesh_tr_format ("MinecraftInstance|", durations[i][hours], (const gchar *[]){ amount, NULL });
+            g_autofree gchar *value = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "MinecraftInstance|", durations[i][hours]), (const gchar *[]){ amount, NULL });
             g_string_append (status, value);
           }
     }
   if (mesh_instance_has_crashed (instance))
-    g_string_append (status, mesh_tr_context ("MinecraftInstance|", ", has crashed."));
+    g_string_append (status, C_ ("MinecraftInstance|", ", has crashed."));
   return g_string_free (g_steal_pointer (&status), FALSE);
 }
 
@@ -734,8 +750,7 @@ refresh_playtime (MainWindow *view)
   MeshSettings *settings = view->services->settings;
   gboolean hours = setting_boolean (settings, "ShowGameTimeHours");
   g_autofree gchar *duration = hours ? mesh_time_format_hours (seconds) : mesh_time_format_duration (seconds);
-  g_autofree gchar *total = mesh_tr_format ("MainWindow|", hours ? "Total playtime: %1 hours" : "Total playtime: %1",
-                                            (const gchar *[]){ duration, NULL });
+  g_autofree gchar *total = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", hours ? "Total playtime: %1 hours" : "Total playtime: %1"), (const gchar *[]){ duration, NULL });
   gboolean show_total = setting_boolean (settings, "ShowGlobalGameTime");
   adw_window_title_set_subtitle (view->title, show_total ? total : "");
   gtk_label_set_text (view->playtime, total);
@@ -785,9 +800,9 @@ refresh_instance (MainWindow *view)
   enable_action (view, "export-curseforge", !running && exportable && minecraft);
   adw_split_button_set_menu_model (ADW_SPLIT_BUTTON (view->launch), !running && launchable ? G_MENU_MODEL (view->launch_items) : NULL);
   gboolean can_launch = running || launchable;
-  const gchar *launch_hint = running ? mesh_tr_context ("MainWindow|", "Kill the running instance.")
-                                     : mesh_tr_context ("MainWindow|", "Launch the selected instance.");
-  const gchar *launch_label = running ? mesh_tr ("Stop") : mesh_tr_context ("MainWindow|", "Launch");
+  const gchar *launch_hint = running ? C_ ("MainWindow|", "Kill the running instance.")
+                                     : C_ ("MainWindow|", "Launch the selected instance.");
+  const gchar *launch_label = running ? _ ("Stop") : C_ ("MainWindow|", "Launch");
   adw_split_button_set_label (ADW_SPLIT_BUTTON (view->launch), launch_label);
   gtk_button_set_icon_name (GTK_BUTTON (view->compact_launch),
                             running ? "media-playback-stop-symbolic" : "media-playback-start-symbolic");
@@ -869,12 +884,12 @@ context_menu (GtkWidget *widget, MeshInstance *instance, const gchar *group, Gtk
   else
     {
       if (group)
-        append_target (model, mesh_tr_context ("MainWindow|", "Create instance"), "add-group", group, NULL);
+        append_target (model, C_ ("MainWindow|", "Create instance"), "add-group", group, NULL);
       else
-        append_action (model, mesh_tr_context ("MainWindow|", "Create instance"), "add");
+        append_action (model, C_ ("MainWindow|", "Create instance"), "add");
       if (group && *group)
         {
-          g_autofree gchar *label = mesh_tr_format ("MainWindow|", "Delete group '%1'", (const gchar *[]){ group, NULL });
+          g_autofree gchar *label = mesh_format (C_ ("MainWindow|", "Delete group '%1'"), (const gchar *[]){ group, NULL });
           append_target (model, label, "delete-group", group, NULL);
         }
     }
@@ -907,7 +922,7 @@ apply_zoom (MainWindow *view, gint step, gboolean save)
   view->zoom_sync = FALSE;
   mesh_instance_view_set_icon_size (view->view, sizes[step]);
   g_autofree gchar *size = g_strdup_printf ("%d", sizes[step]);
-  g_autofree gchar *hint = mesh_tr_format ("MainWindow|", "Size: %1 pixels", (const gchar *[]){ size, NULL });
+  g_autofree gchar *hint = mesh_format (C_ ("MainWindow|", "Size: %1 pixels"), (const gchar *[]){ size, NULL });
   gtk_widget_set_tooltip_text (view->zoom, hint);
   if (save)
     write_setting (view->services->settings, "InstanceIconSize", g_variant_new_int32 (sizes[step]), NULL);
@@ -966,12 +981,12 @@ refresh_news (MainWindow *view)
 {
   MeshNewsChecker *news = view->services->news;
   g_autoptr (MeshNewsEntry) entry = news ? g_list_model_get_item (mesh_news_checker_items (news), 0) : NULL;
-  const gchar *label = news && mesh_news_checker_loading (news) ? mesh_tr_context ("MainWindow|", "Loading news...") : entry ? mesh_news_entry_title (entry)
-                                                                                                                             : mesh_tr_context ("MainWindow|", "No news available.");
+  const gchar *label = news && mesh_news_checker_loading (news) ? C_ ("MainWindow|", "Loading news...") : entry ? mesh_news_entry_title (entry)
+                                                                                                                             : C_ ("MainWindow|", "No news available.");
   g_menu_remove_all (view->news_items);
   if (entry)
     append_action (view->news_items, label, "news");
-  append_action (view->news_items, mesh_tr ("News"), "more-news");
+  append_action (view->news_items, _ ("News"), "more-news");
 }
 
 static void
@@ -1070,40 +1085,40 @@ make_menu_bar (MainWindow *view)
   g_autoptr (GMenu) appearance = g_menu_new ();
   g_autoptr (GMenu) folders_menu = g_menu_new ();
   const MenuEntry file_items[] = {
-    { "add", mesh_tr_context_noop ("MainWindow|", "Add Instance") },
-    { "launch", mesh_tr_context_noop ("MainWindow|", "Launch") },
-    { "offline", mesh_tr_context_noop ("MainWindow|", "Launch Offline") },
-    { "edit", mesh_tr_context_noop ("MainWindow|", "Edit Instance") },
-    { "group", mesh_tr_context_noop ("MainWindow|", "Change Group") },
-    { "instance-folder", mesh_tr_context_noop ("MainWindow|", "Instance Folder") },
-    { "export", mesh_tr_context_noop ("MainWindow|", "Export Instance") },
-    { "copy", mesh_tr_context_noop ("MainWindow|", "Copy Instance") },
-    { "delete", mesh_tr_context_noop ("MainWindow|", "Delete") },
-    { "shortcut", mesh_tr_context_noop ("MainWindow|", "Create Shortcut") },
-    { "settings", mesh_tr_context_noop ("MainWindow|", "Settings") },
+    { "add", NC_ ("MainWindow|", "Add Instance") },
+    { "launch", NC_ ("MainWindow|", "Launch") },
+    { "offline", NC_ ("MainWindow|", "Launch Offline") },
+    { "edit", NC_ ("MainWindow|", "Edit Instance") },
+    { "group", NC_ ("MainWindow|", "Change Group") },
+    { "instance-folder", NC_ ("MainWindow|", "Instance Folder") },
+    { "export", NC_ ("MainWindow|", "Export Instance") },
+    { "copy", NC_ ("MainWindow|", "Copy Instance") },
+    { "delete", NC_ ("MainWindow|", "Delete") },
+    { "shortcut", NC_ ("MainWindow|", "Create Shortcut") },
+    { "settings", NC_ ("MainWindow|", "Settings") },
   };
-  const MenuEntry edit_items[] = { { "rename", mesh_tr_context_noop ("MainWindow|", "Rename Instance") }, { "icon", mesh_tr_context_noop ("MainWindow|", "Change Icon") } };
+  const MenuEntry edit_items[] = { { "rename", NC_ ("MainWindow|", "Rename Instance") }, { "icon", NC_ ("MainWindow|", "Change Icon") } };
   const MenuEntry instance_items[] = {
-    { "instance-settings", mesh_tr_context_noop ("MainWindow|", "Instance Settings") },
-    { "notes", mesh_tr_context_noop ("MainWindow|", "Edit Notes") },
-    { "mods", mesh_tr_context_noop ("MainWindow|", "View Mods") },
-    { "worlds", mesh_tr_context_noop ("MainWindow|", "View Worlds") },
-    { "screenshots", mesh_tr_context_noop ("MainWindow|", "Manage Screenshots") },
-    { "game-folder", mesh_tr_context_noop ("MainWindow|", "Minecraft Folder") },
-    { "instance-mods-folder", mesh_tr_context_noop ("MainWindow|", "Mods Folder") },
-    { "config-folder", mesh_tr_context_noop ("MainWindow|", "Config Folder") },
+    { "instance-settings", NC_ ("MainWindow|", "Instance Settings") },
+    { "notes", NC_ ("MainWindow|", "Edit Notes") },
+    { "mods", NC_ ("MainWindow|", "View Mods") },
+    { "worlds", NC_ ("MainWindow|", "View Worlds") },
+    { "screenshots", NC_ ("MainWindow|", "Manage Screenshots") },
+    { "game-folder", NC_ ("MainWindow|", "Minecraft Folder") },
+    { "instance-mods-folder", NC_ ("MainWindow|", "Mods Folder") },
+    { "config-folder", NC_ ("MainWindow|", "Config Folder") },
   };
   append_items (file, file_items, G_N_ELEMENTS (file_items));
   append_items (edit, edit_items, G_N_ELEMENTS (edit_items));
   append_items (instance, instance_items, G_N_ELEMENTS (instance_items));
   append_items (folders_menu, mac_folders, G_N_ELEMENTS (mac_folders));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "File"), G_MENU_MODEL (file));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "Edit"), G_MENU_MODEL (edit));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "Instance"), G_MENU_MODEL (instance));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "View"), G_MENU_MODEL (appearance));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "Folders"), G_MENU_MODEL (folders_menu));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "Accounts"), G_MENU_MODEL (view->account_items));
-  g_menu_append_submenu (menu, mesh_tr_context ("MainWindow|", "Help"), G_MENU_MODEL (view->help));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "File"), G_MENU_MODEL (file));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "Edit"), G_MENU_MODEL (edit));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "Instance"), G_MENU_MODEL (instance));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "View"), G_MENU_MODEL (appearance));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "Folders"), G_MENU_MODEL (folders_menu));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "Accounts"), G_MENU_MODEL (view->account_items));
+  g_menu_append_submenu (menu, C_ ("MainWindow|", "Help"), G_MENU_MODEL (view->help));
   mesh_mac_menu_bar_update (view->services->gtk, view->services->settings, G_MENU_MODEL (menu));
 }
 
@@ -1115,22 +1130,22 @@ make_menus (MainWindow *view)
   g_menu_remove_all (view->help);
   g_menu_remove_all (view->primary_menu);
   g_autoptr (GMenu) library = g_menu_new ();
-  g_menu_append_submenu (library, mesh_tr_context ("MainWindow|", "Accounts"), G_MENU_MODEL (view->account_items));
-  append_action (library, mesh_tr_context ("MainWindow|", "View Instance Folder"), "instances-folder");
-  append_action (library, mesh_tr_context ("MainWindow|", "View Central Mods Folder"), "central-mods");
+  g_menu_append_submenu (library, C_ ("MainWindow|", "Accounts"), G_MENU_MODEL (view->account_items));
+  append_action (library, C_ ("MainWindow|", "View Instance Folder"), "instances-folder");
+  append_action (library, C_ ("MainWindow|", "View Central Mods Folder"), "central-mods");
   g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (library));
   if (view->services->news)
     g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (view->news_items));
   g_autoptr (GMenu) community = g_menu_new ();
   if (*mesh_build_config.bug_tracker_url)
-    append_themed (view, community, mesh_tr_context ("MainWindow|", "Report a Bug"), "bug", "bug");
+    append_themed (view, community, C_ ("MainWindow|", "Report a Bug"), "bug", "bug");
   if (*mesh_build_config.discord_url)
-    append_themed (view, community, mesh_tr_context ("MainWindow|", "Discord"), "discord", "discord");
+    append_themed (view, community, C_ ("MainWindow|", "Discord"), "discord", "discord");
   if (*mesh_build_config.subreddit_url)
-    append_themed (view, community, mesh_tr_context ("MainWindow|", "Reddit"), "reddit", "reddit-alien");
+    append_themed (view, community, C_ ("MainWindow|", "Reddit"), "reddit", "reddit-alien");
   if (*mesh_build_config.patreon_url)
     {
-      g_autofree gchar *support = mesh_tr_format ("MainWindow|", "Support %1", (const gchar *[]){ mesh_build_config.launcher_name, NULL });
+      g_autofree gchar *support = mesh_format (C_ ("MainWindow|", "Support %1"), (const gchar *[]){ mesh_build_config.launcher_name, NULL });
       append_action (community, support, "support");
     }
   if (g_menu_model_get_n_items (G_MENU_MODEL (community)))
@@ -1138,36 +1153,36 @@ make_menus (MainWindow *view)
       g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (community));
       g_menu_append_section (view->help, NULL, G_MENU_MODEL (community));
     }
-  g_autofree gchar *about = mesh_tr_format ("MainWindow|", "About %1", (const gchar *[]){ mesh_build_config.launcher_name, NULL });
+  g_autofree gchar *about = mesh_format (C_ ("MainWindow|", "About %1"), (const gchar *[]){ mesh_build_config.launcher_name, NULL });
   g_autoptr (GMenu) standard = g_menu_new ();
-  g_menu_append (standard, mesh_tr_context ("MainWindow|", "Preferences"), "app.preferences");
-  append_action (standard, mesh_tr_context ("MainWindow|", "Keyboard Shortcuts"), "shortcuts");
-  append_action (standard, mesh_tr_context ("MainWindow|", "Help"), "help");
+  g_menu_append (standard, C_ ("MainWindow|", "Preferences"), "app.preferences");
+  append_action (standard, C_ ("MainWindow|", "Keyboard Shortcuts"), "shortcuts");
+  append_action (standard, C_ ("MainWindow|", "Help"), "help");
   append_action (standard, about, "about");
   g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (standard));
-  append_action (view->help, mesh_tr_context ("MainWindow|", "Help"), "help");
+  append_action (view->help, C_ ("MainWindow|", "Help"), "help");
   append_themed (view, view->help, about, "about", "about");
-  const gchar *menu_label = mesh_tr_context ("MainWindow|", "Main Menu");
+  const gchar *menu_label = C_ ("MainWindow|", "Main Menu");
   gtk_widget_set_tooltip_text (GTK_WIDGET (view->menu_button), menu_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->menu_button), GTK_ACCESSIBLE_PROPERTY_LABEL, menu_label, -1);
-  const gchar *add_label = mesh_tr_context ("MainWindow|", "Add Instance");
+  const gchar *add_label = C_ ("MainWindow|", "Add Instance");
   gtk_widget_set_tooltip_text (view->add_button, add_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->add_button), GTK_ACCESSIBLE_PROPERTY_LABEL, add_label, -1);
-  const gchar *actions_label = mesh_tr ("Instance Actions");
+  const gchar *actions_label = _ ("Instance Actions");
   gtk_widget_set_tooltip_text (GTK_WIDGET (view->instance_menu), actions_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->instance_menu), GTK_ACCESSIBLE_PROPERTY_LABEL, actions_label, -1);
-  const gchar *view_label = mesh_tr ("View");
+  const gchar *view_label = _ ("View");
   gtk_widget_set_tooltip_text (GTK_WIDGET (view->view_menu), view_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->view_menu), GTK_ACCESSIBLE_PROPERTY_LABEL, view_label, -1);
-  const gchar *edit_label = mesh_tr_context ("MainWindow|", "Edit Instance");
+  const gchar *edit_label = C_ ("MainWindow|", "Edit Instance");
   gtk_widget_set_tooltip_text (view->edit, edit_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->edit), GTK_ACCESSIBLE_PROPERTY_LABEL, edit_label, -1);
 
   g_menu_remove_all (view->instance_items);
   g_menu_remove_all (view->export_items);
   append_action (view->export_items, mesh_build_config.launcher_name, "export");
-  append_action (view->export_items, mesh_tr_context ("MainWindow|", "Modrinth Pack"), "export-modrinth");
-  append_action (view->export_items, mesh_tr_context ("MainWindow|", "CurseForge Pack"), "export-curseforge");
+  append_action (view->export_items, C_ ("MainWindow|", "Modrinth Pack"), "export-modrinth");
+  append_action (view->export_items, C_ ("MainWindow|", "CurseForge Pack"), "export-curseforge");
   const guint sections[] = { 0, 3, 5, 10, 13, G_N_ELEMENTS (instance_entries) };
   for (guint i = 1; i < G_N_ELEMENTS (sections); ++i)
     {
@@ -1176,13 +1191,13 @@ make_menus (MainWindow *view)
         {
           const MenuEntry *entry = &instance_entries[j];
           if (g_str_equal (entry->name, "offline"))
-            g_menu_append_submenu (section, mesh_tr ("Launch Options"), G_MENU_MODEL (view->launch_items));
+            g_menu_append_submenu (section, _ ("Launch Options"), G_MENU_MODEL (view->launch_items));
           else if (g_str_equal (entry->name, "export"))
-            g_menu_append_submenu (section, mesh_tr_context ("MainWindow|", entry->label), G_MENU_MODEL (view->export_items));
+            g_menu_append_submenu (section, g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", entry->label), G_MENU_MODEL (view->export_items));
           else if (g_str_equal (entry->name, "copy"))
-            append_themed (view, section, mesh_tr_context ("MainWindow|", entry->label), entry->name, "copy");
+            append_themed (view, section, g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", entry->label), entry->name, "copy");
           else
-            append_action (section, mesh_tr_context ("MainWindow|", entry->label), entry->name);
+            append_action (section, g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", entry->label), entry->name);
         }
       g_menu_append_section (view->instance_items, NULL, G_MENU_MODEL (section));
     }
@@ -1220,7 +1235,7 @@ view_popover (MainWindow *view)
   gtk_widget_set_margin_start (content, 6);
   gtk_widget_set_margin_end (content, 6);
 
-  GtkWidget *label = gtk_label_new (mesh_tr ("Icon Size"));
+  GtkWidget *label = gtk_label_new (_ ("Icon Size"));
   gtk_label_set_xalign (GTK_LABEL (label), 0);
   gtk_widget_add_css_class (label, "heading");
   gtk_box_append (GTK_BOX (content), label);
@@ -1270,9 +1285,9 @@ main_header (MainWindow *view)
 
   view->search_button = GTK_TOGGLE_BUTTON (gtk_toggle_button_new ());
   gtk_button_set_icon_name (GTK_BUTTON (view->search_button), "system-search-symbolic");
-  gtk_widget_set_tooltip_text (GTK_WIDGET (view->search_button), mesh_tr ("Search Instances"));
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->search_button), _ ("Search Instances"));
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->search_button), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  mesh_tr ("Search Instances"), -1);
+                                  _ ("Search Instances"), -1);
   adw_header_bar_pack_start (header, GTK_WIDGET (view->search_button));
 
   view->menu_button = GTK_MENU_BUTTON (gtk_menu_button_new ());
@@ -1340,17 +1355,6 @@ close_requested (GtkWindow *window, MainWindow *view)
 }
 
 static void
-language_changed (MeshTranslationsModel *model, const gchar *language, GtkWindow *window)
-{
-  (void) model;
-  (void) language;
-  MainWindow *view = view_for (window);
-  make_menus (view);
-  refresh_instance (view);
-  refresh_news (view);
-}
-
-static void
 search_changed (GtkSearchEntry *entry, MainWindow *view)
 {
   if (gtk_search_bar_get_search_mode (view->search))
@@ -1401,8 +1405,8 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   view->empty = adw_status_page_new ();
   gtk_widget_set_name (view->empty, "empty-library");
   adw_status_page_set_icon_name (ADW_STATUS_PAGE (view->empty), "applications-games-symbolic");
-  adw_status_page_set_title (ADW_STATUS_PAGE (view->empty), mesh_tr ("No Instances"));
-  GtkWidget *add = gtk_button_new_with_label (mesh_tr_context ("MainWindow|", "Add Instance"));
+  adw_status_page_set_title (ADW_STATUS_PAGE (view->empty), _ ("No Instances"));
+  GtkWidget *add = gtk_button_new_with_label (C_ ("MainWindow|", "Add Instance"));
   gtk_widget_set_halign (add, GTK_ALIGN_CENTER);
   gtk_widget_add_css_class (add, "suggested-action");
   gtk_actionable_set_action_name (GTK_ACTIONABLE (add), "win.add");
@@ -1411,7 +1415,7 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
 
   view->search = GTK_SEARCH_BAR (gtk_search_bar_new ());
   GtkWidget *search_entry = gtk_search_entry_new ();
-  g_object_set (search_entry, "placeholder-text", mesh_tr ("Search Instances"), NULL);
+  g_object_set (search_entry, "placeholder-text", _ ("Search Instances"), NULL);
   gtk_search_bar_set_child (view->search, search_entry);
   gtk_search_bar_connect_entry (view->search, GTK_EDITABLE (search_entry));
   g_object_bind_property (view->search_button, "active", view->search, "search-mode-enabled",
@@ -1472,7 +1476,6 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
   g_signal_connect_object (services->settings, "setting-changed", G_CALLBACK (settings_changed), window, 0);
   g_signal_connect_object (services->settings, "setting-reset", G_CALLBACK (settings_reset), window, 0);
-  g_signal_connect_object (services->translations, "language-changed", G_CALLBACK (language_changed), window, 0);
   g_signal_connect_object (services->icons, "icon-updated", G_CALLBACK (icon_updated), window, 0);
   g_signal_connect_object (mesh_account_list_model (services->accounts), "items-changed", G_CALLBACK (accounts_changed), window, 0);
   g_signal_connect_object (services->accounts, "default-account-changed", G_CALLBACK (default_account_changed), window, 0);

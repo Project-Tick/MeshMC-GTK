@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -169,7 +188,7 @@ mesh_download_content_dialog_change_version (GtkWindow *window, MeshContentProvi
   ContentDialog *view = view_of (window);
   if (!open_project (window, provider, id, TRUE))
     return FALSE;
-  g_autofree gchar *title = mesh_tr_format ("DownloadContentDialog|", "Change %1 version", (const gchar *const[]){ name, NULL });
+  g_autofree gchar *title = mesh_format (C_ ("DownloadContentDialog|", "Change %1 version"), (const gchar *const[]){ name, NULL });
   gtk_window_set_title (window, title);
   mesh_page_container_set_sidebar_visible (view->pages, FALSE);
   gtk_widget_set_visible (view->buttons, FALSE);
@@ -265,12 +284,10 @@ close_requested (GtkWindow *window, gpointer data)
         {
           view->asking = TRUE;
           g_autofree gchar *count = g_strdup_printf ("%u", view->items->len);
-          const gchar *contents = mesh_tr (mesh_content_type_noun (view->type, TRUE));
-          g_autofree gchar *message = mesh_tr_format ("DownloadContentDialog|",
-                                                      "You have %1 selected %2.\nAre you sure you want to close this dialog?",
-                                                      (const gchar *const[]){ count, contents, NULL });
-          AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("DownloadContentDialog|", "Confirmation Needed"), message));
-          adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+          const gchar *contents = _ (mesh_content_type_noun (view->type, TRUE));
+          g_autofree gchar *message = mesh_format (C_ ("DownloadContentDialog|", "You have %1 selected %2.\nAre you sure you want to close this dialog?"), (const gchar *const[]){ count, contents, NULL });
+          AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("DownloadContentDialog|", "Confirmation Needed"), message));
+          adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
           adw_alert_dialog_set_close_response (dialog, "no");
           adw_alert_dialog_set_default_response (dialog, "no");
           adw_alert_dialog_choose (dialog, GTK_WIDGET (window), NULL, confirm_close, g_object_ref (window));
@@ -289,7 +306,7 @@ show_help (GtkButton *button, GtkWindow *window)
 {
   g_autoptr (GError) error = NULL;
   if (!mesh_page_container_help (view_of (window)->pages, &error) && error)
-    mesh_custom_message_box_show (GTK_WIDGET (button), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (button), _ ("Error"), error->message);
 }
 
 static gboolean
@@ -313,8 +330,8 @@ mesh_download_content_dialog_new (GtkWindow *parent, MeshMinecraftInstance *inst
   gtk_window_set_modal (window, TRUE);
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
-  const gchar *contents = mesh_tr (mesh_content_type_label (type));
-  g_autofree gchar *title = mesh_tr_format ("DownloadContentDialog|", "Download %1", (const gchar *const[]){ contents, NULL });
+  const gchar *contents = _ (mesh_content_type_label (type));
+  g_autofree gchar *title = mesh_format (C_ ("DownloadContentDialog|", "Download %1"), (const gchar *const[]){ contents, NULL });
   gtk_window_set_title (window, title);
   gtk_window_set_default_size (window, parent ? MAX (gtk_widget_get_width (GTK_WIDGET (parent)) / 2, 700) : 900,
                                parent ? MAX (gtk_widget_get_height (GTK_WIDGET (parent)) * 3 / 4, 500) : 600);
@@ -340,16 +357,14 @@ mesh_download_content_dialog_new (GtkWindow *parent, MeshMinecraftInstance *inst
   adw_window_set_content (ADW_WINDOW (window), toolbar);
 
   view->buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *help = gtk_button_new_with_label (mesh_tr ("Help"));
+  GtkWidget *help = gtk_button_new_with_label (_ ("Help"));
   GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_hexpand (spacer, TRUE);
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr ("Cancel"));
-  view->review = gtk_button_new_with_label (mesh_tr_context ("DownloadContentDialog|", "Review and confirm"));
+  GtkWidget *cancel = gtk_button_new_with_label (_ ("Cancel"));
+  view->review = gtk_button_new_with_label (C_ ("DownloadContentDialog|", "Review and confirm"));
   gtk_widget_add_css_class (view->review, "suggested-action");
   gtk_widget_set_sensitive (view->review, FALSE);
-  g_autofree gchar *tooltip = mesh_tr_format ("DownloadContentDialog|",
-                                              "Close this window and review the %1 you picked before anything is downloaded. Shortcut: Ctrl+Return",
-                                              (const gchar *const[]){ mesh_tr (mesh_content_type_noun (type, TRUE)), NULL });
+  g_autofree gchar *tooltip = mesh_format (C_ ("DownloadContentDialog|", "Close this window and review the %1 you picked before anything is downloaded. Shortcut: Ctrl+Return"), (const gchar *const[]){ _ (mesh_content_type_noun (type, TRUE)), NULL });
   gtk_widget_set_tooltip_text (view->review, tooltip);
   gtk_box_append (GTK_BOX (view->buttons), help);
   gtk_box_append (GTK_BOX (view->buttons), spacer);

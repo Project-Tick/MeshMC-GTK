@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-icon-engine.h"
 
@@ -128,7 +147,7 @@ group_order (gconstpointer a, gconstpointer b, gpointer data)
 static void
 append_group (GtkListBox *list, const gchar *name)
 {
-  GtkWidget *label = gtk_label_new (*name ? name : mesh_tr_context ("CopyInstanceDialog|", "No group"));
+  GtkWidget *label = gtk_label_new (*name ? name : C_ ("CopyInstanceDialog|", "No group"));
   gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
   g_object_set_data_full (G_OBJECT (label), "mesh-group-name", g_strdup (name), g_free);
   gtk_list_box_append (list, label);
@@ -149,19 +168,19 @@ mesh_instance_identity_form_new (MeshInstanceList *instances, MeshIconList *icon
   form->icon = GTK_BUTTON (gtk_button_new ());
   gtk_widget_set_valign (GTK_WIDGET (form->icon), GTK_ALIGN_CENTER);
   gtk_accessible_update_property (GTK_ACCESSIBLE (form->icon), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  mesh_tr_context ("IconPickerDialog|", "Pick icon"), -1);
+                                  C_ ("IconPickerDialog|", "Pick icon"), -1);
   gtk_grid_attach (grid, GTK_WIDGET (form->icon), 0, 0, 1, 2);
   mesh_instance_identity_set_icon (widget, key);
   g_signal_connect_object (form->icon, "clicked", G_CALLBACK (pick_icon), widget, 0);
 
-  form->name = field (grid, 0, mesh_tr_context ("CopyInstanceDialog|", "Name"));
-  form->group = field (grid, 1, mesh_tr ("Group"));
-  gtk_entry_set_placeholder_text (form->group, mesh_tr_context ("CopyInstanceDialog|", "No group"));
+  form->name = field (grid, 0, C_ ("CopyInstanceDialog|", "Name"));
+  form->group = field (grid, 1, _ ("Group"));
+  gtk_entry_set_placeholder_text (form->group, C_ ("CopyInstanceDialog|", "No group"));
   gtk_editable_set_text (GTK_EDITABLE (form->name), name ? name : "");
   gtk_editable_set_text (GTK_EDITABLE (form->group), group ? group : "");
 
   GtkWidget *chooser = gtk_menu_button_new ();
-  gtk_accessible_update_property (GTK_ACCESSIBLE (chooser), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr ("Group"), -1);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (chooser), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Group"), -1);
   GtkWidget *popup = gtk_popover_new ();
   GtkWidget *scroller = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -243,15 +262,15 @@ mesh_copy_instance_dialog_choose (GtkWidget *parent, MeshInstanceList *instances
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("CopyInstanceDialog|", "Copy Instance"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("CopyInstanceDialog|", "Copy Instance"), NULL));
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   CopyOptions *options = g_new0 (CopyOptions, 1);
   g_autofree gchar *name = mesh_instance_name (original);
   g_autofree gchar *key = mesh_instance_icon (original);
   const gchar *group = mesh_instance_list_group (instances, mesh_instance_id (original));
   options->form = mesh_instance_identity_form_new (instances, icons, settings, name, group, key);
-  options->saves = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CopyInstanceDialog|", "Copy saves")));
-  options->playtime = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("CopyInstanceDialog|", "Keep play time")));
+  options->saves = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CopyInstanceDialog|", "Copy saves")));
+  options->playtime = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("CopyInstanceDialog|", "Keep play time")));
   gtk_check_button_set_active (options->saves, TRUE);
   gtk_check_button_set_active (options->playtime, TRUE);
   gtk_box_append (GTK_BOX (box), options->form);
@@ -260,7 +279,7 @@ mesh_copy_instance_dialog_choose (GtkWidget *parent, MeshInstanceList *instances
   adw_alert_dialog_set_extra_child (dialog, box);
 
   g_object_set_data_full (G_OBJECT (dialog), "mesh-copy-options", options, g_free);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);

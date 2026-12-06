@@ -1,8 +1,27 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-flame-pack-manifest.h"
 #include "mesh-file-resolving-task.h"
 #include "mesh-json-format.h"
 #include "mesh-pack-profile.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 #include "mesh-zip.h"
 
 static void
@@ -183,7 +202,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
         return FALSE;
     }
   const gchar *source = archive ? archive : options->archive;
-  mesh_pack_report_progress (task, mesh_tr_context ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
+  mesh_pack_report_progress (task, C_ ("InstanceImportTask|", "Extracting modpack"), NULL, 0, 0);
   g_autoptr (GBytes) bytes = mesh_zip_read_file (source, "manifest.json", 16 * 1024 * 1024, NULL, error);
   g_autoptr (MeshFlameManifest) pack = bytes ? mesh_flame_manifest_parse (bytes, error) : NULL;
   if (!pack || !mesh_pack_write_profile (task, pack->components, error))
@@ -204,7 +223,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   if (!downloads)
     downloads = default_downloads;
   guint count = 0;
-  const gchar *resolving = mesh_tr_context ("Flame::FileResolvingTask|", "Resolving mod IDs...");
+  const gchar *resolving = C_ ("Flame::FileResolvingTask|", "Resolving mod IDs...");
   if (pack->files->len)
     mesh_pack_report_progress (task, resolving, NULL, 0, 0);
   for (guint i = 0; i < pack->files->len; ++i)
@@ -258,7 +277,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   g_autoptr (GHashTable) seen = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   g_autoptr (GHashTable) indexes = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
   guint completed = 0;
-  const gchar *downloading = mesh_tr_context ("InstanceImportTask|", "Downloading CurseForge files");
+  const gchar *downloading = C_ ("InstanceImportTask|", "Downloading CurseForge files");
   if (count)
     mesh_pack_report_files (task, downloading, 0, count);
   for (guint i = 0; i < pack->files->len; ++i)

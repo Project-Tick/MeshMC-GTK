@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -21,7 +40,7 @@ static gchar *
 format (const gchar *message, const gchar *value)
 {
   const gchar *args[] = { value ? value : "", NULL };
-  return mesh_tr_format ("DownloadSummaryDialog|", message, args);
+  return mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "DownloadSummaryDialog|", message), args);
 }
 
 static void
@@ -141,7 +160,7 @@ append_download (AdwAlertDialog *dialog, const MeshDownloadItem *download, GPtrA
   gtk_widget_set_valign (GTK_WIDGET (row->check), GTK_ALIGN_START);
   gtk_check_button_set_active (row->check, active);
   if (!active)
-    gtk_widget_set_tooltip_text (GTK_WIDGET (row->check), mesh_tr_context ("DownloadSummaryDialog|", "Unticked because a version of this is already installed. Tick it to replace that version."));
+    gtk_widget_set_tooltip_text (GTK_WIDGET (row->check), C_ ("DownloadSummaryDialog|", "Unticked because a version of this is already installed. Tick it to replace that version."));
   gtk_box_append (GTK_BOX (wrapper), GTK_WIDGET (row->check));
 
   const gchar *name = origin->name && *origin->name ? origin->name : origin->filename;
@@ -150,24 +169,24 @@ append_download (AdwAlertDialog *dialog, const MeshDownloadItem *download, GPtrA
   gtk_accessible_update_property (GTK_ACCESSIBLE (row->check), GTK_ACCESSIBLE_PROPERTY_LABEL, name, -1);
   GtkBox *details = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 4));
   gtk_widget_set_margin_start (GTK_WIDGET (details), 20);
-  detail (details, mesh_tr_context_noop ("DownloadSummaryDialog|", "Filename: %1"), origin->filename);
+  detail (details, NC_ ("DownloadSummaryDialog|", "Filename: %1"), origin->filename);
   const gchar *provider = g_strcmp0 (origin->platform, "modrinth") == 0     ? "Modrinth"
                           : g_strcmp0 (origin->platform, "curseforge") == 0 ? "CurseForge"
                                                                             : origin->platform;
-  detail (details, mesh_tr_context_noop ("DownloadSummaryDialog|", "Provider: %1"), provider);
+  detail (details, NC_ ("DownloadSummaryDialog|", "Provider: %1"), provider);
   if (requires && requires->len == 1)
-    detail (details, mesh_tr_context_noop ("DownloadSummaryDialog|", "Required by: %1"), requires->pdata[0]);
+    detail (details, NC_ ("DownloadSummaryDialog|", "Required by: %1"), requires->pdata[0]);
   else if (requires && requires->len)
     {
-      append_label (details, mesh_tr_context ("DownloadSummaryDialog|", "Required by:"));
+      append_label (details, C_ ("DownloadSummaryDialog|", "Required by:"));
       for (guint i = 0; i < requires->len; ++i)
         append_label (details, requires->pdata[i]);
     }
   if (download->version_type && *download->version_type)
-    detail (details, mesh_tr_context_noop ("DownloadSummaryDialog|", "Version type: %1"), download->version_type);
+    detail (details, NC_ ("DownloadSummaryDialog|", "Version type: %1"), download->version_type);
   if (download->browser_download_only)
     {
-      GtkLabel *warning = append_label (details, mesh_tr_context ("DownloadSummaryDialog|", "The author has blocked third-party downloads for this file. It will be fetched through the website instead, which does not always work."));
+      GtkLabel *warning = append_label (details, C_ ("DownloadSummaryDialog|", "The author has blocked third-party downloads for this file. It will be fetched through the website instead, which does not always work."));
       gtk_widget_add_css_class (GTK_WIDGET (warning), "warning");
     }
   gtk_expander_set_child (row->expander, GTK_WIDGET (details));
@@ -236,9 +255,9 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  const gchar *contents = mesh_tr (mesh_content_type_noun (type, TRUE));
-  g_autofree gchar *title = format (mesh_tr_context_noop ("DownloadSummaryDialog|", "Confirm %1 selection"), contents);
-  g_autofree gchar *explain = format (mesh_tr_context_noop ("DownloadSummaryDialog|", "You're about to download the following %1:"), contents);
+  const gchar *contents = _ (mesh_content_type_noun (type, TRUE));
+  g_autofree gchar *title = format (NC_ ("DownloadSummaryDialog|", "Confirm %1 selection"), contents);
+  g_autofree gchar *explain = format (NC_ ("DownloadSummaryDialog|", "You're about to download the following %1:"), contents);
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, explain));
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 500);
   SummaryDialog *summary = g_new0 (SummaryDialog, 1);
@@ -262,14 +281,14 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
   gtk_box_append (box, scroller);
 
   GtkBox *footer = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
-  summary->toggle_dependencies = gtk_button_new_with_label (mesh_tr_context ("DownloadSummaryDialog|", "Toggle Dependencies"));
+  summary->toggle_dependencies = gtk_button_new_with_label (C_ ("DownloadSummaryDialog|", "Toggle Dependencies"));
   gtk_widget_set_visible (summary->toggle_dependencies, FALSE);
   gtk_box_append (footer, summary->toggle_dependencies);
-  g_autofree gchar *checked_help = format (mesh_tr_context_noop ("DownloadSummaryDialog|", "Only %1 with a check will be downloaded!"), contents);
+  g_autofree gchar *checked_help = format (NC_ ("DownloadSummaryDialog|", "Only %1 with a check will be downloaded!"), contents);
   append_label (footer, checked_help);
   gtk_box_append (box, GTK_WIDGET (footer));
   adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (box));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr_context ("DownloadSummaryDialog|", "Cancel"), "ok", mesh_tr_context ("DownloadSummaryDialog|", "OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", C_ ("DownloadSummaryDialog|", "Cancel"), "ok", C_ ("DownloadSummaryDialog|", "OK"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);
@@ -288,8 +307,8 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
           GtkBox *missing = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
           gtk_widget_add_css_class (GTK_WIDGET (missing), "error");
           append_label (missing, dependency->name && *dependency->name ? dependency->name : dependency->project_id);
-          append_label (missing, mesh_tr_context ("DownloadSummaryDialog|", "not found"));
-          g_autofree gchar *tooltip = format (mesh_tr_context_noop ("DownloadSummaryDialog|", "No compatible version of this dependency could be found on either provider. The %1 that needs it may not work."), mesh_tr (mesh_content_type_noun (type, FALSE)));
+          append_label (missing, C_ ("DownloadSummaryDialog|", "not found"));
+          g_autofree gchar *tooltip = format (NC_ ("DownloadSummaryDialog|", "No compatible version of this dependency could be found on either provider. The %1 that needs it may not work."), _ (mesh_content_type_noun (type, FALSE)));
           gtk_widget_set_tooltip_text (GTK_WIDGET (missing), tooltip);
           gtk_box_append (summary->list, GTK_WIDGET (missing));
         }

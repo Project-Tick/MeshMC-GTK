@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-icon-engine.h"
 #include "mesh-theme.h"
 #include "mesh-ui.h"
@@ -80,7 +99,7 @@ update_row (GtkListItem *item)
   gboolean installed = mesh_content_project_installed (project);
   gboolean checked = mesh_content_project_selected (project);
   g_autofree gchar *title = installed
-                                ? mesh_tr_format ("ProjectItemDelegate|", "%1 [installed]", (const gchar *const[]){ info->name, NULL })
+                                ? mesh_format (C_ ("ProjectItemDelegate|", "%1 [installed]"), (const gchar *const[]){ info->name, NULL })
                                 : NULL;
   gtk_label_set_text (row->title, title ? title : info->name);
   if (checked)

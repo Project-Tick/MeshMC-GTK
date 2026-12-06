@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
 #include "mesh-desktop-services.h"
@@ -145,7 +164,7 @@ set_description (Browser *view, MeshContentProject *project)
   g_autofree gchar *site = info->website ? g_markup_escape_text (info->website, -1) : NULL;
   g_autofree gchar *title = site && *site ? g_strdup_printf ("<a href=\"%s\">%s</a>", site, name) : g_strdup (name);
   g_autofree gchar *authors = info->authors && *info->authors ? g_markup_escape_text (info->authors, -1) : NULL;
-  g_autofree gchar *by = authors ? g_strconcat ("<br>", mesh_tr_context (view->context, " by "), authors, NULL) : NULL;
+  g_autofree gchar *by = authors ? g_strconcat ("<br>", g_dpgettext2 (GETTEXT_PACKAGE, view->context, " by "), authors, NULL) : NULL;
   g_autofree gchar *summary = info->description ? g_markup_escape_text (info->description, -1) : NULL;
   g_autofree gchar *html = g_strconcat (title, by ? by : "", "<br><br>", body && *body ? body : summary ? summary
                                                                                                         : "",
@@ -180,9 +199,9 @@ changed (MeshContentProviderModel *model, GtkWidget *page)
               if (g_strcmp0 (type, "release") == 0 && preferred == GTK_INVALID_LIST_POSITION)
                 preferred = i;
               else if (g_strcmp0 (type, "alpha") == 0 || g_strcmp0 (type, "beta") == 0)
-                marked = mesh_tr_format (view->context, g_str_equal (type, "alpha") ? "%1 (Alpha)" : "%1 (Beta)", (const gchar *[]){ label, NULL });
+                marked = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, view->context, g_str_equal (type, "alpha") ? "%1 (Alpha)" : "%1 (Beta)"), (const gchar *[]){ label, NULL });
               else if (g_strcmp0 (type, "release") != 0)
-                marked = mesh_tr_format (view->context, "%1 (?)", (const gchar *[]){ label, NULL });
+                marked = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, view->context, "%1 (?)"), (const gchar *[]){ label, NULL });
             }
           gtk_string_list_append (labels, marked ? marked : label);
         }
@@ -323,11 +342,11 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   view->term = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
   gtk_widget_set_hexpand (GTK_WIDGET (view->term), TRUE);
   gtk_box_append (GTK_BOX (header), GTK_WIDGET (view->term));
-  GtkWidget *search_button = gtk_button_new_with_label (mesh_tr_context (context, "Search"));
+  GtkWidget *search_button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Search"));
   gtk_box_append (GTK_BOX (header), search_button);
   g_autoptr (GtkStringList) sort_model = gtk_string_list_new (NULL);
   for (guint i = 0; sorts[i]; ++i)
-    gtk_string_list_append (sort_model, mesh_tr_context (context, sorts[i]));
+    gtk_string_list_append (sort_model, g_dpgettext2 (GETTEXT_PACKAGE, context, sorts[i]));
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (g_steal_pointer (&sort_model)), NULL));
   gtk_box_append (GTK_BOX (header), GTK_WIDGET (view->sort));
   gtk_box_append (GTK_BOX (page), header);
@@ -352,7 +371,7 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   gtk_box_append (GTK_BOX (page), paned);
 
   GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *label = gtk_label_new (mesh_tr_context (context, "Version selected:"));
+  GtkWidget *label = gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Version selected:"));
   gtk_box_append (GTK_BOX (row), label);
   view->versions = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
   gtk_widget_set_hexpand (GTK_WIDGET (view->versions), TRUE);
@@ -368,7 +387,7 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   g_signal_connect_object (view->sort, "notify::selected", G_CALLBACK (sort_changed), page, 0);
   g_signal_connect (scroll, "edge-reached", G_CALLBACK (edge_reached), view);
   g_signal_connect (view->versions, "notify::selected", G_CALLBACK (version_changed), view);
-  return (MeshPageSpec){ .id = id, .title = mesh_tr_context (context, title), .help = help, .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = id, .title = g_dpgettext2 (GETTEXT_PACKAGE, context, title), .help = help, .content = page, .opened = opened, .closed = closed };
 }
 
 MeshPackCatalogControls
@@ -383,7 +402,7 @@ mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHtt
       controls.search = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
       gtk_widget_set_hexpand (GTK_WIDGET (controls.search), TRUE);
       gtk_box_append (GTK_BOX (controls.header), GTK_WIDGET (controls.search));
-      controls.search_button = gtk_button_new_with_label (mesh_tr_context (context, "Search"));
+      controls.search_button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Search"));
       gtk_box_append (GTK_BOX (controls.header), controls.search_button);
     }
   controls.busy = GTK_SPINNER (gtk_spinner_new ());
@@ -411,7 +430,7 @@ mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHtt
   if (versions)
     {
       GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-      GtkWidget *label = gtk_label_new (mesh_tr_context (context, "Version selected:"));
+      GtkWidget *label = gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Version selected:"));
       gtk_box_append (GTK_BOX (row), label);
       controls.versions = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
       gtk_widget_set_hexpand (GTK_WIDGET (controls.versions), TRUE);

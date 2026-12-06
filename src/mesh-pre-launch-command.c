@@ -1,9 +1,28 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-pre-launch-command.h"
 #include "mesh-commandline.h"
 #include "mesh-java-utils.h"
 #include "mesh-launch-task.h"
 #include "mesh-logged-process.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 typedef struct
 {
@@ -73,7 +92,7 @@ state_changed (MeshLoggedProcess *process, gint state, MeshLaunchStep *step)
     {
       if (!command->game)
         {
-          const gchar *message = command->post_exit ? mesh_tr_context ("PostLaunchCommand|", "Post-Launch command ran successfully.\n\n") : mesh_tr_context ("PreLaunchCommand|", "Pre-Launch command ran successfully.\n\n");
+          const gchar *message = command->post_exit ? C_ ("PostLaunchCommand|", "Post-Launch command ran successfully.\n\n") : C_ ("PreLaunchCommand|", "Pre-Launch command ran successfully.\n\n");
           mesh_launch_step_log (step, MESH_LOG_LAUNCHER, message);
         }
       mesh_task_succeed (MESH_TASK (step));
@@ -82,8 +101,8 @@ state_changed (MeshLoggedProcess *process, gint state, MeshLaunchStep *step)
     {
       g_autofree gchar *number = g_strdup_printf ("%d", code);
       const gchar *arguments[] = { number, NULL };
-      g_autofree gchar *reason = command->game ? mesh_tr_format ("LaunchTask", "Minecraft failed with code %1.\n\n", arguments) : command->post_exit ? mesh_tr_format ("PostLaunchCommand|", "Post-Launch command failed with code %1.\n\n", arguments)
-                                                                                                                                                     : mesh_tr_format ("PreLaunchCommand|", "Pre-Launch command failed with code %1.\n\n", arguments);
+      g_autofree gchar *reason = command->game ? mesh_format (C_ ("LaunchTask", "Minecraft failed with code %1.\n\n"), arguments) : command->post_exit ? mesh_format (C_ ("PostLaunchCommand|", "Post-Launch command failed with code %1.\n\n"), arguments)
+                                                                                                                                                     : mesh_format (C_ ("PreLaunchCommand|", "Pre-Launch command failed with code %1.\n\n"), arguments);
       mesh_launch_step_log (step, MESH_LOG_FATAL, reason);
       mesh_task_fail_message (MESH_TASK (step), reason);
     }
@@ -167,7 +186,7 @@ run (MeshLaunchStep *step, gpointer data)
           return;
         }
       const gchar *message_args[] = { expanded, NULL };
-      g_autofree gchar *line = command->post_exit ? mesh_tr_format ("PostLaunchCommand|", "Running Post-Launch command: %1", message_args) : mesh_tr_format ("PreLaunchCommand|", "Running Pre-Launch command: %1", message_args);
+      g_autofree gchar *line = command->post_exit ? mesh_format (C_ ("PostLaunchCommand|", "Running Post-Launch command: %1"), message_args) : mesh_format (C_ ("PreLaunchCommand|", "Running Pre-Launch command: %1"), message_args);
       mesh_launch_step_log (step, MESH_LOG_LAUNCHER, line);
       arguments = mesh_command_split (expanded);
       argv = (const gchar *const *) arguments;

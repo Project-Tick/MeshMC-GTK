@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
 #include "mesh-dialogs.h"
@@ -135,7 +154,7 @@ show_description (TechnicPage *view)
   g_autofree gchar *url = view->pack.website ? g_markup_escape_text (view->pack.website, -1) : NULL;
   g_autofree gchar *name = url && *url ? g_strdup_printf ("<a href=\"%s\">%s</a>", url, title) : g_strdup (title);
   g_autofree gchar *author = view->pack.author && *view->pack.author ? g_markup_escape_text (view->pack.author, -1) : NULL;
-  g_autofree gchar *text = g_strconcat (name, author ? "<br>" : "", author ? mesh_tr_context ("TechnicPage|", " by ") : "", author ? author : "",
+  g_autofree gchar *text = g_strconcat (name, author ? "<br>" : "", author ? C_ ("TechnicPage|", " by ") : "", author ? author : "",
                                         "<br><br>", view->pack.description ? view->pack.description : "", NULL);
   mesh_project_description_page_set_html (view->controls.details, text, view->pack.website);
 }
@@ -332,10 +351,10 @@ mesh_technic_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCache *c
   view->controls = mesh_pack_catalog_controls_new (G_LIST_MODEL (view->rows), session, cache, "TechnicPage|", "TechnicPacks", TRUE, TRUE);
   GtkWidget *page = view->controls.widget;
   g_object_set_data_full (G_OBJECT (page), "mesh-technic-page", view, free_view);
-  gtk_search_entry_set_placeholder_text (view->controls.search, mesh_tr_context ("TechnicPage|", "Search and filter ..."));
+  gtk_search_entry_set_placeholder_text (view->controls.search, C_ ("TechnicPage|", "Search and filter ..."));
   g_signal_connect_object (view->controls.search, "activate", G_CALLBACK (search), page, 0);
   g_signal_connect_object (view->controls.search_button, "clicked", G_CALLBACK (search), page, 0);
   g_signal_connect_object (view->controls.selection, "notify::selected-item", G_CALLBACK (pack_selected), page, 0);
   g_signal_connect (view->controls.versions, "notify::selected", G_CALLBACK (version_changed), view);
-  return (MeshPageSpec){ .id = "technic", .title = mesh_tr_context ("TechnicPage|", "Technic"), .help = "Technic-platform", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "technic", .title = C_ ("TechnicPage|", "Technic"), .help = "Technic-platform", .content = page, .opened = opened, .closed = closed };
 }

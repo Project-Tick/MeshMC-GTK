@@ -1,4 +1,4 @@
-#include "BuildConfig.h"
+#include "mesh-config.h"
 
 const MeshBuildConfig mesh_build_config = {
   .launcher_name = "MeshMC",
@@ -6,7 +6,7 @@ const MeshBuildConfig mesh_build_config = {
   .launcher_copyright = "Project Tick",
   .launcher_domain = "projecttick.org",
   .launcher_config_file = "meshmc.cfg",
-  .launcher_git = "https://github.com/Project-Tick/MeshMC",
+  .launcher_git = "https://gitlab.gnome.org/YongDo-Hyun/MeshMC",
   .version_major = @VERSION_MAJOR@,
   .version_minor = @VERSION_MINOR@,
   .version_build = @VERSION_BUILD@,
@@ -22,7 +22,6 @@ const MeshBuildConfig mesh_build_config = {
   .notification_url = @NOTIFICATION_URL@,
   .news_url = @NEWS_URL@,
   .news_rss_url = @NEWS_RSS_URL@,
-  .translations_base_url = @TRANSLATIONS_BASE_URL@,
   .fmllibs_base_url = @FMLLIBS_BASE_URL@,
   .meta_url = @META_URL@,
   .paste_ee_key = @PASTE_EE_KEY@,

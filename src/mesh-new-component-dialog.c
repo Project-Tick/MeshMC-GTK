@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -42,7 +61,7 @@ changed (GtkEditable *editable, AdwAlertDialog *dialog)
       g_string_append_c (suffix, g_ascii_tolower (*p));
   g_free (fields->suggested);
   fields->suggested = suffix->len ? g_strconcat ("org.multimc.custom.", suffix->str, NULL) : g_strdup ("");
-  gtk_entry_set_placeholder_text (fields->uid, *fields->suggested ? fields->suggested : mesh_tr_context ("NewComponentDialog|", "uid"));
+  gtk_entry_set_placeholder_text (fields->uid, *fields->suggested ? fields->suggested : C_ ("NewComponentDialog|", "uid"));
 
   g_autofree gchar *uid = selected_uid (fields);
   gboolean allowed = *uid && *name && (!fields->blacklist || !g_strv_contains ((const gchar *const *) fields->blacklist, uid));
@@ -97,15 +116,15 @@ mesh_new_component_dialog_choose (GtkWidget *parent, const gchar *name, const gc
   if (g_task_return_error_if_cancelled (task))
     return;
   const gchar *context = "NewComponentDialog|";
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context (context, "Add Empty Component"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Add Empty Component"), NULL));
   ComponentFields *fields = g_new0 (ComponentFields, 1);
   GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
-  fields->name = field_new (box, mesh_tr_context (context, "Name"), name);
-  fields->uid = field_new (box, mesh_tr_context (context, "uid"), uid);
+  fields->name = field_new (box, g_dpgettext2 (GETTEXT_PACKAGE, context, "Name"), name);
+  fields->uid = field_new (box, g_dpgettext2 (GETTEXT_PACKAGE, context, "uid"), uid);
   fields->blacklist = g_strdupv ((GStrv) blacklist);
   g_object_set_data_full (G_OBJECT (dialog), "mesh-component-fields", fields, fields_free);
   adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (box));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);

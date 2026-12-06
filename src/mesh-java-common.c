@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-java-common.h"
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 static void
 show_text (GtkWindow *parent, const gchar *title, const gchar *message, const gchar *log)
@@ -40,7 +59,7 @@ show_text (GtkWindow *parent, const gchar *title, const gchar *message, const gc
       gtk_box_append (GTK_BOX (body), scroll);
     }
 
-  GtkWidget *close = gtk_button_new_with_label (mesh_tr ("Close"));
+  GtkWidget *close = gtk_button_new_with_label (_ ("Close"));
   gtk_widget_set_halign (close, GTK_ALIGN_END);
   gtk_box_append (GTK_BOX (body), close);
   g_signal_connect_swapped (close, "clicked", G_CALLBACK (gtk_window_destroy), dialog);
@@ -55,12 +74,12 @@ args_warning (const gchar *args)
     return NULL;
   if (strstr (args, "-XX:PermSize=") || strstr (args, "-Xms") || strstr (args, "-Xmx") ||
       strstr (args, "-XX-MaxHeapSize") || strstr (args, "-XX:InitialHeapSize"))
-    return mesh_tr ("You tried to manually set a JVM memory option (using \"-XX:PermSize\", \"-XX-MaxHeapSize\", "
+    return _ ("You tried to manually set a JVM memory option (using \"-XX:PermSize\", \"-XX-MaxHeapSize\", "
                     "\"-XX:InitialHeapSize\", \"-Xmx\" or \"-Xms\").\n"
                     "There are dedicated boxes for these in the settings (Java tab, in the Memory group at the top).\n"
                     "This message will be displayed until you remove them from the JVM arguments.");
   if (strstr (args, "-version:") || strstr (args, "-version="))
-    return mesh_tr ("You tried to pass a required Java version argument to the JVM. "
+    return _ ("You tried to pass a required Java version argument to the JVM. "
                     "This is not safe and will not be allowed.\n"
                     "Remove the argument to run the Java test.");
   return NULL;
@@ -71,7 +90,7 @@ mesh_java_check_jvm_args (const gchar *args, GtkWindow *parent)
 {
   const gchar *warning = args_warning (args);
   if (warning)
-    show_text (parent, mesh_tr ("JVM arguments warning"), warning, NULL);
+    show_text (parent, _ ("JVM arguments warning"), warning, NULL);
   return warning == NULL;
 }
 
@@ -80,17 +99,15 @@ mesh_java_show_check_result (GtkWindow *parent, const MeshJavaCheckResult *resul
 {
   if (result->validity == MESH_JAVA_CHECK_VALID)
     {
-      g_autofree gchar *message = mesh_tr_format ("JavaCommon",
-                                                  "Java test succeeded!\nPlatform reported: %1\nJava version reported: %2\nJava vendor reported: %3",
-                                                  (const gchar *const[]){ result->architecture, result->version.text, result->vendor, NULL });
-      show_text (parent, mesh_tr ("Java test success"), message, result->stderr_log);
+      g_autofree gchar *message = mesh_format (C_ ("JavaCommon", "Java test succeeded!\nPlatform reported: %1\nJava version reported: %2\nJava vendor reported: %3"), (const gchar *const[]){ result->architecture, result->version.text, result->vendor, NULL });
+      show_text (parent, _ ("Java test success"), message, result->stderr_log);
     }
   else if (with_arguments)
-    show_text (parent, mesh_tr ("Java test failure"),
-               mesh_tr ("The specified Java binary didn't work with the arguments you provided:"), result->stderr_log);
+    show_text (parent, _ ("Java test failure"),
+               _ ("The specified Java binary didn't work with the arguments you provided:"), result->stderr_log);
   else
-    show_text (parent, mesh_tr ("Java test failure"),
-               mesh_tr ("The specified Java binary didn't work. Use auto-detect or set the path to the Java executable."), NULL);
+    show_text (parent, _ ("Java test failure"),
+               _ ("The specified Java binary didn't work. Use auto-detect or set the path to the Java executable."), NULL);
 }
 
 typedef struct
@@ -121,7 +138,7 @@ return_check (GTask *task, GAsyncResult *result, gboolean with_arguments)
   if (!checked)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        show_text (parent, mesh_tr ("Java test failure"), error->message, NULL);
+        show_text (parent, _ ("Java test failure"), error->message, NULL);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }
@@ -149,7 +166,7 @@ checked_binary (GObject *source, GAsyncResult *result, gpointer data)
   if (!checked)
     {
       if (!g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-        show_text (parent, mesh_tr ("Java test failure"), error->message, NULL);
+        show_text (parent, _ ("Java test failure"), error->message, NULL);
       g_task_return_error (task, g_steal_pointer (&error));
       return;
     }

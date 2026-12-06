@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-java-common.h"
@@ -94,7 +113,7 @@ detect (GtkButton *button, GtkWidget *page)
   (void) button;
   JavaPage *view = view_for (page);
   g_autoptr (MeshVersionProxy) proxy = mesh_java_install_list_proxy (view->runtimes);
-  const MeshVersionDialogOptions options = { .title = mesh_tr_context ("JavaPage|", "Select a Java version"), .expand_column = 2 };
+  const MeshVersionDialogOptions options = { .title = C_ ("JavaPage|", "Select a Java version"), .expand_column = 2 };
   mesh_version_select_dialog_choose (page, MESH_VERSION_LIST (view->runtimes), proxy, &options, NULL, picked_version, g_object_ref (page));
 }
 
@@ -113,7 +132,7 @@ browse (GtkButton *button, GtkWidget *page)
 {
   (void) button;
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("JavaPage|", "Find Java executable"));
+  gtk_file_dialog_set_title (picker, C_ ("JavaPage|", "Find Java executable"));
   gtk_file_dialog_open (picker, parent_window (page), NULL, picked_file, g_object_ref (page));
 }
 
@@ -137,7 +156,7 @@ test_runtime (GtkButton *button, GtkWidget *page)
     return;
   if (!view->checker_jar)
     {
-      mesh_custom_message_box_show (page, mesh_tr ("Java test failure"), mesh_tr ("Java executable or checker JAR is missing"));
+      mesh_custom_message_box_show (page, _ ("Java test failure"), _ ("Java executable or checker JAR is missing"));
       return;
     }
   const MeshJavaCheckOptions options = {
@@ -157,7 +176,7 @@ test_runtime (GtkButton *button, GtkWidget *page)
 static GtkWidget *
 button (GtkBox *box, const gchar *title, GCallback callback, GtkWidget *page)
 {
-  GtkWidget *control = gtk_button_new_with_label (mesh_tr_context ("JavaPage|", title));
+  GtkWidget *control = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "JavaPage|", title));
   g_signal_connect_object (control, "clicked", callback, page, 0);
   gtk_box_append (box, control);
   return control;
@@ -264,7 +283,7 @@ remove_answered (GObject *source, GAsyncResult *result, gpointer data)
         {
           g_autoptr (GError) error = NULL;
           if (!mesh_fs_remove (request->directory, &error))
-            mesh_custom_message_box_show (request->page, mesh_tr_context ("JavaPage|", "Remove Java Installation"), error->message);
+            mesh_custom_message_box_show (request->page, C_ ("JavaPage|", "Remove Java Installation"), error->message);
         }
       rescan (request->page);
     }
@@ -282,9 +301,9 @@ remove_selected (GtkButton *control, GtkWidget *page)
     return;
   const gchar *directory = g_object_get_data (G_OBJECT (row), "mesh-java-directory");
   const gchar *args[] = { directory, NULL };
-  g_autofree gchar *question = mesh_tr_format ("JavaPage|", "Are you sure you want to remove this Java installation?\n\n%1", args);
-  AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("JavaPage|", "Remove Java Installation"), question));
-  adw_alert_dialog_add_responses (alert, "cancel", mesh_tr ("Cancel"), "remove", mesh_tr_context ("JavaPage|", "Remove"), NULL);
+  g_autofree gchar *question = mesh_format (C_ ("JavaPage|", "Are you sure you want to remove this Java installation?\n\n%1"), args);
+  AdwAlertDialog *alert = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("JavaPage|", "Remove Java Installation"), question));
+  adw_alert_dialog_add_responses (alert, "cancel", _ ("Cancel"), "remove", C_ ("JavaPage|", "Remove"), NULL);
   adw_alert_dialog_set_close_response (alert, "cancel");
   adw_alert_dialog_set_default_response (alert, "cancel");
   adw_alert_dialog_set_response_appearance (alert, "remove", ADW_RESPONSE_DESTRUCTIVE);
@@ -337,52 +356,52 @@ mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupS
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->stack));
 
   GtkWidget *config = adw_preferences_page_new ();
-  gtk_stack_add_titled (view->stack, config, "settings", mesh_tr_context ("JavaPage|", "Settings"));
-  AdwPreferencesGroup *memory = page_group (config, mesh_tr_context ("JavaPage|", "Memory"));
+  gtk_stack_add_titled (view->stack, config, "settings", C_ ("JavaPage|", "Settings"));
+  AdwPreferencesGroup *memory = page_group (config, C_ ("JavaPage|", "Memory"));
   gint min = setting_integer (settings, "MinMemAlloc"), max = setting_integer (settings, "MaxMemAlloc");
   gint maximum = ram > 0 ? MAX (128, ram) : 65536;
-  view->min = ADW_SPIN_ROW (page_memory (memory, mesh_tr_context ("JavaPage|", "Minimum memory allocation:"),
-                                         mesh_tr_context ("JavaPage|", "The amount of memory Minecraft is started with."), 128, maximum, 128, MIN (min, max)));
-  view->max = ADW_SPIN_ROW (page_memory (memory, mesh_tr_context ("JavaPage|", "Maximum memory allocation:"),
-                                         mesh_tr_context ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."), 128, maximum, 128, MAX (min, max)));
+  view->min = ADW_SPIN_ROW (page_memory (memory, C_ ("JavaPage|", "Minimum memory allocation:"),
+                                         C_ ("JavaPage|", "The amount of memory Minecraft is started with."), 128, maximum, 128, MIN (min, max)));
+  view->max = ADW_SPIN_ROW (page_memory (memory, C_ ("JavaPage|", "Maximum memory allocation:"),
+                                         C_ ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."), 128, maximum, 128, MAX (min, max)));
   view->permgen = ADW_SPIN_ROW (page_memory (memory, "PermGen:",
-                                             mesh_tr_context ("JavaPage|", "The amount of memory available to store loaded Java classes."), 64, 999999999, 8, setting_integer (settings, "PermGen")));
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (view->min), mesh_tr_context ("JavaPage|", "The amount of memory Minecraft is started with."));
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (view->max), mesh_tr_context ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."));
-  adw_action_row_set_subtitle (ADW_ACTION_ROW (view->permgen), mesh_tr_context ("JavaPage|", "The amount of memory available to store loaded Java classes."));
-  AdwPreferencesGroup *java = page_group (config, mesh_tr_context ("JavaPage|", "Java Runtime"));
+                                             C_ ("JavaPage|", "The amount of memory available to store loaded Java classes."), 64, 999999999, 8, setting_integer (settings, "PermGen")));
+  adw_action_row_set_subtitle (ADW_ACTION_ROW (view->min), C_ ("JavaPage|", "The amount of memory Minecraft is started with."));
+  adw_action_row_set_subtitle (ADW_ACTION_ROW (view->max), C_ ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."));
+  adw_action_row_set_subtitle (ADW_ACTION_ROW (view->permgen), C_ ("JavaPage|", "The amount of memory available to store loaded Java classes."));
+  AdwPreferencesGroup *java = page_group (config, C_ ("JavaPage|", "Java Runtime"));
   g_autofree gchar *path = setting_string (settings, "JavaPath");
   g_autofree gchar *args = setting_string (settings, "JvmArgs");
-  view->path = GTK_EDITABLE (page_entry (java, mesh_tr_context ("JavaPage|", "Java path:"), path, FALSE));
+  view->path = GTK_EDITABLE (page_entry (java, C_ ("JavaPage|", "Java path:"), path, FALSE));
   GtkBox *path_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  GtkWidget *browse_button = button (path_actions, mesh_tr_context_noop ("JavaPage|", "..."), G_CALLBACK (browse), page);
-  gtk_widget_set_tooltip_text (browse_button, mesh_tr_context ("JavaPage|", "Find Java executable"));
-  button (path_actions, mesh_tr_context_noop ("JavaPage|", "Auto-detect..."), G_CALLBACK (detect), page);
+  GtkWidget *browse_button = button (path_actions, NC_ ("JavaPage|", "..."), G_CALLBACK (browse), page);
+  gtk_widget_set_tooltip_text (browse_button, C_ ("JavaPage|", "Find Java executable"));
+  button (path_actions, NC_ ("JavaPage|", "Auto-detect..."), G_CALLBACK (detect), page);
   adw_preferences_group_add (java, GTK_WIDGET (path_actions));
-  view->args = GTK_EDITABLE (page_entry (java, mesh_tr_context ("JavaPage|", "JVM arguments:"), args, FALSE));
+  view->args = GTK_EDITABLE (page_entry (java, C_ ("JavaPage|", "JVM arguments:"), args, FALSE));
   GtkBox *test_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->test = button (test_actions, mesh_tr_context_noop ("JavaPage|", "Test"), G_CALLBACK (test_runtime), page);
+  view->test = button (test_actions, NC_ ("JavaPage|", "Test"), G_CALLBACK (test_runtime), page);
   adw_preferences_group_add (java, GTK_WIDGET (test_actions));
   g_signal_connect_object (view->path, "changed", G_CALLBACK (path_changed), page, 0);
   path_changed (view->path, page);
 
   GtkWidget *installations = adw_preferences_page_new ();
-  gtk_stack_add_titled (view->stack, installations, "installations", mesh_tr_context ("JavaPage|", "Installations"));
-  AdwPreferencesGroup *managed = page_group (installations, mesh_tr_context ("JavaPage|", "Installed Java Runtimes"));
+  gtk_stack_add_titled (view->stack, installations, "installations", C_ ("JavaPage|", "Installations"));
+  AdwPreferencesGroup *managed = page_group (installations, C_ ("JavaPage|", "Installed Java Runtimes"));
   view->installed = GTK_LIST_BOX (gtk_list_box_new ());
   gtk_widget_add_css_class (GTK_WIDGET (view->installed), "boxed-list");
   adw_preferences_group_add (managed, GTK_WIDGET (view->installed));
   GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
 #ifdef MESH_MINECRAFT_HTTP
-  GtkWidget *download_button = button (actions, mesh_tr_context_noop ("JavaPage|", "Download Java..."), G_CALLBACK (download), page);
+  GtkWidget *download_button = button (actions, NC_ ("JavaPage|", "Download Java..."), G_CALLBACK (download), page);
   gtk_widget_set_sensitive (download_button, view->session != NULL);
 #endif
-  button (actions, mesh_tr_context_noop ("JavaPage|", "Refresh"), G_CALLBACK (refresh), page);
-  view->remove = button (actions, mesh_tr_context_noop ("JavaPage|", "Remove"), G_CALLBACK (remove_selected), page);
-  view->use = button (actions, mesh_tr_context_noop ("JavaPage|", "Use Selected"), G_CALLBACK (use_selected), page);
+  button (actions, NC_ ("JavaPage|", "Refresh"), G_CALLBACK (refresh), page);
+  view->remove = button (actions, NC_ ("JavaPage|", "Remove"), G_CALLBACK (remove_selected), page);
+  view->use = button (actions, NC_ ("JavaPage|", "Use Selected"), G_CALLBACK (use_selected), page);
   adw_preferences_group_add (managed, GTK_WIDGET (actions));
   g_signal_connect_object (view->installed, "row-selected", G_CALLBACK (selected), page, 0);
   selected (view->installed, NULL, page);
   rescan (page);
-  return (MeshPageSpec){ .id = "java-settings", .title = mesh_tr_context ("JavaPage|", "Java"), .help = "Java-settings", .apply = apply, .content = page };
+  return (MeshPageSpec){ .id = "java-settings", .title = C_ ("JavaPage|", "Java"), .help = "Java-settings", .apply = apply, .content = page };
 }

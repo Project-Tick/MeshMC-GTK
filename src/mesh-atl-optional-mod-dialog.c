@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-pages.h"
 
@@ -138,9 +157,9 @@ toggled (GtkCheckButton *check, AdwAlertDialog *dialog)
     }
   refresh_rows (view);
   g_autofree gchar *warning = g_strconcat (mod->warning, "\n\n",
-                                           mesh_tr_context ("AtlOptionalModListModel|", "Are you sure that you want to enable this mod?"), NULL);
-  AdwAlertDialog *question = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr ("Warning"), warning));
-  adw_alert_dialog_add_responses (question, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+                                           C_ ("AtlOptionalModListModel|", "Are you sure that you want to enable this mod?"), NULL);
+  AdwAlertDialog *question = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Warning"), warning));
+  adw_alert_dialog_add_responses (question, "no", _ ("No"), "yes", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (question, "no");
   adw_alert_dialog_set_default_response (question, "no");
   Warning *request = g_new0 (Warning, 1);
@@ -246,7 +265,7 @@ mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GC
       g_task_return_pointer (task, g_new0 (gchar *, 1), (GDestroyNotify) g_strfreev);
       return;
     }
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("AtlOptionalModDialog|", "Optional Mods"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("AtlOptionalModDialog|", "Optional Mods"), NULL));
   g_object_set_data_full (G_OBJECT (dialog), "mesh-atl-options", view, free_view);
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 570);
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
@@ -276,9 +295,9 @@ mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GC
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), rows);
   gtk_box_append (GTK_BOX (box), scroll);
   GtkWidget *actions = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *select = gtk_button_new_with_label (mesh_tr_context ("AtlOptionalModDialog|", "Select Recommended"));
+  GtkWidget *select = gtk_button_new_with_label (C_ ("AtlOptionalModDialog|", "Select Recommended"));
   g_object_set_data (G_OBJECT (select), "mesh-atl-recommended", GINT_TO_POINTER (1));
-  GtkWidget *clear = gtk_button_new_with_label (mesh_tr_context ("AtlOptionalModDialog|", "Clear All"));
+  GtkWidget *clear = gtk_button_new_with_label (C_ ("AtlOptionalModDialog|", "Clear All"));
   g_signal_connect_object (select, "clicked", G_CALLBACK (bulk), dialog, 0);
   g_signal_connect_object (clear, "clicked", G_CALLBACK (bulk), dialog, 0);
   gtk_box_append (GTK_BOX (actions), select);
@@ -291,7 +310,7 @@ mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GC
     }
   refresh_rows (view);
   adw_alert_dialog_set_extra_child (dialog, box);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "install", mesh_tr_context ("AtlOptionalModDialog|", "Install"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "install", C_ ("AtlOptionalModDialog|", "Install"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "install");
   adw_alert_dialog_set_response_appearance (dialog, "install", ADW_RESPONSE_SUGGESTED);

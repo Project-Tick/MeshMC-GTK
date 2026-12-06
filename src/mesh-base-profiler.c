@@ -1,7 +1,26 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-base-profiler.h"
 
 #include "mesh-logged-process.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 struct _MeshProfiler
 {
@@ -76,7 +95,7 @@ state_changed (MeshLoggedProcess *process, gint state, MeshProfiler *profiler)
       const gboolean failed = state == MESH_PROCESS_CRASHED || mesh_logged_process_exit_code (process) != 0;
       stop (profiler);
       if (failed)
-        g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, mesh_tr_context ("BaseProfiler|", "Profiler aborted"));
+        g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, C_ ("BaseProfiler|", "Profiler aborted"));
     }
 }
 
@@ -89,7 +108,7 @@ launch_ready (MeshLaunchTask *launch, MeshProfiler *profiler)
   const gint64 pid = mesh_launch_task_pid (launch);
   if (pid <= 0)
     {
-      g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, mesh_tr ("The game process is not running"));
+      g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, _ ("The game process is not running"));
       return;
     }
 
@@ -110,7 +129,7 @@ launch_ready (MeshLaunchTask *launch, MeshProfiler *profiler)
         }
       stop (profiler);
     }
-  g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, error ? error->message : mesh_tr ("The process failed to start."));
+  g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, error ? error->message : _ ("The process failed to start."));
 }
 
 static void
@@ -154,5 +173,5 @@ mesh_profiler_abort (MeshProfiler *profiler)
   if (!profiler->process)
     return;
   stop (profiler);
-  g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, mesh_tr_context ("BaseProfiler|", "Profiler aborted"));
+  g_signal_emit (profiler, signals[ABORT_LAUNCH], 0, C_ ("BaseProfiler|", "Profiler aborted"));
 }

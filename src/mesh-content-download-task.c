@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-content-download-task.h"
 
 #include <errno.h>
@@ -7,7 +26,7 @@
 #include "mesh-file-system.h"
 #include "mesh-json-format.h"
 #include "mesh-net-job.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 typedef struct
 {
@@ -534,7 +553,7 @@ execute (MeshTask *task)
       return;
     }
   g_autofree gchar *count = g_strdup_printf ("%u", self->items->len);
-  g_autofree gchar *status = mesh_tr_format ("ContentDownloadTask|", "Downloading %1 file(s)...", (const gchar *const[]){ count, NULL });
+  g_autofree gchar *status = mesh_format (C_ ("ContentDownloadTask|", "Downloading %1 file(s)..."), (const gchar *const[]){ count, NULL });
   mesh_task_set_status (task, status);
   g_autoptr (GError) error = NULL;
   g_autoptr (GPtrArray) actions = g_ptr_array_new_with_free_func (g_object_unref);

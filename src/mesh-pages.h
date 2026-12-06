@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #pragma once
 
 #include "mesh-account-list.h"
@@ -13,7 +32,6 @@ MeshPageSpec mesh_launcher_page_new (MeshSettings *settings, const gchar *binary
 MeshPageSpec mesh_external_tools_page_new (MeshSettings *settings);
 MeshPageSpec mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupSession *session, const gchar *checker_jar, const gchar *binary_directory, gint ram);
 MeshPageSpec mesh_minecraft_page_new (MeshSettings *settings);
-MeshPageSpec mesh_language_page_new (MeshSettings *settings, MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache);
 MeshPageSpec mesh_custom_commands_page_new (MeshSettings *settings);
 MeshPageSpec mesh_paste_ee_page_new (MeshSettings *settings);
 MeshPageSpec mesh_proxy_page_new (MeshSettings *settings, void (*update) (MeshSettings *, gpointer), gpointer data);

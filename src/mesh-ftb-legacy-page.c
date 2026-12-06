@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <glib/gstdio.h>
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 #include "mesh-ftb-legacy-pages.h"
 #include "mesh-ftb-pack-fetch-task.h"
@@ -268,7 +287,7 @@ static void
 show_error (GtkWidget *page, GError *error)
 {
   if (error && gtk_widget_get_root (page))
-    mesh_custom_message_box_show (page, mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (page, _ ("Error"), error->message);
 }
 
 static void
@@ -309,7 +328,7 @@ confirm_remove (GtkWidget *page, const gchar *title, const gchar *message, const
   if (!gtk_widget_get_root (page))
     return;
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, message));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "remove", mesh_tr ("Yes"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "remove", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "remove", ADW_RESPONSE_DESTRUCTIVE);
@@ -327,9 +346,8 @@ remove_clicked (GtkButton *button, GtkWidget *page)
   const MeshFtbPack *pack = selected (view);
   if (view->active == MESH_FTB_PRIVATE && pack)
     {
-      g_autofree gchar *question = mesh_tr_format ("LegacyFTB::Page|", "Are you sure you want to remove pack %1?",
-                                                   (const gchar *[]){ pack->name, NULL });
-      confirm_remove (page, mesh_tr_context ("LegacyFTB::Page|", "Remove pack"), question, pack->code);
+      g_autofree gchar *question = mesh_format (C_ ("LegacyFTB::Page|", "Are you sure you want to remove pack %1?"), (const gchar *[]){ pack->name, NULL });
+      confirm_remove (page, C_ ("LegacyFTB::Page|", "Remove pack"), question, pack->code);
     }
 }
 
@@ -356,9 +374,8 @@ catalogue_fetched (GObject *source, GAsyncResult *result, gpointer data)
     mesh_ftb_list_model_add (view->rows[request->type], packs);
   else if (request->code && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
-      g_autofree gchar *question = mesh_tr_format ("LegacyFTB::Page|",
-                                                   "Failed to download pack information for code %1.\nShould it be removed now?", (const gchar *[]){ request->code, NULL });
-      confirm_remove (page, mesh_tr_context ("LegacyFTB::Page|", "FTB private packs"), question, request->code);
+      g_autofree gchar *question = mesh_format (C_ ("LegacyFTB::Page|", "Failed to download pack information for code %1.\nShould it be removed now?"), (const gchar *[]){ request->code, NULL });
+      confirm_remove (page, C_ ("LegacyFTB::Page|", "FTB private packs"), question, request->code);
     }
   else if (error)
     mesh_pack_catalog_message (&view->panes[request->type], error->message);
@@ -409,11 +426,11 @@ static void
 add_clicked (GtkButton *button, GtkWidget *page)
 {
   (void) button;
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("LegacyFTB::Page|", "Add FTB pack"), mesh_tr_context ("LegacyFTB::Page|", "Enter pack code:")));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("LegacyFTB::Page|", "Add FTB pack"), C_ ("LegacyFTB::Page|", "Enter pack code:")));
   GtkWidget *entry = gtk_entry_new ();
   gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
   adw_alert_dialog_set_extra_child (dialog, entry);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "add", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "add", _ ("OK"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "add");
   adw_alert_dialog_set_response_appearance (dialog, "add", ADW_RESPONSE_SUGGESTED);
@@ -469,8 +486,8 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   gtk_widget_set_halign (switcher, GTK_ALIGN_START);
   gtk_box_append (GTK_BOX (header), switcher);
   const gchar *labels[] = {
-    mesh_tr_context ("LegacyFTB::FilterModel|", "Sort by game version"),
-    mesh_tr_context ("LegacyFTB::FilterModel|", "Sort by name"),
+    C_ ("LegacyFTB::FilterModel|", "Sort by game version"),
+    C_ ("LegacyFTB::FilterModel|", "Sort by name"),
     NULL,
   };
   view->order = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
@@ -480,7 +497,7 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
 
   const gchar *ids[] = { "public", "third-party", "private" };
-  const gchar *titles[] = { mesh_tr_context_noop ("LegacyFTB::Page|", "Public"), mesh_tr_context_noop ("LegacyFTB::Page|", "3rd Party"), mesh_tr_context_noop ("LegacyFTB::Page|", "Private") };
+  const gchar *titles[] = { NC_ ("LegacyFTB::Page|", "Public"), NC_ ("LegacyFTB::Page|", "3rd Party"), NC_ ("LegacyFTB::Page|", "Private") };
   for (guint i = 0; i < 3; ++i)
     {
       view->rows[i] = g_list_store_new (MESH_TYPE_CONTENT_PROJECT);
@@ -488,14 +505,14 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
       g_autoptr (GtkSortListModel) sorted = gtk_sort_list_model_new (G_LIST_MODEL (g_object_ref (view->rows[i])),
                                                                      GTK_SORTER (g_object_ref (view->sorters[i])));
       view->panes[i] = mesh_pack_catalog_controls_new (G_LIST_MODEL (sorted), session, cache, "LegacyFTB::Page|", "FTBPacks", FALSE, TRUE);
-      gtk_stack_add_titled (view->tabs, view->panes[i].widget, ids[i], mesh_tr_context ("LegacyFTB::Page|", titles[i]));
+      gtk_stack_add_titled (view->tabs, view->panes[i].widget, ids[i], g_dpgettext2 (GETTEXT_PACKAGE, "LegacyFTB::Page|", titles[i]));
       gtk_widget_set_visible (view->panes[i].header, i == MESH_FTB_PRIVATE);
       g_signal_connect_object (view->panes[i].selection, "notify::selected-item", G_CALLBACK (selection_changed), page, 0);
       g_signal_connect_object (view->panes[i].versions, "notify::selected", G_CALLBACK (version_changed), page, 0);
     }
   GtkBox *actions = GTK_BOX (view->panes[MESH_FTB_PRIVATE].header);
-  GtkWidget *add = gtk_button_new_with_label (mesh_tr_context ("LegacyFTB::Page|", "Add pack"));
-  view->remove = gtk_button_new_with_label (mesh_tr_context ("LegacyFTB::Page|", "Remove selected pack"));
+  GtkWidget *add = gtk_button_new_with_label (C_ ("LegacyFTB::Page|", "Add pack"));
+  view->remove = gtk_button_new_with_label (C_ ("LegacyFTB::Page|", "Remove selected pack"));
   gtk_widget_set_sensitive (view->remove, FALSE);
   gtk_box_append (actions, add);
   gtk_box_append (actions, view->remove);
@@ -503,5 +520,5 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   g_signal_connect_object (view->remove, "clicked", G_CALLBACK (remove_clicked), page, 0);
   g_signal_connect_object (view->order, "notify::selected", G_CALLBACK (sort_changed), page, 0);
   g_signal_connect_object (view->tabs, "notify::visible-child", G_CALLBACK (tab_changed), page, 0);
-  return (MeshPageSpec){ .id = "legacy_ftb", .title = mesh_tr_context ("LegacyFTB::Page|", "FTB Legacy"), .help = "FTB-platform", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "legacy_ftb", .title = C_ ("LegacyFTB::Page|", "FTB Legacy"), .help = "FTB-platform", .content = page, .opened = opened, .closed = closed };
 }

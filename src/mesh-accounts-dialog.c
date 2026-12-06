@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include <qrencode.h>
 
-#include "BuildConfig.h"
+#include "mesh-config.h"
 #include "mesh-auth-request.h"
 #include "mesh-auth-step.h"
 #include "mesh-capes-model.h"
@@ -136,7 +155,7 @@ text_label (GtkBox *box, const gchar *text)
 static GtkWidget *
 button_new (GtkBox *box, const gchar *title, GCallback callback, GtkWindow *window)
 {
-  GtkWidget *button = gtk_button_new_with_label (mesh_tr_context ("AccountsDialog|", title));
+  GtkWidget *button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "AccountsDialog|", title));
   gtk_widget_set_halign (button, GTK_ALIGN_START);
   gtk_box_append (box, button);
   g_signal_connect_object (button, "clicked", callback, window, 0);
@@ -185,7 +204,7 @@ reload_accounts (GtkWindow *window)
     gtk_list_box_remove (view->list, child);
 
   GtkWidget *add_row = gtk_list_box_row_new ();
-  GtkWidget *add = gtk_label_new (mesh_tr_context ("AccountsDialog|", "Add Microsoft Account"));
+  GtkWidget *add = gtk_label_new (C_ ("AccountsDialog|", "Add Microsoft Account"));
   gtk_label_set_xalign (GTK_LABEL (add), 0.0f);
   gtk_list_box_row_set_child (GTK_LIST_BOX_ROW (add_row), add);
   gtk_list_box_append (view->list, add_row);
@@ -313,8 +332,7 @@ verification_ready (MeshTask *task, const gchar *url, const gchar *code, guint e
   gtk_widget_set_visible (view->copy_link, TRUE);
   gtk_widget_set_visible (GTK_WIDGET (view->countdown), TRUE);
   gtk_progress_bar_set_fraction (view->countdown, 1.0);
-  g_autofree gchar *message = mesh_tr_format ("AccountsDialog|",
-                                              "Scan the QR code or open the link, then enter this code on Microsoft's page: %1", (const gchar *const[]){ code, NULL });
+  g_autofree gchar *message = mesh_format (C_ ("AccountsDialog|", "Scan the QR code or open the link, then enter this code on Microsoft's page: %1"), (const gchar *const[]){ code, NULL });
   gtk_label_set_text (view->login_status, message);
   view->login_timer = g_timeout_add_seconds (1, tick_login, window);
 }
@@ -510,7 +528,7 @@ save_skin (GtkButton *button, GtkWindow *window)
   g_autoptr (GError) error = NULL;
   g_autoptr (MeshSkinEntry) saved = mesh_skins_model_install (view->skins, bytes, account_name (view->account), &error);
   if (!saved && error)
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
   update_skin (view);
 }
 
@@ -523,7 +541,7 @@ account_task_finished (GObject *source, GAsyncResult *result, gpointer data)
   if (mesh_progress_dialog_run_finish (result, &error))
     reset_skin (NULL, window);
   else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
   update_state (window);
 }
 
@@ -572,7 +590,7 @@ set_default (GtkButton *button, GtkWindow *window)
     {
       g_autoptr (GError) error = NULL;
       if (!mesh_account_list_set_default (view->accounts, view->account, &error))
-        mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+        mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
       update_state (window);
     }
 }
@@ -588,7 +606,7 @@ remove_account (GtkWindow *window)
   if (mesh_account_list_remove (view->accounts, account, &error))
     return TRUE;
   if (error)
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
   return FALSE;
 }
 
@@ -644,7 +662,7 @@ name_checked (GObject *source, GAsyncResult *result, gpointer data)
   if (view && view->name_request == check->cancel)
     {
       g_clear_object (&view->name_request);
-      const gchar *error = mesh_tr_context ("AccountsDialog|", "Failed to check name availability.");
+      const gchar *error = C_ ("AccountsDialog|", "Failed to check name availability.");
       g_autofree gchar *detail = NULL;
       gboolean available = FALSE;
       if (reply && reply->status == 200)
@@ -659,7 +677,7 @@ name_checked (GObject *source, GAsyncResult *result, gpointer data)
                                      : g_str_equal (status, "NOT_ALLOWED") ? "The name %1 is not allowed."
                                                                            : "Unhandled profile name status: %1";
               const gchar *value = g_str_equal (status, "DUPLICATE") || g_str_equal (status, "NOT_ALLOWED") ? check->name : status;
-              detail = mesh_tr_format ("AccountsDialog|", message, (const gchar *const[]){ value, NULL });
+              detail = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "AccountsDialog|", message), (const gchar *const[]){ value, NULL });
             }
         }
       name_state (view, available, available ? NULL : detail ? detail
@@ -684,7 +702,7 @@ check_name (gpointer data)
   const gchar *token = mesh_account_data_token (record, "ygg");
   if (!token || !*token)
     {
-      name_state (view, FALSE, mesh_tr_context ("AccountsDialog|", "Failed to check name availability."));
+      name_state (view, FALSE, C_ ("AccountsDialog|", "Failed to check name availability."));
       return G_SOURCE_REMOVE;
     }
   g_autofree gchar *uri = g_strconcat (MESH_MOJANG_SERVICES "/minecraft/profile/name/", name, "/available", NULL);
@@ -710,7 +728,7 @@ profile_entry_changed (GtkEditable *entry, GtkWindow *window)
   const gchar *name = gtk_editable_get_text (entry);
   if (!g_regex_match_simple ("^[A-Za-z0-9_]{3,16}$", name, 0, 0))
     {
-      name_state (view, FALSE, *name ? mesh_tr_context ("AccountsDialog|", "Name is too short - must be between 3 and 16 characters long.") : NULL);
+      name_state (view, FALSE, *name ? C_ ("AccountsDialog|", "Name is too short - must be between 3 and 16 characters long.") : NULL);
       return;
     }
   name_state (view, FALSE, NULL);
@@ -859,28 +877,28 @@ build_profile (GtkWindow *window)
   gtk_box_append (GTK_BOX (panels), GTK_WIDGET (view->preview));
   GtkBox *items = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
   gtk_widget_set_hexpand (GTK_WIDGET (items), TRUE);
-  text_label (items, mesh_tr_context ("AccountsDialog|", "Skins"));
+  text_label (items, C_ ("AccountsDialog|", "Skins"));
   gtk_box_append (items, texture_grid (mesh_skins_model_items (view->skins), &view->skin_selection));
-  text_label (items, mesh_tr_context ("AccountsDialog|", "Capes"));
+  text_label (items, C_ ("AccountsDialog|", "Capes"));
   gtk_box_append (items, texture_grid (mesh_capes_model_items (view->capes), &view->cape_selection));
   gtk_box_append (GTK_BOX (panels), GTK_WIDGET (items));
   gtk_widget_set_vexpand (panels, TRUE);
   gtk_box_append (page, panels);
 
   GtkBox *models = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  text_label (models, mesh_tr_context ("AccountsDialog|", "Model"));
-  view->classic = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("AccountsDialog|", "Classic")));
-  view->slim = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("AccountsDialog|", "Slim")));
+  text_label (models, C_ ("AccountsDialog|", "Model"));
+  view->classic = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("AccountsDialog|", "Classic")));
+  view->slim = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("AccountsDialog|", "Slim")));
   gtk_check_button_set_group (view->slim, view->classic);
   gtk_check_button_set_active (view->classic, TRUE);
   gtk_box_append (models, GTK_WIDGET (view->classic));
   gtk_box_append (models, GTK_WIDGET (view->slim));
   gtk_box_append (page, GTK_WIDGET (models));
   GtkBox *buttons = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  button_new (buttons, mesh_tr_context_noop ("AccountsDialog|", "Open Skins Folder"), G_CALLBACK (open_skins), window);
-  view->save_skin = button_new (buttons, mesh_tr_context_noop ("AccountsDialog|", "Save Skin To File"), G_CALLBACK (save_skin), window);
-  view->reset = button_new (buttons, mesh_tr_context_noop ("AccountsDialog|", "Reset Changes"), G_CALLBACK (reset_skin), window);
-  view->apply = button_new (buttons, mesh_tr_context_noop ("AccountsDialog|", "Apply Changes"), G_CALLBACK (apply_skin), window);
+  button_new (buttons, NC_ ("AccountsDialog|", "Open Skins Folder"), G_CALLBACK (open_skins), window);
+  view->save_skin = button_new (buttons, NC_ ("AccountsDialog|", "Save Skin To File"), G_CALLBACK (save_skin), window);
+  view->reset = button_new (buttons, NC_ ("AccountsDialog|", "Reset Changes"), G_CALLBACK (reset_skin), window);
+  view->apply = button_new (buttons, NC_ ("AccountsDialog|", "Apply Changes"), G_CALLBACK (apply_skin), window);
   gtk_box_append (page, GTK_WIDGET (buttons));
   gtk_stack_add_named (view->pages, GTK_WIDGET (page), "profile");
   g_signal_connect_object (view->skin_selection, "notify::selected-item", G_CALLBACK (skin_selected), window, 0);
@@ -911,10 +929,10 @@ build_login (GtkWindow *window)
   gtk_box_append (page, GTK_WIDGET (view->verification));
   g_signal_connect_object (view->verification, "clicked", G_CALLBACK (open_verification), window, 0);
   GtkBox *commands = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->fresh_code = button_new (commands, mesh_tr_context_noop ("AccountsDialog|", "Get Fresh Code"), G_CALLBACK (new_code), window);
+  view->fresh_code = button_new (commands, NC_ ("AccountsDialog|", "Get Fresh Code"), G_CALLBACK (new_code), window);
   gtk_widget_set_sensitive (view->fresh_code, FALSE);
-  view->copy_code = button_new (commands, mesh_tr_context_noop ("AccountsDialog|", "Copy Code"), G_CALLBACK (copy_value), window);
-  view->copy_link = button_new (commands, mesh_tr_context_noop ("AccountsDialog|", "Copy Link"), G_CALLBACK (copy_value), window);
+  view->copy_code = button_new (commands, NC_ ("AccountsDialog|", "Copy Code"), G_CALLBACK (copy_value), window);
+  view->copy_link = button_new (commands, NC_ ("AccountsDialog|", "Copy Link"), G_CALLBACK (copy_value), window);
   gtk_box_append (page, GTK_WIDGET (commands));
   view->countdown = GTK_PROGRESS_BAR (gtk_progress_bar_new ());
   gtk_box_append (page, GTK_WIDGET (view->countdown));
@@ -943,7 +961,7 @@ GtkWindow *
 mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkinsModel *skins, MeshCapeCache *cape_cache, MeshSettings *settings, SoupSession *session, const gchar *initial_id)
 {
   GtkWindow *window = GTK_WINDOW (adw_window_new ());
-  gtk_window_set_title (window, mesh_tr_context ("AccountsDialog|", "Minecraft Accounts"));
+  gtk_window_set_title (window, C_ ("AccountsDialog|", "Minecraft Accounts"));
   gtk_window_set_default_size (window, 850, 600);
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
@@ -996,9 +1014,9 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   view->account_name = text_label (header, NULL);
   gtk_widget_set_hexpand (GTK_WIDGET (view->account_name), TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (view->account_name), "title-3");
-  view->make_default = button_new (header, mesh_tr_context_noop ("AccountsDialog|", "Set as Default"), G_CALLBACK (set_default), window);
-  view->refresh = button_new (header, mesh_tr_context_noop ("AccountsDialog|", "Refresh Account"), G_CALLBACK (refresh_account), window);
-  view->sign_out = button_new (header, mesh_tr_context_noop ("AccountsDialog|", "Sign Out"), G_CALLBACK (sign_out), window);
+  view->make_default = button_new (header, NC_ ("AccountsDialog|", "Set as Default"), G_CALLBACK (set_default), window);
+  view->refresh = button_new (header, NC_ ("AccountsDialog|", "Refresh Account"), G_CALLBACK (refresh_account), window);
+  view->sign_out = button_new (header, NC_ ("AccountsDialog|", "Sign Out"), G_CALLBACK (sign_out), window);
   gtk_box_append (content, GTK_WIDGET (header));
   view->pages = GTK_STACK (gtk_stack_new ());
   gtk_stack_set_hhomogeneous (view->pages, FALSE);
@@ -1009,24 +1027,24 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   build_profile (window);
 
   GtkBox *setup = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
-  text_label (setup, mesh_tr_context ("AccountsDialog|", "You just need to take one more step to be able to play Minecraft on this account."));
+  text_label (setup, C_ ("AccountsDialog|", "You just need to take one more step to be able to play Minecraft on this account."));
   view->profile_name = GTK_ENTRY (gtk_entry_new ());
   gtk_entry_set_max_length (view->profile_name, 16);
   gtk_box_append (setup, GTK_WIDGET (view->profile_name));
   view->name_status = text_label (setup, "");
   gtk_widget_add_css_class (GTK_WIDGET (view->name_status), "error");
-  view->create = button_new (setup, mesh_tr_context_noop ("AccountsDialog|", "Create Profile"), G_CALLBACK (create_profile), window);
+  view->create = button_new (setup, NC_ ("AccountsDialog|", "Create Profile"), G_CALLBACK (create_profile), window);
   name_state (view, FALSE, NULL);
   g_signal_connect_object (view->profile_name, "changed", G_CALLBACK (profile_entry_changed), window, 0);
   gtk_stack_add_named (view->pages, GTK_WIDGET (setup), "setup");
 
   GtkBox *expired = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
-  text_label (expired, mesh_tr_context ("AccountsDialog|", "This account's authentication tokens have expired and it needs to be signed in into again."));
-  button_new (expired, mesh_tr_context_noop ("AccountsDialog|", "Remove and Sign In Again"), G_CALLBACK (sign_in_again), window);
+  text_label (expired, C_ ("AccountsDialog|", "This account's authentication tokens have expired and it needs to be signed in into again."));
+  button_new (expired, NC_ ("AccountsDialog|", "Remove and Sign In Again"), G_CALLBACK (sign_in_again), window);
   gtk_stack_add_named (view->pages, GTK_WIDGET (expired), "expired");
   GtkBox *demo = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
-  text_label (demo, mesh_tr_context ("AccountsDialog|", "This account doesn't own Minecraft yet. Without purchasing the game, you can only play the demo."));
-  button_new (demo, mesh_tr_context_noop ("AccountsDialog|", "Get Minecraft"), G_CALLBACK (get_minecraft), window);
+  text_label (demo, C_ ("AccountsDialog|", "This account doesn't own Minecraft yet. Without purchasing the game, you can only play the demo."));
+  button_new (demo, NC_ ("AccountsDialog|", "Get Minecraft"), G_CALLBACK (get_minecraft), window);
   gtk_stack_add_named (view->pages, GTK_WIDGET (demo), "demo");
 
   g_signal_connect_object (view->list, "row-selected", G_CALLBACK (account_selected), window, 0);

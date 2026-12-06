@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 typedef struct
@@ -202,7 +221,7 @@ mesh_progress_dialog_run_async (GtkWidget *parent, MeshTask *task, const gchar *
     }
 
   AdwDialog *dialog = adw_dialog_new ();
-  adw_dialog_set_title (dialog, mesh_tr_context ("ProgressDialog|", "Please wait..."));
+  adw_dialog_set_title (dialog, C_ ("ProgressDialog|", "Please wait..."));
   adw_dialog_set_content_width (dialog, 480);
   adw_dialog_set_can_close (dialog, FALSE);
 
@@ -274,7 +293,7 @@ mesh_progress_dialog_run_async (GtkWidget *parent, MeshTask *task, const gchar *
   g_signal_connect_object (task, "step-progress", G_CALLBACK (step_progress), dialog, 0);
   g_signal_connect_object (task, "finished", G_CALLBACK (task_finished), dialog, 0);
   const gchar *status = mesh_task_status (task);
-  show_status (task, *status ? status : mesh_tr_context ("ProgressDialog|", "Task Status..."), dialog);
+  show_status (task, *status ? status : C_ ("ProgressDialog|", "Task Status..."), dialog);
   show_details (task, mesh_task_details (task), dialog);
   gint64 current = 0, total = 0;
   mesh_task_progress (task, &current, &total);

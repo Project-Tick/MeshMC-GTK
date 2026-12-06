@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-time.h"
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 gchar *
 mesh_time_format_duration (gint64 duration)
@@ -17,12 +36,12 @@ mesh_time_format_duration (gint64 duration)
       if (days)
         {
           g_autofree gchar *d = g_strdup_printf ("%" G_GINT64_FORMAT, days);
-          return mesh_tr_format ("PlayTime", "%1d %2h %3m", (const gchar *const[]){ d, h, m, NULL });
+          return mesh_format (C_ ("PlayTime", "%1d %2h %3m"), (const gchar *const[]){ d, h, m, NULL });
         }
-      return mesh_tr_format ("PlayTime", "%1h %2m", (const gchar *const[]){ h, m, NULL });
+      return mesh_format (C_ ("PlayTime", "%1h %2m"), (const gchar *const[]){ h, m, NULL });
     }
   g_autofree gchar *s = g_strdup_printf ("%" G_GINT64_FORMAT, seconds);
-  return mesh_tr_format ("PlayTime", "%1m %2s", (const gchar *const[]){ m, s, NULL });
+  return mesh_format (C_ ("PlayTime", "%1m %2s"), (const gchar *const[]){ m, s, NULL });
 }
 
 gchar *

@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-pages.h"
@@ -67,7 +86,7 @@ allowed (ProviderPage *view, MeshDownloadItem *version)
 static void
 update_buttons (ProviderPage *view)
 {
-  const gchar *noun = mesh_tr (mesh_content_type_noun (view->content_type, FALSE));
+  const gchar *noun = _ (mesh_content_type_noun (view->content_type, FALSE));
   MeshContentProject *project = gtk_single_selection_get_selected_item (view->selection);
   gboolean queued = project && view->dialog &&
                     mesh_download_content_dialog_queued (view->dialog, mesh_content_project_info (project)->name);
@@ -77,17 +96,16 @@ update_buttons (ProviderPage *view)
   gboolean enabled = queued || version_index (view) >= 0;
   if (view->reinstall)
     {
-      text = mesh_tr_context ("ContentProviderPage|", "Reinstall");
+      text = C_ ("ContentProviderPage|", "Reinstall");
       enabled = version_index (view) >= 0;
     }
   else if (project && !queued && !versions)
-    text = mesh_tr_context ("ContentProviderPage|", "Loading versions...");
+    text = C_ ("ContentProviderPage|", "Loading versions...");
   else if (project && !enabled)
-    text = mesh_tr_context ("ContentProviderPage|", "Cannot select invalid version :(");
+    text = C_ ("ContentProviderPage|", "Cannot select invalid version :(");
   else
     {
-      label = mesh_tr_format ("ContentProviderPage|", queued ? "Deselect %1 for download" : "Select %1 for download",
-                              (const gchar *[]){ noun, NULL });
+      label = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ContentProviderPage|", queued ? "Deselect %1 for download" : "Select %1 for download"), (const gchar *[]){ noun, NULL });
       text = label;
     }
   gtk_button_set_label (GTK_BUTTON (view->choose), text);
@@ -113,7 +131,7 @@ update_description (ProviderPage *view, MeshContentProject *project)
     g_string_append (html, title);
   if (info->authors && *info->authors)
     {
-      g_autofree gchar *by = mesh_tr_format ("ContentProviderPage|", "by %1", (const gchar *[]){ info->authors, NULL });
+      g_autofree gchar *by = mesh_format (C_ ("ContentProviderPage|", "by %1"), (const gchar *[]){ info->authors, NULL });
       g_autofree gchar *escaped = g_markup_escape_text (by, -1);
       g_string_append_printf (html, "<br>%s", escaped);
     }
@@ -146,7 +164,7 @@ update_versions (ProviderPage *view, MeshContentProject *project)
           const gchar *name = origin->version_number && *origin->version_number ? origin->version_number : origin->filename;
           gboolean is_installed = installed && *installed && g_strcmp0 (installed, origin->version_id) == 0;
           g_autofree gchar *channel = item->version_type && *item->version_type ? g_strdup_printf (" [%s]", item->version_type) : NULL;
-          g_autofree gchar *text = g_strconcat (name, channel ? channel : "", is_installed ? mesh_tr_context ("ContentProviderPage|", " [installed]") : "", NULL);
+          g_autofree gchar *text = g_strconcat (name, channel ? channel : "", is_installed ? C_ ("ContentProviderPage|", " [installed]") : "", NULL);
           gtk_string_list_append (labels, text);
           if (project == view->shown && old == (gint) i)
             selected = view->version_positions->len;
@@ -155,7 +173,7 @@ update_versions (ProviderPage *view, MeshContentProject *project)
         }
     }
   if (!view->version_positions->len)
-    gtk_string_list_append (labels, mesh_tr_context ("ContentProviderPage|", "No valid version found."));
+    gtk_string_list_append (labels, C_ ("ContentProviderPage|", "No valid version found."));
   gtk_drop_down_set_model (view->versions, G_LIST_MODEL (labels));
   gtk_drop_down_set_selected (view->versions, selected);
   gtk_widget_set_sensitive (GTK_WIDGET (view->versions), view->version_positions->len > 0);
@@ -202,9 +220,8 @@ no_versions (ProviderPage *view, MeshContentProject *project, gboolean unavailab
   if (!view->opened || !view->dialog || !gtk_widget_get_root (view->description))
     return;
   const gchar *message = unavailable ? "No versions of '%1' are available for this instance.\nThe author may have blocked third-party launchers, or there may be no build for this Minecraft version." : "Every version of '%1' is on a release channel that the filter is currently hiding.";
-  g_autofree gchar *detail = mesh_tr_format ("ContentProviderPage|", message,
-                                             (const gchar *[]){ mesh_content_project_info (project)->name, NULL });
-  mesh_custom_message_box_show (view->description, mesh_tr_context ("ContentProviderPage|", "No versions available"), detail);
+  g_autofree gchar *detail = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ContentProviderPage|", message), (const gchar *[]){ mesh_content_project_info (project)->name, NULL });
+  mesh_custom_message_box_show (view->description, C_ ("ContentProviderPage|", "No versions available"), detail);
 }
 
 static void
@@ -275,7 +292,7 @@ maybe_select_slug (ProviderPage *view)
         position = 0;
       else
         {
-          gtk_label_set_text (view->error_text, mesh_tr_context ("ContentProviderPage|", "The resource was not found"));
+          gtk_label_set_text (view->error_text, C_ ("ContentProviderPage|", "The resource was not found"));
           gtk_widget_set_visible (view->error, TRUE);
         }
     }
@@ -530,8 +547,8 @@ opened (GtkWidget *page)
 {
   ProviderPage *view = view_for (page);
   view->opened = TRUE;
-  const gchar *noun = mesh_tr (mesh_content_type_noun (view->content_type, TRUE));
-  g_autofree gchar *placeholder = mesh_tr_format ("ContentProviderPage|", "Search for %1...", (const gchar *[]){ noun, NULL });
+  const gchar *noun = _ (mesh_content_type_noun (view->content_type, TRUE));
+  g_autofree gchar *placeholder = mesh_format (C_ ("ContentProviderPage|", "Search for %1..."), (const gchar *[]){ noun, NULL });
   gtk_search_entry_set_placeholder_text (view->search, placeholder);
   if (!view->reinstall)
     {
@@ -583,10 +600,10 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   gsize length;
   const MeshContentSort *sorts = mesh_content_provider_sorts (provider, &length);
   for (gsize i = 0; i < length; ++i)
-    gtk_string_list_append (sort_labels, mesh_tr (sorts[i].label));
+    gtk_string_list_append (sort_labels, _ (sorts[i].label));
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (g_steal_pointer (&sort_labels)), NULL));
   gtk_box_append (GTK_BOX (view->search_bar), GTK_WIDGET (view->sort));
-  view->filter_button = gtk_button_new_with_label (mesh_tr_context ("ContentProviderPage|", "Filter options"));
+  view->filter_button = gtk_button_new_with_label (C_ ("ContentProviderPage|", "Filter options"));
   gtk_widget_set_visible (view->filter_button, mesh_content_type_uses_loader (type));
   gtk_box_append (GTK_BOX (view->search_bar), view->filter_button);
   gtk_box_append (GTK_BOX (page), view->search_bar);
@@ -629,13 +646,13 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   gtk_paned_set_end_child (GTK_PANED (paned), view->description);
 
   GtkWidget *controls = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *label = gtk_label_new (mesh_tr_context ("ContentProviderPage|", "Version selected:"));
+  GtkWidget *label = gtk_label_new (C_ ("ContentProviderPage|", "Version selected:"));
   gtk_box_append (GTK_BOX (controls), label);
   view->versions = GTK_DROP_DOWN (gtk_drop_down_new (NULL, NULL));
   gtk_widget_set_hexpand (GTK_WIDGET (view->versions), TRUE);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->versions), GTK_ACCESSIBLE_RELATION_LABELLED_BY, label, NULL, -1);
   gtk_box_append (GTK_BOX (controls), GTK_WIDGET (view->versions));
-  view->cancel = gtk_button_new_with_label (mesh_tr_context ("ContentProviderPage|", "Cancel"));
+  view->cancel = gtk_button_new_with_label (C_ ("ContentProviderPage|", "Cancel"));
   gtk_widget_set_visible (view->cancel, FALSE);
   gtk_box_append (GTK_BOX (controls), view->cancel);
   view->choose = gtk_button_new ();

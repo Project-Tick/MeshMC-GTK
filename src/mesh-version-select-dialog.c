@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 
 static void
@@ -34,7 +53,7 @@ mesh_version_select_dialog_choose (GtkWidget *parent, MeshVersionList *versions,
   if (g_task_return_error_if_cancelled (task))
     return;
   const gchar *context = "VersionSelectDialog|";
-  const gchar *title = options && options->title ? options->title : mesh_tr_context (context, "Choose Version");
+  const gchar *title = options && options->title ? options->title : g_dpgettext2 (GETTEXT_PACKAGE, context, "Choose Version");
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, NULL));
   gboolean required = options && options->require_selection;
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 400);
@@ -44,16 +63,16 @@ mesh_version_select_dialog_choose (GtkWidget *parent, MeshVersionList *versions,
   GtkWidget *selector = mesh_version_select_widget_new (proxy);
   gtk_widget_set_size_request (selector, -1, 260);
   gtk_box_append (GTK_BOX (box), selector);
-  GtkWidget *button = gtk_button_new_with_mnemonic (mesh_tr_context (context, "&Refresh")[0] == '&'
+  GtkWidget *button = gtk_button_new_with_mnemonic (g_dpgettext2 (GETTEXT_PACKAGE, context, "&Refresh")[0] == '&'
                                                         ? "_Refresh"
-                                                        : mesh_tr_context (context, "&Refresh"));
+                                                        : g_dpgettext2 (GETTEXT_PACKAGE, context, "&Refresh"));
   gtk_widget_set_halign (button, GTK_ALIGN_START);
-  gtk_widget_set_tooltip_text (button, mesh_tr_context (context, "Reloads the version list."));
+  gtk_widget_set_tooltip_text (button, g_dpgettext2 (GETTEXT_PACKAGE, context, "Reloads the version list."));
   gtk_box_append (GTK_BOX (box), button);
   g_signal_connect_object (button, "clicked", G_CALLBACK (refresh), selector, 0);
 
   adw_alert_dialog_set_extra_child (dialog, box);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_response_enabled (dialog, "cancel", !required);

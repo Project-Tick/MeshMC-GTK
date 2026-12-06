@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-datapack-folder-model.h"
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
@@ -76,7 +95,7 @@ static void
 show_error (GtkWidget *page, const GError *error)
 {
   if (error && gtk_widget_get_root (page))
-    mesh_custom_message_box_show (page, mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (page, _ ("Error"), error->message);
 }
 
 static gint
@@ -216,9 +235,9 @@ add_action (GSimpleAction *action, GVariant *parameter, gpointer data)
   (void) parameter;
   GtkWidget *page = data;
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("WorldListPage|", "Select a Minecraft world zip"));
+  gtk_file_dialog_set_title (picker, C_ ("WorldListPage|", "Select a Minecraft world zip"));
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, mesh_tr_context ("WorldListPage|", "Minecraft World Zip File (*.zip)"));
+  gtk_file_filter_set_name (filter, C_ ("WorldListPage|", "Minecraft World Zip File (*.zip)"));
   gtk_file_filter_add_suffix (filter, "zip");
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
   g_list_store_append (filters, filter);
@@ -304,13 +323,13 @@ perform_world_action (WorldRequest *request)
   const gchar *action = request->action;
   if (g_str_equal (action, "copy") || g_str_equal (action, "rename"))
     {
-      const gchar *message = g_str_equal (action, "copy") ? mesh_tr_context ("WorldListPage|", "Enter a new name for the copy.") : mesh_tr_context ("WorldListPage|", "Enter a new world name.");
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("WorldListPage|", "World name"), message));
+      const gchar *message = g_str_equal (action, "copy") ? C_ ("WorldListPage|", "Enter a new name for the copy.") : C_ ("WorldListPage|", "Enter a new world name.");
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("WorldListPage|", "World name"), message));
       GtkWidget *entry = gtk_entry_new ();
       gtk_editable_set_text (GTK_EDITABLE (entry), mesh_world_name (request->world));
       gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
       adw_alert_dialog_set_extra_child (dialog, entry);
-      adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "ok", mesh_tr ("OK"), NULL);
+      adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
       adw_alert_dialog_set_close_response (dialog, "cancel");
       adw_alert_dialog_set_default_response (dialog, "ok");
       adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);
@@ -323,10 +342,10 @@ perform_world_action (WorldRequest *request)
       g_autofree gchar *path = setting_string (settings, "MCEditPath");
       g_autoptr (GError) error = NULL;
       if (!mesh_mcedit_check (path, NULL))
-        mesh_custom_message_box_show (page, mesh_tr_context ("WorldListPage|", "No MCEdit found or set up!"),
-                                      mesh_tr_context ("WorldListPage|", "You do not have MCEdit set up or it was moved.\nYou can set it up in the global settings."));
+        mesh_custom_message_box_show (page, C_ ("WorldListPage|", "No MCEdit found or set up!"),
+                                      C_ ("WorldListPage|", "You do not have MCEdit set up or it was moved.\nYou can set it up in the global settings."));
       else if (!mesh_mcedit_open_world (settings, mesh_world_path (request->world), &error))
-        mesh_custom_message_box_show (page, mesh_tr_context ("WorldListPage|", "MCEdit failed to start!"), error->message);
+        mesh_custom_message_box_show (page, C_ ("WorldListPage|", "MCEdit failed to start!"), error->message);
     }
   else
     {
@@ -336,8 +355,7 @@ perform_world_action (WorldRequest *request)
       else
         {
           g_autoptr (MeshModFolder) folder = mesh_datapack_folder_new (path);
-          g_autofree gchar *title = mesh_tr_format ("WorldListPage|", "Data packs for %1",
-                                                    (const gchar *[]){ mesh_world_name (request->world), NULL });
+          g_autofree gchar *title = mesh_format (C_ ("WorldListPage|", "Data packs for %1"), (const gchar *[]){ mesh_world_name (request->world), NULL });
 #ifdef MESH_MINECRAFT_HTTP
           SoupSession *session = view->session;
 #else
@@ -404,9 +422,9 @@ world_action (GSimpleAction *action, GVariant *parameter, gpointer data)
   request->action = name;
   if (g_str_equal (name, "remove"))
     {
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("WorldListPage|", "Are you sure?"),
-                                                                       mesh_tr_context ("WorldListPage|", "This will remove the selected world permenantly.\nThe world will be gone forever (A LONG TIME).\n\nDo you want to continue?")));
-      adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "delete", mesh_tr ("Yes"), NULL);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("WorldListPage|", "Are you sure?"),
+                                                                       C_ ("WorldListPage|", "This will remove the selected world permenantly.\nThe world will be gone forever (A LONG TIME).\n\nDo you want to continue?")));
+      adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "delete", _ ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "cancel");
       adw_alert_dialog_set_default_response (dialog, "cancel");
       adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);
@@ -414,9 +432,9 @@ world_action (GSimpleAction *action, GVariant *parameter, gpointer data)
     }
   else if (mesh_instance_is_running (view->instance))
     {
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("WorldListPage|", "Copy World"),
-                                                                       mesh_tr_context ("WorldListPage|", "Changing a world while Minecraft is running is potentially unsafe.\nDo you wish to proceed?")));
-      adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("WorldListPage|", "Copy World"),
+                                                                       C_ ("WorldListPage|", "Changing a world while Minecraft is running is potentially unsafe.\nDo you wish to proceed?")));
+      adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "yes", _ ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "cancel");
       adw_alert_dialog_set_default_response (dialog, "cancel");
       adw_alert_dialog_choose (dialog, page, NULL, safety_answered, request);
@@ -591,7 +609,7 @@ static GtkWidget *
 tool (WorldPage *view, const gchar *label, const gchar *name, const gchar *icon)
 {
   g_autofree gchar *action = g_strconcat ("worlds.", name, NULL);
-  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("WorldListPage|", label), icon, NULL, action, FALSE, NULL);
+  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, g_dpgettext2 (GETTEXT_PACKAGE, "WorldListPage|", label), icon, NULL, action, FALSE, NULL);
   gtk_widget_set_hexpand (button, FALSE);
   return button;
 }
@@ -634,21 +652,21 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   gtk_widget_insert_action_group (page, "worlds", G_ACTION_GROUP (view->actions));
 
   view->toolbar = mesh_action_bar_new (GTK_BOX (page), scroll, "worldToolBar");
-  mesh_action_bar_promote (view->toolbar, tool (view, mesh_tr_context_noop ("WorldListPage|", "Add"), "add", NULL));
+  mesh_action_bar_promote (view->toolbar, tool (view, NC_ ("WorldListPage|", "Add"), "add", NULL));
   mesh_action_bar_add_separator (view->toolbar);
-  view->join = tool (view, mesh_tr_context_noop ("WorldListPage|", "Join"), "join", NULL);
+  view->join = tool (view, NC_ ("WorldListPage|", "Join"), "join", NULL);
   mesh_action_bar_promote (view->toolbar, view->join);
-  view->join_offline = tool (view, mesh_tr_context_noop ("WorldListPage|", "Join offline"), "join-offline", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Rename"), "rename", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Copy"), "copy", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Remove"), "remove", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "MCEdit"), "edit", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Datapacks"), "datapacks", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Reset Icon"), "reset", NULL);
+  view->join_offline = tool (view, NC_ ("WorldListPage|", "Join offline"), "join-offline", NULL);
+  tool (view, NC_ ("WorldListPage|", "Rename"), "rename", NULL);
+  tool (view, NC_ ("WorldListPage|", "Copy"), "copy", NULL);
+  tool (view, NC_ ("WorldListPage|", "Remove"), "remove", NULL);
+  tool (view, NC_ ("WorldListPage|", "MCEdit"), "edit", NULL);
+  tool (view, NC_ ("WorldListPage|", "Datapacks"), "datapacks", NULL);
+  tool (view, NC_ ("WorldListPage|", "Reset Icon"), "reset", NULL);
   mesh_action_bar_add_separator (view->toolbar);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Copy Seed"), "seed", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "Refresh"), "refresh", NULL);
-  tool (view, mesh_tr_context_noop ("WorldListPage|", "View Folder"), "folder", NULL);
+  tool (view, NC_ ("WorldListPage|", "Copy Seed"), "seed", NULL);
+  tool (view, NC_ ("WorldListPage|", "Refresh"), "refresh", NULL);
+  tool (view, NC_ ("WorldListPage|", "View Folder"), "folder", NULL);
 
   view->table = GTK_COLUMN_VIEW (gtk_column_view_new (NULL));
   GtkSortListModel *sorted = gtk_sort_list_model_new (g_object_ref (mesh_world_list_model (worlds)),
@@ -660,7 +678,7 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   gtk_column_view_set_model (view->table, GTK_SELECTION_MODEL (view->selection));
   const gchar *columns[] = { "Name", "Game Mode", "Days", "Last Played", "Folder" };
   for (guint i = 0; i < G_N_ELEMENTS (columns); ++i)
-    add_column (view, i, mesh_tr_context ("WorldList|", columns[i]));
+    add_column (view, i, g_dpgettext2 (GETTEXT_PACKAGE, "WorldList|", columns[i]));
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (view->table));
   g_signal_connect_object (view->selection, "notify::selected-item", G_CALLBACK (selection_changed), page, 0);
@@ -680,5 +698,5 @@ mesh_world_list_page_new (MeshInstance *instance, MeshWorldList *worlds, MeshSet
   g_signal_connect_object (keys, "key-pressed", G_CALLBACK (keyboard), page, 0);
   gtk_widget_add_controller (GTK_WIDGET (view->table), keys);
   selection_changed (view->selection, NULL, page);
-  return (MeshPageSpec){ .id = "worlds", .title = mesh_tr_context ("WorldListPage|", "Worlds"), .help = "Worlds", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "worlds", .title = C_ ("WorldListPage|", "Worlds"), .help = "Worlds", .content = page, .opened = opened, .closed = closed };
 }

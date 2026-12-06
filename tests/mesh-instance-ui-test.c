@@ -410,9 +410,6 @@ library_header_and_search (void)
   g_assert_no_error (error);
   g_autofree gchar *accounts_path = g_build_filename (root, "accounts.json", NULL);
   g_autoptr (MeshAccountList) accounts = mesh_account_list_new (accounts_path, FALSE);
-  g_autofree gchar *translation_dir = g_build_filename (root, "locale", NULL);
-  g_autoptr (MeshTranslationsModel) translations = mesh_translations_model_new (translation_dir, translation_dir, settings, &error);
-  g_assert_no_error (error);
   MeshServices services = {
     .gtk = app,
     .settings = settings,
@@ -420,7 +417,6 @@ library_header_and_search (void)
     .themes = themes,
     .icons = icons,
     .accounts = accounts,
-    .translations = translations,
   };
 
   GtkWindow *window = mesh_main_window_new (NULL, &services);

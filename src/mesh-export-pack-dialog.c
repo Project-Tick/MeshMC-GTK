@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-flame-pack-export-task.h"
 #include "mesh-modrinth-pack-export-task.h"
@@ -109,7 +128,7 @@ export_done (GObject *source, GAsyncResult *result, gpointer data)
   if (mesh_progress_dialog_run_finish (result, &error))
     gtk_window_close (window);
   else if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-    mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("ExportPackDialog|", "Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("ExportPackDialog|", "Error"), error->message);
 }
 
 static gchar *
@@ -143,7 +162,7 @@ start_export (GtkWindow *window, const gchar *output)
     .filter_destroy = g_object_unref,
   };
   g_autoptr (MeshTask) task = view->modrinth ? mesh_modrinth_pack_export_new (&options) : mesh_flame_pack_export_new (&options);
-  mesh_progress_dialog_run_async (GTK_WIDGET (window), task, mesh_tr_context ("ExportPackDialog|", "Abort"), NULL, export_done, g_object_ref (window));
+  mesh_progress_dialog_run_async (GTK_WIDGET (window), task, C_ ("ExportPackDialog|", "Abort"), NULL, export_done, g_object_ref (window));
 }
 
 typedef struct
@@ -189,9 +208,9 @@ output_chosen (GObject *source, GAsyncResult *result, gpointer data)
       return;
     }
 
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr ("Overwrite?"),
-                                                                   mesh_tr ("This file already exists. Do you want to overwrite it?")));
-  adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Overwrite?"),
+                                                                   _ ("This file already exists. Do you want to overwrite it?")));
+  adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "no");
   adw_alert_dialog_set_default_response (dialog, "no");
   ReplaceOutput *replace = g_new0 (ReplaceOutput, 1);
@@ -212,7 +231,7 @@ export_clicked (GtkButton *button, GtkWindow *window)
   save_fields (view);
 
   g_autofree gchar *name = pack_name (view);
-  g_autofree gchar *title = mesh_tr_format ("ExportPackDialog|", "Export %1", (const gchar *const[]){ name, NULL });
+  g_autofree gchar *title = mesh_format (C_ ("ExportPackDialog|", "Export %1"), (const gchar *const[]){ name, NULL });
   g_autofree gchar *stem = mesh_fs_clean_filename (name, '_');
   g_autofree gchar *suggestion = g_strconcat (stem, view->modrinth ? ".mrpack" : ".zip", NULL);
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
@@ -221,7 +240,7 @@ export_clicked (GtkButton *button, GtkWindow *window)
   g_autoptr (GFile) home = g_file_new_for_path (g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (chooser, home);
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, (view->modrinth ? mesh_tr_context ("ExportPackDialog|", "Modrinth pack") : mesh_tr_context ("ExportPackDialog|", "CurseForge pack")));
+  gtk_file_filter_set_name (filter, (view->modrinth ? C_ ("ExportPackDialog|", "Modrinth pack") : C_ ("ExportPackDialog|", "CurseForge pack")));
   gtk_file_filter_add_pattern (filter, "*.zip");
   if (view->modrinth)
     gtk_file_filter_add_pattern (filter, "*.mrpack");
@@ -280,7 +299,7 @@ GtkWindow *
 mesh_export_pack_dialog_new (GtkWindow *parent, MeshMinecraftInstance *instance, gboolean modrinth)
 {
   GtkWindow *window = GTK_WINDOW (adw_window_new ());
-  gtk_window_set_title (window, (modrinth ? mesh_tr_context ("ExportPackDialog|", "Export Modrinth Pack") : mesh_tr_context ("ExportPackDialog|", "Export CurseForge Pack")));
+  gtk_window_set_title (window, (modrinth ? C_ ("ExportPackDialog|", "Export Modrinth Pack") : C_ ("ExportPackDialog|", "Export CurseForge Pack")));
   gtk_window_set_default_size (window, 670, 560);
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
@@ -310,16 +329,16 @@ mesh_export_pack_dialog_new (GtkWindow *parent, MeshMinecraftInstance *instance,
   GtkGrid *fields = GTK_GRID (gtk_grid_new ());
   gtk_grid_set_column_spacing (fields, 8);
   gtk_grid_set_row_spacing (fields, 6);
-  view->name = add_entry (fields, 0, mesh_tr ("Name"), base, "ExportName");
+  view->name = add_entry (fields, 0, _ ("Name"), base, "ExportName");
   g_autofree gchar *name = mesh_instance_name (base);
   gtk_entry_set_placeholder_text (view->name, name);
-  view->version = add_entry (fields, 1, mesh_tr ("Version"), base, "ExportVersion");
+  view->version = add_entry (fields, 1, _ ("Version"), base, "ExportVersion");
   gtk_entry_set_placeholder_text (view->version, "1.0.0");
   if (modrinth)
     {
       GtkWidget *text = gtk_text_view_new ();
       gtk_text_view_set_wrap_mode (GTK_TEXT_VIEW (text), GTK_WRAP_WORD_CHAR);
-      GtkWidget *label = gtk_label_new (mesh_tr ("Summary"));
+      GtkWidget *label = gtk_label_new (_ ("Summary"));
       gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
       gtk_accessible_update_relation (GTK_ACCESSIBLE (text), GTK_ACCESSIBLE_RELATION_LABELLED_BY, label, NULL, -1);
       view->summary = gtk_text_view_get_buffer (GTK_TEXT_VIEW (text));
@@ -332,13 +351,13 @@ mesh_export_pack_dialog_new (GtkWindow *parent, MeshMinecraftInstance *instance,
       gtk_grid_attach (fields, scroll, 1, 2, 1, 1);
     }
   else
-    view->author = add_entry (fields, 2, mesh_tr ("Author"), base, "ExportAuthor");
+    view->author = add_entry (fields, 2, _ ("Author"), base, "ExportAuthor");
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (fields));
 
   if (!modrinth)
     {
       GtkWidget *memory = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-      view->memory_check = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr ("Recommended Memory:")));
+      view->memory_check = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (_ ("Recommended Memory:")));
       view->memory = GTK_SPIN_BUTTON (gtk_spin_button_new_with_range (128, 32768, 128));
       gint64 recommended = mesh_instance_setting_integer (base, "ExportRecommendedRAM");
       gtk_check_button_set_active (view->memory_check, recommended > 0);
@@ -354,14 +373,14 @@ mesh_export_pack_dialog_new (GtkWindow *parent, MeshMinecraftInstance *instance,
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (mesh_export_file_tree_new (view->files, relative)));
   gtk_box_append (GTK_BOX (content), scroll);
-  view->optional = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr ("Mark disabled files as optional")));
+  view->optional = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (_ ("Mark disabled files as optional")));
   gtk_check_button_set_active (view->optional, mesh_instance_setting_boolean (base, "ExportOptionalFiles"));
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (view->optional));
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_halign (buttons, GTK_ALIGN_END);
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr_context ("ExportPackDialog|", "Cancel"));
-  view->ok = gtk_button_new_with_label (mesh_tr_context ("ExportPackDialog|", "OK"));
+  GtkWidget *cancel = gtk_button_new_with_label (C_ ("ExportPackDialog|", "Cancel"));
+  view->ok = gtk_button_new_with_label (C_ ("ExportPackDialog|", "OK"));
   gtk_widget_add_css_class (view->ok, "suggested-action");
   gtk_box_append (GTK_BOX (buttons), cancel);
   gtk_box_append (GTK_BOX (buttons), view->ok);

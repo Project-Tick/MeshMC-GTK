@@ -1,9 +1,28 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-news-entry.h"
 
 #include <stdio.h>
 #include <string.h>
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 struct _MeshNewsEntry
 {
@@ -41,12 +60,12 @@ mesh_news_entry_init (MeshNewsEntry *entry)
 const gchar *
 mesh_news_entry_title (MeshNewsEntry *entry)
 {
-  return entry->title ? entry->title : mesh_tr_context ("NewsEntry|", "Untitled");
+  return entry->title ? entry->title : C_ ("NewsEntry|", "Untitled");
 }
 const gchar *
 mesh_news_entry_content (MeshNewsEntry *entry)
 {
-  return entry->content ? entry->content : mesh_tr_context ("NewsEntry|", "No content.");
+  return entry->content ? entry->content : C_ ("NewsEntry|", "No content.");
 }
 const gchar *
 mesh_news_entry_link (MeshNewsEntry *entry)
@@ -56,7 +75,7 @@ mesh_news_entry_link (MeshNewsEntry *entry)
 const gchar *
 mesh_news_entry_author (MeshNewsEntry *entry)
 {
-  return entry->author ? entry->author : mesh_tr_context ("NewsEntry|", "Unknown Author");
+  return entry->author ? entry->author : C_ ("NewsEntry|", "Unknown Author");
 }
 GDateTime *
 mesh_news_entry_date (MeshNewsEntry *entry)

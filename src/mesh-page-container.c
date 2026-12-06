@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-theme.h"
 #include "mesh-widgets.h"
@@ -393,6 +412,6 @@ mesh_page_container_help (GtkWidget *container, GError **error)
   if (!page || !page->help || !*page->help)
     return FALSE;
   g_autofree gchar *path = g_uri_escape_string (page->help, "/#-._~", FALSE);
-  g_autofree gchar *uri = g_strconcat ("https://github.com/Project-Tick/MeshMC/wiki/", path, NULL);
+  g_autofree gchar *uri = g_strconcat ("https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/wikis/", path, NULL);
   return mesh_desktop_open_uri (uri, error);
 }

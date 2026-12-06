@@ -1,7 +1,26 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-version-proxy-model.h"
 #include "mesh-version-compare.h"
 
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 struct _MeshVersionProxy
 {
@@ -252,19 +271,19 @@ mesh_version_proxy_title (MeshVersionField column)
   switch (column)
     {
     case MESH_VERSION_NAME:
-      return mesh_tr ("Version");
+      return _ ("Version");
     case MESH_VERSION_PARENT:
-      return mesh_tr ("Minecraft");
+      return _ ("Minecraft");
     case MESH_VERSION_BRANCH:
-      return mesh_tr ("Branch");
+      return _ ("Branch");
     case MESH_VERSION_TYPE:
-      return mesh_tr ("Type");
+      return _ ("Type");
     case MESH_VERSION_ARCHITECTURE:
-      return mesh_tr ("Architecture");
+      return _ ("Architecture");
     case MESH_VERSION_PATH:
-      return mesh_tr ("Path");
+      return _ ("Path");
     case MESH_VERSION_TIME:
-      return mesh_tr ("Released");
+      return _ ("Released");
     default:
       return "";
     }
@@ -276,19 +295,19 @@ mesh_version_proxy_column_tooltip (MeshVersionField column)
   switch (column)
     {
     case MESH_VERSION_NAME:
-      return mesh_tr ("The name of the version.");
+      return _ ("The name of the version.");
     case MESH_VERSION_PARENT:
-      return mesh_tr ("Minecraft version");
+      return _ ("Minecraft version");
     case MESH_VERSION_BRANCH:
-      return mesh_tr ("The version's branch");
+      return _ ("The version's branch");
     case MESH_VERSION_TYPE:
-      return mesh_tr ("The version's type");
+      return _ ("The version's type");
     case MESH_VERSION_ARCHITECTURE:
-      return mesh_tr ("CPU Architecture");
+      return _ ("CPU Architecture");
     case MESH_VERSION_PATH:
-      return mesh_tr ("Filesystem path to this version");
+      return _ ("Filesystem path to this version");
     case MESH_VERSION_TIME:
-      return mesh_tr ("Release date of this version");
+      return _ ("Release date of this version");
     default:
       return "";
     }
@@ -299,7 +318,7 @@ mesh_version_proxy_text (MeshVersionProxy *proxy, MeshBaseVersion *version, Mesh
 {
   g_autofree gchar *text = format_field (proxy, version, column);
   if (column == MESH_VERSION_NAME && g_strcmp0 (text, proxy->current) == 0)
-    return mesh_tr_format ("VersionProxyModel|", "%1 (installed)", (const gchar *const[]){ text, NULL });
+    return mesh_format (C_ ("VersionProxyModel|", "%1 (installed)"), (const gchar *const[]){ text, NULL });
   return g_steal_pointer (&text);
 }
 
@@ -319,8 +338,8 @@ mesh_version_proxy_tooltip (MeshVersionProxy *proxy, MeshBaseVersion *version, g
 {
   const gchar *icon = mesh_version_proxy_indicator (proxy, version, position);
   if (g_strcmp0 (icon, "star") == 0)
-    return g_strdup (mesh_tr ("Recommended"));
+    return g_strdup (_ ("Recommended"));
   if (g_strcmp0 (icon, "bug") == 0)
-    return g_strdup (mesh_tr ("Latest"));
+    return g_strdup (_ ("Latest"));
   return format_field (proxy, version, MESH_VERSION_ID);
 }

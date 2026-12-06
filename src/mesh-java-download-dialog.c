@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 #include "mesh-download.h"
 #include "mesh-java-download-task.h"
@@ -33,8 +52,8 @@ download_progress (MeshJavaDownloadStage stage, guint index, MeshNetPartState st
   (void) index;
   (void) state;
   MeshTask *task = data;
-  const gchar *statuses[] = { mesh_tr_context_noop ("JavaDownloadDialog|", "Loading runtime details..."), mesh_tr_context_noop ("JavaDownloadDialog|", "Downloading Java..."), mesh_tr_context_noop ("JavaDownloadDialog|", "Downloading Java..."), mesh_tr_context_noop ("JavaDownloadDialog|", "Installing Java...") };
-  mesh_task_set_status (task, mesh_tr_context ("JavaDownloadDialog|", statuses[stage]));
+  const gchar *statuses[] = { NC_ ("JavaDownloadDialog|", "Loading runtime details..."), NC_ ("JavaDownloadDialog|", "Downloading Java..."), NC_ ("JavaDownloadDialog|", "Downloading Java..."), NC_ ("JavaDownloadDialog|", "Installing Java...") };
+  mesh_task_set_status (task, g_dpgettext2 (GETTEXT_PACKAGE, "JavaDownloadDialog|", statuses[stage]));
   mesh_task_set_progress (task, (gint64) MIN (received, (guint64) G_MAXINT64), total);
 }
 
@@ -170,7 +189,7 @@ append_row (GtkListBox *list, const gchar *name, const gchar *icon, gpointer ite
 static void
 info (JavaDownloadDialog *view, const gchar *message, const gchar *value)
 {
-  g_autofree gchar *formatted = mesh_tr_format ("JavaDownloadDialog|", message, (const gchar *const[]){ value, NULL });
+  g_autofree gchar *formatted = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "JavaDownloadDialog|", message), (const gchar *const[]){ value, NULL });
   gtk_label_set_text (view->info, formatted);
 }
 
@@ -185,10 +204,10 @@ build_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
     {
       g_autofree gchar *version = mesh_java_runtime_format_version (&runtime->version);
       g_autofree gchar *hash = runtime->checksum_hash && *runtime->checksum_hash
-                                   ? mesh_tr_format ("JavaDownloadDialog|", "Yes (%1)", (const gchar *const[]){ runtime->checksum_type, NULL })
+                                   ? mesh_format (C_ ("JavaDownloadDialog|", "Yes (%1)"), (const gchar *const[]){ runtime->checksum_type, NULL })
                                    : NULL;
-      const gchar *args[] = { runtime->name, version, runtime->runtime_os, hash ? hash : mesh_tr_context ("JavaDownloadDialog|", "None"), NULL };
-      g_autofree gchar *text = mesh_tr_format ("JavaDownloadDialog|", "Ready to download: %1\nVersion: %2\nPlatform: %3\nChecksum: %4", args);
+      const gchar *args[] = { runtime->name, version, runtime->runtime_os, hash ? hash : C_ ("JavaDownloadDialog|", "None"), NULL };
+      g_autofree gchar *text = mesh_format (C_ ("JavaDownloadDialog|", "Ready to download: %1\nVersion: %2\nPlatform: %3\nChecksum: %4"), args);
       gtk_label_set_text (view->info, text);
     }
 }
@@ -205,7 +224,7 @@ details_finished (GObject *source, GAsyncResult *result, gpointer data)
     {
       g_clear_object (&view->request);
       if (!response)
-        info (view, request->runtimes ? mesh_tr_context_noop ("JavaDownloadDialog|", "Failed to load runtime details: %1") : mesh_tr_context_noop ("JavaDownloadDialog|", "Failed to load versions: %1"), error->message);
+        info (view, request->runtimes ? NC_ ("JavaDownloadDialog|", "Failed to load runtime details: %1") : NC_ ("JavaDownloadDialog|", "Failed to load versions: %1"), error->message);
       else
         {
           g_autoptr (JsonNode) root = mesh_json_parse (response->body, TRUE, &error);
@@ -215,11 +234,11 @@ details_finished (GObject *source, GAsyncResult *result, gpointer data)
                                     : NULL;
           if (!items)
             {
-              const gchar *message = request->runtimes ? mesh_tr_context_noop ("JavaDownloadDialog|", "Failed to parse runtime details.") : mesh_tr_context_noop ("JavaDownloadDialog|", "Failed to parse version list.");
+              const gchar *message = request->runtimes ? NC_ ("JavaDownloadDialog|", "Failed to parse runtime details.") : NC_ ("JavaDownloadDialog|", "Failed to parse version list.");
               if (error)
-                info (view, request->runtimes ? mesh_tr_context_noop ("JavaDownloadDialog|", "Failed to parse runtime details: %1") : mesh_tr_context_noop ("JavaDownloadDialog|", "Failed to parse version list: %1"), error->message);
+                info (view, request->runtimes ? NC_ ("JavaDownloadDialog|", "Failed to parse runtime details: %1") : NC_ ("JavaDownloadDialog|", "Failed to parse version list: %1"), error->message);
               else
-                gtk_label_set_text (view->info, mesh_tr_context ("JavaDownloadDialog|", message));
+                gtk_label_set_text (view->info, g_dpgettext2 (GETTEXT_PACKAGE, "JavaDownloadDialog|", message));
             }
           else if (request->runtimes)
             {
@@ -238,7 +257,7 @@ details_finished (GObject *source, GAsyncResult *result, gpointer data)
               if (first)
                 gtk_list_box_select_row (view->builds, first);
               else
-                info (view, mesh_tr_context_noop ("JavaDownloadDialog|", "No builds available for your platform (%1)."), platform);
+                info (view, NC_ ("JavaDownloadDialog|", "No builds available for your platform (%1)."), platform);
             }
           else
             {
@@ -251,7 +270,7 @@ details_finished (GObject *source, GAsyncResult *result, gpointer data)
                                                : NULL;
                   append_row (view->versions, name ? name : entry->version_id, NULL, entry);
                 }
-              gtk_label_set_text (view->info, (items->len ? mesh_tr_context ("JavaDownloadDialog|", "Select a version.") : mesh_tr_context ("JavaDownloadDialog|", "No versions available for this provider.")));
+              gtk_label_set_text (view->info, (items->len ? C_ ("JavaDownloadDialog|", "Select a version.") : C_ ("JavaDownloadDialog|", "No versions available for this provider.")));
             }
         }
     }
@@ -268,12 +287,12 @@ fetch (GtkWindow *window, const gchar *uid, const gchar *version, const gchar *d
   cancel_fetch (view);
   if (version && (!g_regex_match_simple ("^[A-Za-z0-9._+-]+$", version, 0, 0) || g_str_equal (version, ".") || g_str_equal (version, "..")))
     {
-      gtk_label_set_text (view->info, mesh_tr_context ("JavaDownloadDialog|", "Invalid version in Java metadata."));
+      gtk_label_set_text (view->info, C_ ("JavaDownloadDialog|", "Invalid version in Java metadata."));
       return;
     }
   if (digest && *digest && !g_regex_match_simple ("^[A-Fa-f0-9]{64}$", digest, 0, 0))
     {
-      gtk_label_set_text (view->info, mesh_tr_context ("JavaDownloadDialog|", "Invalid checksum in Java metadata."));
+      gtk_label_set_text (view->info, C_ ("JavaDownloadDialog|", "Invalid checksum in Java metadata."));
       return;
     }
 
@@ -303,7 +322,7 @@ version_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
   clear_rows (view->builds);
   g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
   gtk_widget_set_sensitive (view->download, FALSE);
-  info (view, mesh_tr_context_noop ("JavaDownloadDialog|", "Loading builds for %1..."), entry->version_id);
+  info (view, NC_ ("JavaDownloadDialog|", "Loading builds for %1..."), entry->version_id);
   fetch (window, entry->uid, entry->version_id, entry->sha256);
 }
 
@@ -320,7 +339,7 @@ provider_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
   g_clear_pointer (&view->version_list, g_ptr_array_unref);
   g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
   gtk_widget_set_sensitive (view->download, FALSE);
-  info (view, mesh_tr_context_noop ("JavaDownloadDialog|", "Loading versions for %1..."), provider->name);
+  info (view, NC_ ("JavaDownloadDialog|", "Loading versions for %1..."), provider->name);
   fetch (window, provider->uid, NULL, NULL);
 }
 
@@ -355,7 +374,7 @@ install_finished (GObject *source, GAsyncResult *result, gpointer data)
         {
           build_selected (view->builds, gtk_list_box_get_selected_row (view->builds), window);
           if (error && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
-            mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("JavaDownloadDialog|", "Java Download Failed"), error->message);
+            mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("JavaDownloadDialog|", "Java Download Failed"), error->message);
         }
     }
   install_free (request);
@@ -367,7 +386,7 @@ start_install (GtkWindow *window, InstallRequest *request)
   JavaDownloadDialog *view = view_of (window);
   view->installing = TRUE;
   gtk_widget_set_sensitive (view->download, FALSE);
-  mesh_progress_dialog_run_async (GTK_WIDGET (window), request->task, mesh_tr_context ("JavaDownloadDialog|", "Stop"), NULL, install_finished, request);
+  mesh_progress_dialog_run_async (GTK_WIDGET (window), request->task, C_ ("JavaDownloadDialog|", "Stop"), NULL, install_finished, request);
 }
 
 static void
@@ -394,7 +413,7 @@ download (GtkButton *button, GtkWindow *window)
   const gchar *pattern = "^[A-Za-z0-9][A-Za-z0-9._+-]*$";
   if (!runtime->vendor || !runtime->name || !g_regex_match_simple (pattern, runtime->vendor, 0, 0) || !g_regex_match_simple (pattern, runtime->name, 0, 0))
     {
-      mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr_context ("JavaDownloadDialog|", "Java Download"), mesh_tr_context ("JavaDownloadDialog|", "Invalid Java runtime name or vendor."));
+      mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("JavaDownloadDialog|", "Java Download"), C_ ("JavaDownloadDialog|", "Invalid Java runtime name or vendor."));
       return;
     }
   g_autofree gchar *version = mesh_java_runtime_format_version (&runtime->version);
@@ -411,10 +430,9 @@ download (GtkButton *button, GtkWindow *window)
       start_install (window, request);
       return;
     }
-  g_autofree gchar *body = mesh_tr_format ("JavaDownloadDialog|", "Reinstall the Java runtime at %1?",
-                                           (const gchar *const[]){ task->directory, NULL });
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("JavaDownloadDialog|", "Already Installed"), body));
-  adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
+  g_autofree gchar *body = mesh_format (C_ ("JavaDownloadDialog|", "Reinstall the Java runtime at %1?"), (const gchar *const[]){ task->directory, NULL });
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("JavaDownloadDialog|", "Already Installed"), body));
+  adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "no");
   adw_alert_dialog_set_default_response (dialog, "no");
   adw_alert_dialog_choose (dialog, GTK_WIDGET (window), NULL, reinstall_answer, request);
@@ -456,7 +474,7 @@ mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, MeshS
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
   gtk_window_set_modal (window, TRUE);
-  gtk_window_set_title (window, mesh_tr_context ("JavaDownloadDialog|", "Download Java"));
+  gtk_window_set_title (window, C_ ("JavaDownloadDialog|", "Download Java"));
   gtk_window_set_default_size (window, 800, 500);
   JavaDownloadDialog *view = g_new0 (JavaDownloadDialog, 1);
   view->session = g_object_ref (session);
@@ -476,20 +494,20 @@ mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, MeshS
 
   GtkBox *columns = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
   gtk_box_set_homogeneous (columns, TRUE);
-  view->providers = column (columns, mesh_tr_context ("JavaDownloadDialog|", "Provider"));
-  view->versions = column (columns, mesh_tr_context ("JavaDownloadDialog|", "Version"));
-  view->builds = column (columns, mesh_tr_context ("JavaDownloadDialog|", "Build"));
+  view->providers = column (columns, C_ ("JavaDownloadDialog|", "Provider"));
+  view->versions = column (columns, C_ ("JavaDownloadDialog|", "Version"));
+  view->builds = column (columns, C_ ("JavaDownloadDialog|", "Build"));
   gtk_widget_set_vexpand (GTK_WIDGET (columns), TRUE);
   gtk_box_append (box, GTK_WIDGET (columns));
 
-  view->info = GTK_LABEL (gtk_label_new (mesh_tr_context ("JavaDownloadDialog|", "Select a Java provider, version, and build to download.")));
+  view->info = GTK_LABEL (gtk_label_new (C_ ("JavaDownloadDialog|", "Select a Java provider, version, and build to download.")));
   gtk_label_set_xalign (view->info, 0.0f);
   gtk_label_set_wrap (view->info, TRUE);
   gtk_box_append (box, GTK_WIDGET (view->info));
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_widget_set_halign (buttons, GTK_ALIGN_END);
-  GtkWidget *cancel = gtk_button_new_with_label (mesh_tr_context ("JavaDownloadDialog|", "Cancel"));
-  view->download = gtk_button_new_with_label (mesh_tr_context ("JavaDownloadDialog|", "Download"));
+  GtkWidget *cancel = gtk_button_new_with_label (C_ ("JavaDownloadDialog|", "Cancel"));
+  view->download = gtk_button_new_with_label (C_ ("JavaDownloadDialog|", "Download"));
   gtk_widget_add_css_class (view->download, "suggested-action");
   gtk_widget_set_sensitive (view->download, FALSE);
   gtk_box_append (GTK_BOX (buttons), cancel);

@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-content-download-task.h"
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
@@ -206,7 +225,7 @@ static void
 local_error (GtkWidget *page, const GError *error)
 {
   if (error && gtk_widget_get_root (page))
-    mesh_custom_message_box_show (page, mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (page, _ ("Error"), error->message);
 }
 
 static void
@@ -235,7 +254,7 @@ add_files (GSimpleAction *action, GVariant *parameter, gpointer data)
   GtkWidget *page = data;
   ModFolderPage *view = view_for (page);
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  g_autofree gchar *title = mesh_tr_format ("ModFolderPage|", "Select %1", (const gchar *[]){ view->title, NULL });
+  g_autofree gchar *title = mesh_format (C_ ("ModFolderPage|", "Select %1"), (const gchar *[]){ view->title, NULL });
   gtk_file_dialog_set_title (picker, title);
   g_autofree gchar *directory = setting_string (page_settings (page), "CentralModsDir");
   if (*directory)
@@ -419,13 +438,12 @@ reset_metadata (GSimpleAction *action, GVariant *parameter, gpointer data)
   g_autoptr (GPtrArray) mods = selected (view_for (page));
   if (!mods->len)
     return;
-  const gchar *phrase = mesh_tr_plural ("ModFolderPage|", "Remove the recorded download source for %n selected file(s)?",
-                                        "Remove the recorded download source for %n selected file(s)?", mods->len);
-  g_autofree gchar *count = g_strdup_printf ("%u", mods->len);
-  g_auto (GStrv) parts = g_strsplit (phrase, "%n", -1);
-  g_autofree gchar *text = g_strjoinv (count, parts);
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ModFolderPage|", "Reset Metadata"), text));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "reset", mesh_tr ("Yes"), NULL);
+  const gchar *phrase = g_dngettext (GETTEXT_PACKAGE,
+                                       "Remove the recorded download source for %u selected file?",
+                                       "Remove the recorded download source for %u selected files?", mods->len);
+  g_autofree gchar *text = g_strdup_printf (phrase, mods->len);
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ModFolderPage|", "Reset Metadata"), text));
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "reset", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   ResetMetadata *request = g_new0 (ResetMetadata, 1);
@@ -496,10 +514,8 @@ download_error (DownloadFlow *flow, const GError *error)
 {
   if (!error || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) || !flow_active (flow))
     return;
-  g_autofree gchar *message = mesh_tr_format ("ModFolderPage|",
-                                              flow->update ? "Some updates failed to download: %1" : "Some files failed to download: %1",
-                                              (const gchar *[]){ error->message, NULL });
-  mesh_custom_message_box_show (flow->page, (flow->update ? mesh_tr_context ("ModFolderPage|", "Update Failed") : mesh_tr_context ("ModFolderPage|", "Download Failed")), message);
+  g_autofree gchar *message = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ModFolderPage|", flow->update ? "Some updates failed to download: %1" : "Some files failed to download: %1"), (const gchar *[]){ error->message, NULL });
+  mesh_custom_message_box_show (flow->page, (flow->update ? C_ ("ModFolderPage|", "Update Failed") : C_ ("ModFolderPage|", "Download Failed")), message);
 }
 
 static void
@@ -535,7 +551,7 @@ manual_found (GObject *source, GAsyncResult *result, gpointer data)
       g_hash_table_insert (local, g_strdup (item->origin->filename), g_object_ref (file));
     }
   g_autoptr (MeshTask) task = mesh_content_download_task_new_manual (view->session, view->folder, flow->manual, local);
-  mesh_progress_dialog_run_async (flow->page, task, mesh_tr_context ("ModFolderPage|", "Abort"), NULL, manual_installed, flow);
+  mesh_progress_dialog_run_async (flow->page, task, C_ ("ModFolderPage|", "Abort"), NULL, manual_installed, flow);
 }
 
 static void
@@ -554,8 +570,8 @@ offer_manual (DownloadFlow *flow)
       MeshBlockedMod row = { origin->filename, origin->project_id, origin->version_id };
       g_array_append_val (blocked, row);
     }
-  mesh_blocked_mods_dialog_choose (flow->page, mesh_tr_context ("ModFolderPage|", "Restricted Downloads"),
-                                   mesh_tr_context ("ModFolderPage|", "The authors of these files have blocked downloads outside the CurseForge website, and fetching them through it did not work.\nClick Download next to each one to open its page in your browser. Once the files are in your Downloads folder, click Continue and they will be copied into place."),
+  mesh_blocked_mods_dialog_choose (flow->page, C_ ("ModFolderPage|", "Restricted Downloads"),
+                                   C_ ("ModFolderPage|", "The authors of these files have blocked downloads outside the CurseForge website, and fetching them through it did not work.\nClick Download next to each one to open its page in your browser. Once the files are in your Downloads folder, click Continue and they will be copied into place."),
                                    (const MeshBlockedMod *) blocked->data, blocked->len, NULL, NULL, manual_found, flow);
 }
 
@@ -595,7 +611,7 @@ download_plan (DownloadFlow *flow, GPtrArray *plan)
   if (online->len)
     {
       g_autoptr (MeshTask) task = mesh_content_download_task_new (view->session, view->folder, online);
-      mesh_progress_dialog_run_async (flow->page, task, mesh_tr_context ("ModFolderPage|", "Abort"), NULL, download_finished, flow);
+      mesh_progress_dialog_run_async (flow->page, task, C_ ("ModFolderPage|", "Abort"), NULL, download_finished, flow);
     }
   else
     offer_manual (flow);
@@ -617,8 +633,8 @@ summary_answered (GObject *source, GAsyncResult *result, gpointer data)
   g_autoptr (GPtrArray) plan = mesh_mod_install_plan (decisions);
   if (!plan->len)
     {
-      mesh_custom_message_box_show (flow->page, mesh_tr_context ("ModFolderPage|", "Nothing to do"),
-                                    mesh_tr_context ("ModFolderPage|", "Every selected mod (and its dependencies) is already installed at the requested version."));
+      mesh_custom_message_box_show (flow->page, C_ ("ModFolderPage|", "Nothing to do"),
+                                    C_ ("ModFolderPage|", "Every selected mod (and its dependencies) is already installed at the requested version."));
       flow_free (flow);
     }
   else
@@ -636,8 +652,8 @@ show_summary (DownloadFlow *flow, const GPtrArray *dependencies)
     }
   if (flow->verify && (!dependencies || !dependencies->len))
     {
-      mesh_custom_message_box_show (flow->page, mesh_tr_context ("ModFolderPage|", "Verify Dependencies"),
-                                    mesh_tr_context ("ModFolderPage|", "Every dependency of the installed mods is present."));
+      mesh_custom_message_box_show (flow->page, C_ ("ModFolderPage|", "Verify Dependencies"),
+                                    C_ ("ModFolderPage|", "Every dependency of the installed mods is present."));
       flow_free (flow);
       return;
     }
@@ -672,7 +688,7 @@ resolve (DownloadFlow *flow)
       g_autofree gchar *version = game_version (view);
       flow->resolver = mesh_dependency_resolver_new (flow->selected, mesh_mod_folder_metadata (view->folder),
                                                      version, mesh_instance_mod_loader (profile_for (view)));
-      mesh_progress_dialog_run_async (flow->page, MESH_TASK (flow->resolver), mesh_tr_context ("ModFolderPage|", "Abort"), NULL, resolved, flow);
+      mesh_progress_dialog_run_async (flow->page, MESH_TASK (flow->resolver), C_ ("ModFolderPage|", "Abort"), NULL, resolved, flow);
     }
   else
     show_summary (flow, NULL);
@@ -700,7 +716,7 @@ browse_content (DownloadFlow *flow)
       g_autofree gchar *version = game_version (view);
       if (!*version)
         {
-          mesh_custom_message_box_show (flow->page, mesh_tr_context ("ModFolderPage|", "Cannot Verify Dependencies"), mesh_tr_context ("ModFolderPage|", "This instance has no Minecraft version configured."));
+          mesh_custom_message_box_show (flow->page, C_ ("ModFolderPage|", "Cannot Verify Dependencies"), C_ ("ModFolderPage|", "This instance has no Minecraft version configured."));
           flow_free (flow);
           return;
         }
@@ -719,8 +735,8 @@ browse_content (DownloadFlow *flow)
         resolve (flow);
       else
         {
-          mesh_custom_message_box_show (flow->page, mesh_tr_context ("ModFolderPage|", "Verify Dependencies"),
-                                        mesh_tr_context ("ModFolderPage|", "None of the installed mods has a recorded origin, so there is nothing to look up. Download mods through this page and their dependencies can be checked from then on."));
+          mesh_custom_message_box_show (flow->page, C_ ("ModFolderPage|", "Verify Dependencies"),
+                                        C_ ("ModFolderPage|", "None of the installed mods has a recorded origin, so there is nothing to look up. Download mods through this page and their dependencies can be checked from then on."));
           flow_free (flow);
         }
       return;
@@ -750,8 +766,8 @@ browse_content (DownloadFlow *flow)
         message = "'%1' was installed from a source this page cannot browse.";
       if (message)
         {
-          g_autofree gchar *detail = mesh_tr_format ("ModFolderPage|", message, (const gchar *[]){ name, NULL });
-          mesh_custom_message_box_show (flow->page, mesh_tr_context ("ModFolderPage|", "Cannot Change Version"), detail);
+          g_autofree gchar *detail = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ModFolderPage|", message), (const gchar *[]){ name, NULL });
+          mesh_custom_message_box_show (flow->page, C_ ("ModFolderPage|", "Cannot Change Version"), detail);
           flow_free (flow);
           return;
         }
@@ -803,7 +819,7 @@ loader_version_answered (GObject *source, GAsyncResult *result, gpointer data)
       return;
     }
   flow->profile_update = mesh_pack_profile_create_update (profile, MESH_NET_ONLINE, TRUE);
-  mesh_progress_dialog_run_async (flow->page, flow->profile_update, mesh_tr_context ("ModFolderPage|", "Abort"), NULL, profile_updated, flow);
+  mesh_progress_dialog_run_async (flow->page, flow->profile_update, C_ ("ModFolderPage|", "Abort"), NULL, profile_updated, flow);
 }
 
 static void
@@ -833,8 +849,7 @@ loader_answered (GObject *source, GAsyncResult *result, gpointer data)
   if (which < 2)
     mesh_version_proxy_set_filter (proxy, MESH_VERSION_PARENT, mesh_filter_new_exact (mc));
   GtkStringObject *label = gtk_drop_down_get_selected_item (types);
-  g_autofree gchar *title = mesh_tr_format ("ModFolderPage|", "Select %1 version",
-                                            (const gchar *[]){ gtk_string_object_get_string (label), NULL });
+  g_autofree gchar *title = mesh_format (C_ ("ModFolderPage|", "Select %1 version"), (const gchar *[]){ gtk_string_object_get_string (label), NULL });
   g_autoptr (MeshComponent) old = mesh_pack_profile_lookup (profile_for (view), flow->loader_uid);
   const MeshVersionDialogOptions options = { .title = title, .current = old ? mesh_component_version (old) : NULL, .expand_column = -1 };
   mesh_version_select_dialog_choose (flow->page, MESH_VERSION_LIST (versions), proxy, &options, NULL, loader_version_answered, flow);
@@ -852,15 +867,15 @@ offer_loader (DownloadFlow *flow)
     }
   if (!view->metadata)
     {
-      mesh_custom_message_box_show (flow->page, mesh_tr_context ("ModFolderPage|", "No Mod Loader"), mesh_tr_context ("ModFolderPage|", "Could not read this instance's components."));
+      mesh_custom_message_box_show (flow->page, C_ ("ModFolderPage|", "No Mod Loader"), C_ ("ModFolderPage|", "Could not read this instance's components."));
       flow_free (flow);
       return;
     }
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ModFolderPage|", "Install a Mod Loader"),
-                                                                   mesh_tr_context ("ModFolderPage|", "Choose a mod loader to install for this instance.")));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ModFolderPage|", "Install a Mod Loader"),
+                                                                   C_ ("ModFolderPage|", "Choose a mod loader to install for this instance.")));
   GtkWidget *types = gtk_drop_down_new_from_strings ((const gchar *[]){ "Forge", "NeoForge", "Fabric", "Quilt", NULL });
   adw_alert_dialog_set_extra_child (dialog, types);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "install", mesh_tr ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "install", _ ("OK"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "install");
   adw_alert_dialog_set_response_appearance (dialog, "install", ADW_RESPONSE_SUGGESTED);
@@ -916,14 +931,14 @@ check_updates (GSimpleAction *action, GVariant *parameter, gpointer data)
   g_autofree gchar *version = game_version (view);
   if (!*version)
     {
-      mesh_custom_message_box_show (page, mesh_tr_context ("ModFolderPage|", "Cannot Check Updates"), mesh_tr_context ("ModFolderPage|", "This instance has no Minecraft version configured."));
+      mesh_custom_message_box_show (page, C_ ("ModFolderPage|", "Cannot Check Updates"), C_ ("ModFolderPage|", "This instance has no Minecraft version configured."));
       return;
     }
   DownloadFlow *flow = flow_new (page);
   flow->update = TRUE;
   flow->check = mesh_mod_update_check_new (view->session, mesh_mod_folder_metadata (view->folder), view->type,
                                            version, mesh_instance_mod_loader (profile_for (view)));
-  mesh_progress_dialog_run_async (page, MESH_TASK (flow->check), mesh_tr_context ("ModFolderPage|", "Abort"), NULL, updates_checked, flow);
+  mesh_progress_dialog_run_async (page, MESH_TASK (flow->check), C_ ("ModFolderPage|", "Abort"), NULL, updates_checked, flow);
 }
 #endif
 
@@ -1055,7 +1070,7 @@ column_setup (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer dat
     {
       cell = gtk_check_button_new ();
       gtk_widget_set_halign (cell, GTK_ALIGN_CENTER);
-      gtk_accessible_update_property (GTK_ACCESSIBLE (cell), GTK_ACCESSIBLE_PROPERTY_LABEL, mesh_tr_context ("ModFolderPage|", "Enabled"), -1);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (cell), GTK_ACCESSIBLE_PROPERTY_LABEL, C_ ("ModFolderPage|", "Enabled"), -1);
       g_object_set_data (G_OBJECT (item), "mesh-mod-page", g_object_get_data (G_OBJECT (factory), "mesh-mod-page"));
       g_signal_connect_object (cell, "toggled", G_CALLBACK (checkbox_changed), item, 0);
     }
@@ -1163,7 +1178,7 @@ static GtkWidget *
 tool (ModFolderPage *view, const gchar *label, const gchar *name, const gchar *icon, GMenuModel *menu)
 {
   g_autofree gchar *action = g_strconcat ("mod-folder.", name, NULL);
-  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, mesh_tr_context ("ModFolderPage|", label), icon, NULL, action, FALSE, menu);
+  GtkWidget *button = mesh_action_bar_add_action (view->toolbar, g_dpgettext2 (GETTEXT_PACKAGE, "ModFolderPage|", label), icon, NULL, action, FALSE, menu);
   gtk_widget_set_hexpand (button, FALSE);
   return button;
 }
@@ -1212,32 +1227,32 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
   g_action_map_add_action_entries (G_ACTION_MAP (view->actions), entries, G_N_ELEMENTS (entries), page);
   gtk_widget_insert_action_group (page, "mod-folder", G_ACTION_GROUP (view->actions));
   view->toolbar = mesh_action_bar_new (GTK_BOX (page), GTK_WIDGET (list), "actionsToolbar");
-  mesh_action_bar_promote (view->toolbar, tool (view, mesh_tr_context_noop ("ModFolderPage|", "Add"), "add", NULL, NULL));
+  mesh_action_bar_promote (view->toolbar, tool (view, NC_ ("ModFolderPage|", "Add"), "add", NULL, NULL));
 #ifdef MESH_MINECRAFT_HTTP
   if (view->supported)
     {
-      mesh_action_bar_promote (view->toolbar, tool (view, mesh_tr_context_noop ("ModFolderPage|", "Download"), "download", NULL, NULL));
+      mesh_action_bar_promote (view->toolbar, tool (view, NC_ ("ModFolderPage|", "Download"), "download", NULL, NULL));
       g_autoptr (GMenu) menu = g_menu_new ();
-      g_menu_append (menu, mesh_tr_context ("ModFolderPage|", "Check for Updates"), "mod-folder.update");
+      g_menu_append (menu, C_ ("ModFolderPage|", "Check for Updates"), "mod-folder.update");
       if (type == MESH_CONTENT_MOD)
-        g_menu_append (menu, mesh_tr_context ("ModFolderPage|", "Verify Dependencies"), "mod-folder.verify");
-      g_menu_append (menu, mesh_tr_context ("ModFolderPage|", "Reset Metadata"), "mod-folder.reset");
-      tool (view, mesh_tr_context_noop ("ModFolderPage|", "Check for Updates"), "update", NULL, G_MENU_MODEL (menu));
-      tool (view, mesh_tr_context_noop ("ModFolderPage|", "Change Version"), "change", NULL, NULL);
+        g_menu_append (menu, C_ ("ModFolderPage|", "Verify Dependencies"), "mod-folder.verify");
+      g_menu_append (menu, C_ ("ModFolderPage|", "Reset Metadata"), "mod-folder.reset");
+      tool (view, NC_ ("ModFolderPage|", "Check for Updates"), "update", NULL, G_MENU_MODEL (menu));
+      tool (view, NC_ ("ModFolderPage|", "Change Version"), "change", NULL, NULL);
     }
 #endif
   mesh_action_bar_add_separator (view->toolbar);
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "Remove"), "remove", NULL, NULL);
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "Enable"), "enable", NULL, NULL);
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "Disable"), "disable", NULL, NULL);
+  tool (view, NC_ ("ModFolderPage|", "Remove"), "remove", NULL, NULL);
+  tool (view, NC_ ("ModFolderPage|", "Enable"), "enable", NULL, NULL);
+  tool (view, NC_ ("ModFolderPage|", "Disable"), "disable", NULL, NULL);
   if (g_str_equal (id, "mods") || g_str_equal (id, "coremods"))
-    tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Configs"), "configs", NULL, NULL);
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Folder"), "folder", NULL, NULL);
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "View Homepage"), "home", NULL, NULL);
-  tool (view, mesh_tr_context_noop ("ModFolderPage|", "Export List"), "export", NULL, NULL);
+    tool (view, NC_ ("ModFolderPage|", "View Configs"), "configs", NULL, NULL);
+  tool (view, NC_ ("ModFolderPage|", "View Folder"), "folder", NULL, NULL);
+  tool (view, NC_ ("ModFolderPage|", "View Homepage"), "home", NULL, NULL);
+  tool (view, NC_ ("ModFolderPage|", "Export List"), "export", NULL, NULL);
 
   GtkWidget *search = gtk_search_entry_new ();
-  gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (search), mesh_tr_context ("ModFolderPage|", "Filter:"));
+  gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (search), C_ ("ModFolderPage|", "Filter:"));
   view->info = mesh_mc_mod_info_frame_new ();
   view->table = GTK_COLUMN_VIEW (gtk_column_view_new (NULL));
   view->filter = gtk_custom_filter_new (filter_match, view, NULL);
@@ -1246,9 +1261,9 @@ mesh_mod_folder_page_new (MeshInstance *instance, MeshModFolder *folder, MeshSet
   view->selection = gtk_multi_selection_new (G_LIST_MODEL (sorted));
   gtk_column_view_set_model (view->table, GTK_SELECTION_MODEL (view->selection));
   add_column (page, "", COLUMN_ACTIVE);
-  add_column (page, mesh_tr_context ("ModFolderPage|", "Name"), COLUMN_NAME);
-  add_column (page, mesh_tr_context ("ModFolderPage|", "Version"), COLUMN_VERSION);
-  add_column (page, mesh_tr_context ("ModFolderPage|", "File name"), COLUMN_FILENAME);
+  add_column (page, C_ ("ModFolderPage|", "Name"), COLUMN_NAME);
+  add_column (page, C_ ("ModFolderPage|", "Version"), COLUMN_VERSION);
+  add_column (page, C_ ("ModFolderPage|", "File name"), COLUMN_FILENAME);
   GtkWidget *scroller = gtk_scrolled_window_new ();
   gtk_widget_set_vexpand (scroller, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), GTK_WIDGET (view->table));

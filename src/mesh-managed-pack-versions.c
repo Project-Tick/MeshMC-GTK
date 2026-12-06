@@ -1,6 +1,25 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-managed-pack-versions.h"
 #include "mesh-modrinth-content-model.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 static void
 version_free (gpointer data)
@@ -121,7 +140,7 @@ mesh_managed_pack_version_label (const MeshManagedPackVersion *version)
     has_game |= strstr (name, version->minecraft[i]) != NULL;
   if (!has_game && version->minecraft && *version->minecraft)
     {
-      g_autofree gchar *game = mesh_tr_format (NULL, " for %1", (const gchar *const[]){ version->minecraft[0], NULL });
+      g_autofree gchar *game = mesh_format (_ (" for %1"), (const gchar *const[]){ version->minecraft[0], NULL });
       g_string_append (label, game);
     }
   if (version->version && *version->version && !strstr (name, version->version))

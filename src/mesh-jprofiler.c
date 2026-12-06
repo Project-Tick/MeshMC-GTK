@@ -1,8 +1,27 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-jprofiler.h"
 
 #include "mesh-base-external-tool.h"
 #include "mesh-file-system.h"
-#include "mesh-po-translator.h"
+#include "mesh-i18n.h"
 
 #ifdef G_OS_WIN32
 #define JPENABLE "jpenable.exe"
@@ -22,7 +41,7 @@ mesh_jprofiler_check (const gchar *path, GError **error)
 {
   if (!path || !*path)
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("JavaProfiler", "Empty path"));
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, C_ ("JavaProfiler", "Empty path"));
       return FALSE;
     }
   if (!mesh_external_tool_check_directory (path, error))
@@ -36,7 +55,7 @@ mesh_jprofiler_check (const gchar *path, GError **error)
       g_file_test (agent, G_FILE_TEST_IS_REGULAR) && g_file_test (enable, G_FILE_TEST_IS_REGULAR) &&
       g_file_test (enable, G_FILE_TEST_IS_EXECUTABLE))
     return TRUE;
-  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, mesh_tr_context ("JavaProfiler", "Invalid JProfiler install"));
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, C_ ("JavaProfiler", "Invalid JProfiler install"));
   return FALSE;
 }
 
@@ -54,7 +73,7 @@ prepare (MeshSettings *settings, gint64 pid, gchar **ready, GError **error)
   guint64 port;
   if (!g_ascii_string_to_unsigned (g_strstrip (text), 10, 1, 65535, &port, NULL))
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr ("Invalid JProfiler port"));
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, _ ("Invalid JProfiler port"));
       return NULL;
     }
 
@@ -66,7 +85,7 @@ prepare (MeshSettings *settings, gint64 pid, gchar **ready, GError **error)
   argv[3] = g_strdup ("--gui");
   argv[4] = g_strdup ("-p");
   argv[5] = g_strdup_printf ("%" G_GUINT64_FORMAT, port);
-  *ready = mesh_tr_format ("JProfiler|", "Listening on port: %1", (const gchar *const[]){ argv[5], NULL });
+  *ready = mesh_format (C_ ("JProfiler|", "Listening on port: %1"), (const gchar *const[]){ argv[5], NULL });
   return argv;
 }
 

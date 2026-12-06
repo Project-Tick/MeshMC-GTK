@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-jprofiler.h"
@@ -13,19 +32,19 @@ typedef struct
 } ToolSpec;
 
 static const ToolSpec specs[] = {
-  { "JProfilerPath", mesh_tr_context_noop ("ExternalToolsPage|", "JProfiler"), mesh_tr_context_noop ("ExternalToolsPage|", "JProfiler Folder"), "https://www.ej-technologies.com/products/jprofiler/overview.html",
-    mesh_tr_context_noop ("ExternalToolsPage|", "Error while checking JProfiler install:\n%1"), mesh_tr_context_noop ("ExternalToolsPage|", "JProfiler setup seems to be OK"), TRUE, mesh_jprofiler_check },
-  { "JVisualVMPath", mesh_tr_context_noop ("ExternalToolsPage|", "JVisualVM"), mesh_tr_context_noop ("ExternalToolsPage|", "JVisualVM Executable"), "https://visualvm.github.io/",
-    mesh_tr_context_noop ("ExternalToolsPage|", "Error while checking JVisualVM install:\n%1"), mesh_tr_context_noop ("ExternalToolsPage|", "JVisualVM setup seems to be OK"), FALSE, mesh_jvisualvm_check },
-  { "MCEditPath", mesh_tr_context_noop ("ExternalToolsPage|", "MCEdit"),
+  { "JProfilerPath", NC_ ("ExternalToolsPage|", "JProfiler"), NC_ ("ExternalToolsPage|", "JProfiler Folder"), "https://www.ej-technologies.com/products/jprofiler/overview.html",
+    NC_ ("ExternalToolsPage|", "Error while checking JProfiler install:\n%1"), NC_ ("ExternalToolsPage|", "JProfiler setup seems to be OK"), TRUE, mesh_jprofiler_check },
+  { "JVisualVMPath", NC_ ("ExternalToolsPage|", "JVisualVM"), NC_ ("ExternalToolsPage|", "JVisualVM Executable"), "https://visualvm.github.io/",
+    NC_ ("ExternalToolsPage|", "Error while checking JVisualVM install:\n%1"), NC_ ("ExternalToolsPage|", "JVisualVM setup seems to be OK"), FALSE, mesh_jvisualvm_check },
+  { "MCEditPath", NC_ ("ExternalToolsPage|", "MCEdit"),
 #ifdef __APPLE__
-    mesh_tr_context_noop ("ExternalToolsPage|", "MCEdit Application"), "https://www.mcedit.net/", mesh_tr_context_noop ("ExternalToolsPage|", "Error while checking MCEdit install:\n%1"), mesh_tr_context_noop ("ExternalToolsPage|", "MCEdit setup seems to be OK"), FALSE,
+    NC_ ("ExternalToolsPage|", "MCEdit Application"), "https://www.mcedit.net/", NC_ ("ExternalToolsPage|", "Error while checking MCEdit install:\n%1"), NC_ ("ExternalToolsPage|", "MCEdit setup seems to be OK"), FALSE,
 #else
-    mesh_tr_context_noop ("ExternalToolsPage|", "MCEdit Folder"), "https://www.mcedit.net/", mesh_tr_context_noop ("ExternalToolsPage|", "Error while checking MCEdit install:\n%1"), mesh_tr_context_noop ("ExternalToolsPage|", "MCEdit setup seems to be OK"), TRUE,
+    NC_ ("ExternalToolsPage|", "MCEdit Folder"), "https://www.mcedit.net/", NC_ ("ExternalToolsPage|", "Error while checking MCEdit install:\n%1"), NC_ ("ExternalToolsPage|", "MCEdit setup seems to be OK"), TRUE,
 #endif
     mesh_mcedit_check },
-  { "JsonEditor", mesh_tr_context_noop ("ExternalToolsPage|", "External Editors (leave empty for system default)"), mesh_tr_context_noop ("ExternalToolsPage|", "JSON Editor"), NULL,
-    mesh_tr_context_noop ("ExternalToolsPage|", "The file chosen does not seem to be an executable"), NULL, FALSE, NULL },
+  { "JsonEditor", NC_ ("ExternalToolsPage|", "External Editors (leave empty for system default)"), NC_ ("ExternalToolsPage|", "JSON Editor"), NULL,
+    NC_ ("ExternalToolsPage|", "The file chosen does not seem to be an executable"), NULL, FALSE, NULL },
 };
 
 typedef struct
@@ -43,13 +62,12 @@ check (Tool *tool, const gchar *path, gboolean inform_success)
   gboolean ok = spec->validate ? spec->validate (path, &error) : g_file_test (path, G_FILE_TEST_IS_REGULAR) && g_file_test (path, G_FILE_TEST_IS_EXECUTABLE);
   if (!ok)
     {
-      g_autofree gchar *detail = error ? mesh_tr_format ("ExternalToolsPage|", spec->problem,
-                                                         (const gchar *[]){ error->message, NULL })
+      g_autofree gchar *detail = error ? mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->problem), (const gchar *[]){ error->message, NULL })
                                        : NULL;
-      mesh_custom_message_box_show (tool->page, (spec->validate ? mesh_tr_context ("ExternalToolsPage|", "Error") : mesh_tr_context ("ExternalToolsPage|", "Invalid")), detail ? detail : mesh_tr_context ("ExternalToolsPage|", spec->problem));
+      mesh_custom_message_box_show (tool->page, (spec->validate ? C_ ("ExternalToolsPage|", "Error") : C_ ("ExternalToolsPage|", "Invalid")), detail ? detail : g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->problem));
     }
   else if (inform_success)
-    mesh_custom_message_box_show (tool->page, mesh_tr_context ("ExternalToolsPage|", "OK"), mesh_tr_context ("ExternalToolsPage|", spec->success));
+    mesh_custom_message_box_show (tool->page, C_ ("ExternalToolsPage|", "OK"), g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->success));
   return ok;
 }
 
@@ -78,7 +96,7 @@ browse (GtkButton *button, Tool *tool)
   (void) button;
   const ToolSpec *spec = tool->spec;
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, mesh_tr_context ("ExternalToolsPage|", spec->picker));
+  gtk_file_dialog_set_title (picker, g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->picker));
   const gchar *path = gtk_editable_get_text (tool->entry);
   if (*path)
     {
@@ -134,19 +152,19 @@ mesh_external_tools_page_new (MeshSettings *settings)
   for (guint i = 0; i < G_N_ELEMENTS (specs); ++i)
     {
       const ToolSpec *spec = &specs[i];
-      AdwPreferencesGroup *group = page_group (page, mesh_tr_context ("ExternalToolsPage|", spec->group));
+      AdwPreferencesGroup *group = page_group (page, g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->group));
       g_autofree gchar *path = setting_string (settings, spec->setting);
-      const gchar *title = spec->validate ? mesh_tr_context ("ExternalToolsPage|", spec->group) : mesh_tr_context ("ExternalToolsPage|", "Text Editor:");
+      const gchar *title = spec->validate ? g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->group) : C_ ("ExternalToolsPage|", "Text Editor:");
       GtkWidget *entry = page_entry (group, title, path, FALSE);
       tools[i] = (Tool){ page, GTK_EDITABLE (entry), spec };
       GtkWidget *browse_button = gtk_button_new_with_label ("...");
-      gtk_widget_set_tooltip_text (browse_button, mesh_tr_context ("ExternalToolsPage|", spec->picker));
+      gtk_widget_set_tooltip_text (browse_button, g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->picker));
       gtk_widget_set_valign (browse_button, GTK_ALIGN_CENTER);
       adw_entry_row_add_suffix (ADW_ENTRY_ROW (entry), browse_button);
       g_signal_connect (browse_button, "clicked", G_CALLBACK (browse), &tools[i]);
       if (spec->validate)
         {
-          GtkWidget *check_button = gtk_button_new_with_label (mesh_tr_context ("ExternalToolsPage|", "Check"));
+          GtkWidget *check_button = gtk_button_new_with_label (C_ ("ExternalToolsPage|", "Check"));
           gtk_widget_set_valign (check_button, GTK_ALIGN_CENTER);
           adw_entry_row_add_suffix (ADW_ENTRY_ROW (entry), check_button);
           g_signal_connect (check_button, "clicked", G_CALLBACK (check_clicked), &tools[i]);
@@ -157,5 +175,5 @@ mesh_external_tools_page_new (MeshSettings *settings)
           page_note (group, link, TRUE);
         }
     }
-  return (MeshPageSpec){ .id = "external-tools", .title = mesh_tr_context ("ExternalToolsPage|", "External Tools"), .help = "Tools", .content = page, .apply = apply };
+  return (MeshPageSpec){ .id = "external-tools", .title = C_ ("ExternalToolsPage|", "External Tools"), .help = "Tools", .content = page, .apply = apply };
 }

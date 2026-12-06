@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-modrinth-content-model.h"
@@ -45,7 +64,7 @@ open_link (GtkWidget *widget, const gchar *uri, gpointer data)
     return;
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_open_uri (uri, &error))
-    mesh_custom_message_box_show (widget, mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (widget, _ ("Error"), error->message);
 }
 
 static void
@@ -58,7 +77,7 @@ static void
 set_list_visible (NewsDialog *news, gboolean visible)
 {
   gtk_widget_set_visible (news->sidebar, visible);
-  gtk_button_set_label (news->toggle, (visible ? mesh_tr_context ("NewsViewerDialog|", "Hide article list") : mesh_tr_context ("NewsViewerDialog|", "Show article list")));
+  gtk_button_set_label (news->toggle, (visible ? C_ ("NewsViewerDialog|", "Hide article list") : C_ ("NewsViewerDialog|", "Show article list")));
 }
 
 static void
@@ -80,16 +99,16 @@ article_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
   gtk_widget_set_sensitive (news->open, news->url != NULL);
   if (!entry)
     {
-      gtk_label_set_text (news->title, (mesh_news_checker_loading (news->checker) ? mesh_tr_context ("NewsViewerDialog|", "Loading news...") : mesh_tr_context ("NewsViewerDialog|", "No news available.")));
+      gtk_label_set_text (news->title, (mesh_news_checker_loading (news->checker) ? C_ ("NewsViewerDialog|", "Loading news...") : C_ ("NewsViewerDialog|", "No news available.")));
       mesh_project_description_page_set_html (news->body, NULL, NULL);
       return;
     }
   const gchar *title = mesh_news_entry_title (entry);
-  gtk_label_set_text (news->title, title && *title ? title : mesh_tr_context ("NewsViewerDialog|", "Untitled"));
+  gtk_label_set_text (news->title, title && *title ? title : C_ ("NewsViewerDialog|", "Untitled"));
   const gchar *text = mesh_news_entry_content (entry);
   if (!text || !*text)
     {
-      g_autofree gchar *escaped = g_markup_escape_text (mesh_tr_context ("NewsViewerDialog|", "No content."), -1);
+      g_autofree gchar *escaped = g_markup_escape_text (C_ ("NewsViewerDialog|", "No content."), -1);
       mesh_project_description_page_set_html (news->body, escaped, news->url);
     }
   else if (g_regex_match_simple ("<[a-zA-Z][^>]*>", text, 0, 0))
@@ -115,7 +134,7 @@ reload (MeshNewsChecker *checker, GtkWindow *window)
       MeshNewsEntry *entry = g_list_model_get_item (items, i);
       GtkWidget *row = gtk_list_box_row_new ();
       const gchar *title = mesh_news_entry_title (entry);
-      GtkWidget *label = gtk_label_new (title && *title ? title : mesh_tr_context ("NewsViewerDialog|", "Untitled"));
+      GtkWidget *label = gtk_label_new (title && *title ? title : C_ ("NewsViewerDialog|", "Untitled"));
       gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_END);
       gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
       gtk_list_box_row_set_child (GTK_LIST_BOX_ROW (row), label);
@@ -141,7 +160,7 @@ mesh_news_viewer_dialog_new (GtkWindow *parent, MeshNewsChecker *checker, gboole
   GtkWindow *window = GTK_WINDOW (adw_window_new ());
   gtk_window_set_transient_for (window, parent);
   gtk_window_set_destroy_with_parent (window, TRUE);
-  gtk_window_set_title (window, mesh_tr_context ("NewsViewerDialog|", "News"));
+  gtk_window_set_title (window, C_ ("NewsViewerDialog|", "News"));
   gtk_window_set_default_size (window, 800, 500);
   NewsDialog *news = g_new0 (NewsDialog, 1);
   news->checker = g_object_ref (checker);
@@ -182,10 +201,10 @@ mesh_news_viewer_dialog_new (GtkWindow *parent, MeshNewsChecker *checker, gboole
   gtk_widget_set_margin_top (buttons, 6);
   gtk_widget_set_margin_bottom (buttons, 12);
   news->toggle = GTK_BUTTON (gtk_button_new ());
-  news->open = gtk_button_new_with_label (mesh_tr_context ("NewsViewerDialog|", "Open in browser"));
+  news->open = gtk_button_new_with_label (C_ ("NewsViewerDialog|", "Open in browser"));
   GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_hexpand (spacer, TRUE);
-  GtkWidget *close = gtk_button_new_with_label (mesh_tr ("Close"));
+  GtkWidget *close = gtk_button_new_with_label (_ ("Close"));
   gtk_box_append (GTK_BOX (buttons), GTK_WIDGET (news->toggle));
   gtk_box_append (GTK_BOX (buttons), news->open);
   gtk_box_append (GTK_BOX (buttons), spacer);

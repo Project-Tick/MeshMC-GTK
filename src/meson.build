@@ -7,8 +7,7 @@ cfg.set_quoted('IMGUR_CLIENT_ID', '5b97b0713fba4a3')
 cfg.set_quoted('CURSEFORGE_API_KEY', get_option('curseforge_api_key'))
 cfg.set_quoted('NEWS_URL', get_option('news_url'))
 cfg.set_quoted('NEWS_RSS_URL', get_option('news_rss_url'))
-cfg.set_quoted('TRANSLATIONS_BASE_URL', 'https://i18n.projecttick.org/')
-cfg.set_quoted('BUG_TRACKER_URL', 'https://github.com/Project-Tick/MeshMC/issues')
+cfg.set_quoted('BUG_TRACKER_URL', 'https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues')
 cfg.set_quoted('PATREON_URL', 'https://www.patreon.com/meshmc')
 
 files_mirrors = get_option('files_mirrors')
@@ -54,11 +53,20 @@ cfg.set_quoted('GIT_REFSPEC', ref)
 
 cfg.set_quoted('VERSION_CHANNEL', 'custom')
 
-build_config_source = configure_file(input: 'BuildConfig.c.in', output: 'BuildConfig.c', configuration: cfg)
+build_config_source = configure_file(input: 'mesh-config.c.in', output: 'mesh-config.c', configuration: cfg)
 build_config_lib = static_library('meshmc-buildconfig', build_config_source, dependencies: glib)
 build_config_dep = declare_dependency(link_with: build_config_lib, include_directories: include_directories('.'))
 
 launcher_dependencies = [glib, gio, gtk4, adwaita, epoxy, gdk_pixbuf, webp, json_glib, libarchive, libxml, math, build_config_dep, tomlc99_dep, hoedown_dep]
+intl = dependency('intl', required: false)
+if intl.found()
+  launcher_dependencies += intl
+elif not cc.links('''
+  #include <libintl.h>
+  int main(void) { return bindtextdomain("meshmc", ".") == 0; }
+''', dependencies: glib, name: 'Gettext through GLib')
+  error('MeshMC requires GNU Gettext')
+endif
 if host_machine.system() == 'windows'
   launcher_dependencies += [cc.find_library('advapi32'), cc.find_library('ole32'), cc.find_library('uuid')]
 endif
@@ -66,7 +74,7 @@ http_sources = []
 http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup, dependency('libqrencode')]
-  http_defines = ['-DMESH_TRANSLATION_HTTP', '-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
+  http_defines = ['-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
   http_sources = files('mesh-accounts-dialog.c', 'mesh-java-download-dialog.c', 'mesh-news-viewer-dialog.c', 'mesh-download.c', 'mesh-json-post.c', 'mesh-paste-upload.c', 'mesh-java-download-task.c',
     'mesh-content-download-task.c',
     'mesh-account-task.c',
@@ -177,8 +185,7 @@ launcher_support = static_library(
   'mesh-folders-task.c',
   'mesh-sequential-task.c',
   'mesh-task.c',
-  'mesh-po-translator.c',
-  'mesh-translations-model.c',
+  'mesh-i18n.c',
   'mesh-java-runtime.c',
   'mesh-base-entity.c',
   'mesh-index.c',
@@ -314,12 +321,9 @@ launcher_support = static_library(
   'mesh-instance-window.c',
   'mesh-mac-menu-bar.c',
   'mesh-setup-wizard.c',
-  'mesh-language-wizard-page.c',
-  'mesh-java-wizard-page.c',
   'mesh-custom-commands-page.c',
   'mesh-external-tools-page.c',
   'mesh-java-page.c',
-  'mesh-language-page.c',
   'mesh-launcher-page.c',
   'mesh-minecraft-page.c',
   'mesh-paste-ee-page.c',
@@ -361,7 +365,6 @@ launcher_support = static_library(
   'mesh-detail-row-delegate.c',
   'mesh-error-frame.c',
   'mesh-java-settings-widget.c',
-  'mesh-language-selection-widget.c',
   'mesh-log-view.c',
   'mesh-mc-mod-info-frame.c',
   'mesh-page-container.c',
@@ -378,7 +381,6 @@ launcher_support = static_library(
   http_sources,
   c_args: http_defines + [
     '-DMESH_JAVA_INSTALL_JARS="' + (get_option('prefix') / java_install_dir).replace('\\', '/') + '"',
-    '-DMESH_LOCALE_DIR="' + (get_option('prefix') / locale_install_dir).replace('\\', '/') + '"',
   ],
   link_with: [instance_icon_data, skin_asset_data],
   dependencies: launcher_dependencies,
@@ -395,7 +397,8 @@ launcher_runtime = static_library('meshmc-launcher-runtime', 'mesh-application.c
   c_args: http_defines + [
     '-DMESH_BUILD_BINARY="' + meson.current_build_dir().replace('\\', '/') + '"',
     '-DMESH_BUILD_RESOURCES="' + resource_source_dir.replace('\\', '/') + '"',
-    '-DMESH_BUILD_LOCALE="' + po_source_dir.replace('\\', '/') + '"',
+    '-DMESH_BUILD_LOCALE="' + po_build_dir.replace('\\', '/') + '"',
+    '-DMESH_INSTALLED_LOCALE="' + (get_option('prefix') / get_option('localedir')).replace('\\', '/') + '"',
     '-DMESH_INSTALLED_RESOURCES="' + (get_option('prefix') / resource_dir).replace('\\', '/') + '"',
     '-DMESH_BUILD_CHECKER="' + java_check_jar.full_path().replace('\\', '/') + '"',
     '-DMESH_BUILD_LAUNCHER="' + java_launcher_jar.full_path().replace('\\', '/') + '"',

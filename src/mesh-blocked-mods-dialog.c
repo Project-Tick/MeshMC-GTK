@@ -1,3 +1,22 @@
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-flame-api.h"
@@ -59,8 +78,8 @@ scan (AdwAlertDialog *dialog)
     {
       BlockedRow *row = view->rows->pdata[i];
       g_autoptr (GFile) file = found_file (view, row);
-      g_autofree gchar *status = file ? g_strconcat ("✓ ", mesh_tr_context ("BlockedModsDialog|", "Found"), NULL) : NULL;
-      gtk_label_set_text (row->status, status ? status : mesh_tr_context ("BlockedModsDialog|", "Missing"));
+      g_autofree gchar *status = file ? g_strconcat ("✓ ", C_ ("BlockedModsDialog|", "Found"), NULL) : NULL;
+      gtk_label_set_text (row->status, status ? status : C_ ("BlockedModsDialog|", "Missing"));
       gtk_widget_set_sensitive (row->download, !file);
       if (file)
         {
@@ -93,7 +112,7 @@ open_download (GtkButton *button, gpointer data)
   BlockedRow *row = data;
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_open_uri (row->url, &error))
-    mesh_custom_message_box_show (GTK_WIDGET (button), mesh_tr ("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (button), _ ("Error"), error->message);
 }
 
 static void
@@ -116,7 +135,7 @@ answer (GObject *source, GAsyncResult *result, gpointer data)
       if (!file)
         {
           g_ptr_array_unref (files);
-          g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "%s", mesh_tr_context ("BlockedModsDialog|", "Missing"));
+          g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "%s", C_ ("BlockedModsDialog|", "Missing"));
           return;
         }
       g_ptr_array_add (files, file);
@@ -155,8 +174,8 @@ mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gc
   gtk_widget_set_valign (GTK_WIDGET (grid), GTK_ALIGN_START);
   gtk_grid_set_row_spacing (grid, 6);
   gtk_grid_set_column_spacing (grid, 12);
-  grid_label (grid, 0, 0, mesh_tr_context ("BlockedModsDialog|", "<b>Mod</b>"), TRUE);
-  grid_label (grid, 1, 0, mesh_tr_context ("BlockedModsDialog|", "<b>Status</b>"), TRUE);
+  grid_label (grid, 0, 0, C_ ("BlockedModsDialog|", "<b>Mod</b>"), TRUE);
+  grid_label (grid, 1, 0, C_ ("BlockedModsDialog|", "<b>Status</b>"), TRUE);
 
   BlockedDialog *view = g_new0 (BlockedDialog, 1);
   view->rows = g_ptr_array_new_with_free_func (free_row);
@@ -168,8 +187,8 @@ mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gc
       row->url = mesh_curseforge_browser_download_uri (mod->project_id, mod->file_id);
       GtkLabel *label = grid_label (grid, 0, i + 1, mod->filename, FALSE);
       gtk_label_set_selectable (label, TRUE);
-      row->status = grid_label (grid, 1, i + 1, mesh_tr_context ("BlockedModsDialog|", "Missing"), FALSE);
-      row->download = gtk_button_new_with_label (mesh_tr_context ("BlockedModsDialog|", "Download"));
+      row->status = grid_label (grid, 1, i + 1, C_ ("BlockedModsDialog|", "Missing"), FALSE);
+      row->download = gtk_button_new_with_label (C_ ("BlockedModsDialog|", "Download"));
       gtk_grid_attach (grid, row->download, 2, i + 1, 1, 1);
       g_signal_connect (row->download, "clicked", G_CALLBACK (open_download), row);
       g_ptr_array_add (view->rows, row);
@@ -177,7 +196,7 @@ mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gc
 
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), GTK_WIDGET (grid));
   adw_alert_dialog_set_extra_child (dialog, scroller);
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("Cancel"), "continue", mesh_tr_context ("BlockedModsDialog|", "Continue"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "continue", C_ ("BlockedModsDialog|", "Continue"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "continue");
   adw_alert_dialog_set_response_appearance (dialog, "continue", ADW_RESPONSE_SUGGESTED);

@@ -1,4 +1,23 @@
-#include "BuildConfig.h"
+/*
+ * MeshMC - Minecraft Launcher
+ * Copyright (C) 2026 Mehmet Samet Duman
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program; if not, write to the Free Software Foundation, Inc.,
+ * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+ */
+
+#include "mesh-config.h"
 #include "mesh-launch-task.h"
 #include "mesh-log-pages.h"
 #include "mesh-settings-page.h"
@@ -209,13 +228,13 @@ clear_log (GtkButton *button, GtkWidget *page)
       mesh_log_model_clear (log_model (page));
       return;
     }
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("LogPage|", "Clear"),
-                                                                   mesh_tr_context ("LogPage|", "Do you really want to clear the log? What it shows now can't be brought back.")));
-  adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "clear", mesh_tr ("Yes"), NULL);
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("LogPage|", "Clear"),
+                                                                   C_ ("LogPage|", "Do you really want to clear the log? What it shows now can't be brought back.")));
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "clear", _ ("Yes"), NULL);
   adw_alert_dialog_set_response_appearance (dialog, "clear", ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
-  GtkWidget *remember = gtk_check_button_new_with_label (mesh_tr_context ("LogPage|", "Don't ask again"));
+  GtkWidget *remember = gtk_check_button_new_with_label (C_ ("LogPage|", "Don't ask again"));
   adw_alert_dialog_set_extra_child (dialog, remember);
   adw_alert_dialog_choose (dialog, page, NULL, clear_answered, g_object_ref (page));
 }
@@ -252,7 +271,7 @@ upload_log (GtkButton *button, GtkWidget *page)
   (void) button;
   if (!log_model (page))
     return;
-  AdwAlertDialog *dialog = log_upload_confirmation (mesh_tr_context ("LogPage|", "Log upload"), mesh_tr_context ("LogPage|", "Are you sure you want to upload this log file?"));
+  AdwAlertDialog *dialog = log_upload_confirmation (C_ ("LogPage|", "Log upload"), C_ ("LogPage|", "Are you sure you want to upload this log file?"));
   adw_alert_dialog_choose (dialog, page, NULL, upload_answered, g_object_ref (page));
 }
 #endif
@@ -280,28 +299,28 @@ mesh_log_page_new (MeshInstance *instance, MeshSettings *settings, SoupSession *
   gtk_box_append (GTK_BOX (page), view->search.view);
   mesh_log_view_bind_font (view->search.view, settings);
   GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
-  view->track = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("LogPage|", "Keep updating")));
-  view->wrap = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (mesh_tr_context ("LogPage|", "Wrap lines")));
+  view->track = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("LogPage|", "Keep updating")));
+  view->wrap = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("LogPage|", "Wrap lines")));
   gtk_check_button_set_active (view->track, TRUE);
   gtk_box_append (actions, GTK_WIDGET (view->track));
   gtk_box_append (actions, GTK_WIDGET (view->wrap));
   GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
   gtk_widget_set_hexpand (spacer, TRUE);
   gtk_box_append (actions, spacer);
-  view->copy = log_button (actions, mesh_tr_context ("LogPage|", "Copy"), G_CALLBACK (copy_log), page);
+  view->copy = log_button (actions, C_ ("LogPage|", "Copy"), G_CALLBACK (copy_log), page);
 #ifdef MESH_MINECRAFT_HTTP
-  view->upload = log_button (actions, mesh_tr_context ("LogPage|", "Upload"), G_CALLBACK (upload_log), page);
+  view->upload = log_button (actions, C_ ("LogPage|", "Upload"), G_CALLBACK (upload_log), page);
 #endif
-  view->clear = log_button (actions, mesh_tr_context ("LogPage|", "Clear"), G_CALLBACK (clear_log), page);
+  view->clear = log_button (actions, C_ ("LogPage|", "Clear"), G_CALLBACK (clear_log), page);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (actions));
   GtkBox *search = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
-  log_search_init (&view->search, page, search, mesh_tr_context ("LogPage|", "Search:"), mesh_tr_context ("LogPage|", "Find"));
-  log_button (search, mesh_tr_context ("LogPage|", "Bottom"), G_CALLBACK (bottom), page);
+  log_search_init (&view->search, page, search, C_ ("LogPage|", "Search:"), C_ ("LogPage|", "Find"));
+  log_button (search, C_ ("LogPage|", "Bottom"), G_CALLBACK (bottom), page);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (search));
   g_signal_connect_object (view->track, "toggled", G_CALLBACK (controls_changed), page, 0);
   g_signal_connect_object (view->wrap, "toggled", G_CALLBACK (controls_changed), page, 0);
   g_signal_connect_object (instance, "launch-task-changed", G_CALLBACK (launch_changed), page, 0);
   g_signal_connect_object (instance, "properties-changed", G_CALLBACK (instance_changed), page, 0);
   launch_changed (instance, mesh_instance_launch_task (instance), page);
-  return (MeshPageSpec){ .id = "console", .title = mesh_tr_context ("LogPage|", "Minecraft Log"), .help = "Minecraft-Logs", .content = page, .should_display = visible };
+  return (MeshPageSpec){ .id = "console", .title = C_ ("LogPage|", "Minecraft Log"), .help = "Minecraft-Logs", .content = page, .should_display = visible };
 }
