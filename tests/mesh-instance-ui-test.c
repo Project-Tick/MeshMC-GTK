@@ -12,6 +12,9 @@
 #include "mesh-icon-engine.h"
 #include "mesh-java-common.h"
 #include "mesh-pack-browser-page.h"
+#ifdef GDK_WINDOWING_X11
+#include <gdk/x11/gdkx.h>
+#endif
 #ifdef MESH_MODPLATFORM_HTTP
 #include <libsoup/soup.h>
 #include <webp/encode.h>
@@ -19,6 +22,32 @@
 #endif
 
 static gboolean display_available;
+
+#ifdef GDK_WINDOWING_X11
+static GLogWriterOutput
+x11_test_log_writer (GLogLevelFlags level, const GLogField *fields, gsize n_fields, gpointer data)
+{
+  if ((level & G_LOG_LEVEL_MASK) == G_LOG_LEVEL_WARNING)
+    {
+      const gchar *domain = NULL;
+      const gchar *message = NULL;
+      for (gsize i = 0; i < n_fields; ++i)
+        {
+          if (fields[i].length != -1)
+            continue;
+          if (g_str_equal (fields[i].key, "GLIB_DOMAIN"))
+            domain = fields[i].value;
+          else if (g_str_equal (fields[i].key, "MESSAGE"))
+            message = fields[i].value;
+        }
+      /* GDK 4.24 can warn about a duplicate submission under Xvfb. Keep it in the test log. */
+      if (g_strcmp0 (domain, "Gdk") == 0 &&
+          g_strcmp0 (message, "gdk_frame_timings_submitted() called on submitted frame.") == 0)
+        return g_log_writer_standard_streams (level & ~G_LOG_FLAG_FATAL, fields, n_fields, data);
+    }
+  return g_log_writer_default (level, fields, n_fields, data);
+}
+#endif
 
 static void
 put (const gchar *root, const gchar *relative, const gchar *text)
@@ -48,6 +77,20 @@ find_widget (GtkWidget *root, GType type, const gchar *name)
   for (GtkWidget *child = gtk_widget_get_first_child (root); child; child = gtk_widget_get_next_sibling (child))
     {
       GtkWidget *found = find_widget (child, type, name);
+      if (found)
+        return found;
+    }
+  return NULL;
+}
+
+static GtkWidget *
+find_button (GtkWidget *root, const gchar *label)
+{
+  if (GTK_IS_BUTTON (root) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (root)), label) == 0)
+    return root;
+  for (GtkWidget *child = gtk_widget_get_first_child (root); child; child = gtk_widget_get_next_sibling (child))
+    {
+      GtkWidget *found = find_button (child, label);
       if (found)
         return found;
     }
@@ -771,8 +814,9 @@ new_instance_and_icons (void)
   Chosen chosen = { 0 };
   mesh_icon_picker_dialog_choose (import.content, icons, NULL, "fixture", NULL, icon_chosen, &chosen);
   iterate ();
-  AdwDialog *dialog = adw_window_get_visible_dialog (ADW_WINDOW (window));
-  g_assert_true (ADW_IS_ALERT_DIALOG (dialog));
+  AdwDialog *visible = adw_window_get_visible_dialog (ADW_WINDOW (window));
+  g_assert_true (ADW_IS_ALERT_DIALOG (visible));
+  g_autoptr (AdwDialog) dialog = g_object_ref (visible);
   GtkWidget *grid = find_widget (GTK_WIDGET (dialog), GTK_TYPE_GRID_VIEW, NULL);
   g_assert_nonnull (grid);
   GtkSingleSelection *selection = GTK_SINGLE_SELECTION (gtk_grid_view_get_model (GTK_GRID_VIEW (grid)));
@@ -780,12 +824,16 @@ new_instance_and_icons (void)
   g_assert_nonnull (selected);
   g_assert_cmpstr (mesh_icon_key (selected), ==, "fixture");
   g_signal_emit_by_name (grid, "activate", gtk_single_selection_get_selected (selection));
-  for (guint i = 0; i < 60 && !chosen.finished; ++i)
+  /* The result can arrive before the icon picker has finished closing. */
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while ((!chosen.finished || gtk_widget_get_mapped (GTK_WIDGET (dialog))) &&
+         g_get_monotonic_time () < deadline)
     {
       iterate ();
       g_usleep (10000);
     }
   g_assert_true (chosen.finished);
+  g_assert_false (gtk_widget_get_mapped (GTK_WIDGET (dialog)));
   g_assert_cmpstr (chosen.icon, ==, "fixture");
   g_free (chosen.icon);
   g_autofree gchar *archive = g_build_filename (root, "Local fixture.zip", NULL);
@@ -795,7 +843,8 @@ new_instance_and_icons (void)
   g_assert_no_error (error);
   mesh_import_page_set_url (import.content, archive);
   iterate ();
-  GtkWidget *accept = gtk_window_get_default_widget (window);
+  GtkWidget *accept = find_button (GTK_WIDGET (window), "Create");
+  g_assert_nonnull (accept);
   g_assert_true (gtk_widget_is_sensitive (accept));
   g_signal_emit_by_name (accept, "clicked");
   iterate ();
@@ -819,15 +868,11 @@ wait_for_response (AdwAlertDialog *dialog, const gchar *response)
 static gboolean
 click_label (GtkWidget *root, const gchar *label)
 {
-  if (GTK_IS_BUTTON (root) && g_strcmp0 (gtk_button_get_label (GTK_BUTTON (root)), label) == 0)
-    {
-      g_signal_emit_by_name (root, "clicked");
-      return TRUE;
-    }
-  for (GtkWidget *child = gtk_widget_get_first_child (root); child; child = gtk_widget_get_next_sibling (child))
-    if (click_label (child, label))
-      return TRUE;
-  return FALSE;
+  GtkWidget *button = find_button (root, label);
+  if (!button)
+    return FALSE;
+  g_signal_emit_by_name (button, "clicked");
+  return TRUE;
 }
 
 typedef struct { MeshTask parent; } ProgressFixture;
@@ -1142,8 +1187,14 @@ main (int argc, char **argv)
     g_log_set_always_fatal (G_LOG_FATAL_MASK | G_LOG_LEVEL_CRITICAL);
 #endif
   display_available = gtk_init_check ();
+  if (g_getenv ("MESHMC_TEST_REQUIRE_DISPLAY"))
+    g_assert_true (display_available);
   if (display_available)
     {
+#ifdef GDK_WINDOWING_X11
+      if (GDK_IS_X11_DISPLAY (gdk_display_get_default ()))
+        g_log_set_writer_func (x11_test_log_writer, NULL, NULL);
+#endif
       adw_init ();
       mesh_gui_configure_text_focus (gdk_display_get_default ());
     }

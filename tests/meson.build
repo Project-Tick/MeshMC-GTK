@@ -77,7 +77,8 @@ test('skins', skins_test)
 
 instance_ui_test = executable('instance-ui-test', 'mesh-instance-ui-test.c',
   link_with: launcher_runtime, c_args: http_defines, dependencies: launcher_support_dep)
-test('instance-ui', instance_ui_test)
+# The context-menu tests take X11 input grabs on the shared display.
+test('instance-ui', instance_ui_test, is_parallel: false)
 
 settings_ui_test = executable('settings-ui-test', 'mesh-settings-ui-test.c', dependencies: launcher_support_dep)
 test('settings-ui', settings_ui_test)
