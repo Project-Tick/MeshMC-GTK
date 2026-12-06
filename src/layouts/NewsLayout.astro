@@ -4,6 +4,7 @@ import ProseCard from "../components/ui/ProseCard.astro";
 import PostMeta from "../components/ui/PostMeta.astro";
 import TagList from "../components/ui/TagList.astro";
 import Breadcrumb from "../components/ui/Breadcrumb.astro";
+import { withBase } from "../utils/base";
 
 interface Props {
 	title: string;
@@ -31,7 +32,7 @@ const {
 >
 	<ProseCard>
 		<header class="not-prose mb-8">
-			<Breadcrumb href="/news" text="News" class="mb-3" />
+			<Breadcrumb href={withBase("/news")} text="News" class="mb-3" />
 			<PostMeta
 				date={date}
 				readingTime={`${Math.ceil((await Astro.slots.render("default")).split(/\s+/).length / 200)} min`}

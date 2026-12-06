@@ -1,8 +1,10 @@
 image: registry.fedoraproject.org/fedora:43
 
 variables:
-  # astro.config.mjs turns this into the canonical site URL
-  DEPLOY_URL: https://yongdo-hyun.pages.gitlab.gnome.org/MeshMC
+  # astro.config.mjs turns these into the canonical site URL and base path;
+  # drop BASE_PATH when the site is served from a custom domain root
+  DEPLOY_URL: https://yongdo-hyun.pages.gitlab.gnome.org
+  BASE_PATH: /MeshMC
 
 pages:
   stage: deploy

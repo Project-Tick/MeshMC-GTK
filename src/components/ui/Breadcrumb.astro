@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { withBase } from "../../utils/base";
 
 interface Props {
 	href: string;
@@ -11,7 +12,7 @@ const { href, text, class: className = "" } = Astro.props;
 ---
 
 <a
-	href={href}
+	href={withBase(href)}
 	class={`text-link hover:underline text-sm inline-block not-prose ${className}`}
 >
 	<Icon name="lucide:arrow-left" size="14" class="inline mr-1" />

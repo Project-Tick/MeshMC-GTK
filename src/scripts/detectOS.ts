@@ -1,3 +1,5 @@
+import { withBase } from "../utils/base";
+
 export const detectOS = (): "windows" | "macos" | "linux" => {
 	const { userAgent, platform } = navigator;
 	const ua = userAgent.toLowerCase();
@@ -13,5 +15,5 @@ export const detectOS = (): "windows" | "macos" | "linux" => {
 };
 
 export const determineDownloadLink = () => {
-	return `/download/${detectOS()}`;
+	return withBase(`/download/${detectOS()}`);
 };

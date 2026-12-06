@@ -1,6 +1,7 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import ProseCard from "../components/ui/ProseCard.astro";
+import { withBase } from "../utils/base";
 ---
 
 <MainLayout
@@ -11,7 +12,8 @@ import ProseCard from "../components/ui/ProseCard.astro";
 		<h1>Download</h1>
 		<p>You should be redirected to the download page in a moment.</p>
 		<em
-			>If you are not redirected, <a href="/download/windows">click here</a
+			>If you are not redirected, <a href={withBase("/download/windows")}
+				>click here</a
 			>.</em
 		>
 	</ProseCard>

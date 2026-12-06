@@ -1,5 +1,6 @@
 ---
 import Button from "./Button.astro";
+import { withBase } from "../../utils/base";
 
 interface Props {
 	size?: "sm" | "md" | "lg";
@@ -11,7 +12,7 @@ const { size, class: className = "" } = Astro.props;
 
 <Button
 	data-download-button
-	href="/download/windows"
+	href={withBase("/download/windows")}
 	variant="primary"
 	size={size}
 	class={className}>Download</Button

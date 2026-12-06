@@ -1,6 +1,7 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import ProseCard from "../components/ui/ProseCard.astro";
+import { withBase } from "../utils/base";
 ---
 
 <MainLayout title="404" heroTitle="Page not found" description="Page not found">
@@ -13,7 +14,7 @@ import ProseCard from "../components/ui/ProseCard.astro";
 
 		<p>
 			This page may still be in development or simply does not exist. Would you
-			like to go <a href="/">home</a>?
+			like to go <a href={withBase("/")}>home</a>?
 		</p>
 	</ProseCard>
 </MainLayout>

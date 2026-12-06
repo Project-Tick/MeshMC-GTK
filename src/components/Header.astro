@@ -3,6 +3,7 @@ import Logo from "./Logo.astro";
 import Button from "./ui/Button.astro";
 import DownloadButton from "./ui/DownloadButton.astro";
 import ThemeToggle from "./ThemeToggle.astro";
+import { withBase } from "../utils/base";
 
 interface Props {
 	/**
@@ -18,21 +19,21 @@ const isApp = variant === "app";
 
 const NAV_ITEMS = [
 	{
-		href: "/news",
+		href: withBase("/news"),
 		label: "News",
-		active: Astro.url.pathname.startsWith("/news"),
+		active: Astro.url.pathname.startsWith(withBase("/news")),
 	},
 	{
-		href: "/gtk",
+		href: withBase("/gtk"),
 		label: "GTK",
-		active: Astro.url.pathname.startsWith("/gtk"),
+		active: Astro.url.pathname.startsWith(withBase("/gtk")),
 	},
 	{
-		href: "/about",
+		href: withBase("/about"),
 		label: "About",
-		active: Astro.url.pathname.startsWith("/about"),
+		active: Astro.url.pathname.startsWith(withBase("/about")),
 	},
-	{ href: "/wiki", label: "Wiki", active: false },
+	{ href: withBase("/wiki"), label: "Wiki", active: false },
 ];
 ---
 

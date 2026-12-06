@@ -6,6 +6,8 @@ import rehypeStringify from "rehype-stringify";
 import { getCollection } from "astro:content";
 import { Feed } from "feed";
 
+import { withBase } from "../../utils/base";
+
 const DEFAULT_URL = new URL("https://projecttick.org");
 
 // The MeshMC updater only reads `projt:` elements that live in this exact
@@ -70,7 +72,7 @@ export const GET: APIRoute = async ({
 		feed: url.toString(),
 		copyright: "AGPL-3.0",
 		language: "en",
-		image: `${site.toString()}/img/favicon.png`,
+		image: `${site.toString()}${withBase("/img/favicon.png")}`,
 	});
 
 	if (isProductFeed) {
@@ -91,12 +93,15 @@ export const GET: APIRoute = async ({
 
 	for (const post of posts) {
 		const slug = post.data.slug || post.slug;
-		const link = new URL(`/news/${slug}`, site).toString();
+		const link = new URL(withBase(`/news/${slug}`), site).toString();
 
 		// TODO: use Astro's .render() in the future
 		const content = String(await processor.process(post.body))
-			.replace(/href="\/([^"]*)"/g, `href="${site}$1"`)
-			.replace(/src="\/([^"]*)"/g, `src="${site}$1"`)
+			.replace(
+				/href="\/([^"]*)"/g,
+				(_, p) => `href="${site}${withBase(`/${p}`)}`,
+			)
+			.replace(/src="\/([^"]*)"/g, (_, p) => `src="${site}${withBase(`/${p}`)}`)
 			.replace(/href="#([^"]+)"/g, `href="${link}/#$1"`);
 
 		// A release post carries the data the updater decides on. Posts

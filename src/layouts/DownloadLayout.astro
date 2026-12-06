@@ -13,6 +13,7 @@ import macosLight from "../assets/screenshots/landing/macos_light.png";
 import macosDark from "../assets/screenshots/landing/macos_dark.png";
 import windowsLight from "../assets/screenshots/landing/windows_light.png";
 import windowsDark from "../assets/screenshots/landing/windows_dark.png";
+import { withBase } from "../utils/base";
 
 export interface Props {
 	frontmatter: {
@@ -49,7 +50,7 @@ const images = {
 			{
 				PLATFORMS.map((platformItem) => (
 					<a
-						href={platformItem.path}
+						href={withBase(platformItem.path)}
 						class:list={[
 							"flex flex-col items-center justify-center gap-1",
 							"grow basis-0 px-2 py-2 text-center text-sm font-medium rounded-[7px]",
@@ -64,8 +65,10 @@ const images = {
 		</div>
 
 		<p class="mb-6">
-			<a class="underline" href="/download/builds">Build archive</a>
-			· <a class="underline" href="/gtk">GTK edition (in development)</a>
+			<a class="underline" href={withBase("/download/builds")}>Build archive</a>
+			· <a class="underline" href={withBase("/gtk")}
+				>GTK edition (in development)</a
+			>
 		</p>
 
 		<div class="flex flex-col md:flex-row gap-6">

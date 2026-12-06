@@ -1,4 +1,5 @@
 ---
+import { withBase } from "../utils/base";
 interface Props {
 	class?: string;
 	/** "auto" follows the theme, "dark" always shows the dark variant */
@@ -9,11 +10,11 @@ const { class: className = "", theme = "auto" } = Astro.props;
 ---
 
 <div class={className}>
-	<a href="/" class="inline-block w-36" aria-label="MeshMC">
+	<a href={withBase("/")} class="inline-block w-36" aria-label="MeshMC">
 		{
 			theme === "auto" && (
 				<img
-					src="/img/logo-textLight.svg"
+					src={withBase("/img/logo-textLight.svg")}
 					alt="MeshMC"
 					class="w-full h-auto dark:hidden"
 				/>
@@ -22,7 +23,7 @@ const { class: className = "", theme = "auto" } = Astro.props;
 		{
 			theme === "auto" && (
 				<img
-					src="/img/logo-textDark.svg"
+					src={withBase("/img/logo-textDark.svg")}
 					alt="MeshMC"
 					class="w-full h-auto hidden dark:block"
 				/>
@@ -30,7 +31,11 @@ const { class: className = "", theme = "auto" } = Astro.props;
 		}
 		{
 			theme === "dark" && (
-				<img src="/img/logo-textDark.svg" alt="MeshMC" class="w-full h-auto" />
+				<img
+					src={withBase("/img/logo-textDark.svg")}
+					alt="MeshMC"
+					class="w-full h-auto"
+				/>
 			)
 		}
 	</a>

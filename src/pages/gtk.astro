@@ -3,6 +3,7 @@ import MainLayout from "../layouts/MainLayout.astro";
 import HeroSection from "../components/HeroSection.astro";
 import TextButton from "../components/ui/TextButton.astro";
 import Callout from "../components/ui/Callout.astro";
+import { withBase } from "../utils/base";
 
 const REPOSITORY = "https://gitlab.gnome.org/YongDo-Hyun/MeshMC";
 
@@ -47,8 +48,8 @@ const KEYWORDS = [
 		</p>
 		<p>
 			On Windows, the GTK edition is not guaranteed to work. If you use KDE
-			Plasma, LXQt or Windows, the <a href="/download">Qt edition</a> is the recommended
-			choice. On macOS, both editions are supported.
+			Plasma, LXQt or Windows, the <a href={withBase("/download")}>Qt edition</a
+			> is the recommended choice. On macOS, both editions are supported.
 		</p>
 	</section>
 
@@ -64,7 +65,7 @@ const KEYWORDS = [
 			<p class="m-0">
 				The GTK edition is still in development and not recommended for daily
 				use yet. For a stable experience, use the{" "}
-				<a href="/download">Qt edition</a> in the meantime.
+				<a href={withBase("/download")}>Qt edition</a> in the meantime.
 			</p>
 		</Callout>
 	</section>
@@ -78,8 +79,8 @@ const KEYWORDS = [
 			build it from source.
 		</p>
 		<p>
-			The <a href="/download">Qt edition</a> continues to provide official prebuilt
-			downloads for Windows, macOS, and Linux.
+			The <a href={withBase("/download")}>Qt edition</a> continues to provide official
+			prebuilt downloads for Windows, macOS, and Linux.
 		</p>
 	</section>
 
@@ -101,7 +102,7 @@ const KEYWORDS = [
 				icon="lucide:bug"
 			/>
 			<TextButton
-				href="/download"
+				href={withBase("/download")}
 				title="Qt edition downloads"
 				description="Get the stable Qt edition for KDE Plasma, LXQt, Windows and macOS."
 				icon="simple-icons:qt"

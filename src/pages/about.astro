@@ -1,6 +1,7 @@
 ---
 import MainLayout from "../layouts/MainLayout.astro";
 import ProseCard from "../components/ui/ProseCard.astro";
+import { withBase } from "../utils/base";
 ---
 
 <MainLayout
@@ -62,8 +63,8 @@ import ProseCard from "../components/ui/ProseCard.astro";
 				resources.
 			</li>
 			<li>
-				A <a href="/gtk">GTK edition</a> in active development, following the GNOME
-				human interface guidelines for GTK-based desktops.
+				A <a href={withBase("/gtk")}>GTK edition</a> in active development, following
+				the GNOME human interface guidelines for GTK-based desktops.
 			</li>
 			<li>A vast amount of settings to customize your experience.</li>
 			<li>Theming features to change the look and feel of the launcher.</li>

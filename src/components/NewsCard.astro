@@ -3,6 +3,7 @@ import Card from "./ui/Card.astro";
 import PostMeta from "./ui/PostMeta.astro";
 import TagList from "./ui/TagList.astro";
 import type { CollectionEntry } from "astro:content";
+import { withBase } from "../utils/base";
 
 interface Props {
 	post: CollectionEntry<"news">;
@@ -22,7 +23,7 @@ const { post } = Astro.props;
 
 	<h3 class="heading-3 mb-3">
 		<a
-			href={`/news/${post.data.slug || post.slug}`}
+			href={withBase(`/news/${post.data.slug || post.slug}`)}
 			class="text-link hover:underline"
 		>
 			{post.data.title}

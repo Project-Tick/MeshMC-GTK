@@ -1,5 +1,6 @@
 ---
 import Tag from "./Tag.astro";
+import { withBase } from "../../utils/base";
 
 interface Props {
 	tags: string[];
@@ -22,10 +23,14 @@ const {
 	class={`flex flex-wrap gap-1 ${className}`}
 	{...showAll && { role: "navigation", "aria-label": "Filter by tag" }}
 >
-	{showAll && <Tag tag="All" active={!activeTag} href="/news" />}
+	{showAll && <Tag tag="All" active={!activeTag} href={withBase("/news")} />}
 	{
 		tags.map((tag) => (
-			<Tag tag={tag} active={activeTag === tag} href={`${basePath}/${tag}`} />
+			<Tag
+				tag={tag}
+				active={activeTag === tag}
+				href={withBase(`${basePath}/${tag}`)}
+			/>
 		))
 	}
 </div>

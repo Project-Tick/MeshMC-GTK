@@ -27,6 +27,7 @@ import modUpdateDark from "../assets/screenshots/landing/mod-update_dark.png";
 import instanceSettingsLight from "../assets/screenshots/landing/instance-settings_light.png";
 import instanceSettingsDark from "../assets/screenshots/landing/instance-settings_dark.png";
 import themesDark from "../assets/screenshots/landing/themes_dark.png";
+import { withBase } from "../utils/base";
 
 const KEYWORDS = [
 	"Qt",
@@ -60,7 +61,9 @@ const KEYWORDS = [
 		</p>
 		<div class="not-prose flex flex-wrap gap-3 mt-6">
 			<DownloadButton size="lg" />
-			<Button href="/gtk" variant="secondary" size="lg">GTK edition</Button>
+			<Button href={withBase("/gtk")} variant="secondary" size="lg"
+				>GTK edition</Button
+			>
 		</div>
 	</section>
 
@@ -247,10 +250,11 @@ const KEYWORDS = [
 			<h2>Extensive Support</h2>
 			<p class="max-w-full sm:max-w-[60%] mx-auto">
 				MeshMC is developed in two editions: the original launcher written in
-				Qt, and a <a href="/gtk">GTK edition</a> following the GNOME human interface
-				guidelines. The Qt edition supports both Qt5 and Qt6, but we recommend using
-				the version compiled with Qt6. While some launchers only support one framework,
-				we aim to be more predictable and less prone to breaking by supporting more.
+				Qt, and a <a href={withBase("/gtk")}>GTK edition</a> following the GNOME human
+				interface guidelines. The Qt edition supports both Qt5 and Qt6, but we recommend
+				using the version compiled with Qt6. While some launchers only support one
+				framework, we aim to be more predictable and less prone to breaking by supporting
+				more.
 			</p>
 		</section>
 	</div>
@@ -267,10 +271,14 @@ const KEYWORDS = [
 				<p class="m-0 text-sm">
 					The original, stable edition with Qt5 and Qt6 support. Recommended on
 					KDE Plasma, LXQt, Windows, and macOS. Available from the{" "}
-					<a href="/download" class="text-link">download page</a>, including
-					community packages.
+					<a href={withBase("/download")} class="text-link">download page</a>,
+					including community packages.
 				</p>
-				<Button href="/download" variant="primary" class="mt-auto self-start">
+				<Button
+					href={withBase("/download")}
+					variant="primary"
+					class="mt-auto self-start"
+				>
 					Get the Qt edition
 				</Button>
 			</Card>
@@ -290,7 +298,8 @@ const KEYWORDS = [
 					managers, and on macOS. Not yet guaranteed on Windows.
 				</p>
 				<div class="mt-auto flex flex-wrap gap-2">
-					<Button href="/gtk" variant="secondary">Learn more</Button>
+					<Button href={withBase("/gtk")} variant="secondary">Learn more</Button
+					>
 					<Button
 						href="https://gitlab.gnome.org/YongDo-Hyun/MeshMC"
 						variant="accent"
@@ -337,7 +346,7 @@ const KEYWORDS = [
 				icon="lucide:mail"
 			/>
 			<TextButton
-				href="/wiki"
+				href={withBase("/wiki")}
 				title="Read the documentation"
 				description="Guides, help pages and development docs on the wiki."
 				icon="lucide:book-open"
