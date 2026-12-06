@@ -198,7 +198,7 @@ system_appearance_and_setup (void)
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-legacy-style-XXXXXX", &error);
   g_assert_no_error (error);
-  put (root, "meshmc.cfg", "Theme=dark\nThemeStyle=dark\nAccentSource=custom\nAccentColor=#ff0066\nIconTheme=OSX\nTheCat=true\n");
+  put (root, "meshmc.cfg", "Theme=dark\nThemeStyle=dark\nAccentSource=custom\nAccentColor=#ff0066\nIconTheme=OSX\n");
   g_autofree gchar *config = g_build_filename (root, "meshmc.cfg", NULL);
   g_autoptr (GHashTable) values = mesh_ini_read (config, &error);
   g_assert_no_error (error);

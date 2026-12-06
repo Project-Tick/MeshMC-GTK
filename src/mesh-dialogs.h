@@ -28,8 +28,6 @@
 #include "mesh-icon-list.h"
 #include "mesh-instance-list.h"
 #include "mesh-minecraft-instance.h"
-#include "mesh-news-checker.h"
-#include "mesh-notification-checker.h"
 #include "mesh-pack-contents.h"
 #include "mesh-skins-model.h"
 #include "mesh-ui.h"
@@ -45,8 +43,6 @@ gboolean mesh_progress_dialog_run_finish (GAsyncResult *result, GError **error);
 void mesh_offline_name_dialog_choose (GtkWidget *parent, const gchar *current_name, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 gchar *mesh_offline_name_dialog_finish (GAsyncResult *result, gboolean *retry_online, GError **error);
 
-void mesh_notification_dialog_choose (GtkWidget *parent, MeshNotificationEntry *entry, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
-gboolean mesh_notification_dialog_finish (GAsyncResult *result, GError **error);
 
 void mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 gboolean mesh_untrusted_mods_dialog_finish (GAsyncResult *result, GError **error);
@@ -85,7 +81,6 @@ void mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *acco
 MeshProfileSelection *mesh_profile_select_dialog_finish (GAsyncResult *result, GError **error);
 
 void mesh_about_dialog_show (GtkWidget *parent);
-GtkWindow *mesh_news_viewer_dialog_new (GtkWindow *parent, MeshNewsChecker *checker, gboolean show_articles);
 
 GtkListItemFactory *mesh_icon_picker_model_factory (MeshIconList *icons);
 void mesh_icon_picker_model_edit (GtkListItemFactory *factory, const gchar *key);

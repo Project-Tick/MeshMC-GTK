@@ -95,7 +95,6 @@ desktop_icon_name (const gchar *name)
     { "loadermods", "application-x-addon-symbolic" },
     { "log", "text-x-generic-symbolic" },
     { "new", "list-add-symbolic" },
-    { "news", "mail-unread-symbolic" },
     { "notes", "document-edit-symbolic" },
     { "noaccount", "avatar-default-symbolic" },
     { "proxy", "network-server-symbolic" },

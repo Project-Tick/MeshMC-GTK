@@ -81,11 +81,10 @@ log_search_init (MeshLogSearch *search, GtkWidget *page, GtkBox *row, const gcha
 }
 
 static inline GtkWidget *
-log_button (GtkBox *row, const gchar *label, GCallback callback, GtkWidget *page)
+log_button (const gchar *label, GCallback callback, GtkWidget *page)
 {
   GtkWidget *button = gtk_button_new_with_label (label);
   g_signal_connect_object (button, "clicked", callback, page, 0);
-  gtk_box_append (row, button);
   return button;
 }
 

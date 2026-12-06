@@ -288,7 +288,7 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
   append_label (footer, checked_help);
   gtk_box_append (box, GTK_WIDGET (footer));
   adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (box));
-  adw_alert_dialog_add_responses (dialog, "cancel", C_ ("DownloadSummaryDialog|", "Cancel"), "ok", C_ ("DownloadSummaryDialog|", "OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("Download"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);

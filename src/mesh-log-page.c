@@ -298,24 +298,26 @@ mesh_log_page_new (MeshInstance *instance, MeshSettings *settings, SoupSession *
   gtk_widget_set_vexpand (view->search.view, TRUE);
   gtk_box_append (GTK_BOX (page), view->search.view);
   mesh_log_view_bind_font (view->search.view, settings);
-  GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
+  AdwWrapBox *actions = ADW_WRAP_BOX (adw_wrap_box_new ());
+  adw_wrap_box_set_child_spacing (actions, 8);
+  adw_wrap_box_set_line_spacing (actions, 8);
   view->track = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("LogPage|", "Keep updating")));
   view->wrap = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("LogPage|", "Wrap lines")));
   gtk_check_button_set_active (view->track, TRUE);
-  gtk_box_append (actions, GTK_WIDGET (view->track));
-  gtk_box_append (actions, GTK_WIDGET (view->wrap));
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
-  gtk_box_append (actions, spacer);
-  view->copy = log_button (actions, C_ ("LogPage|", "Copy"), G_CALLBACK (copy_log), page);
+  adw_wrap_box_append (actions, GTK_WIDGET (view->track));
+  adw_wrap_box_append (actions, GTK_WIDGET (view->wrap));
+  view->copy = log_button (C_ ("LogPage|", "Copy"), G_CALLBACK (copy_log), page);
+  adw_wrap_box_append (actions, view->copy);
 #ifdef MESH_MINECRAFT_HTTP
-  view->upload = log_button (actions, C_ ("LogPage|", "Upload"), G_CALLBACK (upload_log), page);
+  view->upload = log_button (C_ ("LogPage|", "Upload"), G_CALLBACK (upload_log), page);
+  adw_wrap_box_append (actions, view->upload);
 #endif
-  view->clear = log_button (actions, C_ ("LogPage|", "Clear"), G_CALLBACK (clear_log), page);
+  view->clear = log_button (C_ ("LogPage|", "Clear"), G_CALLBACK (clear_log), page);
+  adw_wrap_box_append (actions, view->clear);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (actions));
   GtkBox *search = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
   log_search_init (&view->search, page, search, C_ ("LogPage|", "Search:"), C_ ("LogPage|", "Find"));
-  log_button (search, C_ ("LogPage|", "Bottom"), G_CALLBACK (bottom), page);
+  gtk_box_append (search, log_button (C_ ("LogPage|", "Bottom"), G_CALLBACK (bottom), page));
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (search));
   g_signal_connect_object (view->track, "toggled", G_CALLBACK (controls_changed), page, 0);
   g_signal_connect_object (view->wrap, "toggled", G_CALLBACK (controls_changed), page, 0);

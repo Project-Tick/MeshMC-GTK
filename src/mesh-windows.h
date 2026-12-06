@@ -39,8 +39,6 @@ typedef struct
   MeshAccountList *accounts;
   MeshSkinsModel *skins;
   MeshCapeCache *capes;
-  MeshNewsChecker *news;
-  MeshNotificationChecker *notifications;
   MeshJavaInstallList *runtimes;
   const gchar *data_directory, *binary_directory, *program, *resources, *checker_jar;
   gint ram;

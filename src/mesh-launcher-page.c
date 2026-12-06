@@ -35,12 +35,12 @@ typedef struct
   Folder folders[4];
   GtkListBox *additional;
   GtkWidget *remove;
-  AdwSwitchRow *reset, *shown;
+  AdwSwitchRow *shown;
   GtkDropDown *sort;
   AdwPreferencesGroup *menu_group;
   GtkLabel *menu_status;
   GtkWidget *use_copy;
-  AdwSwitchRow *console[4];
+  AdwSwitchRow *console[5];
   GtkFontDialogButton *font;
   AdwSpinRow *font_size, *line_limit;
   gchar *binary_root;
@@ -51,9 +51,10 @@ typedef struct
 static const gchar *const folder_keys[] = { "InstanceDir", "CentralModsDir", "IconsDir", "SkinsDir" };
 static const gchar *const folder_labels[] = { NC_ ("LauncherPage|", "Instances"), NC_ ("LauncherPage|", "Mods"), NC_ ("LauncherPage|", "Icons"), NC_ ("LauncherPage|", "Skins") };
 static const gchar *const folder_titles[] = { NC_ ("LauncherPage|", "Instance Folder"), NC_ ("LauncherPage|", "Mods Folder"), NC_ ("LauncherPage|", "Icons Folder"), NC_ ("LauncherPage|", "Skins Folder"), NC_ ("LauncherPage|", "Add Instance Folder") };
-static const gchar *const console_keys[] = { "ShowConsole", "AutoCloseConsole", "ShowConsoleOnError", "ConsoleOverflowStop" };
+static const gchar *const console_keys[] = { "ShowConsole", "AutoCloseConsole", "ShowConsoleOnError", "ConfirmLogClear", "ConsoleOverflowStop" };
 static const gchar *const console_labels[] = { NC_ ("LauncherPage|", "Show console while the game is running?"), NC_ ("LauncherPage|", "Automatically close console when the game quits?"),
-                                               NC_ ("LauncherPage|", "Show console when the game crashes?"), NC_ ("LauncherPage|", "Stop logging when log overflows") };
+                                               NC_ ("LauncherPage|", "Show console when the game crashes?"), NC_ ("LauncherPage|", "Ask before clearing the log"),
+                                               NC_ ("LauncherPage|", "Stop logging when log overflows") };
 
 static LauncherPage *
 view_for (GtkWidget *page)
@@ -79,10 +80,6 @@ apply (GtkWidget *page, GError **error)
     return FALSE;
   if (gtk_widget_get_visible (GTK_WIDGET (view->menu_group)) &&
       !mesh_desktop_menu_update (view->binary_root, shown, NULL, error))
-    return FALSE;
-  if (adw_switch_row_get_active (view->reset) &&
-      (!write_setting (settings, "ShownNotifications", g_variant_new_string (""), error) ||
-       !write_setting (settings, "ConfirmLogClear", g_variant_new_boolean (TRUE), error)))
     return FALSE;
   for (guint i = 0; i < G_N_ELEMENTS (console_keys); ++i)
     if (!write_setting (settings, console_keys[i], g_variant_new_boolean (adw_switch_row_get_active (view->console[i])), error))
@@ -389,7 +386,6 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
 
   GtkWidget *interface = adw_preferences_page_new ();
   gtk_stack_add_titled (stack, interface, "interface", C_ ("LauncherPage|", "User Interface"));
-  view->reset = ADW_SWITCH_ROW (page_switch (page_group (interface, C_ ("LauncherPage|", "Launcher notifications")), C_ ("LauncherPage|", "Reset hidden notifications"), FALSE));
   AdwPreferencesGroup *sort = page_group (interface, C_ ("LauncherPage|", "Instance view sorting mode"));
   g_autofree gchar *selected = setting_string (settings, "InstSortMode");
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){ C_ ("LauncherPage|", "By last launched"), C_ ("LauncherPage|", "By name"), NULL }));
@@ -413,7 +409,8 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   AdwPreferencesGroup *console_options = page_group (console, C_ ("LauncherPage|", "Console Settings"));
   AdwPreferencesGroup *limit = page_group (console, C_ ("LauncherPage|", "History limit"));
   for (guint i = 0; i < G_N_ELEMENTS (console_keys); ++i)
-    view->console[i] = ADW_SWITCH_ROW (page_switch (i < 3 ? console_options : limit, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", console_labels[i]),
+    view->console[i] = ADW_SWITCH_ROW (page_switch (i + 1 < G_N_ELEMENTS (console_keys) ? console_options : limit,
+                                                    g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", console_labels[i]),
                                                     setting_boolean (settings, console_keys[i])));
   GtkWidget *font_row = adw_action_row_new ();
   adw_preferences_row_set_title (ADW_PREFERENCES_ROW (font_row), C_ ("AppearancePage|", "Font"));

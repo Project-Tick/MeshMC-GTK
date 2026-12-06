@@ -24,7 +24,6 @@
 #include "mesh-instance-shortcuts.h"
 #include "mesh-jprofiler.h"
 #include "mesh-jvisualvm.h"
-#include "mesh-news-entry.h"
 #include "mesh-pages.h"
 #include "mesh-settings-page.h"
 #include "mesh-time.h"
@@ -41,13 +40,12 @@ typedef struct
   GtkToggleButton *search_button;
   AdwWindowTitle *title;
   GtkLabel *status, *playtime;
-  GMenu *news_items;
   GMenu *account_items, *launch_items, *export_items, *instance_items, *help, *primary_menu;
   MeshInstance *instance;
   gulong instance_changed, running_changed;
   GCancellable *cancel;
-  guint notification_index, playtime_timer;
-  gboolean notifying, closed, zoom_sync;
+  guint playtime_timer;
+  gboolean closed, zoom_sync;
 } MainWindow;
 
 typedef struct
@@ -119,7 +117,6 @@ view_free (gpointer data)
   g_object_unref (view->account_items);
   g_object_unref (view->launch_items);
   g_object_unref (view->export_items);
-  g_object_unref (view->news_items);
   g_object_unref (view->instance_items);
   g_object_unref (view->help);
   g_object_unref (view->primary_menu);
@@ -417,15 +414,6 @@ open_uri (MainWindow *view, const gchar *uri)
     show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
-static void
-open_news (MainWindow *view, gboolean articles)
-{
-  if (!view->services->news)
-    return;
-  GtkWindow *dialog = mesh_news_viewer_dialog_new (view->window, view->services->news, articles);
-  gtk_window_present (dialog);
-}
-
 static const struct
 {
   const gchar *action, *setting, *path;
@@ -445,7 +433,7 @@ show_shortcuts (MainWindow *view)
     { "win.add", NC_ ("MainWindow|", "Add Instance") },
     { "win.rename", NC_ ("MainWindow|", "Rename Instance") },
     { "win.reload", NC_ ("MainWindow|", "Reload Instances") },
-    { "win.instance-menu", NC_ ("MainWindow|", "Instance Actions") },
+    { NULL, NC_ ("MainWindow|", "Open Instance Context Menu") },
     { "win.search", NC_ ("MainWindow|", "Search Instances") },
     { "win.show-menu", NC_ ("MainWindow|", "Main Menu") },
     { "app.preferences", NC_ ("MainWindow|", "Preferences") },
@@ -463,12 +451,13 @@ show_shortcuts (MainWindow *view)
   adw_preferences_page_add (ADW_PREFERENCES_PAGE (page), group);
   for (guint i = 0; i < G_N_ELEMENTS (entries); ++i)
     {
-      g_auto (GStrv) accelerators = gtk_application_get_accels_for_action (view->services->gtk, entries[i].name);
-      if (!accelerators[0])
+      g_auto (GStrv) accelerators = entries[i].name ? gtk_application_get_accels_for_action (view->services->gtk, entries[i].name) : NULL;
+      const gchar *accelerator = entries[i].name ? (accelerators ? accelerators[0] : NULL) : "<Shift>F10";
+      if (!accelerator)
         continue;
       AdwActionRow *row = ADW_ACTION_ROW (adw_action_row_new ());
       adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", entries[i].label));
-      adw_action_row_add_suffix (row, gtk_shortcut_label_new (accelerators[0]));
+      adw_action_row_add_suffix (row, gtk_shortcut_label_new (accelerator));
       adw_preferences_group_add (group, GTK_WIDGET (row));
     }
   adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (layout), page);
@@ -498,20 +487,15 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
     mesh_application_show_settings (view->app, view->window, NULL);
   else if (ACTION ("show-menu"))
     gtk_menu_button_popup (view->menu_button);
-  else if (ACTION ("instance-menu"))
-    gtk_menu_button_popup (view->instance_menu);
   else if (ACTION ("search"))
-    gtk_search_bar_set_search_mode (view->search, !gtk_search_bar_get_search_mode (view->search));
+    {
+      gtk_search_bar_set_search_mode (view->search, TRUE);
+      gtk_widget_grab_focus (gtk_search_bar_get_child (view->search));
+    }
   else if (ACTION ("shortcuts"))
     show_shortcuts (view);
   else if (ACTION ("close"))
-    {
-      AdwDialog *dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (view->window));
-      if (dialog)
-        adw_dialog_close (dialog);
-      else
-        gtk_window_close (view->window);
-    }
+    gtk_window_close (view->window);
   else if (ACTION ("help"))
     open_uri (view, "https://projecttick.org/wiki");
   else if (ACTION ("accounts"))
@@ -524,18 +508,10 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
         mesh_account_list_set_default (s->accounts, account, &error);
       show_error (view, C_ ("MainWindow|", "Error"), error);
     }
-  else if (ACTION ("news") || ACTION ("more-news"))
-    open_news (view, ACTION ("news"));
   else if (ACTION ("about"))
     mesh_about_dialog_show (GTK_WIDGET (view->window));
   else if (ACTION ("bug"))
     open_uri (view, mesh_build_config.bug_tracker_url);
-  else if (ACTION ("discord"))
-    open_uri (view, mesh_build_config.discord_url);
-  else if (ACTION ("reddit"))
-    open_uri (view, mesh_build_config.subreddit_url);
-  else if (ACTION ("support"))
-    open_uri (view, mesh_build_config.patreon_url);
   else if (ACTION ("reload"))
     {
       g_autoptr (GError) error = NULL;
@@ -816,12 +792,12 @@ refresh_instance (MainWindow *view)
       gtk_widget_remove_css_class (button, running ? "suggested-action" : "destructive-action");
       gtk_widget_add_css_class (button, running ? "destructive-action" : "suggested-action");
     }
-  enable_action (view, "instance-menu", instance != NULL);
   gtk_widget_set_sensitive (GTK_WIDGET (view->instance_menu), instance != NULL);
   gboolean empty = g_list_model_get_n_items (mesh_instance_list_model (view->services->instances)) == 0;
   gtk_widget_set_visible (view->empty, empty);
   gtk_widget_set_sensitive (GTK_WIDGET (view->search_button), !empty);
   enable_action (view, "search", !empty);
+  gtk_search_bar_set_key_capture_widget (view->search, empty ? NULL : view->view);
   if (empty)
     gtk_search_bar_set_search_mode (view->search, FALSE);
   refresh_playtime (view);
@@ -977,83 +953,6 @@ default_account_changed (MeshAccountList *accounts, GtkWindow *window)
 }
 
 static void
-refresh_news (MainWindow *view)
-{
-  MeshNewsChecker *news = view->services->news;
-  g_autoptr (MeshNewsEntry) entry = news ? g_list_model_get_item (mesh_news_checker_items (news), 0) : NULL;
-  const gchar *label = news && mesh_news_checker_loading (news) ? C_ ("MainWindow|", "Loading news...") : entry ? mesh_news_entry_title (entry)
-                                                                                                                             : C_ ("MainWindow|", "No news available.");
-  g_menu_remove_all (view->news_items);
-  if (entry)
-    append_action (view->news_items, label, "news");
-  append_action (view->news_items, _ ("News"), "more-news");
-}
-
-static void
-news_loaded (MeshNewsChecker *news, GtkWindow *window)
-{
-  (void) news;
-  refresh_news (view_for (window));
-}
-
-static void
-news_failed (MeshNewsChecker *news, const gchar *message, GtkWindow *window)
-{
-  (void) message;
-  news_loaded (news, window);
-}
-
-static void next_notification (MainWindow *view);
-
-static void
-notification_closed (GObject *source, GAsyncResult *result, gpointer data)
-{
-  (void) source;
-  g_autoptr (PendingAction) pending = data;
-  MainWindow *view = view_for (pending->window);
-  if (mesh_notification_dialog_finish (result, NULL) && !view->closed)
-    {
-      MeshSettings *settings = view->services->settings;
-      g_autofree gchar *shown = setting_string (settings, "ShownNotifications");
-      g_autofree gchar *updated = *shown ? g_strconcat (shown, ",", pending->group, NULL) : g_strdup (pending->group);
-      write_setting (settings, "ShownNotifications", g_variant_new_string (updated), NULL);
-    }
-  view->notifying = FALSE;
-  next_notification (view);
-}
-
-static void
-next_notification (MainWindow *view)
-{
-  if (view->closed || view->notifying || !view->services->notifications)
-    return;
-  GListModel *list = mesh_notification_checker_entries (view->services->notifications);
-  g_autofree gchar *setting = setting_string (view->services->settings, "ShownNotifications");
-  g_auto (GStrv) shown = g_strsplit (setting, ",", -1);
-  while (view->notification_index < g_list_model_get_n_items (list))
-    {
-      g_autoptr (MeshNotificationEntry) entry = g_list_model_get_item (list, view->notification_index++);
-      g_autofree gchar *key = g_strdup_printf ("%d", mesh_notification_entry_id (entry));
-      if (g_strv_contains ((const gchar *const *) shown, key))
-        continue;
-      PendingAction *pending = pending_new (view);
-      pending->group = g_steal_pointer (&key);
-      view->notifying = TRUE;
-      mesh_notification_dialog_choose (GTK_WIDGET (view->window), entry, view->cancel, notification_closed, pending);
-      break;
-    }
-}
-
-static void
-notifications_loaded (MeshNotificationChecker *checker, GtkWindow *window)
-{
-  (void) checker;
-  MainWindow *view = view_for (window);
-  view->notification_index = 0;
-  next_notification (view);
-}
-
-static void
 icon_updated (MeshIconList *icons, const gchar *key, GtkWindow *window)
 {
   (void) icons;
@@ -1134,33 +1033,20 @@ make_menus (MainWindow *view)
   append_action (library, C_ ("MainWindow|", "View Instance Folder"), "instances-folder");
   append_action (library, C_ ("MainWindow|", "View Central Mods Folder"), "central-mods");
   g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (library));
-  if (view->services->news)
-    g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (view->news_items));
-  g_autoptr (GMenu) community = g_menu_new ();
-  if (*mesh_build_config.bug_tracker_url)
-    append_themed (view, community, C_ ("MainWindow|", "Report a Bug"), "bug", "bug");
-  if (*mesh_build_config.discord_url)
-    append_themed (view, community, C_ ("MainWindow|", "Discord"), "discord", "discord");
-  if (*mesh_build_config.subreddit_url)
-    append_themed (view, community, C_ ("MainWindow|", "Reddit"), "reddit", "reddit-alien");
-  if (*mesh_build_config.patreon_url)
-    {
-      g_autofree gchar *support = mesh_format (C_ ("MainWindow|", "Support %1"), (const gchar *[]){ mesh_build_config.launcher_name, NULL });
-      append_action (community, support, "support");
-    }
-  if (g_menu_model_get_n_items (G_MENU_MODEL (community)))
-    {
-      g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (community));
-      g_menu_append_section (view->help, NULL, G_MENU_MODEL (community));
-    }
   g_autofree gchar *about = mesh_format (C_ ("MainWindow|", "About %1"), (const gchar *[]){ mesh_build_config.launcher_name, NULL });
   g_autoptr (GMenu) standard = g_menu_new ();
   g_menu_append (standard, C_ ("MainWindow|", "Preferences"), "app.preferences");
   append_action (standard, C_ ("MainWindow|", "Keyboard Shortcuts"), "shortcuts");
   append_action (standard, C_ ("MainWindow|", "Help"), "help");
+  append_action (view->help, C_ ("MainWindow|", "Help"), "help");
+  if (*mesh_build_config.bug_tracker_url)
+    {
+      const gchar *report_bug = C_ ("MainWindow|", "Report a Bug");
+      append_action (standard, report_bug, "bug");
+      append_action (view->help, report_bug, "bug");
+    }
   append_action (standard, about, "about");
   g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (standard));
-  append_action (view->help, C_ ("MainWindow|", "Help"), "help");
   append_themed (view, view->help, about, "about", "about");
   const gchar *menu_label = C_ ("MainWindow|", "Main Menu");
   gtk_widget_set_tooltip_text (GTK_WIDGET (view->menu_button), menu_label);
@@ -1284,6 +1170,7 @@ main_header (MainWindow *view)
   adw_header_bar_pack_start (header, view->edit);
 
   view->search_button = GTK_TOGGLE_BUTTON (gtk_toggle_button_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->search_button), "library-search-toggle");
   gtk_button_set_icon_name (GTK_BUTTON (view->search_button), "system-search-symbolic");
   gtk_widget_set_tooltip_text (GTK_WIDGET (view->search_button), _ ("Search Instances"));
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->search_button), GTK_ACCESSIBLE_PROPERTY_LABEL,
@@ -1320,8 +1207,8 @@ theme_applied (MeshThemeManager *themes, GtkWindow *window)
 static void
 add_actions (MainWindow *view)
 {
-  const gchar *actions[] = { "add", "settings", "accounts", "news", "more-news", "about", "bug", "discord", "reddit", "support",
-                             "show-menu", "shortcuts", "help", "close", "instance-menu", "search",
+  const gchar *actions[] = { "add", "settings", "accounts", "about", "bug",
+                             "show-menu", "shortcuts", "help", "close", "search",
                              "reload", "logs", "instance-settings", "instance-mods-folder", "demo", "export-modrinth", "export-curseforge",
                              "jprofiler-online", "jprofiler-offline", "jvisualvm-online", "jvisualvm-offline" };
   const gchar *targets[] = { "add-group", "delete-group", "launch-as" };
@@ -1348,6 +1235,8 @@ add_actions (MainWindow *view)
 static gboolean
 close_requested (GtkWindow *window, MainWindow *view)
 {
+  if (mesh_gui_close_visible_dialog (window))
+    return TRUE;
   view->closed = TRUE;
   g_cancellable_cancel (view->cancel);
   mesh_gui_save_window_geometry (window, view->services->settings, "MainWindowGeometry", NULL);
@@ -1373,6 +1262,8 @@ GtkWindow *
 mesh_main_window_new (MeshApplication *app, const MeshServices *services)
 {
   GtkWindow *window = GTK_WINDOW (adw_application_window_new (services->gtk));
+  g_autoptr (GtkWindowGroup) group = gtk_window_group_new ();
+  gtk_window_group_add_window (group, window);
   gtk_application_window_set_show_menubar (GTK_APPLICATION_WINDOW (window), FALSE);
   gtk_window_set_title (window, mesh_build_config.launcher_display_name);
   mesh_gui_set_window_theme (window, services->themes);
@@ -1388,7 +1279,6 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   view->account_items = g_menu_new ();
   view->launch_items = g_menu_new ();
   view->export_items = g_menu_new ();
-  view->news_items = g_menu_new ();
   view->instance_items = g_menu_new ();
   view->help = g_menu_new ();
   view->primary_menu = g_menu_new ();
@@ -1406,16 +1296,20 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   gtk_widget_set_name (view->empty, "empty-library");
   adw_status_page_set_icon_name (ADW_STATUS_PAGE (view->empty), "applications-games-symbolic");
   adw_status_page_set_title (ADW_STATUS_PAGE (view->empty), _ ("No Instances"));
+  adw_status_page_set_description (ADW_STATUS_PAGE (view->empty), _ ("Add a Minecraft instance to start playing."));
   GtkWidget *add = gtk_button_new_with_label (C_ ("MainWindow|", "Add Instance"));
   gtk_widget_set_halign (add, GTK_ALIGN_CENTER);
   gtk_widget_add_css_class (add, "suggested-action");
+  gtk_widget_add_css_class (add, "pill");
   gtk_actionable_set_action_name (GTK_ACTIONABLE (add), "win.add");
   adw_status_page_set_child (ADW_STATUS_PAGE (view->empty), add);
   gtk_overlay_add_overlay (GTK_OVERLAY (view->view), view->empty);
 
   view->search = GTK_SEARCH_BAR (gtk_search_bar_new ());
   GtkWidget *search_entry = gtk_search_entry_new ();
-  g_object_set (search_entry, "placeholder-text", _ ("Search Instances"), NULL);
+  const gchar *search_label = _ ("Search Instances");
+  g_object_set (search_entry, "placeholder-text", search_label, NULL);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (search_entry), GTK_ACCESSIBLE_PROPERTY_LABEL, search_label, -1);
   gtk_search_bar_set_child (view->search, search_entry);
   gtk_search_bar_connect_entry (view->search, GTK_EDITABLE (search_entry));
   g_object_bind_property (view->search_button, "active", view->search, "search-mode-enabled",
@@ -1462,7 +1356,6 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
     { "win.search", "<Primary>f" },
     { "win.help", "F1" },
     { "win.show-menu", "F10" },
-    { "win.instance-menu", "F9" },
     { "win.reload", "F5" },
     { "win.rename", "F2" },
   };
@@ -1481,18 +1374,6 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   g_signal_connect_object (services->accounts, "default-account-changed", G_CALLBACK (default_account_changed), window, 0);
   g_signal_connect_object (services->instances, "instances-changed", G_CALLBACK (list_changed), window, 0);
   g_signal_connect_object (services->instances, "instance-selected", G_CALLBACK (select_requested), window, 0);
-  if (services->news)
-    {
-      g_signal_connect_object (services->news, "news-loaded", G_CALLBACK (news_loaded), window, 0);
-      g_signal_connect_object (services->news, "news-loading-failed", G_CALLBACK (news_failed), window, 0);
-      mesh_news_checker_reload_async (services->news, view->cancel, NULL, NULL);
-      refresh_news (view);
-    }
-  if (services->notifications)
-    {
-      g_signal_connect_object (services->notifications, "notification-check-finished", G_CALLBACK (notifications_loaded), window, 0);
-      mesh_notification_checker_check_async (services->notifications, view->cancel, NULL, NULL);
-    }
   return window;
 }
 

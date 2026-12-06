@@ -7,21 +7,12 @@ const MeshBuildConfig mesh_build_config = {
   .launcher_domain = "projecttick.org",
   .launcher_config_file = "meshmc.cfg",
   .launcher_git = "https://gitlab.gnome.org/YongDo-Hyun/MeshMC",
-  .version_major = @VERSION_MAJOR@,
-  .version_minor = @VERSION_MINOR@,
-  .version_build = @VERSION_BUILD@,
-  .version_channel = @VERSION_CHANNEL@,
-  .full_version = @FULL_VERSION_STR@,
-  .build_platform = @BUILD_PLATFORM@,
+  .version = @PROJECT_VERSION@,
   .git_commit = @GIT_COMMIT@,
-  .git_refspec = @GIT_REFSPEC@,
   .files_mirrors = (const gchar *const[]){ @FILES_MIRRORS@NULL },
   .meta_mirrors = (const gchar *const[]){ @META_MIRRORS@NULL },
-  .user_agent = "MeshMC/5.0",
-  .user_agent_uncached = "MeshMC/5.0 (Uncached)",
-  .notification_url = @NOTIFICATION_URL@,
-  .news_url = @NEWS_URL@,
-  .news_rss_url = @NEWS_RSS_URL@,
+  .user_agent = "MeshMC/" @PROJECT_VERSION@,
+  .user_agent_uncached = "MeshMC/" @PROJECT_VERSION@ " (Uncached)",
   .fmllibs_base_url = @FMLLIBS_BASE_URL@,
   .meta_url = @META_URL@,
   .paste_ee_key = @PASTE_EE_KEY@,
@@ -29,27 +20,15 @@ const MeshBuildConfig mesh_build_config = {
   .imgur_client_id = @IMGUR_CLIENT_ID@,
   .curseforge_api_key = @CURSEFORGE_API_KEY@,
   .bug_tracker_url = @BUG_TRACKER_URL@,
-  .discord_url = "",
-  .subreddit_url = "",
-  .patreon_url = @PATREON_URL@,
   .resource_base = "https://resources.download.minecraft.net/",
   .library_base = "https://libraries.minecraft.net/",
   .minecraft_api_base = "https://api.minecraftservices.com",
   .session_base = "https://sessionserver.mojang.com",
   .texture_base = "http://textures.minecraft.net",
   .imgur_base_url = "https://api.imgur.com/3/",
-  .website_url = "https://multimc.org/",
+  .website_url = "https://projecttick.org/",
   .legacy_ftb_cdn_base_url = "https://dist.creeper.host/FTB2/",
   .atl_download_server_url = "https://download.nodecdn.net/containers/atl/",
   .technic_api_base_url = "https://api.technicpack.net/",
   .technic_api_build = "multimc",
 };
-
-gchar *
-mesh_build_config_printable_version (void)
-{
-  const gchar *channel = mesh_build_config.version_channel;
-  if (g_str_equal (channel, "develop") || g_str_equal (channel, "master") || g_str_equal (channel, "testing"))
-    return g_strdup (mesh_build_config.full_version);
-  return g_strconcat (mesh_build_config.full_version, "-", channel, NULL);
-}

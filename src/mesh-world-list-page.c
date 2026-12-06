@@ -321,15 +321,19 @@ perform_world_action (WorldRequest *request)
   GtkWidget *page = request->page;
   WorldPage *view = view_for (page);
   const gchar *action = request->action;
-  if (g_str_equal (action, "copy") || g_str_equal (action, "rename"))
+  gboolean copy = g_str_equal (action, "copy");
+  if (copy || g_str_equal (action, "rename"))
     {
-      const gchar *message = g_str_equal (action, "copy") ? C_ ("WorldListPage|", "Enter a new name for the copy.") : C_ ("WorldListPage|", "Enter a new world name.");
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("WorldListPage|", "World name"), message));
+      const gchar *title = copy ? _ ("Copy World") : _ ("Rename World");
+      const gchar *message = copy ? C_ ("WorldListPage|", "Enter a new name for the copy.") : C_ ("WorldListPage|", "Enter a new world name.");
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, message));
       GtkWidget *entry = gtk_entry_new ();
       gtk_editable_set_text (GTK_EDITABLE (entry), mesh_world_name (request->world));
       gtk_entry_set_activates_default (GTK_ENTRY (entry), TRUE);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (entry), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("World Name"), -1);
       adw_alert_dialog_set_extra_child (dialog, entry);
-      adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
+      adw_dialog_set_focus (ADW_DIALOG (dialog), entry);
+      adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", copy ? _ ("Copy") : _ ("Rename"), NULL);
       adw_alert_dialog_set_close_response (dialog, "cancel");
       adw_alert_dialog_set_default_response (dialog, "ok");
       adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);
@@ -422,9 +426,9 @@ world_action (GSimpleAction *action, GVariant *parameter, gpointer data)
   request->action = name;
   if (g_str_equal (name, "remove"))
     {
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("WorldListPage|", "Are you sure?"),
-                                                                       C_ ("WorldListPage|", "This will remove the selected world permenantly.\nThe world will be gone forever (A LONG TIME).\n\nDo you want to continue?")));
-      adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "delete", _ ("Yes"), NULL);
+      g_autofree gchar *message = g_strdup_printf (_ ("“%s” and its saved progress will be permanently deleted."), mesh_world_name (world));
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Delete World?"), message));
+      adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "delete", _ ("Delete"), NULL);
       adw_alert_dialog_set_close_response (dialog, "cancel");
       adw_alert_dialog_set_default_response (dialog, "cancel");
       adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);
@@ -432,9 +436,9 @@ world_action (GSimpleAction *action, GVariant *parameter, gpointer data)
     }
   else if (mesh_instance_is_running (view->instance))
     {
-      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("WorldListPage|", "Copy World"),
-                                                                       C_ ("WorldListPage|", "Changing a world while Minecraft is running is potentially unsafe.\nDo you wish to proceed?")));
-      adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "yes", _ ("Yes"), NULL);
+      AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Minecraft Is Running"),
+                                                                       _ ("Working with a world while Minecraft is running can cause data loss.")));
+      adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "yes", _ ("Continue Anyway"), NULL);
       adw_alert_dialog_set_close_response (dialog, "cancel");
       adw_alert_dialog_set_default_response (dialog, "cancel");
       adw_alert_dialog_choose (dialog, page, NULL, safety_answered, request);

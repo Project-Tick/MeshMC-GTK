@@ -42,26 +42,14 @@ answer (GObject *source, GAsyncResult *result, gpointer data)
     g_task_return_boolean (task, g_strcmp0 (response, "install") == 0);
 }
 
-static gchar *
-as_markup (const gchar *source)
-{
-  const gchar *translated = g_dpgettext2 (GETTEXT_PACKAGE, "UntrustedModsDialog|", source);
-  g_autoptr (GRegex) outer = g_regex_new ("</?(?:html|body)>|<head/>|<p>|</p>$", G_REGEX_OPTIMIZE, 0, NULL);
-  g_autofree gchar *body = g_regex_replace_literal (outer, translated, -1, 0, "", 0, NULL);
-  g_auto (GStrv) paragraphs = g_strsplit (body, "</p>", -1);
-  gchar *markup = g_strjoinv ("\n\n", paragraphs);
-  return g_strchomp (markup);
-}
-
 void
 mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  g_autofree gchar *body = as_markup ("<html><head/><body><p>This modpack installs code that is not hosted on Modrinth or CurseForge - either downloaded from another host, or carried inside the pack itself:</p></body></html>");
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("UntrustedModsDialog|", "Easy There!"), body));
-  adw_alert_dialog_set_body_use_markup (dialog, TRUE);
+  const gchar *body = C_ ("UntrustedModsDialog|", "This modpack contains code bundled in the archive or downloaded from a source other than Modrinth or CurseForge.");
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("UntrustedModsDialog|", "Install Unverified Files?"), body));
 
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
   GtkWidget *scroller = gtk_scrolled_window_new ();
@@ -82,19 +70,18 @@ mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths,
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), list);
   gtk_box_append (GTK_BOX (content), scroller);
 
-  g_autofree gchar *warning = as_markup ("<html><head/><body><p><b>Malicious mods are often distributed through links sent on platforms such as Discord.</b></p><p>We strongly recommend only importing modpacks from trusted sources.</p></body></html>");
-  GtkLabel *label = GTK_LABEL (gtk_label_new (NULL));
-  gtk_label_set_markup (label, warning);
+  GtkLabel *label = GTK_LABEL (gtk_label_new (C_ ("UntrustedModsDialog|", "These files can run code on your computer. Continue only if you trust the modpack and its sources.")));
   gtk_label_set_wrap (label, TRUE);
   gtk_label_set_xalign (label, 0.0f);
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (label));
 
-  GtkWidget *check = gtk_check_button_new_with_label (C_ ("UntrustedModsDialog|", "I trust this modpack and wish to proceed regardless"));
+  GtkWidget *check = gtk_check_button_new_with_label (C_ ("UntrustedModsDialog|", "I trust this modpack and its sources"));
   gtk_widget_set_sensitive (check, FALSE);
   gtk_box_append (GTK_BOX (content), check);
   adw_alert_dialog_set_extra_child (dialog, content);
   adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"),
-                                  "install", C_ ("UntrustedModsDialog|", "Install anyway"), NULL);
+                                  "install", C_ ("UntrustedModsDialog|", "Install Anyway"), NULL);
+  adw_alert_dialog_set_response_appearance (dialog, "install", ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_enabled (dialog, "install", FALSE);

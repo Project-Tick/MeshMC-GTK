@@ -53,6 +53,20 @@ mesh_gui_configure_text_focus (GdkDisplay *display)
                   "gtk-label-select-on-focus", FALSE, NULL);
 }
 
+gboolean
+mesh_gui_close_visible_dialog (GtkWindow *window)
+{
+  AdwDialog *dialog = NULL;
+  if (ADW_IS_APPLICATION_WINDOW (window))
+    dialog = adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (window));
+  else if (ADW_IS_WINDOW (window))
+    dialog = adw_window_get_visible_dialog (ADW_WINDOW (window));
+  if (!dialog)
+    return FALSE;
+  adw_dialog_close (dialog);
+  return TRUE;
+}
+
 static guint32
 read_be32 (const guchar *data)
 {

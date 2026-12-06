@@ -654,10 +654,10 @@ info_row (GtkGrid *box, gint row, const gchar *heading, GtkLabel **value)
 }
 
 static GtkWidget *
-button (GtkBox *box, const gchar *title, GCallback callback, GtkWidget *page)
+button (AdwWrapBox *box, const gchar *title, GCallback callback, GtkWidget *page)
 {
   GtkWidget *widget = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "ManagedPackPage|", title));
-  gtk_box_append (box, widget);
+  adw_wrap_box_append (box, widget);
   g_signal_connect_object (widget, "clicked", callback, page, 0);
   return widget;
 }
@@ -694,7 +694,9 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   view->provider_row = info_row (info, 2, NC_ ("ManagedPackPage|", "Provider information:"), &view->origin);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (info));
 
-  GtkBox *controls = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  AdwWrapBox *controls = ADW_WRAP_BOX (adw_wrap_box_new ());
+  adw_wrap_box_set_child_spacing (controls, 6);
+  adw_wrap_box_set_line_spacing (controls, 6);
   view->selector_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   GtkWidget *version_label = gtk_label_new (C_ ("ManagedPackPage|", "Update to version:"));
   gtk_box_append (GTK_BOX (view->selector_row), version_label);
@@ -703,7 +705,7 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   gtk_widget_set_hexpand (GTK_WIDGET (view->versions_box), TRUE);
   gtk_box_append (GTK_BOX (view->selector_row), GTK_WIDGET (view->versions_box));
   gtk_widget_set_hexpand (view->selector_row, TRUE);
-  gtk_box_append (controls, view->selector_row);
+  adw_wrap_box_append (controls, view->selector_row);
   view->url_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   GtkWidget *url_label = gtk_label_new (C_ ("ManagedPackPage|", "URL:"));
   gtk_box_append (GTK_BOX (view->url_row), url_label);
@@ -712,7 +714,7 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   gtk_box_append (GTK_BOX (view->url_row), GTK_WIDGET (view->url));
   gtk_widget_set_hexpand (view->url_row, TRUE);
   gtk_widget_set_visible (view->url_row, FALSE);
-  gtk_box_append (controls, view->url_row);
+  adw_wrap_box_append (controls, view->url_row);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->versions_box), GTK_ACCESSIBLE_RELATION_LABELLED_BY, version_label, NULL, -1);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->url), GTK_ACCESSIBLE_RELATION_LABELLED_BY, url_label, NULL, -1);
   view->update = button (controls, NC_ ("ManagedPackPage|", "Fetching versions..."), G_CALLBACK (update), page);

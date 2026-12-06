@@ -42,9 +42,6 @@ test('translations', translations_test,
   env: ['LC_ALL=en_US.UTF-8', 'LANGUAGE=tr'],
 )
 
-news_test = executable('news-test', 'mesh-news-entry-test.c', dependencies: launcher_support_dep)
-test('news', news_test)
-
 meta_test = executable('meta-test', 'mesh-index-test.c', c_args: http_defines, dependencies: launcher_support_dep)
 test('meta', meta_test)
 
@@ -83,8 +80,12 @@ test('minecraft-mod-folder', mod_folder_test)
 skins_test = executable('skins-test', 'mesh-skin-types-test.c', dependencies: launcher_support_dep)
 test('skins', skins_test)
 
+instance_ui_deps = [launcher_support_dep]
+if host_machine.system() == 'darwin'
+  instance_ui_deps += cc.find_library('objc')
+endif
 instance_ui_test = executable('instance-ui-test', 'mesh-instance-ui-test.c',
-  link_with: launcher_runtime, c_args: http_defines, dependencies: launcher_support_dep)
+  link_with: launcher_runtime, c_args: http_defines, dependencies: instance_ui_deps)
 # The context-menu tests take X11 input grabs on the shared display.
 test('instance-ui', instance_ui_test, is_parallel: false)
 
@@ -126,7 +127,3 @@ test('mojang-package', mojang_test, env: ['MESH_MOJANG_TEST_DATA=' + meson.curre
 
 pathmatcher_test = executable('pathmatcher-test', 'mesh-i-path-matcher-test.c', dependencies: launcher_support_dep)
 test('pathmatcher', pathmatcher_test)
-
-notifications_test = executable('notifications-test', 'mesh-notification-checker-test.c',
-  c_args: http_defines, dependencies: launcher_support_dep)
-test('notifications', notifications_test)

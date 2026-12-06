@@ -118,7 +118,7 @@ typedef struct
   MeshInstance *instance;
   MeshJavaInstallList *runtimes;
   gchar *checker_jar, *binary_dir;
-  GtkStack *tabs;
+  AdwViewStack *tabs;
   GtkWidget *groups[GROUP_COUNT], *options[GROUP_COUNT], *fields[FIELD_COUNT];
   GtkWidget *java_test, *global_button, *permgen_note, *commands, *commands_tab;
   GtkCheckButton *server_radio, *world_radio;
@@ -458,14 +458,14 @@ test_java (GtkButton *button, GtkWidget *page)
 }
 
 static const gchar *
-global_destination (GtkStack *tabs)
+global_destination (AdwViewStack *tabs)
 {
-  GtkWidget *tab = gtk_stack_get_visible_child (tabs);
+  GtkWidget *tab = adw_view_stack_get_visible_child (tabs);
   return tab ? g_object_get_data (G_OBJECT (tab), "mesh-global-destination") : NULL;
 }
 
 static void
-tab_changed (GtkStack *tabs, GParamSpec *property, InstanceSettingsPage *view)
+tab_changed (AdwViewStack *tabs, GParamSpec *property, InstanceSettingsPage *view)
 {
   (void) property;
   gtk_widget_set_visible (view->global_button, view->open_global && global_destination (tabs));
@@ -488,11 +488,11 @@ open_global (GtkButton *button, GtkWidget *page)
 }
 
 static GtkWidget *
-tab (InstanceSettingsPage *view, const gchar *id, const gchar *title, const gchar *destination, gboolean form)
+tab (InstanceSettingsPage *view, const gchar *id, const gchar *title, const gchar *icon, const gchar *destination, gboolean form)
 {
   GtkWidget *widget = form ? adw_preferences_page_new () : gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   g_object_set_data (G_OBJECT (widget), "mesh-global-destination", (gpointer) destination);
-  gtk_stack_add_titled (view->tabs, widget, id, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title));
+  adw_view_stack_add_titled_with_icon (view->tabs, widget, id, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title), icon);
   return widget;
 }
 
@@ -529,20 +529,20 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   view->open_global = show_global;
   view->data = data;
   g_object_set_data_full (G_OBJECT (page), "mesh-instance-settings", view, free_view);
-  view->tabs = GTK_STACK (gtk_stack_new ());
-  GtkWidget *switcher = gtk_stack_switcher_new ();
-  gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (switcher), view->tabs);
-  gtk_widget_set_halign (switcher, GTK_ALIGN_START);
+  view->tabs = ADW_VIEW_STACK (adw_view_stack_new ());
+  GtkWidget *switcher = adw_view_switcher_new ();
+  adw_view_switcher_set_policy (ADW_VIEW_SWITCHER (switcher), ADW_VIEW_SWITCHER_POLICY_NARROW);
+  adw_view_switcher_set_stack (ADW_VIEW_SWITCHER (switcher), view->tabs);
   view->global_button = button (GTK_BOX (page), NC_ ("InstanceSettingsPage|", "Open Global Settings"), G_CALLBACK (open_global), page);
   gtk_widget_set_halign (view->global_button, GTK_ALIGN_START);
   gtk_box_append (GTK_BOX (page), switcher);
   gtk_widget_set_vexpand (GTK_WIDGET (view->tabs), TRUE);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
-  GtkWidget *java = tab (view, "java", NC_ ("InstanceSettingsPage|", "Java"), "java-settings", TRUE);
-  GtkWidget *window = tab (view, "window", NC_ ("InstanceSettingsPage|", "Game windows"), "minecraft-settings", TRUE);
-  view->commands_tab = tab (view, "commands", NC_ ("InstanceSettingsPage|", "Custom commands"), "custom-commands", FALSE);
-  GtkWidget *native = tab (view, "native", NC_ ("InstanceSettingsPage|", "Workarounds"), NULL, TRUE);
-  GtkWidget *misc = tab (view, "misc", NC_ ("InstanceSettingsPage|", "Miscellaneous"), NULL, TRUE);
+  GtkWidget *java = tab (view, "java", NC_ ("InstanceSettingsPage|", "Java"), "applications-engineering-symbolic", "java-settings", TRUE);
+  GtkWidget *window = tab (view, "window", NC_ ("InstanceSettingsPage|", "Game windows"), "video-display-symbolic", "minecraft-settings", TRUE);
+  view->commands_tab = tab (view, "commands", NC_ ("InstanceSettingsPage|", "Custom commands"), "utilities-terminal-symbolic", "custom-commands", FALSE);
+  GtkWidget *native = tab (view, "native", NC_ ("InstanceSettingsPage|", "Workarounds"), "applications-system-symbolic", NULL, TRUE);
+  GtkWidget *misc = tab (view, "misc", NC_ ("InstanceSettingsPage|", "Miscellaneous"), "preferences-system-symbolic", NULL, TRUE);
   GtkWidget *sections[] = { java, java, java, window, window, native, misc, misc, misc };
   for (guint i = 0; i < GROUP_COUNT; ++i)
     if (i != DATA_PACKS || MESH_IS_MINECRAFT_INSTANCE (instance))

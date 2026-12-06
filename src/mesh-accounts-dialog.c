@@ -947,6 +947,8 @@ static gboolean
 close_requested (GtkWindow *window, gpointer data)
 {
   (void) data;
+  if (mesh_gui_close_visible_dialog (window))
+    return TRUE;
   AccountsDialog *view = view_of (window);
   if (view->settings && mesh_settings_contains (view->settings, "AccountsDialogSplitterState"))
     {

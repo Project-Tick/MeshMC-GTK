@@ -231,19 +231,21 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
       const MeshFlameManifestFile *file = pack->files->pdata[i];
       if (!file->required && !options->optional)
         continue;
-      ++count;
-      ResolvedFile *resolved_file = g_new0 (ResolvedFile, 1);
-      resolved->pdata[i] = resolved_file;
-      resolved_file->item = mesh_flame_resolve_file (file, &resolved_file->folder, cancel, error);
-      if (!resolved_file->item)
+      g_autofree gchar *folder = NULL;
+      MeshDownloadItem *item = mesh_flame_resolve_file (file, &folder, cancel, error);
+      if (!item)
         return FALSE;
-      MeshModOrigin *origin = resolved_file->item->origin;
+      ResolvedFile *resolved_file = g_new (ResolvedFile, 1);
+      *resolved_file = (ResolvedFile){ .item = item, .folder = g_steal_pointer (&folder) };
+      resolved->pdata[i] = resolved_file;
+      ++count;
+      MeshModOrigin *origin = item->origin;
       if (!mesh_meta_valid_segment (origin->filename))
         {
           g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_FILENAME, "Invalid CurseForge filename");
           return FALSE;
         }
-      if (resolved_file->item->browser_download_only)
+      if (item->browser_download_only)
         {
           g_autofree gchar *path = g_build_filename (downloads, origin->filename, NULL);
           if (!g_file_test (path, G_FILE_TEST_IS_REGULAR))

@@ -26,8 +26,8 @@ typedef struct
   MeshModMetadataIndex *installed;
   MeshContentType type;
   GtkWidget *pages;
-  GtkWidget *buttons;
-  GtkWidget *review;
+  AdwHeaderBar *header;
+  GtkWidget *cancel, *review, *help;
   GtkWidget *page[2];
   MeshDownloadProviderActions provider[2];
   GPtrArray *items;
@@ -191,7 +191,12 @@ mesh_download_content_dialog_change_version (GtkWindow *window, MeshContentProvi
   g_autofree gchar *title = mesh_format (C_ ("DownloadContentDialog|", "Change %1 version"), (const gchar *const[]){ name, NULL });
   gtk_window_set_title (window, title);
   mesh_page_container_set_sidebar_visible (view->pages, FALSE);
-  gtk_widget_set_visible (view->buttons, FALSE);
+  gtk_window_set_default_widget (window, NULL);
+  gtk_widget_set_visible (view->cancel, FALSE);
+  gtk_widget_set_visible (view->review, FALSE);
+  gtk_widget_set_visible (view->help, FALSE);
+  adw_header_bar_set_show_start_title_buttons (view->header, TRUE);
+  adw_header_bar_set_show_end_title_buttons (view->header, TRUE);
   return TRUE;
 }
 
@@ -266,7 +271,7 @@ confirm_close (GObject *source, GAsyncResult *result, gpointer data)
   g_autoptr (GtkWindow) window = data;
   ContentDialog *view = view_of (window);
   view->asking = FALSE;
-  if (g_strcmp0 (adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result), "yes") == 0)
+  if (g_strcmp0 (adw_alert_dialog_choose_finish (ADW_ALERT_DIALOG (source), result), "discard") == 0)
     {
       view->confirmed = TRUE;
       gtk_window_close (window);
@@ -278,18 +283,21 @@ close_requested (GtkWindow *window, gpointer data)
 {
   (void) data;
   ContentDialog *view = view_of (window);
+  if (!view->confirmed && mesh_gui_close_visible_dialog (window))
+    return TRUE;
   if (!view->confirmed && view->items->len)
     {
       if (!view->asking)
         {
           view->asking = TRUE;
-          g_autofree gchar *count = g_strdup_printf ("%u", view->items->len);
-          const gchar *contents = _ (mesh_content_type_noun (view->type, TRUE));
-          g_autofree gchar *message = mesh_format (C_ ("DownloadContentDialog|", "You have %1 selected %2.\nAre you sure you want to close this dialog?"), (const gchar *const[]){ count, contents, NULL });
-          AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("DownloadContentDialog|", "Confirmation Needed"), message));
-          adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
-          adw_alert_dialog_set_close_response (dialog, "no");
-          adw_alert_dialog_set_default_response (dialog, "no");
+          const gchar *format = g_dngettext (GETTEXT_PACKAGE,
+                                             "%u selected item will be removed from the download queue.",
+                                             "%u selected items will be removed from the download queue.", view->items->len);
+          g_autofree gchar *message = g_strdup_printf (format, view->items->len);
+          AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (_ ("Discard Download Selection?"), message));
+          adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "discard", _ ("Discard"), NULL);
+          adw_alert_dialog_set_close_response (dialog, "cancel");
+          adw_alert_dialog_set_default_response (dialog, "cancel");
           adw_alert_dialog_choose (dialog, GTK_WIDGET (window), NULL, confirm_close, g_object_ref (window));
         }
       return TRUE;
@@ -314,8 +322,16 @@ key_pressed (GtkEventControllerKey *key, guint val, guint code, GdkModifierType 
 {
   (void) key;
   (void) code;
+  if (adw_window_get_visible_dialog (ADW_WINDOW (window)))
+    return FALSE;
+  if (val == GDK_KEY_Escape && !(modifiers & gtk_accelerator_get_default_mod_mask ()))
+    {
+      gtk_window_close (window);
+      return TRUE;
+    }
+  GtkWidget *review = view_of (window)->review;
   if ((val == GDK_KEY_Return || val == GDK_KEY_KP_Enter) && (modifiers & GDK_CONTROL_MASK) &&
-      gtk_widget_get_visible (view_of (window)->buttons))
+      gtk_widget_get_visible (review) && gtk_widget_is_sensitive (review))
     {
       mesh_download_content_dialog_accept (window);
       return TRUE;
@@ -348,7 +364,10 @@ mesh_download_content_dialog_new (GtkWindow *parent, MeshMinecraftInstance *inst
   mesh_page_container_set_callbacks (view->pages, page_changed, NULL, window);
 
   GtkWidget *toolbar = adw_toolbar_view_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
+  view->header = ADW_HEADER_BAR (adw_header_bar_new ());
+  adw_header_bar_set_show_start_title_buttons (view->header, FALSE);
+  adw_header_bar_set_show_end_title_buttons (view->header, FALSE);
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (view->header));
   gtk_widget_set_margin_start (view->pages, 12);
   gtk_widget_set_margin_end (view->pages, 12);
   gtk_widget_set_margin_top (view->pages, 12);
@@ -356,24 +375,20 @@ mesh_download_content_dialog_new (GtkWindow *parent, MeshMinecraftInstance *inst
   adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), view->pages);
   adw_window_set_content (ADW_WINDOW (window), toolbar);
 
-  view->buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  GtkWidget *help = gtk_button_new_with_label (_ ("Help"));
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
-  GtkWidget *cancel = gtk_button_new_with_label (_ ("Cancel"));
-  view->review = gtk_button_new_with_label (C_ ("DownloadContentDialog|", "Review and confirm"));
+  view->cancel = gtk_button_new_with_label (_ ("Cancel"));
+  view->review = gtk_button_new_with_label (_ ("Review Downloads"));
+  view->help = gtk_button_new_from_icon_name ("help-browser-symbolic");
+  gtk_widget_set_tooltip_text (view->help, _ ("Help"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->help), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Help"), -1);
   gtk_widget_add_css_class (view->review, "suggested-action");
   gtk_widget_set_sensitive (view->review, FALSE);
-  g_autofree gchar *tooltip = mesh_format (C_ ("DownloadContentDialog|", "Close this window and review the %1 you picked before anything is downloaded. Shortcut: Ctrl+Return"), (const gchar *const[]){ _ (mesh_content_type_noun (type, TRUE)), NULL });
-  gtk_widget_set_tooltip_text (view->review, tooltip);
-  gtk_box_append (GTK_BOX (view->buttons), help);
-  gtk_box_append (GTK_BOX (view->buttons), spacer);
-  gtk_box_append (GTK_BOX (view->buttons), cancel);
-  gtk_box_append (GTK_BOX (view->buttons), view->review);
-  mesh_page_container_add_buttons (view->pages, view->buttons);
+  gtk_widget_set_tooltip_text (view->review, _ ("Review the selection before downloading"));
+  adw_header_bar_pack_start (view->header, view->cancel);
+  adw_header_bar_pack_end (view->header, view->review);
+  adw_header_bar_pack_end (view->header, view->help);
   gtk_window_set_default_widget (window, view->review);
-  g_signal_connect_object (help, "clicked", G_CALLBACK (show_help), window, 0);
-  g_signal_connect_object (cancel, "clicked", G_CALLBACK (gtk_window_close), window, G_CONNECT_SWAPPED);
+  g_signal_connect_object (view->help, "clicked", G_CALLBACK (show_help), window, 0);
+  g_signal_connect_object (view->cancel, "clicked", G_CALLBACK (gtk_window_close), window, G_CONNECT_SWAPPED);
   g_signal_connect_object (view->review, "clicked", G_CALLBACK (review_clicked), window, 0);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), NULL);
   GtkEventController *keys = gtk_event_controller_key_new ();
@@ -389,7 +404,7 @@ mesh_download_content_dialog_choose (GtkWindow *window, GAsyncReadyCallback call
   ContentDialog *view = view_of (window);
   g_return_if_fail (!view->completion);
   view->completion = g_task_new (NULL, NULL, callback, data);
-  if (gtk_widget_get_visible (view->buttons))
+  if (gtk_widget_get_visible (view->review))
     mesh_page_container_select (view->pages, mesh_content_provider_id (MESH_CONTENT_MODRINTH));
   gtk_window_present (window);
 }

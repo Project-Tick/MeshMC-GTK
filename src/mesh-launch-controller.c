@@ -196,8 +196,7 @@ launch_game (MeshLaunchController *self)
   g_autofree gchar *mode = g_strdup_printf ("Launched instance in %s mode\n",
                                             auth->demo ? "demo" : auth->wants_online ? "online"
                                                                                      : "offline");
-  g_autofree gchar *version = mesh_build_config_printable_version ();
-  g_autofree gchar *header = g_strdup_printf ("%s version: %s\n\n", mesh_build_config.launcher_name, version);
+  g_autofree gchar *header = g_strdup_printf ("%s version: %s\n\n", mesh_build_config.launcher_name, mesh_build_config.version);
   g_autoptr (MeshLaunchStep) mode_step = mesh_launch_text_line_step_new (mode, MESH_LOG_LAUNCHER);
   g_autoptr (MeshLaunchStep) header_step = mesh_launch_text_line_step_new (header, MESH_LOG_LAUNCHER);
   mesh_launch_task_prepend (self->launch, mode_step);

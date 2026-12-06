@@ -70,8 +70,6 @@
     <file alias="technic.svg">data/resources/ui-icons/technic.svg</file>
     <file alias="minecraft.png">data/resources/ui-icons/minecraft.png</file>
     <file alias="java.svg">data/resources/ui-icons/java.svg</file>
-    <file alias="discord.svg">data/resources/ui-icons/discord.svg</file>
-    <file alias="reddit-alien.svg">data/resources/ui-icons/reddit-alien.svg</file>
     <file alias="atlauncher-placeholder.png">data/resources/ui-icons/atlauncher-placeholder.png</file>
     <file alias="screenshot-placeholder.svg">data/resources/ui-icons/screenshot-placeholder.svg</file>
     <file alias="centralmods.svg">data/resources/ui-icons/centralmods.svg</file>

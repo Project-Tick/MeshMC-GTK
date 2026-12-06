@@ -59,7 +59,7 @@ mesh_about_dialog_show (GtkWidget *parent)
       "developer-name", _ ("The Project Tick and MeshMC Contributors"),
       "developers", developers,
       "translator-credits", _ ("translator-credits"),
-      "version", mesh_build_config.full_version,
+      "version", mesh_build_config.version,
       "copyright", "© 2025-2027 The Project Tick and MeshMC Contributors",
       "license-type", GTK_LICENSE_GPL_2_0,
       "website", "https://projecttick.org",

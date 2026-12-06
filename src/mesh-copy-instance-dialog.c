@@ -279,7 +279,7 @@ mesh_copy_instance_dialog_choose (GtkWidget *parent, MeshInstanceList *instances
   adw_alert_dialog_set_extra_child (dialog, box);
 
   g_object_set_data_full (G_OBJECT (dialog), "mesh-copy-options", options, g_free);
-  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "ok", _ ("Copy"), NULL);
   adw_alert_dialog_set_default_response (dialog, "ok");
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "ok", ADW_RESPONSE_SUGGESTED);

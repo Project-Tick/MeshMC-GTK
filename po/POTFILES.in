@@ -67,11 +67,7 @@ src/mesh-modrinth-pack-manifest.c
 src/mesh-net-job.c
 src/mesh-new-component-dialog.c
 src/mesh-new-instance-dialog.c
-src/mesh-news-checker.c
-src/mesh-news-entry.c
-src/mesh-news-viewer-dialog.c
 src/mesh-notes-page.c
-src/mesh-notification-dialog.c
 src/mesh-offline-name-dialog.c
 src/mesh-other-logs-page.c
 src/mesh-pack-browser-page.c

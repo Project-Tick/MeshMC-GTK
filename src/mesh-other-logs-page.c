@@ -382,14 +382,21 @@ mesh_other_logs_page_new (const gchar *directory, MeshPathFilter filter, gpointe
   mesh_log_view_bind_font (view->search.view, settings);
   gtk_widget_set_vexpand (view->search.view, TRUE);
   gtk_box_append (GTK_BOX (page), view->search.view);
-  GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->copy = log_button (actions, C_ ("OtherLogsPage|", "Copy"), G_CALLBACK (copy_log), page);
-  view->remove = log_button (actions, C_ ("OtherLogsPage|", "Delete"), G_CALLBACK (delete_log), page);
+  AdwWrapBox *actions = ADW_WRAP_BOX (adw_wrap_box_new ());
+  adw_wrap_box_set_child_spacing (actions, 6);
+  adw_wrap_box_set_line_spacing (actions, 6);
+  view->copy = log_button (C_ ("OtherLogsPage|", "Copy"), G_CALLBACK (copy_log), page);
+  view->remove = log_button (C_ ("OtherLogsPage|", "Delete"), G_CALLBACK (delete_log), page);
+  adw_wrap_box_append (actions, view->copy);
+  adw_wrap_box_append (actions, view->remove);
 #ifdef MESH_MINECRAFT_HTTP
-  view->upload = log_button (actions, C_ ("OtherLogsPage|", "Upload"), G_CALLBACK (upload_log), page);
+  view->upload = log_button (C_ ("OtherLogsPage|", "Upload"), G_CALLBACK (upload_log), page);
+  adw_wrap_box_append (actions, view->upload);
 #endif
-  view->clean = log_button (actions, C_ ("OtherLogsPage|", "Clean"), G_CALLBACK (clean_logs), page);
-  view->reload = log_button (actions, C_ ("OtherLogsPage|", "Reload"), G_CALLBACK (reload_log), page);
+  view->clean = log_button (C_ ("OtherLogsPage|", "Clean"), G_CALLBACK (clean_logs), page);
+  view->reload = log_button (C_ ("OtherLogsPage|", "Reload"), G_CALLBACK (reload_log), page);
+  adw_wrap_box_append (actions, view->clean);
+  adw_wrap_box_append (actions, view->reload);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (actions));
   GtkBox *search = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
   log_search_init (&view->search, page, search, C_ ("OtherLogsPage|", "Search:"), C_ ("OtherLogsPage|", "Find"));

@@ -5,10 +5,7 @@ cfg.set_quoted('PASTE_EE_KEY', 'ay2miY3lWxUHEEzYucj5e4YShIuo1aaY43MfwsUAe')
 cfg.set_quoted('MSA_CLIENT_ID', '3035382c-8f73-493a-b579-d182905c2864')
 cfg.set_quoted('IMGUR_CLIENT_ID', '5b97b0713fba4a3')
 cfg.set_quoted('CURSEFORGE_API_KEY', get_option('curseforge_api_key'))
-cfg.set_quoted('NEWS_URL', get_option('news_url'))
-cfg.set_quoted('NEWS_RSS_URL', get_option('news_rss_url'))
 cfg.set_quoted('BUG_TRACKER_URL', 'https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues')
-cfg.set_quoted('PATREON_URL', 'https://www.patreon.com/meshmc')
 
 files_mirrors = get_option('files_mirrors')
 meta_mirrors = get_option('meta_mirrors')
@@ -23,35 +20,16 @@ endforeach
 cfg.set('FILES_MIRRORS', '"' + '", "'.join(files_mirrors) + '", ')
 cfg.set('META_MIRRORS', '"' + '", "'.join(meta_mirrors) + '", ')
 cfg.set_quoted('META_URL', meta_mirrors[0])
-cfg.set_quoted('NOTIFICATION_URL', files_mirrors[0] + 'notifications.json')
 cfg.set_quoted('FMLLIBS_BASE_URL', files_mirrors[0] + 'fmllibs/')
 
-build_id = get_option('build_id')
-version_part = get_option('version_series')
-if version_part < 0
-  version_part = build_id < 0 ? 0 : build_id
-endif
-if version_part > 65535
-  error('The release version component must fit in 16 bits.')
-endif
-version_components = meson.project_version().split('.')
-cfg.set('VERSION_MAJOR', version_components[0])
-cfg.set('VERSION_MINOR', version_components[1])
-cfg.set('VERSION_BUILD', build_id)
-cfg.set_quoted('FULL_VERSION_STR', version_components[0] + '.' + version_components[1] + '.' + version_part.to_string())
-cfg.set_quoted('BUILD_PLATFORM', get_option('build_platform'))
+cfg.set_quoted('PROJECT_VERSION', meson.project_version())
 
 commit = ''
-ref = ''
 git = find_program('git', native: true, required: false)
 if git.found()
   commit = run_command(git, '-C', meson.project_source_root(), 'rev-parse', 'HEAD', check: false).stdout().strip()
-  ref = run_command(git, '-C', meson.project_source_root(), 'symbolic-ref', '-q', 'HEAD', check: false).stdout().strip()
 endif
 cfg.set_quoted('GIT_COMMIT', commit)
-cfg.set_quoted('GIT_REFSPEC', ref)
-
-cfg.set_quoted('VERSION_CHANNEL', 'custom')
 
 build_config_source = configure_file(input: 'mesh-config.c.in', output: 'mesh-config.c', configuration: cfg)
 build_config_lib = static_library('meshmc-buildconfig', build_config_source, dependencies: glib)
@@ -74,8 +52,8 @@ http_sources = []
 http_defines = []
 if libsoup.found()
   launcher_dependencies += [libsoup, dependency('libqrencode')]
-  http_defines = ['-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_NOTIFICATION_HTTP', '-DMESH_MODPLATFORM_HTTP']
-  http_sources = files('mesh-accounts-dialog.c', 'mesh-java-download-dialog.c', 'mesh-news-viewer-dialog.c', 'mesh-download.c', 'mesh-json-post.c', 'mesh-paste-upload.c', 'mesh-java-download-task.c',
+  http_defines = ['-DMESH_SKIN_HTTP', '-DMESH_META_HTTP', '-DMESH_MINECRAFT_HTTP', '-DMESH_MODPLATFORM_HTTP']
+  http_sources = files('mesh-accounts-dialog.c', 'mesh-java-download-dialog.c', 'mesh-download.c', 'mesh-json-post.c', 'mesh-paste-upload.c', 'mesh-java-download-task.c',
     'mesh-content-download-task.c',
     'mesh-account-task.c',
     'mesh-auth-request.c',
@@ -93,7 +71,7 @@ if libsoup.found()
     'mesh-xbox-authorization-step.c',
     'mesh-xbox-profile-step.c',
     'mesh-xbox-user-step.c',
-    'mesh-asset-update-task.c', 'mesh-libraries-task.c', 'mesh-fml-libraries-task.c', 'mesh-news-checker.c', 'mesh-imgur-upload.c', 'mesh-imgur-album-creation.c')
+    'mesh-asset-update-task.c', 'mesh-libraries-task.c', 'mesh-fml-libraries-task.c', 'mesh-imgur-upload.c', 'mesh-imgur-album-creation.c')
 endif
 summary('HTTP transport (libsoup 3)', libsoup.found(), bool_yn: true)
 
@@ -261,7 +239,6 @@ launcher_support = static_library(
   'mesh-modrinth-api.c',
   'mesh-modrinth-hash-lookup-request.c',
   'mesh-mojang-package-manifest.c',
-  'mesh-notification-checker.c',
   'mesh-i-path-matcher.c',
   'mesh-file-sink.c',
   'mesh-http-meta-cache.c',
@@ -274,7 +251,6 @@ launcher_support = static_library(
   'mesh-passthrough-setting.c',
   'mesh-setting.c',
   'mesh-settings-object.c',
-  'mesh-news-entry.c',
   'mesh-screenshot.c',
   'mesh-cape-cache.c',
   'mesh-capes-model.c',
@@ -306,7 +282,6 @@ launcher_support = static_library(
   'mesh-modrinth-export-dialog.c',
   'mesh-new-component-dialog.c',
   'mesh-new-instance-dialog.c',
-  'mesh-notification-dialog.c',
   'mesh-offline-name-dialog.c',
   'mesh-profile-select-dialog.c',
   'mesh-progress-dialog.c',

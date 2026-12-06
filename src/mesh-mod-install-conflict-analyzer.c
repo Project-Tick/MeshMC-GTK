@@ -35,6 +35,8 @@ mesh_download_item_copy (const MeshDownloadItem *item)
 void
 mesh_download_item_free (MeshDownloadItem *item)
 {
+  if (!item)
+    return;
   mesh_mod_origin_free (item->origin);
   g_free (item->replaces_filename);
   g_free (item->version_type);

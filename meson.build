@@ -1,4 +1,4 @@
-project('meshmc', 'c', version: '12.0.0', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
+project('meshmc', 'c', version: '12.0', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
 
 app_id = 'org.projecttick.MeshMC'
 gnome = import('gnome')

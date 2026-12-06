@@ -54,6 +54,8 @@ close_requested (GtkWindow *window, PageDialog *view)
 {
   if (view->closing)
     return FALSE;
+  if (mesh_gui_close_visible_dialog (window))
+    return TRUE;
   g_autoptr (GError) error = NULL;
   if (!mesh_page_container_prepare_close (view->pages, &error))
     {

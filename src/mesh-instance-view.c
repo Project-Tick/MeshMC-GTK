@@ -372,12 +372,9 @@ wheel (GtkEventControllerScroll *controller, gdouble dx, gdouble dy, GtkWidget *
 }
 
 static void
-context_requested (GtkGestureClick *gesture, gint count, gdouble x, gdouble y, GtkWidget *widget)
+show_context_menu (GtkWidget *widget, GtkWidget *hit, const GdkRectangle *point)
 {
   InstanceView *view = instance_view (widget);
-  if (count != 1 || !view->callbacks.menu)
-    return;
-  GtkWidget *hit = gtk_widget_pick (widget, x, y, GTK_PICK_DEFAULT);
   MeshInstance *instance = NULL;
   const gchar *group = NULL;
   for (GtkWidget *current = hit; current && current != widget; current = gtk_widget_get_parent (current))
@@ -396,9 +393,42 @@ context_requested (GtkGestureClick *gesture, gint count, gdouble x, gdouble y, G
           break;
         }
     }
+  view->callbacks.menu (widget, instance, group, widget, point, view->callbacks.data);
+}
+
+static void
+context_requested (GtkGestureClick *gesture, gint count, gdouble x, gdouble y, GtkWidget *widget)
+{
+  if (count != 1 || !instance_view (widget)->callbacks.menu)
+    return;
   const GdkRectangle point = { (gint) x, (gint) y, 1, 1 };
-  view->callbacks.menu (widget, instance, group, widget, &point, view->callbacks.data);
+  show_context_menu (widget, gtk_widget_pick (widget, x, y, GTK_PICK_DEFAULT), &point);
   gtk_gesture_set_state (GTK_GESTURE (gesture), GTK_EVENT_SEQUENCE_CLAIMED);
+}
+
+static gboolean
+context_key_pressed (GtkEventControllerKey *controller, guint key, guint hardware, GdkModifierType modifiers, GtkWidget *widget)
+{
+  (void) controller;
+  (void) hardware;
+  modifiers &= gtk_accelerator_get_default_mod_mask ();
+  if (!((key == GDK_KEY_Menu && !modifiers) || (key == GDK_KEY_F10 && modifiers == GDK_SHIFT_MASK)) ||
+      !instance_view (widget)->callbacks.menu)
+    return FALSE;
+
+  GtkRoot *root = gtk_widget_get_root (widget);
+  GtkWidget *focus = root ? gtk_root_get_focus (root) : NULL;
+  graphene_rect_t bounds;
+  if (!focus || (focus != widget && !gtk_widget_is_ancestor (focus, widget)) ||
+      !gtk_widget_compute_bounds (focus, widget, &bounds))
+    return FALSE;
+
+  const GdkRectangle point = {
+    (gint) bounds.origin.x, (gint) bounds.origin.y,
+    MAX (1, (gint) bounds.size.width), MAX (1, (gint) bounds.size.height),
+  };
+  show_context_menu (widget, focus, &point);
+  return TRUE;
 }
 
 GtkWidget *
@@ -428,7 +458,8 @@ mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons, MeshTh
   GtkWidget *no_results = adw_status_page_new ();
   gtk_widget_set_name (no_results, "no-search-results");
   adw_status_page_set_icon_name (ADW_STATUS_PAGE (no_results), "system-search-symbolic");
-  adw_status_page_set_title (ADW_STATUS_PAGE (no_results), _ ("No Results Found"));
+  adw_status_page_set_title (ADW_STATUS_PAGE (no_results), _ ("No Results"));
+  adw_status_page_set_description (ADW_STATUS_PAGE (no_results), _ ("Try a different search."));
   gtk_overlay_add_overlay (GTK_OVERLAY (widget), no_results);
   g_object_set_data (G_OBJECT (widget), "search-placeholder", no_results);
 
@@ -436,6 +467,10 @@ mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons, MeshTh
   gtk_gesture_single_set_button (GTK_GESTURE_SINGLE (menu), GDK_BUTTON_SECONDARY);
   g_signal_connect (menu, "pressed", G_CALLBACK (context_requested), widget);
   gtk_widget_add_controller (widget, GTK_EVENT_CONTROLLER (menu));
+  GtkEventController *keys = gtk_event_controller_key_new ();
+  gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
+  g_signal_connect (keys, "key-pressed", G_CALLBACK (context_key_pressed), widget);
+  gtk_widget_add_controller (widget, keys);
   GtkEventController *scroll = gtk_event_controller_scroll_new (GTK_EVENT_CONTROLLER_SCROLL_VERTICAL |
                                                                 GTK_EVENT_CONTROLLER_SCROLL_DISCRETE);
   gtk_event_controller_set_propagation_phase (scroll, GTK_PHASE_CAPTURE);

@@ -443,9 +443,10 @@ reset_metadata (GSimpleAction *action, GVariant *parameter, gpointer data)
                                        "Remove the recorded download source for %u selected files?", mods->len);
   g_autofree gchar *text = g_strdup_printf (phrase, mods->len);
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ModFolderPage|", "Reset Metadata"), text));
-  adw_alert_dialog_add_responses (dialog, "cancel", _ ("No"), "reset", _ ("Yes"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "reset", _ ("Reset"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
+  adw_alert_dialog_set_response_appearance (dialog, "reset", ADW_RESPONSE_DESTRUCTIVE);
   ResetMetadata *request = g_new0 (ResetMetadata, 1);
   request->page = g_object_ref (page);
   request->mods = g_steal_pointer (&mods);
@@ -875,7 +876,8 @@ offer_loader (DownloadFlow *flow)
                                                                    C_ ("ModFolderPage|", "Choose a mod loader to install for this instance.")));
   GtkWidget *types = gtk_drop_down_new_from_strings ((const gchar *[]){ "Forge", "NeoForge", "Fabric", "Quilt", NULL });
   adw_alert_dialog_set_extra_child (dialog, types);
-  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "install", _ ("OK"), NULL);
+  adw_dialog_set_focus (ADW_DIALOG (dialog), types);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "install", _ ("Continue"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "install");
   adw_alert_dialog_set_response_appearance (dialog, "install", ADW_RESPONSE_SUGGESTED);

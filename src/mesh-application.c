@@ -139,7 +139,6 @@ register_settings (MeshSettings *settings)
   {
     const gchar *key, *alias, *value;
   } strings[] = {
-    { "ShownNotifications", NULL, "" },
     { "LastUsedGroupForNewInstance", NULL, "" },
     { "ConsoleFont", NULL, "Monospace" },
     { "InstanceDir", NULL, "instances" },
@@ -339,8 +338,7 @@ open_log (MeshApplication *app, GError **error)
       return FALSE;
     }
   g_log_set_default_handler (log_message, app);
-  g_autofree gchar *version = mesh_build_config_printable_version ();
-  g_message ("%s %s (%s)", mesh_build_config.launcher_name, version, mesh_build_config.git_commit);
+  g_message ("%s %s (%s)", mesh_build_config.launcher_name, mesh_build_config.version, mesh_build_config.git_commit);
   g_message ("GTK %u.%u.%u, data directory %s", gtk_get_major_version (), gtk_get_minor_version (), gtk_get_micro_version (), app->directory);
   return TRUE;
 }
@@ -467,14 +465,6 @@ initialize (MeshApplication *app, GError **error)
     return FALSE;
   g_signal_connect (s->icons, "icon-renamed", G_CALLBACK (icon_renamed), app);
   s->runtimes = mesh_java_install_list_new (s->settings, s->checker_jar, s->binary_directory);
-  if (mesh_build_config.news_rss_url && *mesh_build_config.news_rss_url)
-    s->news = mesh_news_checker_new (s->session, mesh_build_config.news_rss_url);
-  if (mesh_build_config.notification_url && *mesh_build_config.notification_url)
-    {
-      MeshNotificationOptions options = { mesh_build_config.notification_url, mesh_build_config.version_channel,
-                                          mesh_build_config.build_platform, mesh_build_config.full_version };
-      s->notifications = mesh_notification_checker_new (s->session, s->cache, &options);
-    }
   return TRUE;
 }
 
@@ -1006,8 +996,6 @@ application_clear (MeshApplication *app)
   g_clear_pointer (&app->controllers, g_hash_table_unref);
   g_queue_clear_full (&app->pending, (GDestroyNotify) startup_request_free);
   g_clear_object (&s->runtimes);
-  g_clear_object (&s->notifications);
-  g_clear_object (&s->news);
   g_clear_object (&s->accounts);
   g_clear_object (&s->capes);
   g_clear_object (&s->skins);
@@ -1056,8 +1044,7 @@ mesh_application_run (gint argc, gchar **argv)
     }
   if (flag (args, "version"))
     {
-      g_autofree gchar *version = mesh_build_config_printable_version ();
-      g_print ("Version %s\nGit %s\n", version, mesh_build_config.git_commit);
+      g_print ("Version %s\nGit %s\n", mesh_build_config.version, mesh_build_config.git_commit);
       return 0;
     }
   if (!valid_request (args, &error))
