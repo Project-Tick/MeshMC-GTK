@@ -1,9 +1,9 @@
 #include <glib/gstdio.h>
 
 #include "mesh-desktop-services.h"
+#include "mesh-dialogs.h"
 #include "mesh-instance-import-task.h"
 #include "mesh-json-format.h"
-#include "mesh-dialogs.h"
 #include "mesh-pack-browser-page.h"
 
 typedef struct
@@ -114,9 +114,16 @@ suggest (Browser *view)
     }
   const gchar *label = origin->version_number && *origin->version_number ? origin->version_number : origin->filename;
   const MeshInstanceImportOptions options = {
-    .source = origin->download_url, .provider = mesh_content_provider_id (view->provider), .pack_id = info->id,
-    .pack_slug = info->slug, .pack_name = info->name, .version_id = origin->version_id, .version_label = label,
-    .icon_url = info->icon, .trusted_source = TRUE, .manual_downloads = g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD),
+    .source = origin->download_url,
+    .provider = mesh_content_provider_id (view->provider),
+    .pack_id = info->id,
+    .pack_slug = info->slug,
+    .pack_name = info->name,
+    .version_id = origin->version_id,
+    .version_label = label,
+    .icon_url = info->icon,
+    .trusted_source = TRUE,
+    .manual_downloads = g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD),
   };
   g_autoptr (MeshInstanceTask) task = mesh_instance_import_task_new (&options);
   g_autofree gchar *name = view->provider == MESH_CONTENT_MODRINTH ? g_strconcat (info->name, " ", label, NULL) : NULL;
@@ -140,7 +147,9 @@ set_description (Browser *view, MeshContentProject *project)
   g_autofree gchar *authors = info->authors && *info->authors ? g_markup_escape_text (info->authors, -1) : NULL;
   g_autofree gchar *by = authors ? g_strconcat ("<br>", mesh_tr_context (view->context, " by "), authors, NULL) : NULL;
   g_autofree gchar *summary = info->description ? g_markup_escape_text (info->description, -1) : NULL;
-  g_autofree gchar *html = g_strconcat (title, by ? by : "", "<br><br>", body && *body ? body : summary ? summary : "", NULL);
+  g_autofree gchar *html = g_strconcat (title, by ? by : "", "<br><br>", body && *body ? body : summary ? summary
+                                                                                                        : "",
+                                        NULL);
   mesh_project_description_page_set_html (view->description, html, info->website);
 }
 
@@ -171,9 +180,9 @@ changed (MeshContentProviderModel *model, GtkWidget *page)
               if (g_strcmp0 (type, "release") == 0 && preferred == GTK_INVALID_LIST_POSITION)
                 preferred = i;
               else if (g_strcmp0 (type, "alpha") == 0 || g_strcmp0 (type, "beta") == 0)
-                marked = mesh_tr_format (view->context, g_str_equal (type, "alpha") ? "%1 (Alpha)" : "%1 (Beta)", (const gchar *[]) { label, NULL });
+                marked = mesh_tr_format (view->context, g_str_equal (type, "alpha") ? "%1 (Alpha)" : "%1 (Beta)", (const gchar *[]){ label, NULL });
               else if (g_strcmp0 (type, "release") != 0)
-                marked = mesh_tr_format (view->context, "%1 (?)", (const gchar *[]) { label, NULL });
+                marked = mesh_tr_format (view->context, "%1 (?)", (const gchar *[]){ label, NULL });
             }
           gtk_string_list_append (labels, marked ? marked : label);
         }
@@ -222,7 +231,8 @@ search (GtkWidget *page)
   if (!view->open)
     return;
   const MeshContentSearch query = {
-    .term = gtk_editable_get_text (GTK_EDITABLE (view->term)), .sort = gtk_drop_down_get_selected (view->sort),
+    .term = gtk_editable_get_text (GTK_EDITABLE (view->term)),
+    .sort = gtk_drop_down_get_selected (view->sort),
   };
   mesh_content_provider_model_search (view->model, &query);
 }
@@ -299,8 +309,7 @@ closed (GtkWidget *page)
 }
 
 MeshPageSpec
-mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCache *cache, MeshContentProvider provider,
-                             const gchar *id, const gchar *title, const gchar *help, const gchar *context, const gchar *const *sorts)
+mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCache *cache, MeshContentProvider provider, const gchar *id, const gchar *title, const gchar *help, const gchar *context, const gchar *const *sorts)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   Browser *view = g_new0 (Browser, 1);
@@ -359,13 +368,11 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   g_signal_connect_object (view->sort, "notify::selected", G_CALLBACK (sort_changed), page, 0);
   g_signal_connect (scroll, "edge-reached", G_CALLBACK (edge_reached), view);
   g_signal_connect (view->versions, "notify::selected", G_CALLBACK (version_changed), view);
-  return (MeshPageSpec) { .id = id, .title = mesh_tr_context (context, title), .help = help, .content = page,
-                          .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = id, .title = mesh_tr_context (context, title), .help = help, .content = page, .opened = opened, .closed = closed };
 }
 
 MeshPackCatalogControls
-mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHttpCache *cache,
-                                const gchar *context, const gchar *bucket, gboolean search, gboolean versions)
+mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHttpCache *cache, const gchar *context, const gchar *bucket, gboolean search, gboolean versions)
 {
   MeshPackCatalogControls controls = { 0 };
   controls.widget = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);

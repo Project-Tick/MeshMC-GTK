@@ -148,8 +148,7 @@ mesh_export_zip_finish (GFile *output, GAsyncResult *result, GError **error)
 }
 
 gboolean
-mesh_instance_export_write (const gchar *output, const gchar *root, const gchar *name,
-                            MeshPathFilter exclude, gpointer filter, const MeshZipEntry *icon, GError **error)
+mesh_instance_export_write (const gchar *output, const gchar *root, const gchar *name, MeshPathFilter exclude, gpointer filter, const MeshZipEntry *icon, GError **error)
 {
   const gchar *const metadata[] = { "instance.cfg", "mmc-pack.json" };
   for (guint i = 0; i < G_N_ELEMENTS (metadata); ++i)

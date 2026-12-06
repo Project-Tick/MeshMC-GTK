@@ -1,6 +1,6 @@
 #include "mesh-version.h"
-#include "mesh-strings.h"
 #include "mesh-onesix-version-format.h"
+#include "mesh-strings.h"
 
 struct _MeshMetaVersion
 {

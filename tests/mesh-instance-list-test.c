@@ -80,7 +80,7 @@ root_precedence (Fixture *f, gconstpointer data)
   g_autoptr (GError) error = NULL;
   g_autoptr (MeshInstance) original = mesh_instance_list_find (f->list, "test");
   g_assert_true (mesh_instance_list_set_roots (f->list, f->primary,
-    (const gchar *[]){ f->extra, f->primary, f->extra, NULL }, &error));
+                                               (const gchar *[]){ f->extra, f->primary, f->extra, NULL }, &error));
   g_assert_no_error (error);
   g_assert_cmpuint (mesh_instance_list_roots (f->list)->len, ==, 2);
   g_assert_cmpuint (g_list_model_get_n_items (mesh_instance_list_model (f->list)), ==, 2);

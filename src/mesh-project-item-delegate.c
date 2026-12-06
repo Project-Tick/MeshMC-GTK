@@ -1,7 +1,7 @@
 #include "mesh-icon-engine.h"
+#include "mesh-theme.h"
 #include "mesh-ui.h"
 #include "mesh-widgets.h"
-#include "mesh-theme.h"
 
 typedef struct
 {
@@ -219,9 +219,7 @@ unbind_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
 }
 
 GtkListItemFactory *
-mesh_project_item_delegate_new (MeshContentProviderModel *model, SoupSession *session, const gchar *fallback_icon,
-                                void (*toggle) (MeshContentProject *, gboolean, gpointer),
-                                gpointer data)
+mesh_project_item_delegate_new (MeshContentProviderModel *model, SoupSession *session, const gchar *fallback_icon, void (*toggle) (MeshContentProject *, gboolean, gpointer), gpointer data)
 {
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   ProjectFactory *config = g_new (ProjectFactory, 1);

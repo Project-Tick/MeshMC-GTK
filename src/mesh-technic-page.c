@@ -1,9 +1,9 @@
 #include <glib/gstdio.h>
 
+#include "mesh-dialogs.h"
 #include "mesh-single-zip-pack-install-task.h"
 #include "mesh-solder-pack-install-task.h"
 #include "mesh-solder-pack-manifest.h"
-#include "mesh-dialogs.h"
 #include "mesh-technic-pages.h"
 
 #ifdef MESH_MINECRAFT_HTTP
@@ -79,9 +79,7 @@ suggest (TechnicPage *view)
       mesh_new_instance_dialog_suggest (view->dialog, NULL, NULL);
       return;
     }
-  g_autoptr (MeshInstanceTask) task = view->pack.endpoint ?
-    mesh_solder_install_new (view->pack.endpoint, version, view->pack.minecraft) :
-    mesh_technic_zip_install_new (view->pack.url, view->pack.minecraft);
+  g_autoptr (MeshInstanceTask) task = view->pack.endpoint ? mesh_solder_install_new (view->pack.endpoint, version, view->pack.minecraft) : mesh_technic_zip_install_new (view->pack.url, view->pack.minecraft);
   g_autofree gchar *name = g_strconcat (info->name, " ", version, NULL);
   mesh_new_instance_dialog_suggest (view->dialog, name, task);
   if (view->logo)
@@ -138,12 +136,18 @@ show_description (TechnicPage *view)
   g_autofree gchar *name = url && *url ? g_strdup_printf ("<a href=\"%s\">%s</a>", url, title) : g_strdup (title);
   g_autofree gchar *author = view->pack.author && *view->pack.author ? g_markup_escape_text (view->pack.author, -1) : NULL;
   g_autofree gchar *text = g_strconcat (name, author ? "<br>" : "", author ? mesh_tr_context ("TechnicPage|", " by ") : "", author ? author : "",
-    "<br><br>", view->pack.description ? view->pack.description : "", NULL);
+                                        "<br><br>", view->pack.description ? view->pack.description : "", NULL);
   mesh_project_description_page_set_html (view->controls.details, text, view->pack.website);
 }
 
 #ifdef MESH_MINECRAFT_HTTP
-typedef enum { CATALOGUE, DETAIL, SOLDER, ICON } RequestKind;
+typedef enum
+{
+  CATALOGUE,
+  DETAIL,
+  SOLDER,
+  ICON
+} RequestKind;
 typedef struct
 {
   GWeakRef page;
@@ -168,8 +172,7 @@ fetch (GtkWidget *page, const gchar *uri, GCancellable **slot, RequestKind kind,
   request->kind = kind;
   request->single = single;
   request->cancellable = g_object_ref (*slot);
-  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS,
-    .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 } };
+  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 } };
   g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
   mesh_net_action_run_async (action, *slot, NULL, NULL, done, request);
 }
@@ -212,7 +215,8 @@ done (GObject *source, GAsyncResult *result, gpointer data)
   if (!page)
     return;
   TechnicPage *view = view_for (page);
-  GCancellable **slot = request->kind == CATALOGUE ? &view->search : request->kind == ICON ? &view->icon : &view->details;
+  GCancellable **slot = request->kind == CATALOGUE ? &view->search : request->kind == ICON ? &view->icon
+                                                                                           : &view->details;
   if (*slot != request->cancellable)
     return;
   g_clear_object (slot);
@@ -333,6 +337,5 @@ mesh_technic_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCache *c
   g_signal_connect_object (view->controls.search_button, "clicked", G_CALLBACK (search), page, 0);
   g_signal_connect_object (view->controls.selection, "notify::selected-item", G_CALLBACK (pack_selected), page, 0);
   g_signal_connect (view->controls.versions, "notify::selected", G_CALLBACK (version_changed), view);
-  return (MeshPageSpec) { .id = "technic", .title = mesh_tr_context ("TechnicPage|", "Technic"), .help = "Technic-platform", .content = page,
-                          .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "technic", .title = mesh_tr_context ("TechnicPage|", "Technic"), .help = "Technic-platform", .content = page, .opened = opened, .closed = closed };
 }

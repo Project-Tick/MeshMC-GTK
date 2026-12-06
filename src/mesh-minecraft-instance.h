@@ -1,10 +1,10 @@
 #pragma once
 
+#include "mesh-game-options.h"
 #include "mesh-instance-list.h"
+#include "mesh-mod-folder-model.h"
 #include "mesh-pack-profile.h"
 #include "mesh-world-list.h"
-#include "mesh-game-options.h"
-#include "mesh-mod-folder-model.h"
 
 G_BEGIN_DECLS
 

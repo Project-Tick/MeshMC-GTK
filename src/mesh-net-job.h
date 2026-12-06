@@ -19,8 +19,7 @@ gchar *mesh_net_file_count_details (guint completed, guint total);
 
 /* Run at most six parts at once and retry each failed part up to three times. */
 void mesh_net_job_run_async (const gchar *name, GPtrArray *actions, GCancellable *cancellable, MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data);
-void mesh_net_job_run_with_steps_async (MeshTask *owner, const gchar *name, GPtrArray *actions, GCancellable *cancellable,
-                                       MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data);
+void mesh_net_job_run_with_steps_async (MeshTask *owner, const gchar *name, GPtrArray *actions, GCancellable *cancellable, MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data);
 GPtrArray *mesh_net_job_run_finish (GAsyncResult *result, GStrv *failed, GError **error);
 
 G_END_DECLS

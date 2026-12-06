@@ -306,16 +306,14 @@ mesh_zip_collect_files (const gchar *directory, MeshPathFilter exclude, gpointer
 }
 
 gboolean
-mesh_zip_compress_directory_with_files (const gchar *output, const gchar *directory, const gchar *prefix,
-  MeshPathFilter exclude, gpointer user_data, const MeshZipEntry *files, guint count, GError **error)
+mesh_zip_compress_directory_with_files (const gchar *output, const gchar *directory, const gchar *prefix, MeshPathFilter exclude, gpointer user_data, const MeshZipEntry *files, guint count, GError **error)
 {
   g_auto (ZipWriter) writer = { .fd = -1 };
   g_autoptr (GFile) root = g_file_new_for_path (directory);
   g_autofree gchar *path = mesh_fs_absolute (output);
   g_autofree gchar *entry_prefix = prefix && *prefix ? g_strconcat (prefix, "/", NULL) : g_strdup ("");
   g_autoptr (GHashTable) added = count ? g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL) : NULL;
-  ZipTraversal traversal = { .writer = &writer, .prefix = entry_prefix, .skip_output = path,
-                             .exclude = exclude, .user_data = user_data, .added = added };
+  ZipTraversal traversal = { .writer = &writer, .prefix = entry_prefix, .skip_output = path, .exclude = exclude, .user_data = user_data, .added = added };
   if (!writer_open (&writer, path, error) || !traverse_directory (&traversal, root, "", error))
     return FALSE;
   for (guint i = 0; i < count; ++i)

@@ -2,8 +2,8 @@
 
 #include "mesh-base-profiler.h"
 #include "mesh-dialogs.h"
-#include "mesh-theme.h"
 #include "mesh-instance-view-api.h"
+#include "mesh-theme.h"
 
 typedef struct _MeshApplication MeshApplication;
 
@@ -43,9 +43,7 @@ void mesh_mac_menu_bar_update (GtkApplication *app, MeshSettings *settings, GMen
 void mesh_application_show_settings (MeshApplication *app, GtkWindow *parent, const gchar *page);
 void mesh_application_show_accounts (MeshApplication *app, GtkWindow *parent);
 GtkWindow *mesh_application_show_instance (MeshApplication *app, MeshInstance *instance, const gchar *page);
-void mesh_application_launch (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online,
-                              gboolean demo, const gchar *profile, const gchar *offline_name, MeshQuickPlayTarget *quick_play);
-void mesh_application_launch_profiled (MeshApplication *app, MeshInstance *instance, GtkWindow *parent,
-                                       gboolean online, MeshProfiler *profiler);
+void mesh_application_launch (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online, gboolean demo, const gchar *profile, const gchar *offline_name, MeshQuickPlayTarget *quick_play);
+void mesh_application_launch_profiled (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online, MeshProfiler *profiler);
 void mesh_application_kill (MeshApplication *app, MeshInstance *instance);
 void mesh_application_restart (gpointer data);

@@ -1,12 +1,12 @@
 #include "mesh-instance-import-task.h"
 
-#include "mesh-zip.h"
-#include "mesh-pack-contents.h"
 #include "mesh-flame-pack-manifest.h"
-#include "mesh-modrinth-pack-manifest.h"
-#include "mesh-single-zip-pack-install-task.h"
 #include "mesh-ini-file.h"
+#include "mesh-modrinth-pack-manifest.h"
+#include "mesh-pack-contents.h"
 #include "mesh-po-translator.h"
+#include "mesh-single-zip-pack-install-task.h"
+#include "mesh-zip.h"
 
 typedef struct
 {
@@ -33,7 +33,11 @@ typedef enum
 static gchar *
 archive_root (GPtrArray *files, PackFormat *format)
 {
-  const struct { const gchar *name; PackFormat format; } markers[] = {
+  const struct
+  {
+    const gchar *name;
+    PackFormat format;
+  } markers[] = {
     { "instance.cfg", PACK_NATIVE },
     { "modrinth.index.json", PACK_MODRINTH },
     { "manifest.json", PACK_CURSEFORGE },
@@ -129,7 +133,7 @@ execute (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
       g_autoptr (GPtrArray) extracted = mesh_zip_extract (archive, prefix, stage->staging_path, limit, cancel, NULL, NULL, error);
       return extracted && (!download || mesh_fs_remove (download, error)) &&
              mesh_instance_task_write_config (task, NULL,
-                MESH_INSTANCE_CONFIG_RESET_PLAYTIME | MESH_INSTANCE_CONFIG_KEEP_ARCHIVE_ICON, error);
+                                              MESH_INSTANCE_CONFIG_RESET_PLAYTIME | MESH_INSTANCE_CONFIG_KEEP_ARCHIVE_ICON, error);
     }
   g_autofree gchar *subdir = NULL;
   g_autofree gchar *inner = NULL;

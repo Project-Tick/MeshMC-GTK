@@ -210,7 +210,7 @@ clear_log (GtkButton *button, GtkWidget *page)
       return;
     }
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("LogPage|", "Clear"),
-    mesh_tr_context ("LogPage|", "Do you really want to clear the log? What it shows now can't be brought back.")));
+                                                                   mesh_tr_context ("LogPage|", "Do you really want to clear the log? What it shows now can't be brought back.")));
   adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "clear", mesh_tr ("Yes"), NULL);
   adw_alert_dialog_set_response_appearance (dialog, "clear", ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_close_response (dialog, "cancel");
@@ -227,8 +227,7 @@ uploaded (GObject *source, GAsyncResult *result, gpointer data)
   (void) source;
   g_autoptr (MeshLogModel) model = data;
   g_autofree gchar *link = mesh_gui_upload_paste_finish (result, NULL);
-  g_autofree gchar *line = link ? g_strdup_printf ("%s: Log uploaded to: %s", mesh_build_config.launcher_name, link) :
-    g_strdup_printf ("%s: Log upload failed!", mesh_build_config.launcher_name);
+  g_autofree gchar *line = link ? g_strdup_printf ("%s: Log uploaded to: %s", mesh_build_config.launcher_name, link) : g_strdup_printf ("%s: Log upload failed!", mesh_build_config.launcher_name);
   mesh_log_model_append (model, link ? MESH_LOG_LAUNCHER : MESH_LOG_ERROR, line);
 }
 
@@ -259,8 +258,7 @@ upload_log (GtkButton *button, GtkWidget *page)
 #endif
 
 MeshPageSpec
-mesh_log_page_new (MeshInstance *instance, MeshSettings *settings, SoupSession *session,
-                    void (*refresh) (GtkWidget *, gpointer), gpointer data)
+mesh_log_page_new (MeshInstance *instance, MeshSettings *settings, SoupSession *session, void (*refresh) (GtkWidget *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   page_set_settings (page, settings);
@@ -305,6 +303,5 @@ mesh_log_page_new (MeshInstance *instance, MeshSettings *settings, SoupSession *
   g_signal_connect_object (instance, "launch-task-changed", G_CALLBACK (launch_changed), page, 0);
   g_signal_connect_object (instance, "properties-changed", G_CALLBACK (instance_changed), page, 0);
   launch_changed (instance, mesh_instance_launch_task (instance), page);
-  return (MeshPageSpec) { .id = "console", .title = mesh_tr_context ("LogPage|", "Minecraft Log"), .help = "Minecraft-Logs",
-                          .content = page, .should_display = visible };
+  return (MeshPageSpec){ .id = "console", .title = mesh_tr_context ("LogPage|", "Minecraft Log"), .help = "Minecraft-Logs", .content = page, .should_display = visible };
 }

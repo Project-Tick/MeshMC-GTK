@@ -1,12 +1,12 @@
 #include "mesh-file-system.h"
-#include "mesh-zip.h"
-#include "mesh-mod-folder-model.h"
-#include "mesh-packwiz-sidecar.h"
-#include "mesh-mod-install-conflict-analyzer.h"
-#include "mesh-version-picker.h"
 #include "mesh-flame-api.h"
+#include "mesh-mod-folder-model.h"
+#include "mesh-mod-install-conflict-analyzer.h"
 #include "mesh-modrinth-api.h"
 #include "mesh-modrinth-hash-lookup-request.h"
+#include "mesh-packwiz-sidecar.h"
+#include "mesh-version-picker.h"
+#include "mesh-zip.h"
 
 #ifdef MESH_TEST_HTTP
 #include "mesh-content-download-task.h"

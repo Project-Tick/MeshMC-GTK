@@ -13,10 +13,14 @@ project_folder (const gchar *project, GCancellable *cancel)
   gint64 type = record ? json_object_get_int_member_with_default (record, "classId", 0) : 0;
   switch (type)
     {
-    case 12: return "resourcepacks";
-    case 6552: return "shaderpacks";
-    case 6945: return "datapacks";
-    default: return "mods";
+    case 12:
+      return "resourcepacks";
+    case 6552:
+      return "shaderpacks";
+    case 6945:
+      return "datapacks";
+    default:
+      return "mods";
     }
 }
 

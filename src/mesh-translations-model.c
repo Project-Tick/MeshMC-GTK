@@ -143,7 +143,8 @@ gdouble
 mesh_language_completeness (MeshLanguage *language)
 {
   const guint64 count = total (language);
-  return count ? 100.0 * language->translated / count : g_str_equal (language->key, MESH_DEFAULT_LANGUAGE) ? 100.0 : 0.0;
+  return count ? 100.0 * language->translated / count : g_str_equal (language->key, MESH_DEFAULT_LANGUAGE) ? 100.0
+                                                                                                           : 0.0;
 }
 
 gchar *

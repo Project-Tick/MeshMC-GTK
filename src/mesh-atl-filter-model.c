@@ -1,5 +1,5 @@
-#include "mesh-version-compare.h"
 #include "mesh-atl-pages.h"
+#include "mesh-version-compare.h"
 
 gboolean
 mesh_atl_filter_matches (gpointer item, gpointer data)

@@ -1,7 +1,7 @@
 #include "mesh-file-ignore-proxy.h"
 #include "mesh-file-system.h"
-#include "mesh-strings.h"
 #include "mesh-fs-tree-matcher.h"
+#include "mesh-strings.h"
 
 struct _MeshFileIgnore
 {

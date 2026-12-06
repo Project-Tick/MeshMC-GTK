@@ -1,15 +1,15 @@
-#include "mesh-ui.h"
 #include "mesh-desktop-services.h"
+#include "mesh-dialogs.h"
 #include "mesh-file-system.h"
+#include "mesh-pages.h"
 #include "mesh-recursive-file-system-watcher.h"
 #include "mesh-screenshot.h"
-#include "mesh-dialogs.h"
-#include "mesh-pages.h"
+#include "mesh-ui.h"
 
 #ifdef MESH_MINECRAFT_HTTP
 #include "BuildConfig.h"
-#include "mesh-net-job.h"
 #include "mesh-imgur-album-creation.h"
+#include "mesh-net-job.h"
 #endif
 
 typedef struct
@@ -382,10 +382,8 @@ uploaded (GObject *source, GAsyncResult *result, gpointer data)
         {
           mesh_gui_copy_text (page, link);
           g_autofree gchar *escaped = g_markup_escape_text (link, -1);
-          g_autofree gchar *message = mesh_tr_format ("ScreenshotsPage|", progress->task->shots->len == 1 ?
-            "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in your clipboard." :
-            "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your clipboard.",
-            (const gchar *[]) { escaped, NULL });
+          g_autofree gchar *message = mesh_tr_format ("ScreenshotsPage|", progress->task->shots->len == 1 ? "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in your clipboard." : "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your clipboard.",
+                                                      (const gchar *[]){ escaped, NULL });
           AdwAlertDialog *box = mesh_custom_message_box_new (mesh_tr_context ("ScreenshotsPage|", "Upload finished"), message, TRUE);
           adw_alert_dialog_add_response (box, "ok", mesh_tr ("OK"));
           adw_dialog_present (ADW_DIALOG (box), page);
@@ -429,8 +427,7 @@ upload (GtkButton *button, GtkWidget *page)
       return;
     }
   g_autofree gchar *number = g_strdup_printf ("%u", request->shots->len);
-  g_autofree gchar *question = request->shots->len == 1 ? g_strdup (mesh_tr_context ("ScreenshotsPage|", "Upload screenshot to imgur.com?")) :
-    mesh_tr_format ("ScreenshotsPage|", "Upload %1 screenshots to imgur.com?", (const gchar *[]) { number, NULL });
+  g_autofree gchar *question = request->shots->len == 1 ? g_strdup (mesh_tr_context ("ScreenshotsPage|", "Upload screenshot to imgur.com?")) : mesh_tr_format ("ScreenshotsPage|", "Upload %1 screenshots to imgur.com?", (const gchar *[]){ number, NULL });
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ScreenshotsPage|", "Upload?"), question));
   adw_alert_dialog_add_responses (dialog, "cancel", mesh_tr ("No"), "upload", mesh_tr ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
@@ -704,6 +701,5 @@ mesh_screenshots_page_new (const gchar *folder, SoupSession *session)
 
   gtk_widget_set_vexpand (scroll, TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), view->grid);
-  return (MeshPageSpec) { .id = "screenshots", .title = mesh_tr_context ("ScreenshotsPage|", "Screenshots"), .help = "Screenshots-management",
-                          .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "screenshots", .title = mesh_tr_context ("ScreenshotsPage|", "Screenshots"), .help = "Screenshots-management", .content = page, .opened = opened, .closed = closed };
 }

@@ -2,10 +2,10 @@
 
 #include "mesh-folders-task.h"
 #ifdef MESH_MINECRAFT_HTTP
-#include "mesh-net-job.h"
 #include "mesh-asset-update-task.h"
 #include "mesh-fml-libraries-task.h"
 #include "mesh-libraries-task.h"
+#include "mesh-net-job.h"
 #endif
 
 struct _MeshMinecraftUpdate

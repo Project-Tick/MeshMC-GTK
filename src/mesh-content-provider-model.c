@@ -140,7 +140,8 @@ mesh_content_project_load_icon (MeshContentProject *row, SoupSession *session, G
   if (!uri || g_strcmp0 (g_uri_get_scheme (uri), "https") || !g_uri_get_host (uri) || g_uri_get_userinfo (uri))
     return;
   const MeshDownloadOptions options = {
-    .uri = row->info.icon, .flags = MESH_DOWNLOAD_NO_MIRRORS,
+    .uri = row->info.icon,
+    .flags = MESH_DOWNLOAD_NO_MIRRORS,
     .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 },
   };
   g_autoptr (MeshNetAction) action = mesh_download_new (session, &options);
@@ -402,8 +403,7 @@ append_project (MeshContentProviderModel *self, JsonNode *node)
   JsonObject *object = mesh_json_require_object (node, "project", NULL);
   if (!object)
     return;
-  g_autoptr (MeshContentProject) row = self->provider == MESH_CONTENT_CURSEFORGE ?
-    (self->packs ? mesh_flame_index_pack (object) : mesh_curseforge_parse_project (object)) : mesh_modrinth_parse_project (object);
+  g_autoptr (MeshContentProject) row = self->provider == MESH_CONTENT_CURSEFORGE ? (self->packs ? mesh_flame_index_pack (object) : mesh_curseforge_parse_project (object)) : mesh_modrinth_parse_project (object);
   if (row && g_hash_table_add (self->ids, g_strdup (row->info.id)))
     g_ptr_array_add (self->rows, g_steal_pointer (&row));
 }
@@ -575,8 +575,7 @@ mesh_content_provider_model_fetch_more (MeshContentProviderModel *self)
   if (self->project)
     uri = flame ? mesh_curseforge_project_uri (self->project) : mesh_modrinth_project_uri (self->project);
   else if (self->packs)
-    uri = flame ? mesh_curseforge_modpack_search_uri (self->query.term, self->query.sort, self->query.offset) :
-      mesh_modrinth_modpack_search_uri (self->query.term, self->query.sort, self->query.offset);
+    uri = flame ? mesh_curseforge_modpack_search_uri (self->query.term, self->query.sort, self->query.offset) : mesh_modrinth_modpack_search_uri (self->query.term, self->query.sort, self->query.offset);
   else
     uri = flame ? mesh_curseforge_search_uri (&self->query) : mesh_modrinth_search_uri (&self->query);
   self->loading = TRUE;

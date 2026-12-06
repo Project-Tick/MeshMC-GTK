@@ -1,8 +1,8 @@
 #include "mesh-pre-launch-command.h"
 #include "mesh-commandline.h"
-#include "mesh-logged-process.h"
 #include "mesh-java-utils.h"
 #include "mesh-launch-task.h"
+#include "mesh-logged-process.h"
 #include "mesh-po-translator.h"
 
 typedef struct

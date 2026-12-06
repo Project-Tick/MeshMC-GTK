@@ -1,6 +1,6 @@
-#include "mesh-null-instance.h"
 #include "mesh-ini-file.h"
 #include "mesh-ini-settings-object.h"
+#include "mesh-null-instance.h"
 #include "mesh-override-setting.h"
 #include "mesh-passthrough-setting.h"
 
@@ -151,7 +151,7 @@ test_persisted_types (void)
   g_autofree gchar *global_path = g_build_filename (folder, "meshmc.cfg", NULL);
   g_autofree gchar *instance_path = g_build_filename (folder, "instance.cfg", NULL);
   g_assert_true (g_file_set_contents (global_path,
-    "MinMemoryAlloc=768\nMaxMemAlloc=6144\nShowConsole=true\nJavaTimestamp=1700000000123\n", -1, &error));
+                                      "MinMemoryAlloc=768\nMaxMemAlloc=6144\nShowConsole=true\nJavaTimestamp=1700000000123\n", -1, &error));
   g_assert_true (g_file_set_contents (instance_path, "OverrideMemory=true\nMaxMemoryAlloc=4096\n", -1, &error));
   g_assert_no_error (error);
   g_autoptr (MeshSettings) global = mesh_ini_settings_new (global_path, &error);

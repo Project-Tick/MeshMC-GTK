@@ -1,36 +1,36 @@
 #include "mesh-minecraft-instance.h"
 
 #include "BuildConfig.h"
+#include "mesh-check-java.h"
+#include "mesh-claim-account.h"
 #include "mesh-commandline.h"
-#include "mesh-minecraft-load-and-check.h"
-#include "mesh-minecraft-update.h"
-#include "mesh-version-compare.h"
+#include "mesh-create-game-folders.h"
+#include "mesh-datapack-folder-model.h"
+#include "mesh-direct-java-launch.h"
+#include "mesh-extract-natives.h"
+#include "mesh-ini-settings-object.h"
 #include "mesh-java-utils.h"
 #include "mesh-java-version.h"
 #include "mesh-launch-task.h"
-#include "mesh-check-java.h"
+#include "mesh-launcher-part-launch.h"
+#include "mesh-legacy-instance.h"
 #include "mesh-lookup-server-address.h"
+#include "mesh-minecraft-load-and-check.h"
+#include "mesh-minecraft-update.h"
+#include "mesh-mod-minecraft-jar.h"
+#include "mesh-multi-matcher.h"
 #include "mesh-post-launch-command.h"
 #include "mesh-pre-launch-command.h"
-#include "mesh-text-print.h"
-#include "mesh-update.h"
-#include "mesh-legacy-instance.h"
-#include "mesh-claim-account.h"
-#include "mesh-create-game-folders.h"
-#include "mesh-direct-java-launch.h"
-#include "mesh-extract-natives.h"
-#include "mesh-launcher-part-launch.h"
-#include "mesh-mod-minecraft-jar.h"
 #include "mesh-print-instance-info.h"
 #include "mesh-reconstruct-assets.h"
-#include "mesh-scan-mod-folders.h"
-#include "mesh-verify-java-install.h"
-#include "mesh-datapack-folder-model.h"
-#include "mesh-resourcepack-folder-model.h"
-#include "mesh-texturepack-folder-model.h"
-#include "mesh-multi-matcher.h"
 #include "mesh-regexp-matcher.h"
-#include "mesh-ini-settings-object.h"
+#include "mesh-resourcepack-folder-model.h"
+#include "mesh-scan-mod-folders.h"
+#include "mesh-text-print.h"
+#include "mesh-texturepack-folder-model.h"
+#include "mesh-update.h"
+#include "mesh-verify-java-install.h"
+#include "mesh-version-compare.h"
 
 typedef struct
 {
@@ -780,7 +780,6 @@ mesh_minecraft_instance_provider_shared (const gchar *directory, MeshMetaIndex *
   services->index = g_object_ref (index);
   services->session = g_object_ref (session);
   services->cache = g_object_ref (cache);
-  return (MeshInstanceProvider){ .load = load, .can_update = can_update, .reload_profile = reload_profile,
-    .find_sidecar = find_sidecar, .data = services, .destroy = services_free };
+  return (MeshInstanceProvider){ .load = load, .can_update = can_update, .reload_profile = reload_profile, .find_sidecar = find_sidecar, .data = services, .destroy = services_free };
 }
 #endif

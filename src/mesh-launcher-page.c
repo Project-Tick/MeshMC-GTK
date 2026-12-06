@@ -1,7 +1,7 @@
 #include "mesh-desktop-integration.h"
 #include "mesh-desktop-services.h"
-#include "mesh-file-system.h"
 #include "mesh-dialogs.h"
+#include "mesh-file-system.h"
 #include "mesh-settings-page.h"
 
 typedef struct

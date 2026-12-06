@@ -1,7 +1,7 @@
 #pragma once
 
-#include "mesh-library.h"
 #include "mesh-json-format.h"
+#include "mesh-library.h"
 
 G_BEGIN_DECLS
 

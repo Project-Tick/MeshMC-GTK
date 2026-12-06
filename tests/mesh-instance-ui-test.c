@@ -1,24 +1,24 @@
 #include <epoxy/gl.h>
 
-#include "mesh-file-system.h"
-#include "mesh-zip.h"
-#include "mesh-minecraft-instance.h"
-#include "mesh-skin-widget.h"
 #include "mesh-dialogs.h"
-#include "mesh-pages.h"
-#include "mesh-windows.h"
-#include "mesh-ui.h"
-#include "mesh-theme.h"
+#include "mesh-file-system.h"
 #include "mesh-icon-engine.h"
 #include "mesh-java-common.h"
+#include "mesh-minecraft-instance.h"
 #include "mesh-pack-browser-page.h"
+#include "mesh-pages.h"
+#include "mesh-skin-widget.h"
+#include "mesh-theme.h"
+#include "mesh-ui.h"
+#include "mesh-windows.h"
+#include "mesh-zip.h"
 #ifdef GDK_WINDOWING_X11
 #include <gdk/x11/gdkx.h>
 #endif
 #ifdef MESH_MODPLATFORM_HTTP
+#include "mesh-atl-pages.h"
 #include <libsoup/soup.h>
 #include <webp/encode.h>
-#include "mesh-atl-pages.h"
 #endif
 
 static gboolean display_available;
@@ -100,7 +100,9 @@ find_button (GtkWidget *root, const gchar *label)
 static void
 iterate (void)
 {
-  while (g_main_context_iteration (NULL, FALSE)) {}
+  while (g_main_context_iteration (NULL, FALSE))
+    {
+    }
 }
 
 static void
@@ -236,7 +238,7 @@ route_catalog_request (SoupSession *session, SoupMessage *message, GUri *server)
   (void) session;
   GUri *original = soup_message_get_uri (message);
   g_autoptr (GUri) local = g_uri_build (G_URI_FLAGS_ENCODED, g_uri_get_scheme (server), NULL, g_uri_get_host (server),
-                                      g_uri_get_port (server), g_uri_get_path (original), g_uri_get_query (original), NULL);
+                                        g_uri_get_port (server), g_uri_get_path (original), g_uri_get_query (original), NULL);
   soup_message_set_uri (message, local);
 }
 
@@ -304,8 +306,8 @@ catalog_icons (void)
   for (guint i = 0; i <= G_N_ELEMENTS (types); ++i)
     {
       g_autoptr (MeshContentProviderModel) model = i < G_N_ELEMENTS (types)
-        ? mesh_content_provider_model_new (session, MESH_CONTENT_MODRINTH, types[i])
-        : mesh_content_provider_model_new_packs (session, MESH_CONTENT_MODRINTH);
+                                                       ? mesh_content_provider_model_new (session, MESH_CONTENT_MODRINTH, types[i])
+                                                       : mesh_content_provider_model_new_packs (session, MESH_CONTENT_MODRINTH);
       GtkWindow *window = GTK_WINDOW (gtk_window_new ());
       gtk_window_set_default_size (window, 600, 400);
       GtkSelectionModel *selection = GTK_SELECTION_MODEL (gtk_no_selection_new (g_object_ref (mesh_content_provider_model_items (model))));
@@ -412,8 +414,13 @@ library_header_and_search (void)
   g_autoptr (MeshTranslationsModel) translations = mesh_translations_model_new (translation_dir, translation_dir, settings, &error);
   g_assert_no_error (error);
   MeshServices services = {
-    .gtk = app, .settings = settings, .instances = instances, .themes = themes,
-    .icons = icons, .accounts = accounts, .translations = translations,
+    .gtk = app,
+    .settings = settings,
+    .instances = instances,
+    .themes = themes,
+    .icons = icons,
+    .accounts = accounts,
+    .translations = translations,
   };
 
   GtkWindow *window = mesh_main_window_new (NULL, &services);
@@ -548,7 +555,7 @@ icon_theme_collision (void)
        "[Icon Theme]\nName=Fixture\nComment=MeshMC test fixture\nInherits=Adwaita\nDirectories=scalable/apps\n"
        "[scalable/apps]\nSize=48\nType=Scalable\nMinSize=16\nMaxSize=256\n");
   const gchar *svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">"
-                    "<rect width=\"16\" height=\"16\"/></svg>";
+                     "<rect width=\"16\" height=\"16\"/></svg>";
   put (root, "Fixture/scalable/apps/fabricmc.svg", svg);
   put (root, "Fixture/scalable/apps/folder-open-symbolic.svg", svg);
   GdkDisplay *display = gdk_display_get_default ();
@@ -602,10 +609,10 @@ version_and_log (void)
   g_assert_nonnull (root);
   put (root, "instances/test/instance.cfg", "InstanceType=OneSix\nname=Fixture\nlastLaunchTime=1780000000000\n");
   put (root, "instances/test/mmc-pack.json", "{\"formatVersion\":1,\"components\":["
-    "{\"uid\":\"net.minecraft\",\"important\":true},"
-    "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}");
+                                             "{\"uid\":\"net.minecraft\",\"important\":true},"
+                                             "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}");
   put (root, "instances/test/patches/net.minecraft.json",
-    "{\"uid\":\"net.minecraft\",\"name\":\"Minecraft\",\"version\":\"1.20.1\",\"type\":\"release\"}");
+       "{\"uid\":\"net.minecraft\",\"name\":\"Minecraft\",\"version\":\"1.20.1\",\"type\":\"release\"}");
   put (root, "instances/test/.minecraft/logs/latest.log", "[main/INFO]: previous launch\n");
   g_autoptr (MeshInstanceList) instances = instances_new (root);
   g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "test");
@@ -646,8 +653,12 @@ version_and_log (void)
   GtkWidget *neo = NULL;
   guint loader_buttons = 0;
   const gchar *const loader_actions[] = {
-    "version-page.forge", "version-page.neoforge", "version-page.fabric",
-    "version-page.quilt", "version-page.liteloader", NULL,
+    "version-page.forge",
+    "version-page.neoforge",
+    "version-page.fabric",
+    "version-page.quilt",
+    "version-page.liteloader",
+    NULL,
   };
   const gchar *const loader_files[] = { "forge.png", "neoforged.svg", "fabricmc.svg", "quiltmc.svg", "liteloader.png" };
   GtkWidget *commands = gtk_scrolled_window_get_child (GTK_SCROLLED_WINDOW (gtk_popover_get_child (actions)));
@@ -704,9 +715,9 @@ version_and_log (void)
   MeshModFolder *mods = mesh_minecraft_instance_mods (game, MESH_MINECRAFT_MODS);
   g_assert_nonnull (mods);
   MeshPageSpec mods_page = mesh_mod_folder_page_new (instance, mods, settings, "mods", "Loader mods", "Loader-mods",
-    MESH_CONTENT_MOD, metadata, NULL, NULL);
+                                                     MESH_CONTENT_MOD, metadata, NULL, NULL);
   MeshPageSpec worlds_page = mesh_world_list_page_new (instance, mesh_minecraft_instance_worlds (game, NULL),
-    settings, metadata, NULL, NULL, NULL, NULL);
+                                                       settings, metadata, NULL, NULL, NULL, NULL);
   MeshPageSpec servers = mesh_servers_page_new (instance, NULL, NULL);
   g_autofree gchar *shots = g_build_filename (root, "screenshots", NULL);
   MeshPageSpec screenshots = mesh_screenshots_page_new (shots, NULL);
@@ -771,7 +782,7 @@ new_instance_and_icons (void)
   mesh_new_instance_dialog_add_page (window, &import);
   g_autoptr (GListStore) projects = g_list_store_new (MESH_TYPE_CONTENT_PROJECT);
   MeshPackCatalogControls catalog =
-    mesh_pack_catalog_controls_new (G_LIST_MODEL (projects), NULL, NULL, "InstanceUiTest|", "test", TRUE, TRUE);
+      mesh_pack_catalog_controls_new (G_LIST_MODEL (projects), NULL, NULL, "InstanceUiTest|", "test", TRUE, TRUE);
   MeshPageSpec pack = { .id = "pack", .title = "Packs", .content = catalog.widget };
   mesh_new_instance_dialog_add_page (window, &pack);
   GtkWidget *wide = gtk_label_new ("");
@@ -875,7 +886,10 @@ click_label (GtkWidget *root, const gchar *label)
   return TRUE;
 }
 
-typedef struct { MeshTask parent; } ProgressFixture;
+typedef struct
+{
+  MeshTask parent;
+} ProgressFixture;
 typedef MeshTaskClass ProgressFixtureClass;
 G_DEFINE_TYPE (ProgressFixture, progress_fixture, MESH_TYPE_TASK)
 
@@ -928,8 +942,12 @@ progress_dialog_layout (void)
   g_autoptr (MeshTask) task = g_object_new (progress_fixture_get_type (), NULL);
   g_assert_true (mesh_task_start (task));
   MeshTaskStepProgress step = {
-    .id = "mod-1", .status = "test-mod.jar", .details = "1024 bytes of 2048 bytes",
-    .state = MESH_TASK_RUNNING, .current = 1024, .total = 2048,
+    .id = "mod-1",
+    .status = "test-mod.jar",
+    .details = "1024 bytes of 2048 bytes",
+    .state = MESH_TASK_RUNNING,
+    .current = 1024,
+    .total = 2048,
   };
   mesh_task_update_step (task, &step);
   gboolean cancelled = FALSE;

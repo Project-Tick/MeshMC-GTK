@@ -2,8 +2,8 @@
 
 #include <string.h>
 
-#include "mesh-icon-engine.h"
 #include "mesh-file-system.h"
+#include "mesh-icon-engine.h"
 #include "mesh-icon-utils.h"
 
 #define ICON_RESOURCE_PATH "/org/projecttick/MeshMC/instance-icons"

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "mesh-http-meta-cache.h"
 #include "mesh-java-install-list.h"
 #include "mesh-translations-model.h"
-#include "mesh-http-meta-cache.h"
 
 #include <gtk/gtk.h>
 #include <libsoup/soup.h>
@@ -17,10 +17,6 @@ typedef struct
 } MeshWizardPage;
 
 MeshWizardPage mesh_language_wizard_page_new (MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache);
-MeshWizardPage mesh_java_wizard_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes,
-                                        const gchar *jar, const gchar *directory, gint ram);
+MeshWizardPage mesh_java_wizard_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram);
 
-GtkWindow *mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings,
-                                 MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache,
-                                 MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram,
-                                 void (*finished) (gpointer), gpointer data);
+GtkWindow *mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache, MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram, void (*finished) (gpointer), gpointer data);

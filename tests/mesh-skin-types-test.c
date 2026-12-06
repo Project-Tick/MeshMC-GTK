@@ -1,9 +1,9 @@
 #include <string.h>
 
+#include "mesh-capes-model.h"
 #include "mesh-file-system.h"
 #include "mesh-json.h"
 #include "mesh-minecraft-account.h"
-#include "mesh-capes-model.h"
 #include "mesh-skin-utils.h"
 #include "mesh-skins-model.h"
 

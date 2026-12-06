@@ -1,8 +1,8 @@
 #pragma once
 
 #include "mesh-base-version.h"
-#include "mesh-version-proxy-model.h"
 #include "mesh-java-version.h"
+#include "mesh-version-proxy-model.h"
 
 #define MESH_TYPE_JAVA_INSTALL (mesh_java_install_get_type ())
 G_DECLARE_FINAL_TYPE (MeshJavaInstall, mesh_java_install, MESH, JAVA_INSTALL, MeshBaseVersion)

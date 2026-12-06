@@ -75,7 +75,7 @@ static gboolean
 exclusive_loader (const gchar *uid)
 {
   return g_str_equal (uid, "net.minecraftforge") || g_str_equal (uid, "net.neoforged") ||
-    g_str_equal (uid, "net.fabricmc.fabric-loader") || g_str_equal (uid, "org.quiltmc.quilt-loader");
+         g_str_equal (uid, "net.fabricmc.fabric-loader") || g_str_equal (uid, "org.quiltmc.quilt-loader");
 }
 
 gboolean

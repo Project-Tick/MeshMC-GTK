@@ -1,9 +1,9 @@
 #include "mesh-flame-pack-manifest.h"
 #include "mesh-file-resolving-task.h"
-#include "mesh-zip.h"
 #include "mesh-json-format.h"
 #include "mesh-pack-profile.h"
 #include "mesh-po-translator.h"
+#include "mesh-zip.h"
 
 static void
 file_free (gpointer data)
@@ -199,8 +199,7 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   g_autoptr (GPtrArray) resolved = g_ptr_array_new_with_free_func (resolved_file_free);
   g_ptr_array_set_size (resolved, pack->files->len);
   g_autoptr (GArray) blocked = g_array_new (FALSE, FALSE, sizeof (MeshBlockedMod));
-  const gchar *downloads = options->manual_downloads && *options->manual_downloads ? options->manual_downloads :
-    g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD);
+  const gchar *downloads = options->manual_downloads && *options->manual_downloads ? options->manual_downloads : g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD);
   g_autofree gchar *default_downloads = downloads ? NULL : g_build_filename (g_get_home_dir (), "Downloads", NULL);
   if (!downloads)
     downloads = default_downloads;

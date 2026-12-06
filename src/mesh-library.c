@@ -1,9 +1,9 @@
 #include "mesh-library.h"
 #include "BuildConfig.h"
 
+#include "mesh-json-format.h"
 #include "mesh-json.h"
 #include "mesh-rule.h"
-#include "mesh-json-format.h"
 
 struct _MeshLibrary
 {

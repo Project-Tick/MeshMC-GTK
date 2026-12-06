@@ -3,9 +3,9 @@
 #include <stdlib.h>
 #include <toml.h>
 
+#include "mesh-ini-file.h"
 #include "mesh-json.h"
 #include "mesh-zip.h"
-#include "mesh-ini-file.h"
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (toml_table_t, toml_free)
 

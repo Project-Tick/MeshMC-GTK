@@ -5,14 +5,14 @@
 #include <glib/gstdio.h>
 
 #include "mesh-file-system.h"
-#include "mesh-instance-shortcuts.h"
-#include "mesh-json.h"
-#include "mesh-zip.h"
-#include "mesh-null-instance.h"
-#include "mesh-minecraft-instance.h"
-#include "mesh-pack-contents.h"
 #include "mesh-ini-file.h"
 #include "mesh-ini-settings-object.h"
+#include "mesh-instance-shortcuts.h"
+#include "mesh-json.h"
+#include "mesh-minecraft-instance.h"
+#include "mesh-null-instance.h"
+#include "mesh-pack-contents.h"
+#include "mesh-zip.h"
 
 #define STAGING_ROOT "_LAUNCHER_TEMP"
 

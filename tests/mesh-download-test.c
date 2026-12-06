@@ -1,5 +1,5 @@
-#include "mesh-file-system.h"
 #include "mesh-file-sink.h"
+#include "mesh-file-system.h"
 #include "mesh-http-meta-cache.h"
 #include "mesh-mirrors.h"
 #include "mesh-net-job.h"
@@ -74,7 +74,7 @@ cache_payload_changes (gconstpointer data)
       g_assert_true (mesh_fs_write (file, replacement, &error));
     }
   g_assert_true (g_file_set_attribute_uint64 (path, G_FILE_ATTRIBUTE_TIME_MODIFIED, 946684800,
-                                             G_FILE_QUERY_INFO_NONE, NULL, &error));
+                                              G_FILE_QUERY_INFO_NONE, NULL, &error));
   g_assert_no_error (error);
   g_autoptr (MeshCacheEntry) observed = mesh_http_cache_resolve (cache, "general", "payload", "etag");
   g_assert_cmpint (mesh_cache_entry_is_stale (observed), ==, changed);
@@ -745,7 +745,12 @@ http_revalidate_missing_body (void)
   g_assert_no_error (error);
 }
 
-typedef enum { REJECT_DIGEST, REJECT_SIZE, REJECT_SCHEMA } Rejection;
+typedef enum
+{
+  REJECT_DIGEST,
+  REJECT_SIZE,
+  REJECT_SCHEMA
+} Rejection;
 
 static gboolean
 reject_schema (GBytes *bytes, gpointer data, GError **error)

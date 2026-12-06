@@ -1,5 +1,5 @@
-#include <stdio.h>
 #include <adwaita.h>
+#include <stdio.h>
 
 #include "mesh-launch-task.h"
 #include "mesh-minecraft-instance.h"
@@ -199,7 +199,8 @@ after_process_exit (Fixture *f, gconstpointer data)
   g_autoptr (MeshLaunchTask) launch = mesh_launch_task_new (f->instance);
   const gchar *argv[] = { test_executable, "--console-fixture", crash ? "7" : "0", NULL };
   g_autoptr (MeshLaunchStep) process = mesh_launch_game_process_new (&(MeshLaunchProcessOptions){
-    .argv = argv, .working_directory = f->root,
+      .argv = argv,
+      .working_directory = f->root,
   });
   g_assert_true (mesh_launch_task_append (launch, process));
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);

@@ -50,8 +50,7 @@ append_result (GPtrArray *rows, JsonObject *object, gboolean single)
   if (!mesh_meta_valid_segment (slug) || !*name || g_str_equal (slug, "vanilla"))
     return;
   JsonObject *icon = mesh_json_require_object (json_object_get_member (object, "icon"), "icon", NULL);
-  const MeshContentProjectInfo info = { .id = slug, .slug = slug, .name = name,
-    .icon = single ? field (icon, "url") : field (object, "iconUrl") };
+  const MeshContentProjectInfo info = { .id = slug, .slug = slug, .name = name, .icon = single ? field (icon, "url") : field (object, "iconUrl") };
   g_ptr_array_add (rows, mesh_content_project_new (&info));
 }
 

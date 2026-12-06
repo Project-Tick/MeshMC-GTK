@@ -1,8 +1,8 @@
 #include "mesh-technic-pack-processor.h"
 
-#include "mesh-zip.h"
-#include "mesh-pack-profile.h"
 #include "mesh-ini-file.h"
+#include "mesh-pack-profile.h"
+#include "mesh-zip.h"
 
 #define MAX_VERSION_SIZE (4 * 1024 * 1024)
 

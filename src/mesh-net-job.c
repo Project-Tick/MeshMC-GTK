@@ -141,9 +141,12 @@ publish_step (NetJob *job, JobPart *part, MeshNetPartState state, guint64 receiv
     [MESH_NET_PART_FAILED] = MESH_TASK_FAILED,
   };
   MeshTaskStepProgress step = {
-    .id = part->step_id, .status = part->step_name, .details = details,
+    .id = part->step_id,
+    .status = part->step_name,
+    .details = details,
     .state = states[state],
-    .current = (gint64) MIN (received, (guint64) G_MAXINT64), .total = total,
+    .current = (gint64) MIN (received, (guint64) G_MAXINT64),
+    .total = total,
   };
   mesh_task_update_step (job->owner, &step);
   if (state != MESH_NET_PART_RUNNING)
@@ -243,8 +246,7 @@ begin_job (gpointer data)
 }
 
 void
-mesh_net_job_run_with_steps_async (MeshTask *owner, const gchar *name, GPtrArray *actions, GCancellable *cancellable,
-                                   MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
+mesh_net_job_run_with_steps_async (MeshTask *owner, const gchar *name, GPtrArray *actions, GCancellable *cancellable, MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancellable, callback, data);
   g_task_set_source_tag (task, mesh_net_job_run_async);
@@ -273,8 +275,7 @@ mesh_net_job_run_with_steps_async (MeshTask *owner, const gchar *name, GPtrArray
 }
 
 void
-mesh_net_job_run_async (const gchar *name, GPtrArray *actions, GCancellable *cancellable, MeshNetJobProgress progress,
-                        gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
+mesh_net_job_run_async (const gchar *name, GPtrArray *actions, GCancellable *cancellable, MeshNetJobProgress progress, gpointer progress_data, GAsyncReadyCallback callback, gpointer data)
 {
   mesh_net_job_run_with_steps_async (NULL, name, actions, cancellable, progress, progress_data, callback, data);
 }

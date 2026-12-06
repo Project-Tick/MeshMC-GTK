@@ -2,15 +2,15 @@
 
 #include <adwaita.h>
 
-#include "mesh-settings-object.h"
-#include "mesh-version-proxy-model.h"
+#include "mesh-content-provider-model.h"
+#include "mesh-index.h"
 #include "mesh-java-install-list.h"
 #include "mesh-log-model.h"
-#include "mesh-index.h"
 #include "mesh-mod.h"
-#include "mesh-content-provider-model.h"
+#include "mesh-settings-object.h"
 #include "mesh-task.h"
 #include "mesh-translations-model.h"
+#include "mesh-version-proxy-model.h"
 
 G_BEGIN_DECLS
 
@@ -40,7 +40,6 @@ void mesh_log_view_scroll_to_bottom (GtkWidget *widget);
 gboolean mesh_log_view_find (GtkWidget *widget, const gchar *query, gboolean reverse);
 /* colors maps level names to GdkRGBA values. The widget copies the entries. */
 void mesh_log_view_bind_font (GtkWidget *widget, MeshSettings *settings);
-
 
 typedef struct
 {
@@ -121,9 +120,7 @@ MeshContentFilters mesh_content_filter_widget_search (GtkWidget *widget);
 gboolean mesh_content_filter_widget_allows_channel (GtkWidget *widget, const gchar *channel);
 gboolean mesh_content_filter_widget_hides_installed (GtkWidget *widget);
 
-GtkListItemFactory *mesh_project_item_delegate_new (MeshContentProviderModel *model, SoupSession *session, const gchar *fallback_icon,
-                                                    void (*toggle) (MeshContentProject *, gboolean, gpointer),
-                                                    gpointer data);
+GtkListItemFactory *mesh_project_item_delegate_new (MeshContentProviderModel *model, SoupSession *session, const gchar *fallback_icon, void (*toggle) (MeshContentProject *, gboolean, gpointer), gpointer data);
 
 typedef enum
 {

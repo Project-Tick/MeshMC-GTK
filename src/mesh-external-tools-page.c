@@ -1,8 +1,8 @@
+#include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-jprofiler.h"
 #include "mesh-jvisualvm.h"
 #include "mesh-mcedit-tool.h"
-#include "mesh-dialogs.h"
 #include "mesh-settings-page.h"
 
 typedef struct
@@ -136,8 +136,7 @@ mesh_external_tools_page_new (MeshSettings *settings)
       const ToolSpec *spec = &specs[i];
       AdwPreferencesGroup *group = page_group (page, mesh_tr_context ("ExternalToolsPage|", spec->group));
       g_autofree gchar *path = setting_string (settings, spec->setting);
-      const gchar *title = spec->validate ? mesh_tr_context ("ExternalToolsPage|", spec->group) :
-        mesh_tr_context ("ExternalToolsPage|", "Text Editor:");
+      const gchar *title = spec->validate ? mesh_tr_context ("ExternalToolsPage|", spec->group) : mesh_tr_context ("ExternalToolsPage|", "Text Editor:");
       GtkWidget *entry = page_entry (group, title, path, FALSE);
       tools[i] = (Tool){ page, GTK_EDITABLE (entry), spec };
       GtkWidget *browse_button = gtk_button_new_with_label ("...");

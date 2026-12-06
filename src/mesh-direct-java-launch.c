@@ -1,11 +1,11 @@
 #include "mesh-direct-java-launch.h"
 
+#include "mesh-assets-utils.h"
 #include "mesh-commandline.h"
 #include "mesh-java-utils.h"
 #include "mesh-launch-task.h"
-#include "mesh-pre-launch-command.h"
-#include "mesh-assets-utils.h"
 #include "mesh-minecraft-instance.h"
+#include "mesh-pre-launch-command.h"
 #include "mesh-version-filter-data.h"
 
 typedef struct
@@ -179,8 +179,7 @@ launch_script (MeshMinecraftInstance *instance, MeshLaunchProfile *profile, Game
   g_autofree gchar *icon = mesh_instance_icon (base);
   gint width = mesh_minecraft_window_dimension (mesh_instance_setting_integer (base, "MinecraftWinWidth"), TRUE);
   gint height = mesh_minecraft_window_dimension (mesh_instance_setting_integer (base, "MinecraftWinHeight"), FALSE);
-  g_autofree gchar *size = mesh_instance_setting_boolean (base, "LaunchMaximized") ? g_strdup ("max") :
-                           g_strdup_printf ("%dx%d", width, height);
+  g_autofree gchar *size = mesh_instance_setting_boolean (base, "LaunchMaximized") ? g_strdup ("max") : g_strdup_printf ("%dx%d", width, height);
   script_field (script, "windowTitle", title);
   script_field (script, "windowParams", size);
   script_field (script, "instanceTitle", name);

@@ -32,8 +32,7 @@ typedef struct
 /* Entries and their sources remain owned by the caller. Names use ZIP's '/' separator. */
 gboolean mesh_zip_write (const gchar *output, const MeshZipEntry *entries, guint length, GCancellable *cancellable, MeshZipProgress progress, gpointer user_data, GError **error);
 gboolean mesh_zip_compress_directory (const gchar *output, const gchar *directory, const gchar *prefix, MeshPathFilter exclude, gpointer user_data, GError **error);
-gboolean mesh_zip_compress_directory_with_files (const gchar *output, const gchar *directory, const gchar *prefix,
-  MeshPathFilter exclude, gpointer user_data, const MeshZipEntry *files, guint count, GError **error);
+gboolean mesh_zip_compress_directory_with_files (const gchar *output, const gchar *directory, const gchar *prefix, MeshPathFilter exclude, gpointer user_data, const MeshZipEntry *files, guint count, GError **error);
 
 /* Paths are relative to the collection root and sorted with directories visited first. */
 GPtrArray *mesh_zip_collect_files (const gchar *directory, MeshPathFilter exclude, gpointer user_data, GError **error);

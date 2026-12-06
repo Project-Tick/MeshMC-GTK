@@ -1,7 +1,7 @@
 #include "mesh-base-instance.h"
 #include "mesh-commandline.h"
-#include "mesh-null-instance.h"
 #include "mesh-launch-task.h"
+#include "mesh-null-instance.h"
 
 #include "mesh-po-translator.h"
 

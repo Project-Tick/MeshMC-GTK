@@ -1,18 +1,18 @@
-#include "mesh-file-system.h"
-#include "mesh-export-to-zip-task.h"
-#include "mesh-mod-metadata-index.h"
-#include "mesh-file-ignore-proxy.h"
-#include "mesh-instance-import-task.h"
-#include "mesh-icon-list.h"
-#include "mesh-icon-engine.h"
-#include "mesh-pack-contents.h"
 #include "mesh-atl-pack-manifest.h"
+#include "mesh-export-to-zip-task.h"
+#include "mesh-file-ignore-proxy.h"
+#include "mesh-file-system.h"
 #include "mesh-flame-fingerprint.h"
 #include "mesh-flame-pack-export-task.h"
 #include "mesh-ftb-pack-fetch-task.h"
-#include "mesh-modrinth-pack-export-task.h"
-#include "mesh-solder-pack-manifest.h"
+#include "mesh-icon-engine.h"
+#include "mesh-icon-list.h"
 #include "mesh-ini-file.h"
+#include "mesh-instance-import-task.h"
+#include "mesh-mod-metadata-index.h"
+#include "mesh-modrinth-pack-export-task.h"
+#include "mesh-pack-contents.h"
+#include "mesh-solder-pack-manifest.h"
 
 static GPtrArray *
 paths_from (const gchar *const *paths)
@@ -150,8 +150,7 @@ imported (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
-run_import_with_prompt (const gchar *archive, const gchar *stage, gboolean trust, MeshPackPromptFunc prompt,
-                        gpointer data, GError **error)
+run_import_with_prompt (const gchar *archive, const gchar *stage, gboolean trust, MeshPackPromptFunc prompt, gpointer data, GError **error)
 {
   const MeshInstanceImportOptions options = { .source = archive, .trusted_source = trust };
   g_autoptr (MeshInstanceTask) task = mesh_instance_import_task_new (&options);
@@ -221,11 +220,11 @@ native_round_trip (void)
   g_autofree gchar *destination = g_build_filename (root, "restored", NULL);
   g_autofree gchar *zip = g_build_filename (root, "native.zip", NULL);
   const gchar *profile = "{\"formatVersion\":1,\"components\":["
-    "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"},"
-    "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}";
+                         "{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"},"
+                         "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]}";
   put (source, "mmc-pack.json", profile);
   put (source, "instance.cfg", "InstanceType=OneSix\nname=Original\nlastTimePlayed=100\ntotalTimePlayed=1000\n"
-    "OverrideMemory=true\nMaxMemAlloc=3072\niconKey=archived\n");
+                               "OverrideMemory=true\nMaxMemAlloc=3072\niconKey=archived\n");
   put (source, ".minecraft/config/custom.txt", "included");
   put (source, ".minecraft/mods/example.jar", "embedded mod");
   put (source, ".minecraft/saves/Test World/level.dat", "save data");
@@ -338,7 +337,7 @@ provider_round_trip (void)
   g_autoptr (GPtrArray) paths = mesh_pack_contents_read (trusted, &error);
   g_assert_no_error (error);
   assert_paths (paths, (const gchar *const[]){ "config/example.txt", "mods/extra.jar",
-    "resourcepacks/textures.zip", "shaderpacks/shader.zip", NULL });
+                                               "resourcepacks/textures.zip", "shaderpacks/shader.zip", NULL });
 
   const gchar *const manifest[] = { "modrinth.index.json", "manifest.json" };
   for (guint i = 0; i < G_N_ELEMENTS (manifest); ++i)
@@ -418,7 +417,8 @@ run_export (const MeshPackExportOptions *options, gboolean modrinth, GIOErrorEnu
 static void
 provider_loader_formats (void)
 {
-  const struct {
+  const struct
+  {
     const gchar *game, *component, *version, *modrinth_key, *curseforge_id;
     gboolean fabric_compatibility;
   } cases[] = {
@@ -437,10 +437,12 @@ provider_loader_formats (void)
   for (guint i = 0; i < G_N_ELEMENTS (cases); ++i)
     {
       g_autofree gchar *loader = cases[i].component ? g_strdup_printf (",{"
-        "\"uid\":\"%s\",\"version\":\"%s\"}", cases[i].component, cases[i].version) : g_strdup ("");
+                                                                       "\"uid\":\"%s\",\"version\":\"%s\"}",
+                                                                       cases[i].component, cases[i].version)
+                                                    : g_strdup ("");
       g_autofree gchar *profile = g_strdup_printf ("{\"formatVersion\":1,\"components\":[{\"uid\":\"net.minecraft\","
-        "\"version\":\"%s\"}%s%s]}", cases[i].game, loader, cases[i].fabric_compatibility ?
-        ",{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}" : "");
+                                                   "\"version\":\"%s\"}%s%s]}",
+                                                   cases[i].game, loader, cases[i].fabric_compatibility ? ",{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}" : "");
       put (root, "mmc-pack.json", profile);
       for (guint j = 0; j < 2; ++j)
         {
@@ -448,9 +450,15 @@ provider_loader_formats (void)
           const gchar *manifest = modrinth ? "modrinth.index.json" : "manifest.json";
           g_autofree gchar *archive = g_strdup_printf ("%s/pack-%u.%s", root, i, modrinth ? "mrpack" : "zip");
           const MeshPackExportOptions options = {
-            .instance_root = root, .game_root = game, .output = archive, .offline = TRUE,
-            .name = "Türkçe Paket", .version = "2.1.0", .description = "Açıklama",
-            .author = "Yazar", .recommended_memory = 4096,
+            .instance_root = root,
+            .game_root = game,
+            .output = archive,
+            .offline = TRUE,
+            .name = "Türkçe Paket",
+            .version = "2.1.0",
+            .description = "Açıklama",
+            .author = "Yazar",
+            .recommended_memory = 4096,
           };
           run_export (&options, modrinth, 0);
           g_autoptr (JsonNode) node = read_index (archive, manifest);
@@ -527,7 +535,8 @@ provider_content_formats (void)
   put (game, "config/shared.toml", "shared");
   put (game, "logs/latest.log", "private");
   put (game, "mods/local.jar", "local");
-  const struct {
+  const struct
+  {
     const gchar *folder, *file, *body, *indexed_body, *project, *version, *url;
   } assets[] = {
     { "mods", "library.jar", "binary one", "binary one", "123", "456", "https://cdn.modrinth.com/data/project/versions/version/library.jar" },
@@ -539,8 +548,11 @@ provider_content_formats (void)
   };
   g_autoptr (MeshFileIgnore) filter = mesh_file_ignore_new (game);
   mesh_file_ignore_set_ignored (filter, NULL, NULL, (const gchar *const[]){
-    "logs", "mods/.index", "resourcepacks/.index", NULL,
-  });
+                                                        "logs",
+                                                        "mods/.index",
+                                                        "resourcepacks/.index",
+                                                        NULL,
+                                                    });
   for (guint j = 0; j < 2; ++j)
     {
       gboolean modrinth = j == 0;
@@ -552,9 +564,11 @@ provider_content_formats (void)
           g_assert_true (mesh_mod_metadata_index_load (index, &error));
           g_autofree gchar *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, assets[i].indexed_body, -1);
           const MeshModOrigin origin = {
-            .filename = (gchar *) assets[i].file, .sha1 = sha1,
+            .filename = (gchar *) assets[i].file,
+            .sha1 = sha1,
             .platform = modrinth ? "modrinth" : "curseforge",
-            .project_id = (gchar *) assets[i].project, .version_id = (gchar *) assets[i].version,
+            .project_id = (gchar *) assets[i].project,
+            .version_id = (gchar *) assets[i].version,
             .download_url = (gchar *) assets[i].url,
           };
           g_assert_true (mesh_mod_metadata_index_put (index, &origin, &error));
@@ -568,8 +582,11 @@ provider_content_formats (void)
           g_assert_true (mesh_mod_metadata_index_load (index, &error));
           g_autofree gchar *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, assets[0].body, -1);
           const MeshModOrigin origin = {
-            .filename = "duplicate-library.jar.disabled", .platform = "curseforge",
-            .project_id = "123", .version_id = "456", .sha1 = sha1,
+            .filename = "duplicate-library.jar.disabled",
+            .platform = "curseforge",
+            .project_id = "123",
+            .version_id = "456",
+            .sha1 = sha1,
           };
           g_assert_true (mesh_mod_metadata_index_put (index, &origin, &error));
           g_assert_no_error (error);
@@ -578,9 +595,15 @@ provider_content_formats (void)
         {
           g_autofree gchar *archive = g_strdup_printf ("%s/content-%u.%s", root, optional, modrinth ? "mrpack" : "zip");
           MeshPackExportOptions options = {
-            .instance_root = root, .game_root = game, .output = archive, .offline = TRUE,
-            .name = "Contents", .version = "1.0.0", .disabled_optional = optional,
-            .exclude = mesh_file_ignore_path, .filter_data = filter,
+            .instance_root = root,
+            .game_root = game,
+            .output = archive,
+            .offline = TRUE,
+            .name = "Contents",
+            .version = "1.0.0",
+            .disabled_optional = optional,
+            .exclude = mesh_file_ignore_path,
+            .filter_data = filter,
           };
           run_export (&options, modrinth, 0);
           g_autoptr (GPtrArray) entries = mesh_zip_list_entries (archive, &error);
@@ -675,17 +698,27 @@ modrinth_duplicate_target (void)
   g_autoptr (MeshModMetadataIndex) metadata = mesh_mod_metadata_index_new (mods);
   g_autofree gchar *disabled_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "disabled", -1);
   const MeshModOrigin inactive = {
-    .filename = "shared.jar.disabled", .platform = "modrinth", .project_id = "disabled", .version_id = "disabled",
-    .sha1 = disabled_hash, .download_url = "https://cdn.modrinth.com/disabled.jar",
+    .filename = "shared.jar.disabled",
+    .platform = "modrinth",
+    .project_id = "disabled",
+    .version_id = "disabled",
+    .sha1 = disabled_hash,
+    .download_url = "https://cdn.modrinth.com/disabled.jar",
   };
   g_assert_true (mesh_mod_metadata_index_put (metadata, &inactive, &error));
   g_assert_no_error (error);
   g_autoptr (MeshFileIgnore) filter = mesh_file_ignore_new (game);
   mesh_file_ignore_set_blocked (filter, (const gchar *const[]){ "mods/.index", NULL });
   const MeshPackExportOptions options = {
-    .instance_root = root, .game_root = game, .output = archive, .offline = TRUE,
-    .name = "Same name", .version = "1", .disabled_optional = TRUE,
-    .exclude = mesh_file_ignore_path, .filter_data = filter,
+    .instance_root = root,
+    .game_root = game,
+    .output = archive,
+    .offline = TRUE,
+    .name = "Same name",
+    .version = "1",
+    .disabled_optional = TRUE,
+    .exclude = mesh_file_ignore_path,
+    .filter_data = filter,
   };
   run_export (&options, TRUE, 0);
   g_autoptr (JsonNode) node = read_index (archive, "modrinth.index.json");
@@ -704,10 +737,15 @@ modrinth_duplicate_target (void)
 static void
 invalid_export_preserves_destination (void)
 {
-  const struct { const gchar *components, *name, *version; GIOErrorEnum error; } cases[] = {
+  const struct
+  {
+    const gchar *components, *name, *version;
+    GIOErrorEnum error;
+  } cases[] = {
     { "[]", "Pack", "1", G_IO_ERROR_INVALID_DATA },
     { "[{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"},{\"uid\":\"net.minecraftforge\",\"version\":\"47.3.0\"},"
-      "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]", "Pack", "1", G_IO_ERROR_INVALID_DATA },
+      "{\"uid\":\"net.fabricmc.fabric-loader\",\"version\":\"0.16.0\"}]",
+      "Pack", "1", G_IO_ERROR_INVALID_DATA },
     { "[{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"}]", "  ", "1", G_IO_ERROR_INVALID_ARGUMENT },
     { "[{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\"}]", "Pack", "", G_IO_ERROR_INVALID_ARGUMENT },
   };
@@ -727,8 +765,12 @@ invalid_export_preserves_destination (void)
           g_autofree gchar *profile = g_strdup_printf ("{\"formatVersion\":1,\"components\":%s}", cases[i].components);
           put (root, "mmc-pack.json", profile);
           const MeshPackExportOptions options = {
-            .instance_root = root, .game_root = game, .output = archive, .offline = TRUE,
-            .name = cases[i].name, .version = cases[i].version,
+            .instance_root = root,
+            .game_root = game,
+            .output = archive,
+            .offline = TRUE,
+            .name = cases[i].name,
+            .version = cases[i].version,
           };
           run_export (&options, modrinth, cases[i].error);
           assert_contents (root, file, "previous file");
@@ -760,8 +802,12 @@ cancelled_export_preserves_destination (void)
       g_autofree gchar *archive = g_build_filename (root, name, NULL);
       put (root, name, "previous file");
       const MeshPackExportOptions options = {
-        .instance_root = root, .game_root = game, .output = archive, .offline = TRUE,
-        .name = "Cancelled", .version = "1",
+        .instance_root = root,
+        .game_root = game,
+        .output = archive,
+        .offline = TRUE,
+        .name = "Cancelled",
+        .version = "1",
       };
       g_autoptr (MeshTask) task = i ? mesh_flame_pack_export_new (&options) : mesh_modrinth_pack_export_new (&options);
       g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
@@ -898,9 +944,9 @@ static void
 modrinth_client_overrides (void)
 {
   const gchar manifest[] =
-    "{\"formatVersion\":1,\"game\":\"minecraft\",\"name\":\"Layers\",\"versionId\":\"1\","
-    "\"dependencies\":{\"minecraft\":\"1.21.1\"},\"files\":[{\"path\":\"mods/server.jar\","
-    "\"env\":{\"client\":\"unsupported\",\"server\":\"required\"}}]}";
+      "{\"formatVersion\":1,\"game\":\"minecraft\",\"name\":\"Layers\",\"versionId\":\"1\","
+      "\"dependencies\":{\"minecraft\":\"1.21.1\"},\"files\":[{\"path\":\"mods/server.jar\","
+      "\"env\":{\"client\":\"unsupported\",\"server\":\"required\"}}]}";
   g_autoptr (GBytes) metadata = g_bytes_new_static (manifest, sizeof manifest - 1);
   g_autoptr (GBytes) common = g_bytes_new_static ("common", 6);
   g_autoptr (GBytes) client = g_bytes_new_static ("client", 6);
@@ -948,8 +994,9 @@ curseforge_invalid_catalogue (void)
     {
       g_autofree gchar *destination = g_strdup_printf ("%s/instance-%u", root, i);
       g_autofree gchar *manifest = g_strconcat (
-        "{\"manifestType\":\"minecraftModpack\",\"manifestVersion\":1,\"name\":\"Invalid\","
-        "\"minecraft\":{\"version\":\"1.21.1\",", tails[i], NULL);
+          "{\"manifestType\":\"minecraftModpack\",\"manifestVersion\":1,\"name\":\"Invalid\","
+          "\"minecraft\":{\"version\":\"1.21.1\",",
+          tails[i], NULL);
       g_autoptr (GBytes) metadata = g_bytes_new_static (manifest, strlen (manifest));
       const MeshZipEntry entry = { .name = "manifest.json", .contents = metadata };
       g_assert_true (mesh_zip_write (archive, &entry, 1, NULL, NULL, NULL, &error));

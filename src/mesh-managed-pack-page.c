@@ -1,12 +1,12 @@
 #include "BuildConfig.h"
 #include "mesh-desktop-services.h"
+#include "mesh-dialogs.h"
+#include "mesh-flame-api.h"
 #include "mesh-instance-import-task.h"
 #include "mesh-managed-pack-versions.h"
-#include "mesh-pack-contents.h"
-#include "mesh-flame-api.h"
 #include "mesh-modrinth-api.h"
 #include "mesh-modrinth-content-model.h"
-#include "mesh-dialogs.h"
+#include "mesh-pack-contents.h"
 #include "mesh-pages.h"
 
 #ifdef MESH_MINECRAFT_HTTP
@@ -91,7 +91,7 @@ shown (GtkWidget *page)
 {
   ManagedPackPage *view = view_for (page);
   return view->supported && (view->provider != MESH_CONTENT_CURSEFORGE ||
-    !mesh_instance_has_managed_pack_id (view->instance) || *mesh_build_config.curseforge_api_key);
+                             !mesh_instance_has_managed_pack_id (view->instance) || *mesh_build_config.curseforge_api_key);
 }
 
 static gboolean
@@ -146,9 +146,8 @@ update_buttons (ManagedPackPage *view)
   gboolean local = !mesh_instance_has_managed_pack_id (view->instance);
   MeshManagedPackVersion *version = selected (view);
   gboolean can_update = local || (version && version->uri && *version->uri);
-  const gchar *label = can_update ? mesh_tr_context ("ManagedPackPage|", "Update Pack") :
-    view->versions_request ? mesh_tr_context ("ManagedPackPage|", "Fetching versions...") :
-    mesh_tr_context ("ManagedPackPage|", "Cannot update!");
+  const gchar *label = can_update ? mesh_tr_context ("ManagedPackPage|", "Update Pack") : view->versions_request ? mesh_tr_context ("ManagedPackPage|", "Fetching versions...")
+                                                                                                                 : mesh_tr_context ("ManagedPackPage|", "Cannot update!");
   gtk_button_set_label (GTK_BUTTON (view->update), label);
   gtk_widget_set_sensitive (view->update, ready (view) && can_update);
   gtk_widget_set_sensitive (view->file, ready (view));
@@ -164,8 +163,7 @@ project_link (GtkWidget *widget, const gchar *link, gpointer data)
     return;
   const gchar *query = g_uri_get_query (uri);
   const gchar *path = g_uri_get_path (uri);
-  g_autoptr (GHashTable) params = query && path && g_str_has_suffix (path, "/linkout") ?
-    g_uri_parse_params (query, -1, "&", G_URI_PARAMS_NONE, NULL) : NULL;
+  g_autoptr (GHashTable) params = query && path && g_str_has_suffix (path, "/linkout") ? g_uri_parse_params (query, -1, "&", G_URI_PARAMS_NONE, NULL) : NULL;
   const gchar *target = params ? g_hash_table_lookup (params, "remoteUrl") : link;
   const gchar *scheme = target ? g_uri_peek_scheme (target) : NULL;
   if (g_strcmp0 (scheme, "https") == 0 || g_strcmp0 (scheme, "http") == 0)
@@ -268,7 +266,7 @@ version_selected (GtkDropDown *combo, GParamSpec *property, GtkWidget *page)
 static void
 fail_state (ManagedPackPage *view)
 {
-  g_autoptr (GtkStringList) labels = gtk_string_list_new ((const gchar *[]) { mesh_tr_context ("ManagedPackPage|", "Failed to search for available versions."), NULL });
+  g_autoptr (GtkStringList) labels = gtk_string_list_new ((const gchar *[]){ mesh_tr_context ("ManagedPackPage|", "Failed to search for available versions."), NULL });
   view->editing = TRUE;
   gtk_drop_down_set_model (view->versions_box, G_LIST_MODEL (labels));
   view->editing = FALSE;
@@ -312,9 +310,9 @@ versions_loaded (GObject *source, GAsyncResult *result, gpointer data)
           version->uri = mesh_curseforge_browser_download_uri (id, version->id);
         }
       gboolean same = (*current && g_strcmp0 (current, version->id) == 0) ||
-        (!*current && *label && (g_strcmp0 (version->version, label) == 0 || g_strcmp0 (version->name, label) == 0));
+                      (!*current && *label && (g_strcmp0 (version->version, label) == 0 || g_strcmp0 (version->name, label) == 0));
       g_autofree gchar *name = mesh_managed_pack_version_label (version);
-      g_autofree gchar *marked = same ? mesh_tr_format ("ManagedPackPage|", "%1 (Current)", (const gchar *[]) { name, NULL }) : NULL;
+      g_autofree gchar *marked = same ? mesh_tr_format ("ManagedPackPage|", "%1 (Current)", (const gchar *[]){ name, NULL }) : NULL;
       gtk_string_list_append (labels, marked ? marked : name);
     }
   view->editing = TRUE;
@@ -336,12 +334,9 @@ fetch_versions (GtkWidget *page)
     {
       g_autofree gchar *id = mesh_instance_pack_field (view->instance, "PackId");
       const MeshContentVersions filter = { .type = MESH_CONTENT_MOD, .project_id = id };
-      g_autofree gchar *uri = view->provider == MESH_CONTENT_CURSEFORGE ?
-        mesh_curseforge_versions_uri (&filter) : mesh_modrinth_versions_uri (&filter);
-      const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS,
-        .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 } };
-      g_autoptr (MeshNetAction) action = view->provider == MESH_CONTENT_CURSEFORGE ?
-        mesh_curseforge_get (view->session, uri) : mesh_download_new (view->session, &options);
+      g_autofree gchar *uri = view->provider == MESH_CONTENT_CURSEFORGE ? mesh_curseforge_versions_uri (&filter) : mesh_modrinth_versions_uri (&filter);
+      const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 } };
+      g_autoptr (MeshNetAction) action = view->provider == MESH_CONTENT_CURSEFORGE ? mesh_curseforge_get (view->session, uri) : mesh_download_new (view->session, &options);
       Request *request = request_new (page, &view->versions_request, NULL);
       message (view, mesh_tr_context ("ManagedPackPage|", "Fetching changelogs..."));
       update_buttons (view);
@@ -371,8 +366,8 @@ opened (GtkWidget *page)
       gtk_editable_set_text (view->url, saved);
       view->editing = FALSE;
       g_autofree gchar *text = mesh_tr_format ("ManagedPackPage|",
-        "This is a local modpack.\nThis can be updated either using a file in %1 format or an URL.\nDo not use a different format than the one mentioned as it may break the instance.\nMake sure you also trust the URL.\n",
-        (const gchar *[]) { provider_name (view), NULL });
+                                               "This is a local modpack.\nThis can be updated either using a file in %1 format or an URL.\nDo not use a different format than the one mentioned as it may break the instance.\nMake sure you also trust the URL.\n",
+                                               (const gchar *[]){ provider_name (view), NULL });
       message (view, text);
       update_buttons (view);
       return;
@@ -385,7 +380,7 @@ opened (GtkWidget *page)
   g_autofree gchar *safe_id = g_markup_escape_text (id, -1);
   g_autofree gchar *safe_file_id = g_markup_escape_text (file_id, -1);
   g_autofree gchar *markup = mesh_tr_format ("ManagedPackPage|", "Website: <a href=\"%1\">%2</a>    |    Pack ID: %3    |    Version ID: %4",
-    (const gchar *[]) { safe_link, provider_name (view), safe_id, safe_file_id, NULL });
+                                             (const gchar *[]){ safe_link, provider_name (view), safe_id, safe_file_id, NULL });
   gtk_label_set_text (view->current, label);
   gtk_label_set_markup (view->origin, markup);
   fetch_versions (page);
@@ -425,7 +420,7 @@ update_complete (GObject *source, GAsyncResult *result, gpointer data)
   if (id && gtk_widget_get_root (page))
     {
       g_autofree gchar *text = mesh_tr_format ("ManagedPackPage|", "The instance updated to pack version %1 successfully.",
-        (const gchar *[]) { request->label ? request->label : "", NULL });
+                                               (const gchar *[]){ request->label ? request->label : "", NULL });
       GtkRoot *root = gtk_widget_get_root (page);
       GtkWindow *parent = GTK_IS_WINDOW (root) ? gtk_window_get_transient_for (GTK_WINDOW (root)) : NULL;
       if (view->updated)
@@ -459,15 +454,23 @@ run_update (PackUpdate *request)
   g_autofree gchar *icon = mesh_instance_icon (view->instance);
   g_autofree gchar *icon_url = mesh_instance_pack_field (view->instance, "PackIconUrl");
   const MeshInstanceImportOptions options = {
-    .source = request->source, .provider = mesh_content_provider_id (view->provider),
-    .pack_id = pack_id, .pack_name = pack_name, .pack_slug = pack_slug, .icon_url = icon_url,
-    .version_id = request->version, .version_label = request->label,
-    .trusted_source = request->trusted, .manual_downloads = g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD),
+    .source = request->source,
+    .provider = mesh_content_provider_id (view->provider),
+    .pack_id = pack_id,
+    .pack_name = pack_name,
+    .pack_slug = pack_slug,
+    .icon_url = icon_url,
+    .version_id = request->version,
+    .version_label = request->label,
+    .trusted_source = request->trusted,
+    .manual_downloads = g_get_user_special_dir (G_USER_DIRECTORY_DOWNLOAD),
   };
   g_autoptr (MeshInstanceTask) task = mesh_instance_import_task_new (&options);
   const MeshInstanceTaskOptions instance_options = {
-    .name = request->name, .group = mesh_instance_list_group (view->instances, instance_id),
-    .icon = icon, .override_instance = instance_id,
+    .name = request->name,
+    .group = mesh_instance_list_group (view->instances, instance_id),
+    .icon = icon,
+    .override_instance = instance_id,
   };
   mesh_instance_task_configure (task, &instance_options);
   view->applying = TRUE;
@@ -503,8 +506,8 @@ offer_name (PackUpdate *request)
       g_auto (GStrv) parts = g_strsplit (request->name, old, -1);
       gchar *new_name = g_strjoinv (request->label, parts);
       g_autofree gchar *text = mesh_tr_format ("ManagedPackPage|",
-        "The instance's name includes the version being replaced. Would you like to update it?\n\nOld name: %1\nNew name: %2",
-        (const gchar *[]) { request->name, new_name, NULL });
+                                               "The instance's name includes the version being replaced. Would you like to update it?\n\nOld name: %1\nNew name: %2",
+                                               (const gchar *[]){ request->name, new_name, NULL });
       g_free (request->name);
       request->name = new_name;
       AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ManagedPackPage|", "Change instance name"), text));
@@ -536,7 +539,7 @@ begin_update (GtkWidget *page, const gchar *source, const MeshManagedPackVersion
   if (mesh_instance_is_running (view->instance))
     {
       mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "Instance is running"),
-        mesh_tr_context ("ManagedPackPage|", "This instance is currently running. Close the game before updating the modpack - an update replaces the files the game has open."));
+                                    mesh_tr_context ("ManagedPackPage|", "This instance is currently running. Close the game before updating the modpack - an update replaces the files the game has open."));
       return;
     }
   PackUpdate *request = g_new0 (PackUpdate, 1);
@@ -551,7 +554,7 @@ begin_update (GtkWidget *page, const gchar *source, const MeshManagedPackVersion
   else
     {
       AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr_context ("ManagedPackPage|", "Pack file list unavailable"),
-        mesh_tr_context ("ManagedPackPage|", "MeshMC has no record of the old pack files. Existing files will be kept unless the new pack supplies the same path. Continue?")));
+                                                                       mesh_tr_context ("ManagedPackPage|", "MeshMC has no record of the old pack files. Existing files will be kept unless the new pack supplies the same path. Continue?")));
       adw_alert_dialog_add_responses (dialog, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
       adw_alert_dialog_set_close_response (dialog, "no");
       adw_alert_dialog_set_default_response (dialog, "no");
@@ -584,7 +587,7 @@ update (GtkButton *button, GtkWidget *page)
   else
     {
       g_autofree gchar *error = mesh_tr_format ("ManagedPackPage|", "\"%1\" is not a valid http or https URL.",
-        (const gchar *[]) { typed, NULL });
+                                                (const gchar *[]){ typed, NULL });
       mesh_custom_message_box_show (page, mesh_tr_context ("ManagedPackPage|", "Invalid URL"), error);
     }
 }
@@ -648,8 +651,7 @@ button (GtkBox *box, const gchar *title, GCallback callback, GtkWidget *page)
 }
 
 MeshPageSpec
-mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances, SoupSession *session, MeshHttpCache *cache,
-                             void (*updated) (GtkWidget *, gpointer), gpointer data)
+mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances, SoupSession *session, MeshHttpCache *cache, void (*updated) (GtkWidget *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
   ManagedPackPage *view = g_new0 (ManagedPackPage, 1);
@@ -666,7 +668,7 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   if (g_ascii_strcasecmp (provider, "curseforge") == 0 || g_ascii_strcasecmp (provider, "flame") == 0)
     view->provider = MESH_CONTENT_CURSEFORGE;
   view->supported = mesh_instance_is_managed_pack (instance) &&
-    (view->provider == MESH_CONTENT_CURSEFORGE || g_ascii_strcasecmp (provider, "modrinth") == 0);
+                    (view->provider == MESH_CONTENT_CURSEFORGE || g_ascii_strcasecmp (provider, "modrinth") == 0);
   g_object_set_data_full (G_OBJECT (page), "mesh-managed-pack", view, free_view);
   GtkWidget *heading = gtk_label_new (mesh_tr_context ("ManagedPackPage|", "Pack Information"));
   gtk_widget_add_css_class (heading, "heading");
@@ -721,7 +723,5 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   g_signal_connect_object (view->reload, "clicked", G_CALLBACK (reload), page, 0);
   g_signal_connect_object (view->versions_box, "notify::selected", G_CALLBACK (version_selected), page, 0);
   g_signal_connect_object (view->url, "changed", G_CALLBACK (url_edited), page, 0);
-  return (MeshPageSpec) { .id = "managed-pack", .title = provider_name (view),
-    .help = view->provider == MESH_CONTENT_MODRINTH ? "Modrinth-Managed-Pack" : "CurseForge-Managed-Pack",
-    .content = page, .should_display = shown, .opened = opened };
+  return (MeshPageSpec){ .id = "managed-pack", .title = provider_name (view), .help = view->provider == MESH_CONTENT_MODRINTH ? "Modrinth-Managed-Pack" : "CurseForge-Managed-Pack", .content = page, .should_display = shown, .opened = opened };
 }

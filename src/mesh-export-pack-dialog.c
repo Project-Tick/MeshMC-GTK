@@ -1,6 +1,6 @@
+#include "mesh-dialogs.h"
 #include "mesh-flame-pack-export-task.h"
 #include "mesh-modrinth-pack-export-task.h"
-#include "mesh-dialogs.h"
 
 typedef struct
 {

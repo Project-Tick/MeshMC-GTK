@@ -4,8 +4,8 @@
 #include <glib/gstdio.h>
 
 #include "mesh-gzip.h"
-#include "mesh-zip.h"
 #include "mesh-nbt.h"
+#include "mesh-zip.h"
 
 #define WORLD_METADATA_LIMIT (64 * 1024 * 1024)
 

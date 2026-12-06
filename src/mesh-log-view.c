@@ -244,7 +244,12 @@ update_font (GtkWidget *widget, MeshSettings *settings)
   const gint size = setting_integer (settings, "ConsoleFontSize");
   GtkTextBuffer *buffer = log_buffer (log_widgets (widget));
   const MeshLogLevel levels[] = {
-    MESH_LOG_LAUNCHER, MESH_LOG_DEBUG, MESH_LOG_WARNING, MESH_LOG_ERROR, MESH_LOG_FATAL, MESH_LOG_MESSAGE,
+    MESH_LOG_LAUNCHER,
+    MESH_LOG_DEBUG,
+    MESH_LOG_WARNING,
+    MESH_LOG_ERROR,
+    MESH_LOG_FATAL,
+    MESH_LOG_MESSAGE,
   };
   for (guint i = 0; i < G_N_ELEMENTS (levels); ++i)
     g_object_set (level_tag (buffer, levels[i]), "family", *font ? font : NULL, "family-set", *font != '\0',

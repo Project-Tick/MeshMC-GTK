@@ -1,8 +1,8 @@
 #include <string.h>
 
 #include "mesh-desktop-services.h"
-#include "mesh-icon-utils.h"
 #include "mesh-dialogs.h"
+#include "mesh-icon-utils.h"
 
 typedef struct
 {

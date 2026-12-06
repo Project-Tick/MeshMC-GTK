@@ -134,8 +134,11 @@ static void
 run_update (Fixture *f, MeshInstanceTask *task, GCancellable *cancel, GError **error)
 {
   mesh_instance_task_configure (task, &(MeshInstanceTaskOptions){
-    .name = "Archive name", .icon = "default", .group = "Other", .override_instance = "example",
-  });
+                                          .name = "Archive name",
+                                          .icon = "default",
+                                          .group = "Other",
+                                          .override_instance = "example",
+                                      });
   g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
   Update update = { .loop = loop };
   mesh_instance_list_run_async (f->list, task, cancel, completed, &update);
@@ -154,7 +157,10 @@ run_update (Fixture *f, MeshInstanceTask *task, GCancellable *cancel, GError **e
     g_assert_false (g_file_test (staging, G_FILE_TEST_EXISTS));
 }
 
-typedef struct { const gchar *path, *text; } PackedFile;
+typedef struct
+{
+  const gchar *path, *text;
+} PackedFile;
 
 static MeshInstanceTask *
 archive_task (Fixture *f, const PackedFile *files, gsize count)
@@ -302,7 +308,12 @@ file_conflict_keeps_original (Fixture *f, gconstpointer data)
   g_assert_cmpstr (version, ==, "old");
 }
 
-typedef enum { MISSING_PROFILE, BAD_MANIFEST, CANCEL_STAGED } StagingFailure;
+typedef enum
+{
+  MISSING_PROFILE,
+  BAD_MANIFEST,
+  CANCEL_STAGED
+} StagingFailure;
 
 static gboolean
 incomplete_staging (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **error)
@@ -329,8 +340,8 @@ staging_failure_keeps_original (Fixture *f, gconstpointer data)
   g_autoptr (GCancellable) cancel = g_cancellable_new ();
   g_autoptr (GError) error = NULL;
   run_update (f, task, cancel, &error);
-  GIOErrorEnum code = failure == MISSING_PROFILE ? G_IO_ERROR_NOT_FOUND :
-                       failure == BAD_MANIFEST ? G_IO_ERROR_INVALID_DATA : G_IO_ERROR_CANCELLED;
+  GIOErrorEnum code = failure == MISSING_PROFILE ? G_IO_ERROR_NOT_FOUND : failure == BAD_MANIFEST ? G_IO_ERROR_INVALID_DATA
+                                                                                                  : G_IO_ERROR_CANCELLED;
   g_assert_cmpint (g_error_matches (error, G_IO_ERROR, code), ==, TRUE);
   assert_file (f->game, "config/managed.txt", "old");
   assert_paths (f->instance, (const gchar *[]){ "config/managed.txt", NULL });

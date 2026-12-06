@@ -1,12 +1,12 @@
 #include <qrencode.h>
 
 #include "BuildConfig.h"
-#include "mesh-desktop-services.h"
 #include "mesh-auth-request.h"
 #include "mesh-auth-step.h"
 #include "mesh-capes-model.h"
-#include "mesh-skin-widget.h"
+#include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
+#include "mesh-skin-widget.h"
 
 typedef struct
 {
@@ -631,7 +631,7 @@ name_state (AccountsDialog *view, gboolean available, const gchar *error)
   gtk_widget_set_visible (GTK_WIDGET (view->name_status), error && *error);
   gtk_entry_set_icon_from_icon_name (view->profile_name, GTK_ENTRY_ICON_PRIMARY,
                                      available ? "object-select-symbolic" : error ? "dialog-error-symbolic"
-                                                                              : "dialog-question-symbolic");
+                                                                                  : "dialog-question-symbolic");
 }
 
 static void

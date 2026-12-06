@@ -1,14 +1,14 @@
 #include "mesh-pack-contents.h"
-#include "mesh-json.h"
-#include "mesh-zip.h"
-#include "mesh-pack-profile.h"
-#include "mesh-net-job.h"
 #include "mesh-ini-file.h"
+#include "mesh-json.h"
+#include "mesh-net-job.h"
+#include "mesh-pack-profile.h"
 #include "mesh-po-translator.h"
+#include "mesh-zip.h"
 
 #ifdef MESH_MODPLATFORM_HTTP
-#include "mesh-flame-api.h"
 #include "mesh-download.h"
+#include "mesh-flame-api.h"
 #include "mesh-json-post.h"
 #endif
 
@@ -535,8 +535,7 @@ transfer_progress (guint64 current, gint64 total, gpointer data)
 #endif
 
 static gboolean
-download_file (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors,
-               const gchar *destination, const MeshNetValidation *check, gboolean overall, GCancellable *cancel, GError **error)
+download_file (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, gboolean overall, GCancellable *cancel, GError **error)
 {
   if (!uri || !*uri)
     {
@@ -579,8 +578,7 @@ mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gc
 }
 
 gboolean
-mesh_pack_download_tracked (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors,
-                            const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error)
+mesh_pack_download_tracked (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error)
 {
   return download_file (task, name, uri, mirrors, destination, check, FALSE, cancel, error);
 }

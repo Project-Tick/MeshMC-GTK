@@ -3,19 +3,19 @@
 
 #include <glib/gstdio.h>
 
-#include "mesh-launch-task.h"
-#include "mesh-check-java.h"
-#include "mesh-lookup-server-address.h"
-#include "mesh-post-launch-command.h"
-#include "mesh-pre-launch-command.h"
-#include "mesh-text-print.h"
-#include "mesh-update.h"
-#include "mesh-ini-settings-object.h"
-#include "mesh-sequential-task.h"
 #include "mesh-base-external-tool.h"
+#include "mesh-check-java.h"
+#include "mesh-ini-settings-object.h"
 #include "mesh-jprofiler.h"
 #include "mesh-jvisualvm.h"
+#include "mesh-launch-task.h"
+#include "mesh-lookup-server-address.h"
 #include "mesh-mcedit-tool.h"
+#include "mesh-post-launch-command.h"
+#include "mesh-pre-launch-command.h"
+#include "mesh-sequential-task.h"
+#include "mesh-text-print.h"
+#include "mesh-update.h"
 
 typedef struct
 {

@@ -1,5 +1,5 @@
-#include "mesh-modrinth-instance-export-task.h"
 #include "mesh-dialogs.h"
+#include "mesh-modrinth-instance-export-task.h"
 
 typedef struct
 {

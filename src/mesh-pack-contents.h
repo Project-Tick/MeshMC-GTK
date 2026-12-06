@@ -4,9 +4,9 @@
 
 #include "mesh-instance-task.h"
 #include "mesh-json.h"
-#include "mesh-zip.h"
-#include "mesh-validator.h"
 #include "mesh-task.h"
+#include "mesh-validator.h"
+#include "mesh-zip.h"
 
 G_BEGIN_DECLS
 
@@ -44,8 +44,7 @@ gboolean mesh_pack_record_source (MeshInstanceTask *task, const gchar *provider,
 gboolean mesh_pack_record_contents (MeshInstanceTask *task, GError **error);
 gboolean mesh_pack_collect_shipped_mods (const gchar *game, GPtrArray *untrusted, GError **error);
 gboolean mesh_pack_download_file (const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error);
-gboolean mesh_pack_download_tracked (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors,
-                                     const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error);
+gboolean mesh_pack_download_tracked (MeshInstanceTask *task, const gchar *name, const gchar *uri, const gchar *const *mirrors, const gchar *destination, const MeshNetValidation *check, GCancellable *cancel, GError **error);
 gboolean mesh_pack_download_archive (MeshInstanceTask *task, const gchar *uri, const gchar *destination, GCancellable *cancel, GError **error);
 GBytes *mesh_pack_fetch_bytes (const gchar *uri, gboolean curseforge, GCancellable *cancel, GError **error);
 

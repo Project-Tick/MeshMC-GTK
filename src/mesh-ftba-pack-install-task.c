@@ -1,6 +1,6 @@
 #include "mesh-file-system.h"
-#include "mesh-pack-contents.h"
 #include "mesh-ftb-app-pages.h"
+#include "mesh-pack-contents.h"
 
 typedef struct
 {
@@ -52,7 +52,7 @@ MeshInstanceTask *
 mesh_ftba_pack_install_new (const MeshFtbAppPack *pack)
 {
   InstallOptions *options = g_new0 (InstallOptions, 1);
-  *options = (InstallOptions) { g_strdup (pack->directory), g_strdup (pack->minecraft),
-    g_strdup (pack->loader_uid), g_strdup (pack->loader_version) };
+  *options = (InstallOptions){ g_strdup (pack->directory), g_strdup (pack->minecraft),
+                               g_strdup (pack->loader_uid), g_strdup (pack->loader_version) };
   return mesh_pack_install_task_new (install, options, options_free);
 }

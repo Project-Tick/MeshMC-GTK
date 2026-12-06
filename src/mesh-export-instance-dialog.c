@@ -1,7 +1,7 @@
-#include "mesh-file-ignore-proxy.h"
-#include "mesh-export-to-zip-task.h"
-#include "mesh-zip.h"
 #include "mesh-dialogs.h"
+#include "mesh-export-to-zip-task.h"
+#include "mesh-file-ignore-proxy.h"
+#include "mesh-zip.h"
 
 typedef struct
 {

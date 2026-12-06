@@ -1,11 +1,11 @@
 #include "mesh-atl-pack-install-task.h"
-#include "mesh-atl-pack-manifest.h"
 #include "BuildConfig.h"
+#include "mesh-atl-pack-manifest.h"
 #include "mesh-commandline.h"
-#include "mesh-zip.h"
 #include "mesh-json-format.h"
-#include "mesh-pack-profile.h"
 #include "mesh-pack-contents.h"
+#include "mesh-pack-profile.h"
+#include "mesh-zip.h"
 
 typedef struct
 {
@@ -245,8 +245,8 @@ install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **e
   const gchar *stage = mesh_instance_task_options (task)->staging_path;
   g_autofree gchar *uri = mesh_atl_manifest_uri (opt->pack, opt->version);
   g_autoptr (GBytes) manifest = opt->manifest ? NULL : mesh_pack_fetch_bytes (uri, FALSE, cancel, error);
-  g_autoptr (JsonObject) root = opt->manifest ? json_object_ref (opt->manifest) :
-    manifest ? mesh_atl_manifest_parse (manifest, error) : NULL;
+  g_autoptr (JsonObject) root = opt->manifest ? json_object_ref (opt->manifest) : manifest ? mesh_atl_manifest_parse (manifest, error)
+                                                                                           : NULL;
   if (!root)
     return FALSE;
   const gchar *minecraft = field (root, "minecraft");

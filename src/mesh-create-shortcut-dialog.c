@@ -1,10 +1,10 @@
 #include <glib/gstdio.h>
 
 #include "BuildConfig.h"
-#include "mesh-instance-shortcuts.h"
-#include "mesh-icon-utils.h"
-#include "mesh-version-filter-data.h"
 #include "mesh-dialogs.h"
+#include "mesh-icon-utils.h"
+#include "mesh-instance-shortcuts.h"
+#include "mesh-version-filter-data.h"
 
 #ifdef G_OS_WIN32
 #define COBJMACROS
@@ -159,7 +159,7 @@ refresh_icon (GtkWindow *window)
 {
   ShortcutDialog *view = view_of (window);
   g_autoptr (GdkPaintable) icon = mesh_icon_list_lookup_local (view->icons, view->icon_key,
-    mesh_instance_root (view->instance), 48, gtk_widget_get_scale_factor (GTK_WIDGET (window)));
+                                                               mesh_instance_root (view->instance), 48, gtk_widget_get_scale_factor (GTK_WIDGET (window)));
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   gtk_box_append (GTK_BOX (content), gtk_image_new_from_paintable (icon));
   gtk_box_append (GTK_BOX (content), gtk_label_new (mesh_tr_context ("CreateShortcutDialog|", "Choose Shortcut Icon…")));

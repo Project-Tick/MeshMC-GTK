@@ -112,6 +112,5 @@ mesh_ftba_page_new (GtkWindow *dialog)
   g_object_set_data_full (G_OBJECT (page), "mesh-ftba-page", view, free_view);
   gtk_widget_set_visible (view->controls.header, FALSE);
   g_signal_connect (view->controls.selection, "notify::selected-item", G_CALLBACK (selection_changed), view);
-  return (MeshPageSpec) { .id = "import_ftb", .title = mesh_tr_context ("ImportFTB::FTBAPage|", "FTB App Import"),
-                          .help = "FTB-app", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "import_ftb", .title = mesh_tr_context ("ImportFTB::FTBAPage|", "FTB App Import"), .help = "FTB-app", .content = page, .opened = opened, .closed = closed };
 }

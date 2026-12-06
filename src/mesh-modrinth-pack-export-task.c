@@ -1,7 +1,7 @@
 #include "mesh-modrinth-pack-export-task.h"
+#include "mesh-mod-metadata-index.h"
 #include "mesh-modrinth-api.h"
 #include "mesh-modrinth-hash-lookup-request.h"
-#include "mesh-mod-metadata-index.h"
 
 static gboolean
 eligible (const gchar *path)

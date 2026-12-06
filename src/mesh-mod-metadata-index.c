@@ -1,8 +1,8 @@
 #include "mesh-mod-metadata-index.h"
 
 #include "mesh-file-system.h"
-#include "mesh-packwiz-sidecar.h"
 #include "mesh-json-format.h"
+#include "mesh-packwiz-sidecar.h"
 
 typedef struct
 {

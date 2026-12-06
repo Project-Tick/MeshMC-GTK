@@ -1,5 +1,5 @@
-#include "mesh-icon-utils.h"
 #include "mesh-dialogs.h"
+#include "mesh-icon-utils.h"
 
 typedef struct
 {
@@ -131,7 +131,7 @@ void
 mesh_new_instance_dialog_set_prepare (MeshInstanceTask *task, MeshInstancePrepare prepare, gpointer data, GDestroyNotify destroy)
 {
   PrepareInstance *hook = g_new0 (PrepareInstance, 1);
-  *hook = (PrepareInstance) { prepare, data, destroy };
+  *hook = (PrepareInstance){ prepare, data, destroy };
   g_object_set_data_full (G_OBJECT (task), "mesh-new-instance-prepare", hook, free_prepare);
 }
 

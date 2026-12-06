@@ -1,7 +1,7 @@
 #pragma once
 
-#include "mesh-mod.h"
 #include "mesh-mod-metadata-index.h"
+#include "mesh-mod.h"
 
 G_BEGIN_DECLS
 

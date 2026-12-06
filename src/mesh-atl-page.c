@@ -3,8 +3,8 @@
 #include "BuildConfig.h"
 #include "mesh-atl-pack-install-task.h"
 #include "mesh-atl-pack-manifest.h"
-#include "mesh-dialogs.h"
 #include "mesh-atl-pages.h"
+#include "mesh-dialogs.h"
 
 #ifdef MESH_MINECRAFT_HTTP
 #include "mesh-download.h"
@@ -141,8 +141,11 @@ optional_answered (GObject *source, GAsyncResult *result, gpointer data)
     }
   AtlChoice *choice = initial_choice (prepared);
   const MeshAtlInstallOptions options = {
-    .pack = choice->pack, .version = choice->version, .loader_version = prepared->loader,
-    .optional_mods = (const gchar *const *) optional, .manifest = prepared->manifest,
+    .pack = choice->pack,
+    .version = choice->version,
+    .loader_version = prepared->loader,
+    .optional_mods = (const gchar *const *) optional,
+    .manifest = prepared->manifest,
   };
   MeshInstanceTask *install = mesh_atl_install_new (&options);
   mesh_instance_task_configure (install, mesh_instance_task_options (prepared->initial));
@@ -202,8 +205,9 @@ manifest_ready (GObject *source, GAsyncResult *result, gpointer data)
   AtlChoice *choice = initial_choice (prepared);
   const gchar *type = json_object_get_string_member_with_default (loader, "type", "");
   gboolean fabric = g_str_equal (type, "fabric");
-  const gchar *uid = fabric ? "net.fabricmc.fabric-loader" : g_str_equal (type, "forge") ? "net.minecraftforge" :
-    g_str_equal (type, "neoforge") ? "net.neoforged" : NULL;
+  const gchar *uid = fabric ? "net.fabricmc.fabric-loader" : g_str_equal (type, "forge")  ? "net.minecraftforge"
+                                                         : g_str_equal (type, "neoforge") ? "net.neoforged"
+                                                                                          : NULL;
   if (!uid || !choice->metadata)
     {
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_NOT_SUPPORTED, "ATLauncher loader metadata is unavailable");
@@ -214,17 +218,14 @@ manifest_ready (GObject *source, GAsyncResult *result, gpointer data)
   g_autoptr (MeshVersionProxy) proxy = mesh_meta_version_list_proxy (versions);
   if (!fabric)
     mesh_version_proxy_set_filter (proxy, MESH_VERSION_PARENT, mesh_filter_new_exact (version));
-  g_autofree gchar *empty = fabric ? g_strdup (mesh_tr_context ("AtlPage|", "No versions are currently available")) :
-    mesh_tr_format ("AtlPage|", "No versions are currently available for Minecraft %1", (const gchar *[]) { version, NULL });
-  const MeshVersionDialogOptions options = { .title = mesh_tr ("Choose Version"), .expand_column = -1,
-    .empty = empty, .empty_error = mesh_tr_context ("AtlPage|", "Couldn't load or download the version lists!") };
+  g_autofree gchar *empty = fabric ? g_strdup (mesh_tr_context ("AtlPage|", "No versions are currently available")) : mesh_tr_format ("AtlPage|", "No versions are currently available for Minecraft %1", (const gchar *[]){ version, NULL });
+  const MeshVersionDialogOptions options = { .title = mesh_tr ("Choose Version"), .expand_column = -1, .empty = empty, .empty_error = mesh_tr_context ("AtlPage|", "Couldn't load or download the version lists!") };
   mesh_version_select_dialog_choose (window, MESH_VERSION_LIST (versions), proxy, &options, g_task_get_cancellable (task),
                                      choose_loader_done, g_object_ref (task));
 }
 
 static void
-prepare (GtkWindow *parent, MeshInstanceTask *initial, gpointer data, GCancellable *cancel_request,
-         GAsyncReadyCallback callback, gpointer user_data)
+prepare (GtkWindow *parent, MeshInstanceTask *initial, gpointer data, GCancellable *cancel_request, GAsyncReadyCallback callback, gpointer user_data)
 {
   AtlChoice *choice = data;
   g_autoptr (GTask) task = g_task_new (parent, cancel_request, callback, user_data);
@@ -232,8 +233,7 @@ prepare (GtkWindow *parent, MeshInstanceTask *initial, gpointer data, GCancellab
   prepared->initial = g_object_ref (initial);
   g_task_set_task_data (task, prepared, prepared_free);
   g_autofree gchar *uri = mesh_atl_manifest_uri (choice->pack, choice->version);
-  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS,
-    .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 } };
+  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 } };
   g_autoptr (MeshNetAction) action = mesh_download_new (choice->session, &options);
   mesh_net_action_run_async (action, cancel_request, NULL, NULL, manifest_ready, g_steal_pointer (&task));
 }
@@ -416,8 +416,7 @@ opened (GtkWidget *page)
   if (view->session && !view->loaded && !view->fetch)
     {
       g_autofree gchar *uri = g_strconcat (mesh_build_config.atl_download_server_url, "launcher/json/packsnew.json", NULL);
-      const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS,
-        .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 } };
+      const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 32 * 1024 * 1024 } };
       g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
       Request *request = request_new (page, &view->fetch);
       gtk_widget_set_visible (GTK_WIDGET (view->controls.busy), TRUE);
@@ -453,8 +452,10 @@ mesh_atl_page_new (GtkWindow *dialog, MeshMetaIndex *metadata, SoupSession *sess
   GtkWidget *page = view->controls.widget;
   g_object_set_data_full (G_OBJECT (page), "mesh-atl-page", view, free_view);
   const gchar *labels[] = {
-    mesh_tr_context ("Atl::FilterModel|", "Sort by popularity"), mesh_tr_context ("Atl::FilterModel|", "Sort by name"),
-    mesh_tr_context ("Atl::FilterModel|", "Sort by game version"), NULL,
+    mesh_tr_context ("Atl::FilterModel|", "Sort by popularity"),
+    mesh_tr_context ("Atl::FilterModel|", "Sort by name"),
+    mesh_tr_context ("Atl::FilterModel|", "Sort by game version"),
+    NULL,
   };
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
   gtk_box_append (GTK_BOX (view->controls.header), GTK_WIDGET (view->sort));
@@ -467,6 +468,5 @@ mesh_atl_page_new (GtkWindow *dialog, MeshMetaIndex *metadata, SoupSession *sess
   g_signal_connect (view->controls.search, "activate", G_CALLBACK (search), view);
   g_signal_connect (view->controls.search_button, "clicked", G_CALLBACK (search), view);
   g_signal_connect (view->sort, "notify::selected", G_CALLBACK (sort_changed), view);
-  return (MeshPageSpec) { .id = "atl", .title = mesh_tr_context ("AtlPage|", "ATLauncher"), .help = "ATL-platform", .content = page,
-                          .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "atl", .title = mesh_tr_context ("AtlPage|", "ATLauncher"), .help = "ATL-platform", .content = page, .opened = opened, .closed = closed };
 }

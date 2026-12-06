@@ -1,9 +1,9 @@
-#include "mesh-ui.h"
+#include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-nbt.h"
 #include "mesh-quick-play-target.h"
-#include "mesh-dialogs.h"
 #include "mesh-settings-page.h"
+#include "mesh-ui.h"
 
 #define SERVERS_LIMIT (16 * 1024 * 1024)
 
@@ -110,8 +110,9 @@ parse_row (NbtCursor *cursor, GListStore *rows)
       if (!raw_key)
         return FALSE;
       g_autofree gchar *key = g_strndup ((const gchar *) raw_key, length);
-      gchar **field = g_str_equal (key, "name") ? &row->name : g_str_equal (key, "ip") ? &row->address :
-        g_str_equal (key, "icon") ? &row->icon : NULL;
+      gchar **field = g_str_equal (key, "name") ? &row->name : g_str_equal (key, "ip") ? &row->address
+                                                           : g_str_equal (key, "icon") ? &row->icon
+                                                                                       : NULL;
       if (field && type == NBT_STRING)
         {
           const guint8 *raw_value = mesh_nbt_read_string (cursor, &length);
@@ -151,7 +152,7 @@ parse_document (GBytes *bytes, GListStore *rows, NbtTag *out)
     return FALSE;
   if (!mesh_nbt_find_tag (cursor, &root, "servers", &list))
     {
-      *out = (NbtTag) { .start = root.end - 1, .end = root.end - 1 };
+      *out = (NbtTag){ .start = root.end - 1, .end = root.end - 1 };
       return TRUE;
     }
   if (list.type != NBT_LIST)
@@ -231,8 +232,7 @@ load (GtkWidget *page, GError **error)
       update_form (page);
       return FALSE;
     }
-  g_autoptr (GFileInfo) file_info = bytes ?
-    g_file_query_info (view->file, G_FILE_ATTRIBUTE_ETAG_VALUE, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL) : NULL;
+  g_autoptr (GFileInfo) file_info = bytes ? g_file_query_info (view->file, G_FILE_ATTRIBUTE_ETAG_VALUE, G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, NULL, NULL) : NULL;
   g_set_str (&view->etag, file_info ? g_file_info_get_etag (file_info) : NULL);
   g_clear_pointer (&view->document, g_bytes_unref);
   view->document = g_steal_pointer (&bytes);
@@ -277,7 +277,7 @@ save (GtkWidget *page, GError **error)
       g_byte_array_append (output, root, sizeof root);
     }
   const guint8 list[] = { NBT_LIST, 0, 7, 's', 'e', 'r', 'v', 'e', 'r', 's', NBT_COMPOUND,
-    count >> 24, count >> 16, count >> 8, count };
+                          count >> 24, count >> 16, count >> 8, count };
   const guint8 end = NBT_END;
   g_byte_array_append (output, list, sizeof list);
   for (guint i = 0; i < count; ++i)
@@ -293,7 +293,7 @@ save (GtkWidget *page, GError **error)
       if (row->resources)
         {
           const guint8 resources[] = { NBT_BYTE, 0, 14, 'a', 'c', 'c', 'e', 'p', 't',
-            'T', 'e', 'x', 't', 'u', 'r', 'e', 's', row->resources == 1 };
+                                       'T', 'e', 'x', 't', 'u', 'r', 'e', 's', row->resources == 1 };
           g_byte_array_append (output, resources, sizeof resources);
         }
       gsize size = 0;
@@ -327,13 +327,13 @@ save (GtkWidget *page, GError **error)
       etag = g_file_output_stream_get_etag (stream);
     }
   else if (!g_file_replace_contents (view->file, (const gchar *) output->data, output->len, view->etag, TRUE,
-                                      G_FILE_CREATE_REPLACE_DESTINATION, &etag, NULL, error))
+                                     G_FILE_CREATE_REPLACE_DESTINATION, &etag, NULL, error))
     return FALSE;
   g_free (view->etag);
   view->etag = g_steal_pointer (&etag);
   g_clear_pointer (&view->document, g_bytes_unref);
   view->document = g_byte_array_free_to_bytes (g_steal_pointer (&output));
-  view->servers = (NbtTag) { .type = NBT_LIST, .start = offset, .payload = offset + 10, .end = list_end };
+  view->servers = (NbtTag){ .type = NBT_LIST, .start = offset, .payload = offset + 10, .end = list_end };
   view->dirty = FALSE;
   return TRUE;
 }
@@ -586,7 +586,7 @@ append_column (GtkColumnView *table, gboolean address)
   g_signal_connect (factory, "bind", G_CALLBACK (bind_cell), GINT_TO_POINTER (address));
   g_signal_connect (factory, "unbind", G_CALLBACK (unbind_cell), GINT_TO_POINTER (address));
   g_autoptr (GtkColumnViewColumn) column = gtk_column_view_column_new (
-    (address ? mesh_tr_context ("ServersModel|", "Address") : mesh_tr_context ("ServersModel|", "Name")), factory);
+      (address ? mesh_tr_context ("ServersModel|", "Address") : mesh_tr_context ("ServersModel|", "Name")), factory);
   gtk_column_view_column_set_expand (column, !address);
   gtk_column_view_column_set_resizable (column, TRUE);
   gtk_column_view_append_column (table, column);
@@ -671,7 +671,7 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   view->name = GTK_EDITABLE (gtk_entry_new ());
   view->address = GTK_EDITABLE (gtk_entry_new ());
   view->resources = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){
-    mesh_tr_context ("ServersPage|", "Ask to download"), mesh_tr_context ("ServersPage|", "Always download"), mesh_tr_context ("ServersPage|", "Never download"), NULL }));
+      mesh_tr_context ("ServersPage|", "Ask to download"), mesh_tr_context ("ServersPage|", "Always download"), mesh_tr_context ("ServersPage|", "Never download"), NULL }));
   const gchar *field_names[] = { mesh_tr_context_noop ("ServersPage|", "Name"), mesh_tr_context_noop ("ServersPage|", "Address"), mesh_tr_context_noop ("ServersPage|", "Resources") };
   GtkWidget *fields[] = { GTK_WIDGET (view->name), GTK_WIDGET (view->address), GTK_WIDGET (view->resources) };
   for (guint i = 0; i < G_N_ELEMENTS (fields); ++i)
@@ -694,6 +694,5 @@ mesh_servers_page_new (MeshInstance *instance, void (*launch) (MeshInstance *, g
   g_signal_connect_object (click, "pressed", G_CALLBACK (context_menu), page, 0);
   gtk_widget_add_controller (view->table, GTK_EVENT_CONTROLLER (click));
   update_form (page);
-  return (MeshPageSpec) { .id = "servers", .title = mesh_tr_context ("ServersPage|", "Servers"), .help = "Servers-management",
-                          .apply = save, .opened = opened, .closed = closed, .content = page };
+  return (MeshPageSpec){ .id = "servers", .title = mesh_tr_context ("ServersPage|", "Servers"), .help = "Servers-management", .apply = save, .opened = opened, .closed = closed, .content = page };
 }

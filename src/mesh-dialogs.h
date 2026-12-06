@@ -2,16 +2,16 @@
 
 #include <adwaita.h>
 
-#include "mesh-file-ignore-proxy.h"
-#include "mesh-instance-list.h"
-#include "mesh-icon-list.h"
-#include "mesh-minecraft-instance.h"
 #include "mesh-account-list.h"
 #include "mesh-content-list-export.h"
 #include "mesh-dependency-resolver.h"
-#include "mesh-pack-contents.h"
+#include "mesh-file-ignore-proxy.h"
+#include "mesh-icon-list.h"
+#include "mesh-instance-list.h"
+#include "mesh-minecraft-instance.h"
 #include "mesh-news-checker.h"
 #include "mesh-notification-checker.h"
+#include "mesh-pack-contents.h"
 #include "mesh-skins-model.h"
 #include "mesh-ui.h"
 
@@ -94,8 +94,7 @@ void mesh_copy_instance_dialog_choose (GtkWidget *parent, MeshInstanceList *inst
 MeshInstanceIdentity *mesh_copy_instance_dialog_finish (GAsyncResult *result, GError **error);
 
 GtkWindow *mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, MeshIconList *icons, MeshSettings *settings, const gchar *initial_group);
-typedef void (*MeshInstancePrepare) (GtkWindow *parent, MeshInstanceTask *task, gpointer prepare_data, GCancellable *cancel,
-                                      GAsyncReadyCallback callback, gpointer data);
+typedef void (*MeshInstancePrepare) (GtkWindow *parent, MeshInstanceTask *task, gpointer prepare_data, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 void mesh_new_instance_dialog_set_prepare (MeshInstanceTask *task, MeshInstancePrepare prepare, gpointer data, GDestroyNotify destroy);
 void mesh_new_instance_dialog_add_page (GtkWindow *window, const MeshPageSpec *page);
 void mesh_new_instance_dialog_suggest (GtkWindow *window, const gchar *name, MeshInstanceTask *task);
@@ -104,8 +103,7 @@ void mesh_new_instance_dialog_suggest_icon_file (GtkWindow *window, const gchar 
 void mesh_new_instance_dialog_choose (GtkWindow *window, const gchar *page, GAsyncReadyCallback callback, gpointer data);
 MeshInstanceTask *mesh_new_instance_dialog_finish (GAsyncResult *result, GError **error);
 
-void mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count,
-                                     const gchar *directory, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
+void mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count, const gchar *directory, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 /* The array owns GFiles in the order supplied to the dialog. */
 GPtrArray *mesh_blocked_mods_dialog_finish (GAsyncResult *result, GError **error);
 void mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, MeshModMetadataIndex *installed, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);

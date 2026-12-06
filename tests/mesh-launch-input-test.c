@@ -18,7 +18,7 @@ launcher_command (gconstpointer data)
     args[i + 1] = test->args[i];
   g_autoptr (GError) error = NULL;
   g_autoptr (GSubprocess) process = g_subprocess_newv (args,
-    G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE, &error);
+                                                       G_SUBPROCESS_FLAGS_STDOUT_PIPE | G_SUBPROCESS_FLAGS_STDERR_PIPE, &error);
   g_assert_no_error (error);
   g_autofree gchar *out = NULL, *err = NULL;
   g_assert_true (g_subprocess_communicate_utf8 (process, NULL, NULL, &out, &err, &error));
@@ -63,8 +63,7 @@ main (int argc, char **argv)
     { "version", { "--version" }, TRUE, "Version " },
     { "unknown-option", { "--unknown" }, FALSE, "Unknown Option --unknown" },
     { "missing-directory-value", { "--dir" }, FALSE, "Was still expecting arguments for --dir" },
-    { "server-and-world", { "--launch=demo", "--server", "example.invalid", "--world", "world" },
-      FALSE, "--server and --world are mutually exclusive" },
+    { "server-and-world", { "--launch=demo", "--server", "example.invalid", "--world", "world" }, FALSE, "--server and --world are mutually exclusive" },
     { "server-without-launch", { "--server=example.invalid" }, FALSE, "require --launch" },
     { "name-without-offline", { "-l", "demo", "-n", "Player" }, FALSE, "--name requires --launch and --offline" },
     { "two-imports", { "--import=first.zip", "second.zip" }, FALSE, "Specify one archive to import" },

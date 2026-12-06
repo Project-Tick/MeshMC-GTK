@@ -1,7 +1,7 @@
 #include "mesh-create-game-folders.h"
 
-#include "mesh-launch-task.h"
 #include "mesh-folders-task.h"
+#include "mesh-launch-task.h"
 
 static void
 execute (MeshLaunchStep *step, gpointer data)

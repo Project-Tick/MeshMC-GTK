@@ -1,8 +1,8 @@
 #include "mesh-ftb-pack-install-task.h"
 #include "BuildConfig.h"
-#include "mesh-zip.h"
-#include "mesh-pack-profile.h"
 #include "mesh-pack-contents.h"
+#include "mesh-pack-profile.h"
+#include "mesh-zip.h"
 
 static gboolean
 install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **error)

@@ -140,11 +140,25 @@ log_filter (const gchar *relative, gpointer data)
 static void
 add (InstanceWindow *view, MeshPageSpec page)
 {
-  const struct { const gchar *page, *icon; } icons[] = {
-    { "console", "log" }, { "version", "minecraft" }, { "mods", "loadermods" }, { "coremods", "coremods" },
-    { "resourcepacks", "resourcepacks" }, { "texturepacks", "resourcepacks" }, { "shaderpacks", "shaderpacks" },
-    { "datapacks", "datapacks" }, { "notes", "notes" }, { "worlds", "worlds" }, { "servers", "unknown_server" },
-    { "screenshots", "screenshots" }, { "settings", "instance-settings" }, { "logs", "log" }, { "upgrade", "refresh" },
+  const struct
+  {
+    const gchar *page, *icon;
+  } icons[] = {
+    { "console", "log" },
+    { "version", "minecraft" },
+    { "mods", "loadermods" },
+    { "coremods", "coremods" },
+    { "resourcepacks", "resourcepacks" },
+    { "texturepacks", "resourcepacks" },
+    { "shaderpacks", "shaderpacks" },
+    { "datapacks", "datapacks" },
+    { "notes", "notes" },
+    { "worlds", "worlds" },
+    { "servers", "unknown_server" },
+    { "screenshots", "screenshots" },
+    { "settings", "instance-settings" },
+    { "logs", "log" },
+    { "upgrade", "refresh" },
   };
   for (guint i = 0; i < G_N_ELEMENTS (icons); ++i)
     if (g_str_equal (page.id, icons[i].page))
@@ -174,7 +188,12 @@ add_pages (InstanceWindow *view)
       MeshMinecraftInstance *minecraft = MESH_MINECRAFT_INSTANCE (instance);
       add (view, mesh_version_page_new (minecraft, s->settings, s->metadata, s->accounts, s->themes, navigate, view));
       add (view, mesh_managed_pack_page_new (instance, s->instances, s->session, s->cache, refresh, view));
-      const struct { MeshMinecraftPath path; const gchar *id, *title, *help; MeshContentType type; } mods[] = {
+      const struct
+      {
+        MeshMinecraftPath path;
+        const gchar *id, *title, *help;
+        MeshContentType type;
+      } mods[] = {
         { MESH_MINECRAFT_MODS, "mods", "Loader mods", "Loader-mods", MESH_CONTENT_MOD },
         { MESH_MINECRAFT_CORE_MODS, "coremods", "Core mods", "Core-mods", MESH_CONTENT_MOD },
         { MESH_MINECRAFT_RESOURCE_PACKS, "resourcepacks", "Resource Packs", "Resource-packs", MESH_CONTENT_RESOURCE_PACK },
@@ -186,7 +205,7 @@ add_pages (InstanceWindow *view)
           MeshModFolder *folder = mesh_minecraft_instance_mods (minecraft, mods[i].path);
           if (folder)
             add (view, mesh_mod_folder_page_new (instance, folder, s->settings, mods[i].id,
-              mesh_tr_context ("InstancePageProvider|", mods[i].title), mods[i].help, mods[i].type, s->metadata, s->session, s->cache));
+                                                 mesh_tr_context ("InstancePageProvider|", mods[i].title), mods[i].help, mods[i].type, s->metadata, s->session, s->cache));
         }
       add (view, mesh_global_data_pack_page_new (minecraft, s->settings, s->metadata, s->session, s->cache, refresh, view));
       worlds = mesh_minecraft_instance_worlds (minecraft, NULL);
@@ -212,7 +231,7 @@ add_pages (InstanceWindow *view)
   if (MESH_IS_MINECRAFT_INSTANCE (instance))
     {
       MeshPageSpec settings = mesh_instance_settings_page_new (instance, s->settings, s->runtimes, s->checker_jar,
-        s->binary_directory, s->ram, show_global, view);
+                                                               s->binary_directory, s->ram, show_global, view);
       view->settings_page = settings.content;
       add (view, settings);
     }

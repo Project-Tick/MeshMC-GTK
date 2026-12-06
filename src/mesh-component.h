@@ -1,7 +1,7 @@
 #pragma once
 
-#include "mesh-launch-profile.h"
 #include "mesh-index.h"
+#include "mesh-launch-profile.h"
 
 G_BEGIN_DECLS
 

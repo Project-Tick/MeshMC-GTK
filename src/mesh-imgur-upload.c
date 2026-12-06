@@ -5,8 +5,8 @@
 
 #include "mesh-file-system.h"
 #include "mesh-imgur-album-creation.h"
-#include "mesh-json.h"
 #include "mesh-json-post.h"
+#include "mesh-json.h"
 
 #define MAX_IMAGE_BYTES (10 * 1024 * 1024)
 

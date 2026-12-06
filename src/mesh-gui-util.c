@@ -249,7 +249,7 @@ paste_dialog_finished (GObject *source, GAsyncResult *result, gpointer data)
       mesh_gui_copy_text (parent, dialog->paste->link);
       g_autofree gchar *escaped = g_markup_escape_text (dialog->paste->link, -1);
       g_autofree gchar *message = mesh_tr_format (NULL, "The <a href=\"%1\">link to the uploaded log</a> has been placed in your clipboard.",
-                                                  (const gchar *[]) { escaped, NULL });
+                                                  (const gchar *[]){ escaped, NULL });
       AdwAlertDialog *box = mesh_custom_message_box_new (mesh_tr ("Upload finished"), message, TRUE);
       adw_alert_dialog_add_response (box, "ok", mesh_tr ("OK"));
       adw_dialog_present (ADW_DIALOG (box), parent);
@@ -258,8 +258,7 @@ paste_dialog_finished (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 void
-mesh_gui_upload_paste_async (GtkWidget *parent, SoupSession *session, MeshSettings *settings, const gchar *text,
-                            GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
+mesh_gui_upload_paste_async (GtkWidget *parent, SoupSession *session, MeshSettings *settings, const gchar *text, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
@@ -400,8 +399,8 @@ present_pack_prompt (const MeshPackPrompt *prompt, GTask *reply, gpointer data)
     mesh_untrusted_mods_dialog_choose (parent, prompt->untrusted, cancel, trust_prompt_finished, g_object_ref (reply));
   else
     mesh_blocked_mods_dialog_choose (parent, mesh_tr_context ("InstanceImportTask|", "Restricted Mods"),
-      mesh_tr_context ("InstanceImportTask|", "Download the restricted files in your browser, then click Continue to import them."),
-      prompt->blocked, prompt->blocked_count, prompt->downloads, cancel, downloads_prompt_finished, g_object_ref (reply));
+                                     mesh_tr_context ("InstanceImportTask|", "Download the restricted files in your browser, then click Continue to import them."),
+                                     prompt->blocked, prompt->blocked_count, prompt->downloads, cancel, downloads_prompt_finished, g_object_ref (reply));
 }
 
 static void
@@ -426,8 +425,7 @@ stage_dialog_done (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 void
-mesh_gui_run_instance_task_async (GtkWidget *parent, MeshInstanceList *instances, MeshInstanceTask *child,
-                                   const gchar *status, const gchar *abort_label, GAsyncReadyCallback callback, gpointer data)
+mesh_gui_run_instance_task_async (GtkWidget *parent, MeshInstanceList *instances, MeshInstanceTask *child, const gchar *status, const gchar *abort_label, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) operation = g_task_new (NULL, NULL, callback, data);
   InstanceStageTask *task = g_object_new (instance_stage_task_get_type (), NULL);

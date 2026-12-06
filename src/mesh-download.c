@@ -1,8 +1,8 @@
 #include "mesh-download.h"
 #include "BuildConfig.h"
 
-#include "mesh-file-system.h"
 #include "mesh-checksum-validator.h"
+#include "mesh-file-system.h"
 #include "mesh-meta-cache-sink.h"
 #include "mesh-size-validator.h"
 

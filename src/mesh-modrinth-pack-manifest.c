@@ -1,9 +1,9 @@
 #include "mesh-modrinth-pack-manifest.h"
 
-#include "mesh-zip.h"
-#include "mesh-modrinth-api.h"
 #include "mesh-mod-metadata-index.h"
+#include "mesh-modrinth-api.h"
 #include "mesh-po-translator.h"
+#include "mesh-zip.h"
 
 #define MAX_INDEX_SIZE (16 * 1024 * 1024)
 #define MAX_EXPANDED_SIZE (G_GINT64_CONSTANT (16) * 1024 * 1024 * 1024)

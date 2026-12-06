@@ -143,13 +143,18 @@ window_dimensions (void)
     return;
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
   const gchar *const toggles[] = {
-    "LaunchMaximized", "UseNativeGLFW", "UseNativeOpenAL", "ShowGameTime", "ShowGlobalGameTime",
-    "RecordGameTime", "ShowGameTimeHours",
+    "LaunchMaximized",
+    "UseNativeGLFW",
+    "UseNativeOpenAL",
+    "ShowGameTime",
+    "ShowGlobalGameTime",
+    "RecordGameTime",
+    "ShowGameTimeHours",
   };
   for (guint i = 0; i < G_N_ELEMENTS (toggles); ++i)
     mesh_settings_register_key (settings, toggles[i], g_variant_new_boolean (FALSE));
-  mesh_settings_register (settings, (const gchar *[]) { "MinecraftWinWidth", "MCWindowWidth", NULL }, g_variant_new_int32 (854));
-  mesh_settings_register (settings, (const gchar *[]) { "MinecraftWinHeight", "MCWindowHeight", NULL }, g_variant_new_int32 (480));
+  mesh_settings_register (settings, (const gchar *[]){ "MinecraftWinWidth", "MCWindowWidth", NULL }, g_variant_new_int32 (854));
+  mesh_settings_register (settings, (const gchar *[]){ "MinecraftWinHeight", "MCWindowHeight", NULL }, g_variant_new_int32 (480));
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-window-settings-XXXXXX", &error);
   g_assert_no_error (error);

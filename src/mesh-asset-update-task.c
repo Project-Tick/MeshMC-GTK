@@ -108,7 +108,7 @@ index_done (GObject *source, GAsyncResult *result, gpointer data)
   mesh_task_set_details (task, details);
   mesh_task_set_progress (task, 0, actions->len);
   mesh_net_job_run_with_steps_async (task, "Minecraft assets", actions, mesh_task_cancellable (task),
-                          objects_progress, self, objects_done, g_object_ref (task));
+                                     objects_progress, self, objects_done, g_object_ref (task));
 }
 
 static void

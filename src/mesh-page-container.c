@@ -71,7 +71,7 @@ show_icon (PageWidgets *view, Page *page, GtkImage *image)
     {
       gint size = gtk_image_get_pixel_size (image);
       g_autoptr (GdkPaintable) found = mesh_theme_manager_lookup_icon (view->themes, page->icon_name, size,
-        gtk_widget_get_scale_factor (GTK_WIDGET (image)));
+                                                                       gtk_widget_get_scale_factor (GTK_WIDGET (image)));
       if (found)
         gtk_image_set_from_paintable (image, found);
       else if (page->icon)

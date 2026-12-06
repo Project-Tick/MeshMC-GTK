@@ -1,6 +1,6 @@
 #include "mesh-single-zip-pack-install-task.h"
-#include "mesh-zip.h"
 #include "mesh-technic-pack-processor.h"
+#include "mesh-zip.h"
 
 static gboolean
 install (MeshInstanceTask *task, gpointer data, GCancellable *cancel, GError **error)

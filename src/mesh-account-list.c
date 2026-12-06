@@ -52,7 +52,7 @@ mesh_account_list_class_init (MeshAccountListClass *klass)
 {
   G_OBJECT_CLASS (klass)->finalize = finalize;
   default_changed_signal = g_signal_new ("default-account-changed", G_TYPE_FROM_CLASS (klass),
-    G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
+                                         G_SIGNAL_RUN_LAST, 0, NULL, NULL, NULL, G_TYPE_NONE, 0);
 }
 
 static void

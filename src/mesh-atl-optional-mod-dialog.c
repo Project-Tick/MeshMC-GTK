@@ -138,7 +138,7 @@ toggled (GtkCheckButton *check, AdwAlertDialog *dialog)
     }
   refresh_rows (view);
   g_autofree gchar *warning = g_strconcat (mod->warning, "\n\n",
-    mesh_tr_context ("AtlOptionalModListModel|", "Are you sure that you want to enable this mod?"), NULL);
+                                           mesh_tr_context ("AtlOptionalModListModel|", "Are you sure that you want to enable this mod?"), NULL);
   AdwAlertDialog *question = ADW_ALERT_DIALOG (adw_alert_dialog_new (mesh_tr ("Warning"), warning));
   adw_alert_dialog_add_responses (question, "no", mesh_tr ("No"), "yes", mesh_tr ("Yes"), NULL);
   adw_alert_dialog_set_close_response (question, "no");
@@ -195,8 +195,7 @@ answered (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 void
-mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GCancellable *cancel,
-                                    GAsyncReadyCallback callback, gpointer data)
+mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
@@ -224,7 +223,7 @@ mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GC
       mod->warning = warnings && *key ? g_strdup (json_object_get_string_member_with_default (warnings, key, "")) : NULL;
       mod->recommended = json_object_get_boolean_member_with_default (object, "recommended", FALSE);
       mod->hidden = json_object_get_boolean_member_with_default (object, "hidden", FALSE) ||
-        json_object_get_boolean_member_with_default (object, "library", FALSE);
+                    json_object_get_boolean_member_with_default (object, "library", FALSE);
       JsonArray *dependencies = mesh_json_require_array (json_object_get_member (object, "depends"), "dependencies", NULL);
       g_autoptr (GPtrArray) names = g_ptr_array_new_with_free_func (g_free);
       for (guint j = 0; dependencies && j < json_array_get_length (dependencies); ++j)

@@ -2,8 +2,8 @@
 
 #include <gtk/gtk.h>
 
-#include "mesh-instance-list.h"
 #include "mesh-icon-list.h"
+#include "mesh-instance-list.h"
 #include "mesh-theme.h"
 
 G_BEGIN_DECLS

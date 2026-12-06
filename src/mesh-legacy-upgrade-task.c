@@ -1,10 +1,10 @@
 #include "mesh-legacy-upgrade-task.h"
 
-#include "mesh-legacy-mod-list.h"
-#include "mesh-zip.h"
 #include "mesh-json-format.h"
-#include "mesh-pack-profile.h"
+#include "mesh-legacy-mod-list.h"
 #include "mesh-mod.h"
+#include "mesh-pack-profile.h"
+#include "mesh-zip.h"
 
 struct _MeshLegacyUpgradeTask
 {

@@ -1,6 +1,6 @@
 #include "mesh-desktop-services.h"
-#include "mesh-modrinth-content-model.h"
 #include "mesh-dialogs.h"
+#include "mesh-modrinth-content-model.h"
 
 typedef struct
 {

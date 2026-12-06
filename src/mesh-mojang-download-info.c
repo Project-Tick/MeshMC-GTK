@@ -1,7 +1,7 @@
 #include "mesh-mojang-download-info.h"
 
-#include "mesh-json.h"
 #include "mesh-json-format.h"
+#include "mesh-json.h"
 
 struct _MeshMojangDownloadInfo
 {

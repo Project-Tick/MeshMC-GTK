@@ -12,10 +12,10 @@
 #include <archive_entry.h>
 #include <glib/gstdio.h>
 
+#include "mesh-download.h"
 #include "mesh-file-system.h"
 #include "mesh-java-utils.h"
 #include "mesh-mojang-package-manifest.h"
-#include "mesh-download.h"
 
 typedef struct
 {

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "mesh-quick-play-target.h"
-#include "mesh-launch-step.h"
 #include "mesh-auth-session.h"
+#include "mesh-launch-step.h"
+#include "mesh-quick-play-target.h"
 
 G_BEGIN_DECLS
 

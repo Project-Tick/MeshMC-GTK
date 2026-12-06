@@ -1,6 +1,6 @@
 #include "mesh-desktop-services.h"
-#include "mesh-flame-api.h"
 #include "mesh-dialogs.h"
+#include "mesh-flame-api.h"
 
 typedef struct
 {
@@ -141,8 +141,7 @@ grid_label (GtkGrid *grid, gint column, gint row, const gchar *text, gboolean ma
 }
 
 void
-mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count,
-                               const gchar *directory, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
+mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gchar *description, const MeshBlockedMod *mods, gsize count, const gchar *directory, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data)
 {
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))

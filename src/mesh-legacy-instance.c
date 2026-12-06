@@ -1,7 +1,7 @@
 #include "mesh-legacy-instance.h"
 
-#include "mesh-json-format.h"
 #include "mesh-ini-settings-object.h"
+#include "mesh-json-format.h"
 
 struct _MeshLegacyInstance
 {

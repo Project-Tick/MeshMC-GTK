@@ -56,7 +56,10 @@ mesh_theme_manager_new (GdkDisplay *display)
 static const gchar *
 desktop_icon_name (const gchar *name)
 {
-  static const struct { const gchar *legacy, *symbolic; } icons[] = {
+  static const struct
+  {
+    const gchar *legacy, *symbolic;
+  } icons[] = {
     { "about", "help-about-symbolic" },
     { "accounts", "system-users-symbolic" },
     { "bug", "dialog-warning-symbolic" },

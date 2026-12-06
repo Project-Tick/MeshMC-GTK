@@ -1,7 +1,7 @@
 #pragma once
 #include "mesh-base-version-list.h"
-#include "mesh-version.h"
 #include "mesh-version-proxy-model.h"
+#include "mesh-version.h"
 
 #define MESH_TYPE_META_VERSION_LIST (mesh_meta_version_list_get_type ())
 G_DECLARE_FINAL_TYPE (MeshMetaVersionList, mesh_meta_version_list, MESH, META_VERSION_LIST, MeshVersionList)

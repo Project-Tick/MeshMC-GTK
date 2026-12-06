@@ -1,5 +1,5 @@
-#include "mesh-version-compare.h"
 #include "mesh-ftb-legacy-pages.h"
+#include "mesh-version-compare.h"
 
 void
 mesh_ftb_list_model_add (GListStore *rows, GPtrArray *packs)
@@ -7,8 +7,7 @@ mesh_ftb_list_model_add (GListStore *rows, GPtrArray *packs)
   while (packs->len)
     {
       MeshFtbPack *pack = g_ptr_array_steal_index_fast (packs, packs->len - 1);
-      const MeshContentProjectInfo info = { .id = pack->directory, .name = pack->name,
-        .description = pack->description, .authors = pack->author };
+      const MeshContentProjectInfo info = { .id = pack->directory, .name = pack->name, .description = pack->description, .authors = pack->author };
       g_autoptr (MeshContentProject) row = mesh_content_project_new (&info);
       g_object_set_data_full (G_OBJECT (row), "mesh-ftb-pack", pack, (GDestroyNotify) mesh_ftb_pack_free);
       g_list_store_append (rows, row);

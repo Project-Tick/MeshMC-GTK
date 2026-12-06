@@ -1,8 +1,8 @@
 #include "BuildConfig.h"
-#include "mesh-java-utils.h"
-#include "mesh-java-download-task.h"
-#include "mesh-download.h"
 #include "mesh-dialogs.h"
+#include "mesh-download.h"
+#include "mesh-java-download-task.h"
+#include "mesh-java-utils.h"
 
 typedef struct _JavaInstallTask
 {

@@ -1,18 +1,47 @@
-#include "mesh-java-common.h"
-#include "mesh-version-filter-data.h"
 #include "mesh-dialogs.h"
+#include "mesh-java-common.h"
 #include "mesh-settings-page.h"
+#include "mesh-version-filter-data.h"
 
 enum
 {
-  JAVA_LOCATION, JAVA_ARGUMENTS, MEMORY, WINDOW, CONSOLE, NATIVE, GAME_TIME, QUICK_PLAY, DATA_PACKS, GROUP_COUNT,
+  JAVA_LOCATION,
+  JAVA_ARGUMENTS,
+  MEMORY,
+  WINDOW,
+  CONSOLE,
+  NATIVE,
+  GAME_TIME,
+  QUICK_PLAY,
+  DATA_PACKS,
+  GROUP_COUNT,
 };
 
-typedef enum { FIELD_BOOL, FIELD_INT, FIELD_TEXT } FieldKind;
 typedef enum
 {
-  JAVA_PATH, JVM_ARGS, MEMORY_MIN, MEMORY_MAX, PERMGEN, MAXIMIZED, WIDTH, HEIGHT, SHOW_CONSOLE, CLOSE_CONSOLE,
-  ERROR_CONSOLE, GLFW, OPENAL, SHOW_TIME, RECORD_TIME, DATA_PATH, FIELD_COUNT,
+  FIELD_BOOL,
+  FIELD_INT,
+  FIELD_TEXT
+} FieldKind;
+typedef enum
+{
+  JAVA_PATH,
+  JVM_ARGS,
+  MEMORY_MIN,
+  MEMORY_MAX,
+  PERMGEN,
+  MAXIMIZED,
+  WIDTH,
+  HEIGHT,
+  SHOW_CONSOLE,
+  CLOSE_CONSOLE,
+  ERROR_CONSOLE,
+  GLFW,
+  OPENAL,
+  SHOW_TIME,
+  RECORD_TIME,
+  DATA_PATH,
+  FIELD_COUNT,
 } FieldId;
 
 typedef struct
@@ -43,12 +72,26 @@ static const FieldSpec fields[FIELD_COUNT] = {
 };
 
 static const gchar *const group_keys[] = {
-  "OverrideJavaLocation", "OverrideJavaArgs", "OverrideMemory", "OverrideWindow", "OverrideConsole",
-  "OverrideNativeWorkarounds", "OverrideGameTime", "JoinWorldOnLaunch", "GlobalDataPacksEnabled",
+  "OverrideJavaLocation",
+  "OverrideJavaArgs",
+  "OverrideMemory",
+  "OverrideWindow",
+  "OverrideConsole",
+  "OverrideNativeWorkarounds",
+  "OverrideGameTime",
+  "JoinWorldOnLaunch",
+  "GlobalDataPacksEnabled",
 };
 static const gchar *const group_titles[] = {
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Java installation"), mesh_tr_context_noop ("InstanceSettingsPage|", "Java arguments"), mesh_tr_context_noop ("InstanceSettingsPage|", "Memory"), mesh_tr_context_noop ("InstanceSettingsPage|", "Game Window"), mesh_tr_context_noop ("InstanceSettingsPage|", "Console Settings"), mesh_tr_context_noop ("InstanceSettingsPage|", "Native libraries"),
-  mesh_tr_context_noop ("InstanceSettingsPage|", "Override global game time settings"), mesh_tr_context_noop ("InstanceSettingsPage|", "Set a world to join on launch"), mesh_tr_context_noop ("InstanceSettingsPage|", "Global data packs folder"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Java installation"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Java arguments"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Memory"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Game Window"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Console Settings"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Native libraries"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Override global game time settings"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Set a world to join on launch"),
+  mesh_tr_context_noop ("InstanceSettingsPage|", "Global data packs folder"),
 };
 
 typedef struct
@@ -149,20 +192,12 @@ apply (GtkWidget *page, GError **error)
       return FALSE;
   for (guint i = 0; i < FIELD_COUNT; ++i)
     if (view->fields[i] && !set (view, fields[i].key,
-      (active (view, fields[i].group) || i == DATA_PATH) ? field_value (view, i) : NULL, error))
+                                 (active (view, fields[i].group) || i == DATA_PATH) ? field_value (view, i) : NULL, error))
       return FALSE;
   gboolean commands = mesh_custom_commands_checked (view->commands);
   gboolean join_world = view->supports_worlds && gtk_check_button_get_active (view->world_radio);
   GtkStringObject *world = gtk_drop_down_get_selected_item (view->worlds);
-  return set (view, "OverrideJava", NULL, error)
-    && set (view, "OverrideCommands", g_variant_new_boolean (commands), error)
-    && set (view, "PreLaunchCommand", commands ? g_variant_new_string (mesh_custom_commands_prelaunch (view->commands)) : NULL, error)
-    && set (view, "WrapperCommand", commands ? g_variant_new_string (mesh_custom_commands_wrapper (view->commands)) : NULL, error)
-    && set (view, "PostExitCommand", commands ? g_variant_new_string (mesh_custom_commands_postexit (view->commands)) : NULL, error)
-    && set (view, "JoinServerOnLaunch", g_variant_new_boolean (!join_world), error)
-    && set (view, "JoinSingleplayerWorldOnLaunch", g_variant_new_boolean (join_world), error)
-    && set (view, "JoinServerOnLaunchAddress", join_world ? NULL : g_variant_new_string (gtk_editable_get_text (view->server)), error)
-    && set (view, "JoinSingleplayerWorldOnLaunchName", join_world ? g_variant_new_string (world ? gtk_string_object_get_string (world) : "") : NULL, error);
+  return set (view, "OverrideJava", NULL, error) && set (view, "OverrideCommands", g_variant_new_boolean (commands), error) && set (view, "PreLaunchCommand", commands ? g_variant_new_string (mesh_custom_commands_prelaunch (view->commands)) : NULL, error) && set (view, "WrapperCommand", commands ? g_variant_new_string (mesh_custom_commands_wrapper (view->commands)) : NULL, error) && set (view, "PostExitCommand", commands ? g_variant_new_string (mesh_custom_commands_postexit (view->commands)) : NULL, error) && set (view, "JoinServerOnLaunch", g_variant_new_boolean (!join_world), error) && set (view, "JoinSingleplayerWorldOnLaunch", g_variant_new_boolean (join_world), error) && set (view, "JoinServerOnLaunchAddress", join_world ? NULL : g_variant_new_string (gtk_editable_get_text (view->server)), error) && set (view, "JoinSingleplayerWorldOnLaunchName", join_world ? g_variant_new_string (world ? gtk_string_object_get_string (world) : "") : NULL, error);
 }
 
 static gboolean
@@ -254,7 +289,7 @@ mesh_instance_settings_page_reload (GtkWidget *page)
   for (guint i = 0; i < GROUP_COUNT; ++i)
     if (view->groups[i])
       adw_switch_row_set_active (ADW_SWITCH_ROW (view->groups[i]),
-        mesh_instance_setting_boolean (instance, group_keys[i]) || ((i == JAVA_LOCATION || i == JAVA_ARGUMENTS) && legacy_override));
+                                 mesh_instance_setting_boolean (instance, group_keys[i]) || ((i == JAVA_LOCATION || i == JAVA_ARGUMENTS) && legacy_override));
   gint min = mesh_instance_setting_integer (instance, "MinMemAlloc"), max = mesh_instance_setting_integer (instance, "MaxMemAlloc");
   for (guint i = 0; i < FIELD_COUNT; ++i)
     {
@@ -326,7 +361,7 @@ version_picked (GObject *source, GAsyncResult *result, gpointer data)
       MeshJavaInstall *install = MESH_JAVA_INSTALL (version);
       gtk_editable_set_text (GTK_EDITABLE (view->fields[JAVA_PATH]), mesh_java_install_path (install));
       set_permgen_visible (view, mesh_java_version_requires_permgen (mesh_java_install_version (install)) &&
-        adw_switch_row_get_active (ADW_SWITCH_ROW (view->groups[MEMORY])));
+                                     adw_switch_row_get_active (ADW_SWITCH_ROW (view->groups[MEMORY])));
     }
 }
 
@@ -390,7 +425,9 @@ test_java (GtkButton *button, GtkWidget *page)
   g_autofree gchar *global_args = setting_string (settings, "JvmArgs");
   gboolean memory = active (view, MEMORY);
   const MeshJavaCheckOptions options = {
-    .path = path, .checker_jar = view->checker_jar, .launcher_binary_directory = view->binary_dir,
+    .path = path,
+    .checker_jar = view->checker_jar,
+    .launcher_binary_directory = view->binary_dir,
     .args = active (view, JAVA_ARGUMENTS) ? field_text (view, JVM_ARGS) : global_args,
     .minimum_memory = memory ? field_number (view, MEMORY_MIN) : setting_integer (settings, "MinMemAlloc"),
     .maximum_memory = memory ? field_number (view, MEMORY_MAX) : setting_integer (settings, "MaxMemAlloc"),
@@ -461,9 +498,7 @@ button (GtkBox *row, const gchar *title, GCallback callback, GtkWidget *page)
 }
 
 MeshPageSpec
-mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings, MeshJavaInstallList *runtimes,
-                                  const gchar *checker_jar, const gchar *binary_dir, gint ram,
-                                  void (*show_global) (GtkWindow *, const gchar *, gpointer), gpointer data)
+mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings, MeshJavaInstallList *runtimes, const gchar *checker_jar, const gchar *binary_dir, gint ram, void (*show_global) (GtkWindow *, const gchar *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   page_set_settings (page, settings);
@@ -503,12 +538,11 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
         view->fields[i] = page_switch (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), FALSE);
       else if (i == MEMORY_MIN || i == MEMORY_MAX || i == PERMGEN)
         {
-          const gchar *tooltip = i == MEMORY_MIN ? mesh_tr_context ("InstanceSettingsPage|", "The amount of memory Minecraft is started with.") :
-            i == MEMORY_MAX ? mesh_tr_context ("InstanceSettingsPage|", "The maximum amount of memory Minecraft is allowed to use.") :
-            mesh_tr_context ("InstanceSettingsPage|", "The amount of memory available to store loaded Java classes.");
+          const gchar *tooltip = i == MEMORY_MIN ? mesh_tr_context ("InstanceSettingsPage|", "The amount of memory Minecraft is started with.") : i == MEMORY_MAX ? mesh_tr_context ("InstanceSettingsPage|", "The maximum amount of memory Minecraft is allowed to use.")
+                                                                                                                                                                  : mesh_tr_context ("InstanceSettingsPage|", "The amount of memory available to store loaded Java classes.");
           gint maximum = i != PERMGEN && ram > 0 ? MAX (ram, spec->min) : spec->max;
           view->fields[i] = page_memory (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), tooltip,
-            spec->min, maximum, i == PERMGEN ? 8 : 128, spec->min);
+                                         spec->min, maximum, i == PERMGEN ? 8 : 128, spec->min);
         }
       else if (spec->kind == FIELD_INT)
         view->fields[i] = page_spin (group, mesh_tr_context ("InstanceSettingsPage|", spec->label), spec->min, spec->max, spec->min);
@@ -548,6 +582,5 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   g_signal_connect (view->tabs, "notify::visible-child", G_CALLBACK (tab_changed), view);
   tab_changed (view->tabs, NULL, view);
   mesh_instance_settings_page_reload (page);
-  return (MeshPageSpec) { .id = "settings", .title = mesh_tr_context ("InstanceSettingsPage|", "Settings"), .help = "Instance-settings",
-                          .content = page, .should_display = visible, .apply = apply };
+  return (MeshPageSpec){ .id = "settings", .title = mesh_tr_context ("InstanceSettingsPage|", "Settings"), .help = "Instance-settings", .content = page, .should_display = visible, .apply = apply };
 }

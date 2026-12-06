@@ -88,11 +88,10 @@ java_validated (GObject *source, GAsyncResult *result, gpointer data)
       mesh_java_settings_widget_memory (widget, &min, &max, &permgen);
       MeshSettings *settings = wizard->settings;
       if ((validation != MESH_JAVA_VALIDATE_READY || write_setting (settings, "JavaPath",
-            g_variant_new_string (mesh_java_settings_widget_path (widget)), &error)) &&
+                                                                    g_variant_new_string (mesh_java_settings_widget_path (widget)), &error)) &&
           write_setting (settings, "MinMemAlloc", g_variant_new_int32 (min), &error) &&
           write_setting (settings, "MaxMemAlloc", g_variant_new_int32 (max), &error) &&
-          (permgen > 0 ? write_setting (settings, "PermGen", g_variant_new_int32 (permgen), &error) :
-            mesh_settings_reset (settings, "PermGen", &error)))
+          (permgen > 0 ? write_setting (settings, "PermGen", g_variant_new_int32 (permgen), &error) : mesh_settings_reset (settings, "PermGen", &error)))
         next_page (wizard);
     }
   if (error)
@@ -147,10 +146,7 @@ wizard_free (gpointer data)
 }
 
 GtkWindow *
-mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings,
-                       MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache,
-                       MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram,
-                       void (*finished) (gpointer), gpointer data)
+mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshTranslationsModel *translations, SoupSession *session, MeshHttpCache *cache, MeshJavaInstallList *runtimes, const gchar *jar, const gchar *directory, gint ram, void (*finished) (gpointer), gpointer data)
 {
   g_autofree gchar *saved_language = setting_string (settings, "Language");
   g_autofree gchar *host = setting_string (settings, "LastHostname");

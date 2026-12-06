@@ -1,12 +1,12 @@
 #include <glib/gstdio.h>
 
 #include "BuildConfig.h"
-#include "mesh-json-format.h"
-#include "mesh-ftb-pack-fetch-task.h"
-#include "mesh-ftb-pack-install-task.h"
-#include "mesh-private-pack-manager.h"
 #include "mesh-dialogs.h"
 #include "mesh-ftb-legacy-pages.h"
+#include "mesh-ftb-pack-fetch-task.h"
+#include "mesh-ftb-pack-install-task.h"
+#include "mesh-json-format.h"
+#include "mesh-private-pack-manager.h"
 
 #ifdef MESH_MINECRAFT_HTTP
 #include "mesh-download.h"
@@ -112,8 +112,7 @@ suggest (LegacyFtbPage *view)
     return;
   const MeshFtbPack *pack = selected (view);
   GtkStringObject *version = gtk_drop_down_get_selected_item (view->panes[view->active].versions);
-  g_autoptr (MeshInstanceTask) task = pack && !pack->broken && version ?
-    mesh_ftb_install_new (pack, gtk_string_object_get_string (version)) : NULL;
+  g_autoptr (MeshInstanceTask) task = pack && !pack->broken && version ? mesh_ftb_install_new (pack, gtk_string_object_get_string (version)) : NULL;
   mesh_new_instance_dialog_suggest (view->dialog, task ? pack->name : NULL, task);
   if (!task)
     return;
@@ -172,8 +171,7 @@ fetch_logo (GtkWidget *page, const MeshFtbPack *pack)
     return;
   g_autofree gchar *encoded = g_uri_escape_string (pack->logo, NULL, FALSE);
   g_autofree gchar *uri = g_strconcat (mesh_build_config.legacy_ftb_cdn_base_url, "static/", encoded, NULL);
-  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS,
-    .validation = { .has_maximum_size = TRUE, .maximum_size = 5 * 1024 * 1024 } };
+  const MeshDownloadOptions options = { .uri = uri, .flags = MESH_DOWNLOAD_NO_MIRRORS, .validation = { .has_maximum_size = TRUE, .maximum_size = 5 * 1024 * 1024 } };
   g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
   view->icon = g_cancellable_new ();
   LogoRequest *request = g_new0 (LogoRequest, 1);
@@ -330,7 +328,7 @@ remove_clicked (GtkButton *button, GtkWidget *page)
   if (view->active == MESH_FTB_PRIVATE && pack)
     {
       g_autofree gchar *question = mesh_tr_format ("LegacyFTB::Page|", "Are you sure you want to remove pack %1?",
-        (const gchar *[]) { pack->name, NULL });
+                                                   (const gchar *[]){ pack->name, NULL });
       confirm_remove (page, mesh_tr_context ("LegacyFTB::Page|", "Remove pack"), question, pack->code);
     }
 }
@@ -359,7 +357,7 @@ catalogue_fetched (GObject *source, GAsyncResult *result, gpointer data)
   else if (request->code && !g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED))
     {
       g_autofree gchar *question = mesh_tr_format ("LegacyFTB::Page|",
-        "Failed to download pack information for code %1.\nShould it be removed now?", (const gchar *[]) { request->code, NULL });
+                                                   "Failed to download pack information for code %1.\nShould it be removed now?", (const gchar *[]){ request->code, NULL });
       confirm_remove (page, mesh_tr_context ("LegacyFTB::Page|", "FTB private packs"), question, request->code);
     }
   else if (error)
@@ -472,7 +470,8 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   gtk_box_append (GTK_BOX (header), switcher);
   const gchar *labels[] = {
     mesh_tr_context ("LegacyFTB::FilterModel|", "Sort by game version"),
-    mesh_tr_context ("LegacyFTB::FilterModel|", "Sort by name"), NULL,
+    mesh_tr_context ("LegacyFTB::FilterModel|", "Sort by name"),
+    NULL,
   };
   view->order = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
   gtk_box_append (GTK_BOX (header), GTK_WIDGET (view->order));
@@ -487,7 +486,7 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
       view->rows[i] = g_list_store_new (MESH_TYPE_CONTENT_PROJECT);
       view->sorters[i] = gtk_custom_sorter_new (mesh_ftb_list_model_compare, &view->sort, NULL);
       g_autoptr (GtkSortListModel) sorted = gtk_sort_list_model_new (G_LIST_MODEL (g_object_ref (view->rows[i])),
-        GTK_SORTER (g_object_ref (view->sorters[i])));
+                                                                     GTK_SORTER (g_object_ref (view->sorters[i])));
       view->panes[i] = mesh_pack_catalog_controls_new (G_LIST_MODEL (sorted), session, cache, "LegacyFTB::Page|", "FTBPacks", FALSE, TRUE);
       gtk_stack_add_titled (view->tabs, view->panes[i].widget, ids[i], mesh_tr_context ("LegacyFTB::Page|", titles[i]));
       gtk_widget_set_visible (view->panes[i].header, i == MESH_FTB_PRIVATE);
@@ -504,6 +503,5 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   g_signal_connect_object (view->remove, "clicked", G_CALLBACK (remove_clicked), page, 0);
   g_signal_connect_object (view->order, "notify::selected", G_CALLBACK (sort_changed), page, 0);
   g_signal_connect_object (view->tabs, "notify::visible-child", G_CALLBACK (tab_changed), page, 0);
-  return (MeshPageSpec) { .id = "legacy_ftb", .title = mesh_tr_context ("LegacyFTB::Page|", "FTB Legacy"), .help = "FTB-platform", .content = page,
-                          .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "legacy_ftb", .title = mesh_tr_context ("LegacyFTB::Page|", "FTB Legacy"), .help = "FTB-platform", .content = page, .opened = opened, .closed = closed };
 }

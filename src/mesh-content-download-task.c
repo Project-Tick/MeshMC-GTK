@@ -3,9 +3,9 @@
 #include <errno.h>
 #include <glib/gstdio.h>
 
+#include "mesh-download.h"
 #include "mesh-file-system.h"
 #include "mesh-json-format.h"
-#include "mesh-download.h"
 #include "mesh-net-job.h"
 #include "mesh-po-translator.h"
 
@@ -429,7 +429,7 @@ stage_manual (MeshContentDownloadTask *self, Transfer *transfer, GFile *source, 
   if (!g_file_copy (source, transfer->staged, G_FILE_COPY_NOFOLLOW_SYMLINKS, cancel, NULL, NULL, error))
     return FALSE;
   g_autoptr (GFileInfo) info = g_file_query_info (transfer->staged, "standard::type,standard::size",
-                                               G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancel, error);
+                                                  G_FILE_QUERY_INFO_NOFOLLOW_SYMLINKS, cancel, error);
   if (!info)
     return FALSE;
   if (g_file_info_get_file_type (info) != G_FILE_TYPE_REGULAR ||
@@ -587,7 +587,6 @@ mesh_content_download_task_new_manual (SoupSession *session, MeshModFolder *fold
     g_ptr_array_add (self->items, mesh_download_item_copy (items->pdata[i]));
   return MESH_TASK (self);
 }
-
 
 MeshTask *
 mesh_content_download_task_new (SoupSession *session, MeshModFolder *folder, GPtrArray *items)

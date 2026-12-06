@@ -1,7 +1,7 @@
 #include "mesh-desktop-services.h"
-#include "mesh-version-picker.h"
 #include "mesh-dialogs.h"
 #include "mesh-pages.h"
+#include "mesh-version-picker.h"
 
 typedef struct
 {
@@ -70,7 +70,7 @@ update_buttons (ProviderPage *view)
   const gchar *noun = mesh_tr (mesh_content_type_noun (view->content_type, FALSE));
   MeshContentProject *project = gtk_single_selection_get_selected_item (view->selection);
   gboolean queued = project && view->dialog &&
-    mesh_download_content_dialog_queued (view->dialog, mesh_content_project_info (project)->name);
+                    mesh_download_content_dialog_queued (view->dialog, mesh_content_project_info (project)->name);
   const GPtrArray *versions = project ? mesh_content_project_versions (project) : NULL;
   g_autofree gchar *label = NULL;
   const gchar *text;
@@ -87,7 +87,7 @@ update_buttons (ProviderPage *view)
   else
     {
       label = mesh_tr_format ("ContentProviderPage|", queued ? "Deselect %1 for download" : "Select %1 for download",
-        (const gchar *[]) { noun, NULL });
+                              (const gchar *[]){ noun, NULL });
       text = label;
     }
   gtk_button_set_label (GTK_BUTTON (view->choose), text);
@@ -113,13 +113,14 @@ update_description (ProviderPage *view, MeshContentProject *project)
     g_string_append (html, title);
   if (info->authors && *info->authors)
     {
-      g_autofree gchar *by = mesh_tr_format ("ContentProviderPage|", "by %1", (const gchar *[]) { info->authors, NULL });
+      g_autofree gchar *by = mesh_tr_format ("ContentProviderPage|", "by %1", (const gchar *[]){ info->authors, NULL });
       g_autofree gchar *escaped = g_markup_escape_text (by, -1);
       g_string_append_printf (html, "<br>%s", escaped);
     }
   g_string_append (html, "<hr>");
   g_autofree gchar *summary = info->description ? g_markup_escape_text (info->description, -1) : NULL;
-  g_string_append (html, body && *body ? body : summary ? summary : "");
+  g_string_append (html, body && *body ? body : summary ? summary
+                                                        : "");
   mesh_project_description_page_set_html (view->description, html->str, info->website);
 }
 
@@ -135,7 +136,7 @@ update_versions (ProviderPage *view, MeshContentProject *project)
     {
       const MeshContentProjectInfo *info = mesh_content_project_info (project);
       g_autofree gchar *installed = mesh_download_content_dialog_installed_version (view->dialog,
-        mesh_content_provider_id (view->provider), info->id);
+                                                                                    mesh_content_provider_id (view->provider), info->id);
       for (guint i = 0; i < versions->len; ++i)
         {
           MeshDownloadItem *item = versions->pdata[i];
@@ -200,11 +201,9 @@ no_versions (ProviderPage *view, MeshContentProject *project, gboolean unavailab
 {
   if (!view->opened || !view->dialog || !gtk_widget_get_root (view->description))
     return;
-  const gchar *message = unavailable ?
-    "No versions of '%1' are available for this instance.\nThe author may have blocked third-party launchers, or there may be no build for this Minecraft version." :
-    "Every version of '%1' is on a release channel that the filter is currently hiding.";
+  const gchar *message = unavailable ? "No versions of '%1' are available for this instance.\nThe author may have blocked third-party launchers, or there may be no build for this Minecraft version." : "Every version of '%1' is on a release channel that the filter is currently hiding.";
   g_autofree gchar *detail = mesh_tr_format ("ContentProviderPage|", message,
-    (const gchar *[]) { mesh_content_project_info (project)->name, NULL });
+                                             (const gchar *[]){ mesh_content_project_info (project)->name, NULL });
   mesh_custom_message_box_show (view->description, mesh_tr_context ("ContentProviderPage|", "No versions available"), detail);
 }
 
@@ -359,7 +358,9 @@ search_with (ProviderPage *view, const gchar *term)
   g_hash_table_remove_all (view->pending);
   gtk_widget_set_visible (view->error, FALSE);
   const MeshContentSearch query = {
-    .type = view->content_type, .term = term, .filters = mesh_content_filter_widget_search (view->filters),
+    .type = view->content_type,
+    .term = term,
+    .filters = mesh_content_filter_widget_search (view->filters),
     .sort = gtk_drop_down_get_selected (view->sort),
   };
   view->blocking = TRUE;
@@ -428,7 +429,7 @@ filter_changed (GtkWidget *filters, gboolean search, gpointer data)
   else
     {
       mesh_content_provider_model_set_installed (view->model, view->installed,
-        !view->reinstall && mesh_content_filter_widget_hides_installed (filters));
+                                                 !view->reinstall && mesh_content_filter_widget_hides_installed (filters));
       update_project (view, TRUE);
     }
 }
@@ -488,7 +489,7 @@ set_installed (GtkWidget *page, MeshModMetadataIndex *installed)
   ProviderPage *view = view_for (page);
   g_set_object (&view->installed, installed);
   mesh_content_provider_model_set_installed (view->model, installed,
-    !view->reinstall && mesh_content_filter_widget_hides_installed (view->filters));
+                                             !view->reinstall && mesh_content_filter_widget_hides_installed (view->filters));
   update_project (view, TRUE);
 }
 
@@ -530,7 +531,7 @@ opened (GtkWidget *page)
   ProviderPage *view = view_for (page);
   view->opened = TRUE;
   const gchar *noun = mesh_tr (mesh_content_type_noun (view->content_type, TRUE));
-  g_autofree gchar *placeholder = mesh_tr_format ("ContentProviderPage|", "Search for %1...", (const gchar *[]) { noun, NULL });
+  g_autofree gchar *placeholder = mesh_tr_format ("ContentProviderPage|", "Search for %1...", (const gchar *[]){ noun, NULL });
   gtk_search_entry_set_placeholder_text (view->search, placeholder);
   if (!view->reinstall)
     {
@@ -560,8 +561,7 @@ reinstall_shortcut (GtkEventControllerKey *keys, guint key, guint code, GdkModif
 }
 
 static MeshPageSpec
-provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentType type, const gchar *version,
-                   const gchar *loader, MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
+provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentType type, const gchar *version, const gchar *loader, MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   ProviderPage *view = g_new0 (ProviderPage, 1);
@@ -662,16 +662,18 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   update_versions (view, NULL);
   if (mesh_content_type_uses_loader (type))
     mesh_content_provider_model_load_categories (view->model);
-  return (MeshPageSpec) {
-    .id = mesh_content_provider_id (provider), .title = mesh_content_provider_name (provider),
+  return (MeshPageSpec){
+    .id = mesh_content_provider_id (provider),
+    .title = mesh_content_provider_name (provider),
     .icon_name = provider == MESH_CONTENT_MODRINTH ? "modrinth" : "flame",
-    .content = page, .opened = opened, .closed = closed,
+    .content = page,
+    .opened = opened,
+    .closed = closed,
   };
 }
 
 void
-mesh_content_provider_pages_add (GtkWindow *dialog, MeshMinecraftInstance *instance, MeshContentType type,
-                                 MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
+mesh_content_provider_pages_add (GtkWindow *dialog, MeshMinecraftInstance *instance, MeshContentType type, MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
 {
   MeshPackProfile *profile = mesh_minecraft_instance_profile (instance);
   g_autoptr (MeshComponent) component = mesh_pack_profile_lookup (profile, "net.minecraft");

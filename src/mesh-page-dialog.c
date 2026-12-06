@@ -78,8 +78,7 @@ on_key (GtkEventControllerKey *controller, guint keyval, guint keycode, GdkModif
 }
 
 GtkWindow *
-mesh_page_dialog_new_full (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages,
-                           gsize count, const gchar *default_id, const gchar *geometry_key)
+mesh_page_dialog_new_full (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages, gsize count, const gchar *default_id, const gchar *geometry_key)
 {
   GtkWindow *window = GTK_WINDOW (adw_window_new ());
   gtk_window_set_title (window, title ? title : "");

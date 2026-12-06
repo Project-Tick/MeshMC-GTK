@@ -1,11 +1,11 @@
 #include "mesh-dependency-resolver.h"
 
-#include "mesh-pack-contents.h"
-#include "mesh-version-picker.h"
 #include "mesh-flame-api.h"
 #include "mesh-flame-content-model.h"
 #include "mesh-modrinth-api.h"
 #include "mesh-modrinth-content-model.h"
+#include "mesh-pack-contents.h"
+#include "mesh-version-picker.h"
 
 struct _MeshDependencyResolver
 {

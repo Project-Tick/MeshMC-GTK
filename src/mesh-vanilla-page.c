@@ -1,6 +1,6 @@
-#include "mesh-instance-creation-task.h"
-#include "mesh-index.h"
 #include "mesh-dialogs.h"
+#include "mesh-index.h"
+#include "mesh-instance-creation-task.h"
 #include "mesh-pages.h"
 
 typedef struct

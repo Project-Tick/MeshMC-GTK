@@ -1,9 +1,9 @@
 #include "mesh-version-picker.h"
 
 #ifdef MESH_MODPLATFORM_HTTP
+#include "mesh-download.h"
 #include "mesh-flame-api.h"
 #include "mesh-modrinth-api.h"
-#include "mesh-download.h"
 #endif
 
 static gboolean

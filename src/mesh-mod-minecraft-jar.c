@@ -1,8 +1,8 @@
 #include "mesh-mod-minecraft-jar.h"
 
-#include "mesh-zip.h"
 #include "mesh-launch-task.h"
 #include "mesh-minecraft-instance.h"
+#include "mesh-zip.h"
 
 static void
 execute (MeshLaunchStep *step, gpointer data)

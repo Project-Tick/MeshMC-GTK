@@ -1,6 +1,6 @@
 #pragma once
-#include "mesh-skin-types.h"
 #include "mesh-settings-object.h"
+#include "mesh-skin-types.h"
 
 #define MESH_TYPE_SKINS_MODEL (mesh_skins_model_get_type ())
 G_DECLARE_FINAL_TYPE (MeshSkinsModel, mesh_skins_model, MESH, SKINS_MODEL, GObject)

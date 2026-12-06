@@ -1,7 +1,7 @@
+#include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-java-common.h"
 #include "mesh-java-utils.h"
-#include "mesh-dialogs.h"
 #include "mesh-settings-page.h"
 
 typedef struct
@@ -342,11 +342,11 @@ mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupS
   gint min = setting_integer (settings, "MinMemAlloc"), max = setting_integer (settings, "MaxMemAlloc");
   gint maximum = ram > 0 ? MAX (128, ram) : 65536;
   view->min = ADW_SPIN_ROW (page_memory (memory, mesh_tr_context ("JavaPage|", "Minimum memory allocation:"),
-    mesh_tr_context ("JavaPage|", "The amount of memory Minecraft is started with."), 128, maximum, 128, MIN (min, max)));
+                                         mesh_tr_context ("JavaPage|", "The amount of memory Minecraft is started with."), 128, maximum, 128, MIN (min, max)));
   view->max = ADW_SPIN_ROW (page_memory (memory, mesh_tr_context ("JavaPage|", "Maximum memory allocation:"),
-    mesh_tr_context ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."), 128, maximum, 128, MAX (min, max)));
+                                         mesh_tr_context ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."), 128, maximum, 128, MAX (min, max)));
   view->permgen = ADW_SPIN_ROW (page_memory (memory, "PermGen:",
-    mesh_tr_context ("JavaPage|", "The amount of memory available to store loaded Java classes."), 64, 999999999, 8, setting_integer (settings, "PermGen")));
+                                             mesh_tr_context ("JavaPage|", "The amount of memory available to store loaded Java classes."), 64, 999999999, 8, setting_integer (settings, "PermGen")));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (view->min), mesh_tr_context ("JavaPage|", "The amount of memory Minecraft is started with."));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (view->max), mesh_tr_context ("JavaPage|", "The maximum amount of memory Minecraft is allowed to use."));
   adw_action_row_set_subtitle (ADW_ACTION_ROW (view->permgen), mesh_tr_context ("JavaPage|", "The amount of memory available to store loaded Java classes."));

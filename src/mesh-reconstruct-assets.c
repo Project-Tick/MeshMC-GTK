@@ -1,7 +1,7 @@
 #include "mesh-reconstruct-assets.h"
 
-#include "mesh-launch-task.h"
 #include "mesh-assets-utils.h"
+#include "mesh-launch-task.h"
 #include "mesh-minecraft-instance.h"
 
 static void

@@ -13,16 +13,16 @@
 #endif
 
 #include "BuildConfig.h"
+#include "mesh-base-external-tool.h"
 #include "mesh-commandline.h"
 #include "mesh-desktop-integration.h"
 #include "mesh-desktop-services.h"
-#include "mesh-launcher-runtime.h"
-#include "mesh-java-utils.h"
 #include "mesh-index.h"
-#include "mesh-quick-play-target.h"
 #include "mesh-ini-file.h"
-#include "mesh-base-external-tool.h"
+#include "mesh-java-utils.h"
+#include "mesh-launcher-runtime.h"
 #include "mesh-pages.h"
+#include "mesh-quick-play-target.h"
 #include "mesh-settings-page.h"
 #include "mesh-wizard.h"
 
@@ -91,7 +91,8 @@ static gchar *
 canonical_filename (const gchar *value, const gchar *cwd)
 {
   g_autofree gchar *scheme = value ? g_uri_parse_scheme (value) : NULL;
-  return !value ? NULL : scheme && !g_path_is_absolute (value) ? g_strdup (value) : g_canonicalize_filename (value, cwd);
+  return !value ? NULL : scheme && !g_path_is_absolute (value) ? g_strdup (value)
+                                                               : g_canonicalize_filename (value, cwd);
 }
 
 static gboolean
@@ -101,7 +102,7 @@ valid_request (GHashTable *args, GError **error)
   if (argument (args, "server") && argument (args, "world"))
     problem = "--server and --world are mutually exclusive!";
   else if (!argument (args, "launch") && (argument (args, "server") || argument (args, "world") ||
-           argument (args, "profile") || flag (args, "offline")))
+                                          argument (args, "profile") || flag (args, "offline")))
     problem = "--server, --world, --profile and --offline require --launch.";
   else if (argument (args, "name") && !flag (args, "offline"))
     problem = "--name requires --launch and --offline.";
@@ -115,36 +116,87 @@ valid_request (GHashTable *args, GError **error)
 static void
 register_settings (MeshSettings *settings)
 {
-  const struct { const gchar *key, *alias, *value; } strings[] = {
+  const struct
+  {
+    const gchar *key, *alias, *value;
+  } strings[] = {
     { "ShownNotifications", NULL, "" },
-    { "LastUsedGroupForNewInstance", NULL, "" }, { "ConsoleFont", NULL, "Monospace" },
-    { "InstanceDir", NULL, "instances" }, { "AdditionalInstanceDirs", NULL, "" },
-    { "LastUsedInstDirForNewInstance", NULL, "" }, { "CentralModsDir", "ModsDir", "mods" },
-    { "IconsDir", NULL, "icons" }, { "DefaultInstanceIcon", NULL, "" }, { "SkinsDir", NULL, "skins" },
-    { "JsonEditor", NULL, "" }, { "Language", NULL, "" }, { "ProxyType", NULL, "None" },
-    { "ProxyAddr", "ProxyHostName", "127.0.0.1" }, { "ProxyUser", "ProxyUsername", "" }, { "ProxyPass", "ProxyPassword", "" },
-    { "JavaPath", NULL, "" }, { "JavaDir", NULL, "java" }, { "JavaArchitecture", NULL, "" }, { "JavaVersion", NULL, "" },
-    { "JavaVendor", NULL, "" }, { "LastHostname", NULL, "" }, { "JvmArgs", NULL, "" },
-    { "MCLaunchMethod", NULL, "LauncherPart" }, { "LastOfflinePlayerName", NULL, "" }, { "WrapperCommand", NULL, "" },
-    { "PreLaunchCommand", "PreLaunchCmd", "" }, { "PostExitCommand", "PostExitCmd", "" }, { "InstSortMode", NULL, "Name" },
-    { "SelectedInstance", NULL, "" }, { "MainWindowState", NULL, "" }, { "MainWindowGeometry", NULL, "" },
-    { "ConsoleWindowState", NULL, "" }, { "ConsoleWindowGeometry", NULL, "" }, { "SettingsGeometry", NULL, "" },
-    { "PagedGeometry", NULL, "" }, { "DataPackManagerGeometry", NULL, "" }, { "NewInstanceGeometry", NULL, "" },
-    { "AccountsDialogGeometry", NULL, "" }, { "AccountsDialogSplitterState", NULL, "" }, { "PasteEEAPIKey", NULL, "meshmc" },
+    { "LastUsedGroupForNewInstance", NULL, "" },
+    { "ConsoleFont", NULL, "Monospace" },
+    { "InstanceDir", NULL, "instances" },
+    { "AdditionalInstanceDirs", NULL, "" },
+    { "LastUsedInstDirForNewInstance", NULL, "" },
+    { "CentralModsDir", "ModsDir", "mods" },
+    { "IconsDir", NULL, "icons" },
+    { "DefaultInstanceIcon", NULL, "" },
+    { "SkinsDir", NULL, "skins" },
+    { "JsonEditor", NULL, "" },
+    { "Language", NULL, "" },
+    { "ProxyType", NULL, "None" },
+    { "ProxyAddr", "ProxyHostName", "127.0.0.1" },
+    { "ProxyUser", "ProxyUsername", "" },
+    { "ProxyPass", "ProxyPassword", "" },
+    { "JavaPath", NULL, "" },
+    { "JavaDir", NULL, "java" },
+    { "JavaArchitecture", NULL, "" },
+    { "JavaVersion", NULL, "" },
+    { "JavaVendor", NULL, "" },
+    { "LastHostname", NULL, "" },
+    { "JvmArgs", NULL, "" },
+    { "MCLaunchMethod", NULL, "LauncherPart" },
+    { "LastOfflinePlayerName", NULL, "" },
+    { "WrapperCommand", NULL, "" },
+    { "PreLaunchCommand", "PreLaunchCmd", "" },
+    { "PostExitCommand", "PostExitCmd", "" },
+    { "InstSortMode", NULL, "Name" },
+    { "SelectedInstance", NULL, "" },
+    { "MainWindowState", NULL, "" },
+    { "MainWindowGeometry", NULL, "" },
+    { "ConsoleWindowState", NULL, "" },
+    { "ConsoleWindowGeometry", NULL, "" },
+    { "SettingsGeometry", NULL, "" },
+    { "PagedGeometry", NULL, "" },
+    { "DataPackManagerGeometry", NULL, "" },
+    { "NewInstanceGeometry", NULL, "" },
+    { "AccountsDialogGeometry", NULL, "" },
+    { "AccountsDialogSplitterState", NULL, "" },
+    { "PasteEEAPIKey", NULL, "meshmc" },
   };
-  const struct { const gchar *key, *alias; gboolean value; } booleans[] = {
-    { "MacNativeMenuBar", "UseMacNativeMenuBar", TRUE }, { "ConfirmLogClear", NULL, TRUE },
-    { "ApplicationsMenuEntry", NULL, TRUE }, { "ConsoleOverflowStop", NULL, TRUE },
-    { "ShowConsole", NULL, FALSE }, { "AutoCloseConsole", NULL, FALSE }, { "ShowConsoleOnError", NULL, TRUE },
-    { "LogPrePostOutput", NULL, TRUE }, { "LaunchMaximized", "MCWindowMaximize", FALSE },
-    { "UseNativeOpenAL", NULL, FALSE }, { "UseNativeGLFW", NULL, FALSE }, { "ShowGameTime", NULL, TRUE },
-    { "ShowGlobalGameTime", NULL, TRUE }, { "RecordGameTime", NULL, TRUE }, { "ShowGameTimeHours", NULL, FALSE },
+  const struct
+  {
+    const gchar *key, *alias;
+    gboolean value;
+  } booleans[] = {
+    { "MacNativeMenuBar", "UseMacNativeMenuBar", TRUE },
+    { "ConfirmLogClear", NULL, TRUE },
+    { "ApplicationsMenuEntry", NULL, TRUE },
+    { "ConsoleOverflowStop", NULL, TRUE },
+    { "ShowConsole", NULL, FALSE },
+    { "AutoCloseConsole", NULL, FALSE },
+    { "ShowConsoleOnError", NULL, TRUE },
+    { "LogPrePostOutput", NULL, TRUE },
+    { "LaunchMaximized", "MCWindowMaximize", FALSE },
+    { "UseNativeOpenAL", NULL, FALSE },
+    { "UseNativeGLFW", NULL, FALSE },
+    { "ShowGameTime", NULL, TRUE },
+    { "ShowGlobalGameTime", NULL, TRUE },
+    { "RecordGameTime", NULL, TRUE },
+    { "ShowGameTimeHours", NULL, FALSE },
   };
-  const struct { const gchar *key, *alias; gint value; } integers[] = {
-    { "ConsoleFontSize", NULL, 11 }, { "ConsoleMaxLines", NULL, 100000 },
-    { "MinecraftWinWidth", "MCWindowWidth", 854 }, { "MinecraftWinHeight", "MCWindowHeight", 480 },
-    { "ProxyPort", NULL, 8080 }, { "MinMemAlloc", "MinMemoryAlloc", 512 }, { "MaxMemAlloc", "MaxMemoryAlloc", 1024 },
-    { "PermGen", NULL, 128 }, { "InstanceIconSize", NULL, 48 },
+  const struct
+  {
+    const gchar *key, *alias;
+    gint value;
+  } integers[] = {
+    { "ConsoleFontSize", NULL, 11 },
+    { "ConsoleMaxLines", NULL, 100000 },
+    { "MinecraftWinWidth", "MCWindowWidth", 854 },
+    { "MinecraftWinHeight", "MCWindowHeight", 480 },
+    { "ProxyPort", NULL, 8080 },
+    { "MinMemAlloc", "MinMemoryAlloc", 512 },
+    { "MaxMemAlloc", "MaxMemoryAlloc", 1024 },
+    { "PermGen", NULL, 128 },
+    { "InstanceIconSize", NULL, 48 },
   };
   for (guint i = 0; i < G_N_ELEMENTS (strings); ++i)
     mesh_settings_register (settings, (const gchar *[]){ strings[i].key, strings[i].alias, NULL }, g_variant_new_string (strings[i].value));
@@ -194,7 +246,7 @@ apply_proxy (MeshSettings *settings, gpointer data)
       g_autofree gchar *password = setting_string (settings, "ProxyPass");
       guint port = CLAMP (setting_integer (settings, "ProxyPort"), 1, 65535);
       uri = g_uri_join_with_user (G_URI_FLAGS_NONE, g_str_equal (mode, "HTTP") ? "http" : "socks5",
-        *user ? user : NULL, *user && *password ? password : NULL, NULL, host, port, "", NULL, NULL);
+                                  *user ? user : NULL, *user && *password ? password : NULL, NULL, host, port, "", NULL, NULL);
     }
   g_autoptr (GProxyResolver) resolver = g_simple_proxy_resolver_new (uri, NULL);
   soup_session_set_proxy_resolver (app->services.session, resolver);
@@ -203,15 +255,30 @@ apply_proxy (MeshSettings *settings, gpointer data)
 static void
 add_cache_bases (MeshApplication *app)
 {
-  static const struct { const gchar *key, *path; } bases[] = {
-    { "asset_indexes", "assets/indexes" }, { "asset_objects", "assets/objects" },
-    { "versions", "versions" }, { "libraries", "libraries" },
-    { "minecraftforge", "mods/minecraftforge" }, { "fmllibs", "mods/minecraftforge/libs" },
-    { "liteloader", "mods/liteloader" }, { "general", "cache" }, { "ATLauncherPacks", "cache/ATLauncherPacks" },
-    { "FTBPacks", "cache/FTBPacks" }, { "TechnicPacks", "cache/TechnicPacks" }, { "FlamePacks", "cache/FlamePacks" },
-    { "FlameModIcons", "cache/FlameModIcons" }, { "ModrinthPacks", "cache/ModrinthPacks" },
-    { "ModrinthModIcons", "cache/ModrinthModIcons" }, { "ContentImages", "cache/ContentImages" },
-    { "root", "." }, { "translations", "translations" }, { "icons", "cache/icons" }, { "meta", "meta" },
+  static const struct
+  {
+    const gchar *key, *path;
+  } bases[] = {
+    { "asset_indexes", "assets/indexes" },
+    { "asset_objects", "assets/objects" },
+    { "versions", "versions" },
+    { "libraries", "libraries" },
+    { "minecraftforge", "mods/minecraftforge" },
+    { "fmllibs", "mods/minecraftforge/libs" },
+    { "liteloader", "mods/liteloader" },
+    { "general", "cache" },
+    { "ATLauncherPacks", "cache/ATLauncherPacks" },
+    { "FTBPacks", "cache/FTBPacks" },
+    { "TechnicPacks", "cache/TechnicPacks" },
+    { "FlamePacks", "cache/FlamePacks" },
+    { "FlameModIcons", "cache/FlameModIcons" },
+    { "ModrinthPacks", "cache/ModrinthPacks" },
+    { "ModrinthModIcons", "cache/ModrinthModIcons" },
+    { "ContentImages", "cache/ContentImages" },
+    { "root", "." },
+    { "translations", "translations" },
+    { "icons", "cache/icons" },
+    { "meta", "meta" },
   };
   for (guint i = 0; i < G_N_ELEMENTS (bases); ++i)
     {
@@ -393,11 +460,11 @@ initialize (MeshApplication *app, GError **error)
   if (mesh_build_config.notification_url && *mesh_build_config.notification_url)
     {
       MeshNotificationOptions options = { mesh_build_config.notification_url, mesh_build_config.version_channel,
-        mesh_build_config.build_platform, mesh_build_config.full_version };
+                                          mesh_build_config.build_platform, mesh_build_config.full_version };
       s->notifications = mesh_notification_checker_new (s->session, s->cache, &options);
     }
   mesh_translations_update_async (s->translations, s->session, s->cache, NULL,
-    mesh_translations_selected (s->translations), app->cancel, NULL, NULL);
+                                  mesh_translations_selected (s->translations), app->cancel, NULL, NULL);
   return TRUE;
 }
 
@@ -469,7 +536,7 @@ mesh_application_show_settings (MeshApplication *app, GtkWindow *parent, const g
   for (guint i = 0; i < G_N_ELEMENTS (pages); ++i)
     pages[i].icon_name = icons[i];
   GtkWindow *window = mesh_page_dialog_new_full (parent, mesh_tr_context ("MainWindow|", "Preferences"), s->settings, pages, G_N_ELEMENTS (pages),
-    page ? page : pages[0].id, "SettingsGeometry");
+                                                 page ? page : pages[0].id, "SettingsGeometry");
   mesh_gui_set_window_theme (window, s->themes);
   mesh_page_container_set_theme (mesh_page_dialog_container (window), s->themes);
   gtk_window_set_application (window, s->gtk);
@@ -541,8 +608,7 @@ launch_finished (MeshTask *task, gpointer data)
 }
 
 static void
-launch_instance (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online, gboolean demo,
-                 const gchar *profile, const gchar *offline_name, MeshQuickPlayTarget *quick_play, MeshProfiler *profiler)
+launch_instance (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online, gboolean demo, const gchar *profile, const gchar *offline_name, MeshQuickPlayTarget *quick_play, MeshProfiler *profiler)
 {
   const gchar *id = mesh_instance_id (instance);
   if (g_hash_table_contains (app->controllers, id) || mesh_instance_is_running (instance))
@@ -572,13 +638,13 @@ launch_instance (MeshApplication *app, MeshInstance *instance, GtkWindow *parent
   if (profile && !account)
     {
       g_autofree gchar *description = mesh_tr_format ("MainWindow|", "Account '%1' could not be found.",
-        (const gchar *[]){ profile, NULL });
+                                                      (const gchar *[]){ profile, NULL });
       mesh_custom_message_box_show (GTK_WIDGET (parent ? parent : mesh_application_main (app, TRUE)), mesh_tr ("Error"), description);
       return;
     }
 
   g_autoptr (MeshTask) controller = mesh_launch_controller_new (app, &app->services, instance,
-    console ? console : parent, online, demo, account, offline_name, quick_play, profiler);
+                                                                console ? console : parent, online, demo, account, offline_name, quick_play, profiler);
   g_object_set_data_full (G_OBJECT (controller), "mesh-launch-instance", g_object_ref (instance), g_object_unref);
   g_signal_connect (controller, "finished", G_CALLBACK (launch_finished), app);
   g_hash_table_insert (app->controllers, g_strdup (id), g_object_ref (controller));
@@ -591,8 +657,7 @@ launch_instance (MeshApplication *app, MeshInstance *instance, GtkWindow *parent
 }
 
 void
-mesh_application_launch (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online,
-                         gboolean demo, const gchar *profile, const gchar *offline_name, MeshQuickPlayTarget *quick_play)
+mesh_application_launch (MeshApplication *app, MeshInstance *instance, GtkWindow *parent, gboolean online, gboolean demo, const gchar *profile, const gchar *offline_name, MeshQuickPlayTarget *quick_play)
 {
   launch_instance (app, instance, parent, online, demo, profile, offline_name, quick_play, NULL);
 }
@@ -635,8 +700,8 @@ startup_finished (gpointer data)
       g_autoptr (MeshInstance) instance = request->instance ? mesh_instance_list_find (app->services.instances, request->instance) : NULL;
       if (instance)
         {
-          g_autoptr (MeshQuickPlayTarget) target = request->server ? mesh_quick_play_multiplayer (request->server) :
-            request->world ? mesh_quick_play_singleplayer (request->world) : NULL;
+          g_autoptr (MeshQuickPlayTarget) target = request->server ? mesh_quick_play_multiplayer (request->server) : request->world ? mesh_quick_play_singleplayer (request->world)
+                                                                                                                                    : NULL;
           mesh_application_launch (app, instance, app->main, !request->offline, FALSE, request->profile, request->name, target);
         }
       else
@@ -645,7 +710,7 @@ startup_finished (gpointer data)
           if (request->instance)
             {
               g_autofree gchar *message = mesh_tr_format ("MainWindow|", "Instance '%1' could not be found.",
-                (const gchar *[]){ request->instance, NULL });
+                                                          (const gchar *[]){ request->instance, NULL });
               mesh_custom_message_box_show (GTK_WIDGET (window), mesh_tr ("Error"), message);
             }
         }
@@ -671,7 +736,7 @@ begin_request (MeshApplication *app, StartupRequest *request, GError **error)
       install_menu_entry (app);
       const MeshServices *s = &app->services;
       app->wizard = mesh_setup_wizard_new (s->gtk, s->settings, s->translations, s->session, s->cache,
-        s->runtimes, s->checker_jar, s->binary_directory, s->ram, startup_finished, app);
+                                           s->runtimes, s->checker_jar, s->binary_directory, s->ram, startup_finished, app);
     }
   g_queue_push_tail (&app->pending, request);
   if (app->wizard)
@@ -848,8 +913,7 @@ set_packaged_runtime (MeshApplication *app)
   g_autofree gchar *schemas = g_build_filename (share, "glib-2.0", "schemas", NULL);
   g_setenv ("GSETTINGS_SCHEMA_DIR", schemas, FALSE);
   const gchar *system_share = g_getenv ("XDG_DATA_DIRS");
-  g_autofree gchar *data_dirs = system_share && *system_share ?
-    g_strjoin (G_SEARCHPATH_SEPARATOR_S, share, system_share, NULL) : g_strdup (share);
+  g_autofree gchar *data_dirs = system_share && *system_share ? g_strjoin (G_SEARCHPATH_SEPARATOR_S, share, system_share, NULL) : g_strdup (share);
   g_setenv ("XDG_DATA_DIRS", data_dirs, TRUE);
   if (g_getenv ("GDK_PIXBUF_MODULE_FILE"))
     return;
@@ -885,8 +949,7 @@ data_directory (const gchar *argument_dir, const gchar *binary, const gchar *roo
   (void) binary;
 #endif
   g_autofree gchar *marker = g_build_filename (portable_root, "portable.txt", NULL);
-  return g_file_test (marker, G_FILE_TEST_IS_REGULAR) ? g_strdup (portable_root) :
-    g_build_filename (g_get_user_data_dir (), mesh_build_config.launcher_name, NULL);
+  return g_file_test (marker, G_FILE_TEST_IS_REGULAR) ? g_strdup (portable_root) : g_build_filename (g_get_user_data_dir (), mesh_build_config.launcher_name, NULL);
 #endif
 }
 
@@ -989,7 +1052,7 @@ mesh_application_run (gint argc, gchar **argv)
   g_autofree gchar *data_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256, app.directory, -1);
   g_autofree gchar *custom_id = argument (args, "dir") ? g_strdup_printf ("%s.data%.16s", application_id, data_hash) : NULL;
   app.services.gtk = GTK_APPLICATION (adw_application_new (custom_id ? custom_id : application_id,
-    G_APPLICATION_HANDLES_COMMAND_LINE | G_APPLICATION_HANDLES_OPEN));
+                                                           G_APPLICATION_HANDLES_COMMAND_LINE | G_APPLICATION_HANDLES_OPEN));
   app.windows = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);
   app.controllers = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, g_object_unref);
   app.cancel = g_cancellable_new ();

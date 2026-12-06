@@ -1,7 +1,7 @@
 #include <adwaita.h>
 
-#include "mesh-widgets.h"
 #include "mesh-po-translator.h"
+#include "mesh-widgets.h"
 
 #define ACTION_ITEM_KEY "mesh-page-action"
 #define SEPARATOR_KEY "mesh-page-action-separator"

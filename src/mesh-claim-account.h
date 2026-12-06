@@ -1,7 +1,7 @@
 #pragma once
 
-#include "mesh-launch-step.h"
 #include "mesh-auth-session.h"
+#include "mesh-launch-step.h"
 
 G_BEGIN_DECLS
 

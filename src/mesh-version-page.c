@@ -1,9 +1,9 @@
-#include "mesh-ui.h"
 #include "mesh-desktop-services.h"
-#include "mesh-version-filter-data.h"
 #include "mesh-dialogs.h"
-#include "mesh-theme.h"
 #include "mesh-settings-page.h"
+#include "mesh-theme.h"
+#include "mesh-ui.h"
+#include "mesh-version-filter-data.h"
 
 typedef struct
 {
@@ -186,8 +186,7 @@ controls (GtkWidget *page)
   gboolean modern = released && g_date_time_compare (released, fabric) >= 0;
   const gboolean eligible[] = { minecraft != NULL, released && g_date_time_compare (released, neo) >= 0, modern, modern };
   for (guint i = 0; i < G_N_ELEMENTS (eligible); ++i)
-    enable (view, loaders[i].action, modify && view->metadata && eligible[i] &&
-      mesh_pack_profile_can_install_loader (view->profile, loaders[i].uid));
+    enable (view, loaders[i].action, modify && view->metadata && eligible[i] && mesh_pack_profile_can_install_loader (view->profile, loaders[i].uid));
   enable (view, "liteloader", modify && view->metadata && released && g_date_time_compare (released, lite) <= 0);
 
   GPtrArray *warnings = patch ? mesh_version_file_warnings (patch) : NULL;
@@ -195,7 +194,7 @@ controls (GtkWidget *page)
   if (warnings && warnings->len)
     {
       g_autofree gchar *title = mesh_tr_format ("VersionPage|", "%1 possibly has issues.",
-        (const gchar *[]) { mesh_component_name (component), NULL });
+                                                (const gchar *[]){ mesh_component_name (component), NULL });
       g_autoptr (GString) message = g_string_new (NULL);
       for (guint i = 0; i < warnings->len; ++i)
         g_string_append_printf (message, "%s%s\n", mesh_tr_context ("VersionPage|", "Warning: "), (const gchar *) warnings->pdata[i]);
@@ -327,14 +326,15 @@ pick_version (GtkWidget *page, const gchar *uid, const LoaderChoice *loader)
   const gboolean parent_filter = (loader && loader->filter_parent) || mappings;
   if (parent_filter)
     mesh_version_proxy_set_filter (proxy, MESH_VERSION_PARENT, mesh_filter_new_exact (mc));
-  g_autofree gchar *title = loader ? g_strdup (mesh_tr_context ("VersionPage|", loader->title)) : mesh_tr_format ("VersionPage|",
-    "Change %1 version", (const gchar *[]) { old ? mesh_component_name (old) : uid, NULL });
+  g_autofree gchar *title = loader ? g_strdup (mesh_tr_context ("VersionPage|", loader->title)) : mesh_tr_format ("VersionPage|", "Change %1 version", (const gchar *[]){ old ? mesh_component_name (old) : uid, NULL });
   g_autofree gchar *empty = loader ? (parent_filter ? g_strconcat (mesh_tr_context ("VersionPage|", loader->empty), mc, NULL) : g_strdup (mesh_tr_context ("VersionPage|", loader->empty))) : NULL;
   const MeshVersionDialogOptions options = {
-    .title = title, .current = old ? mesh_component_version (old) : NULL, .expand_column = -1,
+    .title = title,
+    .current = old ? mesh_component_version (old) : NULL,
+    .expand_column = -1,
     .empty = mappings ? mesh_tr_context ("VersionPage|", "No intermediary mappings versions are currently available.") : empty,
-    .empty_error = mappings ? mesh_tr_context ("VersionPage|", "Couldn't load or download the intermediary mappings version lists!") :
-      loader ? mesh_tr_context ("VersionPage|", loader->error) : NULL,
+    .empty_error = mappings ? mesh_tr_context ("VersionPage|", "Couldn't load or download the intermediary mappings version lists!") : loader ? mesh_tr_context ("VersionPage|", loader->error)
+                                                                                                                                              : NULL,
   };
   VersionRequest *request = g_new0 (VersionRequest, 1);
   request->page = g_object_ref (page);
@@ -454,7 +454,7 @@ download_all (GtkWidget *page)
   if (!has_account (view->accounts))
     {
       mesh_custom_message_box_show (page, mesh_tr_context ("VersionPage|", "Error"),
-        mesh_tr_context ("VersionPage|", "MeshMC cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
+                                    mesh_tr_context ("VersionPage|", "MeshMC cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
       return;
     }
   g_autoptr (MeshTask) task = mesh_instance_create_update_task (MESH_INSTANCE (view->instance), TRUE);
@@ -520,8 +520,7 @@ version_action (GSimpleAction *action, GVariant *parameter, gpointer data)
   const gchar *name = g_action_get_name (G_ACTION (action));
   if (g_str_equal (name, "open-game") || g_str_equal (name, "open-libraries"))
     {
-      const gchar *path = g_str_equal (name, "open-game") ? mesh_instance_path (MESH_INSTANCE (view->instance), MESH_INSTANCE_GAME_ROOT) :
-        mesh_minecraft_instance_path (view->instance, MESH_MINECRAFT_LOCAL_LIBRARIES);
+      const gchar *path = g_str_equal (name, "open-game") ? mesh_instance_path (MESH_INSTANCE (view->instance), MESH_INSTANCE_GAME_ROOT) : mesh_minecraft_instance_path (view->instance, MESH_MINECRAFT_LOCAL_LIBRARIES);
       g_autoptr (GError) error = NULL;
       if (path && !mesh_desktop_open_directory (path, &error))
         report (page, error);
@@ -592,8 +591,8 @@ bind_row (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
   GPtrArray *warnings = patch ? mesh_version_file_warnings (patch) : NULL;
   gtk_label_set_text (name, mesh_component_name (component));
   gtk_label_set_text (version, mesh_component_version (component));
-  gtk_image_set_from_icon_name (GTK_IMAGE (image), warnings && warnings->len ? "dialog-warning-symbolic" :
-    mesh_component_enabled (component) ? "object-select-symbolic" : "action-unavailable-symbolic");
+  gtk_image_set_from_icon_name (GTK_IMAGE (image), warnings && warnings->len ? "dialog-warning-symbolic" : mesh_component_enabled (component) ? "object-select-symbolic"
+                                                                                                                                              : "action-unavailable-symbolic");
 }
 
 static void
@@ -665,9 +664,7 @@ install_icons (MeshThemeManager *themes, GtkWidget *page)
 }
 
 MeshPageSpec
-mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, MeshMetaIndex *metadata,
-                       MeshAccountList *accounts, MeshThemeManager *themes,
-                       void (*navigate) (GtkWidget *, const gchar *, gpointer), gpointer data)
+mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, MeshMetaIndex *metadata, MeshAccountList *accounts, MeshThemeManager *themes, void (*navigate) (GtkWidget *, const gchar *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
   VersionPage *view = g_new0 (VersionPage, 1);
@@ -717,7 +714,7 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
   gtk_search_entry_set_placeholder_text (GTK_SEARCH_ENTRY (filter_entry), mesh_tr_context ("VersionPage|", "Filter:"));
   view->filter = gtk_custom_filter_new (matches, view, NULL);
   GtkFilterListModel *filtered = gtk_filter_list_model_new (g_object_ref (mesh_pack_profile_model (view->profile)),
-    GTK_FILTER (g_object_ref (view->filter)));
+                                                            GTK_FILTER (g_object_ref (view->filter)));
   view->selection = gtk_single_selection_new (G_LIST_MODEL (filtered));
   GtkListItemFactory *factory = gtk_signal_list_item_factory_new ();
   g_signal_connect (factory, "setup", G_CALLBACK (setup_row), NULL);
@@ -740,5 +737,5 @@ mesh_version_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, 
   g_signal_connect_object (click, "pressed", G_CALLBACK (context_menu), page, 0);
   gtk_widget_add_controller (view->list, GTK_EVENT_CONTROLLER (click));
   controls (page);
-  return (MeshPageSpec) { .id = "version", .title = mesh_tr_context ("VersionPage|", "Version"), .help = "Instance-Version", .content = page, .closed = closed };
+  return (MeshPageSpec){ .id = "version", .title = mesh_tr_context ("VersionPage|", "Version"), .help = "Instance-Version", .content = page, .closed = closed };
 }

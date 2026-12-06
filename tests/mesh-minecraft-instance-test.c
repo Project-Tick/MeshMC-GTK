@@ -1,9 +1,9 @@
 #include "mesh-assets-utils.h"
 #include "mesh-minecraft-instance.h"
 
+#include "mesh-auth-session.h"
 #include "mesh-java-utils.h"
 #include "mesh-launch-task.h"
-#include "mesh-auth-session.h"
 #include "mesh-legacy-upgrade-task.h"
 
 #ifdef G_OS_UNIX

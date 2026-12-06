@@ -23,8 +23,7 @@ title (void)
 }
 
 MeshPageSpec
-mesh_data_pack_page_new (MeshMinecraftInstance *instance, MeshModFolder *folder, MeshSettings *settings,
-                          MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
+mesh_data_pack_page_new (MeshMinecraftInstance *instance, MeshModFolder *folder, MeshSettings *settings, MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache)
 {
   return mesh_mod_folder_page_new (MESH_INSTANCE (instance), folder, settings, "datapacks", title (), "Data-packs",
                                    MESH_CONTENT_DATA_PACK, metadata, session, cache);
@@ -96,7 +95,7 @@ updated (MeshInstance *instance, GtkWidget *page)
           if (view->open && view->inner.closed)
             view->inner.closed (view->inner.content);
           gtk_box_remove (GTK_BOX (page), view->inner.content);
-          view->inner = (MeshPageSpec) { 0 };
+          view->inner = (MeshPageSpec){ 0 };
         }
       g_set_object (&view->folder, folder);
       if (folder)
@@ -122,8 +121,7 @@ updated (MeshInstance *instance, GtkWidget *page)
 }
 
 MeshPageSpec
-mesh_global_data_pack_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, MeshMetaIndex *metadata,
-                                 SoupSession *session, MeshHttpCache *cache, void (*refresh) (GtkWidget *, gpointer), gpointer data)
+mesh_global_data_pack_page_new (MeshMinecraftInstance *instance, MeshSettings *settings, MeshMetaIndex *metadata, SoupSession *session, MeshHttpCache *cache, void (*refresh) (GtkWidget *, gpointer), gpointer data)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
   GlobalDataPacks *view = g_new0 (GlobalDataPacks, 1);
@@ -141,6 +139,5 @@ mesh_global_data_pack_page_new (MeshMinecraftInstance *instance, MeshSettings *s
   g_object_set_data_full (G_OBJECT (page), "mesh-global-data-packs", view, view_free);
   g_signal_connect_object (instance, "properties-changed", G_CALLBACK (updated), page, 0);
   updated (MESH_INSTANCE (instance), page);
-  return (MeshPageSpec) { .id = "datapacks", .title = title (), .help = "Data-packs", .content = page,
-                          .should_display = visible, .opened = opened, .closed = closed, .apply = apply };
+  return (MeshPageSpec){ .id = "datapacks", .title = title (), .help = "Data-packs", .content = page, .should_display = visible, .opened = opened, .closed = closed, .apply = apply };
 }

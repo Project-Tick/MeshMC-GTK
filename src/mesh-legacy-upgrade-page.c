@@ -1,5 +1,5 @@
-#include "mesh-legacy-upgrade-task.h"
 #include "mesh-dialogs.h"
+#include "mesh-legacy-upgrade-task.h"
 #include "mesh-pages.h"
 
 typedef struct

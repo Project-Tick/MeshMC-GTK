@@ -1,8 +1,8 @@
 #pragma once
 
 #include "mesh-base-instance.h"
-#include "mesh-world-list.h"
 #include "mesh-settings-object.h"
+#include "mesh-world-list.h"
 
 G_BEGIN_DECLS
 

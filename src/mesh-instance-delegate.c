@@ -1,7 +1,7 @@
 #include "mesh-icon-engine.h"
+#include "mesh-instance-view-api.h"
 #include "mesh-launch-task.h"
 #include "mesh-po-translator.h"
-#include "mesh-instance-view-api.h"
 #include "mesh-widgets.h"
 
 typedef struct
@@ -62,7 +62,8 @@ refresh_badges (GtkWidget *widget)
   for (guint i = 0; i < G_N_ELEMENTS (images); ++i)
     {
       g_autoptr (GdkPaintable) icon = card->themes ? mesh_theme_manager_lookup_icon (card->themes, names[i], size,
-        gtk_widget_get_scale_factor (widget)) : NULL;
+                                                                                     gtk_widget_get_scale_factor (widget))
+                                                   : NULL;
       gtk_image_set_pixel_size (GTK_IMAGE (images[i]), size);
       if (icon)
         gtk_image_set_from_paintable (GTK_IMAGE (images[i]), icon);

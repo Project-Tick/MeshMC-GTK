@@ -1,5 +1,5 @@
-#include "mesh-icon-engine.h"
 #include "mesh-dialogs.h"
+#include "mesh-icon-engine.h"
 
 typedef struct
 {

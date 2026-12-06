@@ -3,10 +3,10 @@
 
 #ifdef MESH_MINECRAFT_HTTP
 #include "mesh-auth-flow.h"
-#include "mesh-msa.h"
 #include "mesh-entitlements-step.h"
 #include "mesh-launcher-login-step.h"
 #include "mesh-msa-step.h"
+#include "mesh-msa.h"
 #include "mesh-set-cape-step.h"
 #include "mesh-set-skin-step.h"
 #include "mesh-xbox-profile-step.h"
@@ -185,7 +185,7 @@ fake_auth (SoupServer *server, SoupServerMessage *message, const gchar *path, GH
       g_assert_cmpstr (g_hash_table_lookup (fields, "client_id"), ==, "local-test-client");
       g_assert_cmpstr (g_hash_table_lookup (fields, "scope"), ==, "XboxLive.signin offline_access");
       static const gchar payload[] =
-        "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_url\":\"https://www.microsoft.com/link\",\"expires_in\":900}";
+          "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_url\":\"https://www.microsoft.com/link\",\"expires_in\":900}";
       soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
       soup_server_message_set_response (message, "application/json", SOUP_MEMORY_STATIC, payload, sizeof payload - 1);
       return;
@@ -216,7 +216,7 @@ device_flow_validation (void)
   for (guint i = 0; i < G_N_ELEMENTS (invalid_urls); ++i)
     {
       g_autofree gchar *body = g_strdup_printf (
-        "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_uri\":\"%s\",\"expires_in\":900}", invalid_urls[i]);
+          "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_uri\":\"%s\",\"expires_in\":900}", invalid_urls[i]);
       MeshAuthReply invalid = reply (SOUP_STATUS_OK, body);
       g_assert_cmpint (mesh_msa_device_code_step.accept (&flow, &invalid, &error), ==, MESH_AUTH_STEP_ERROR);
       g_bytes_unref (invalid.body);
@@ -228,7 +228,7 @@ device_flow_validation (void)
     }
 
   MeshAuthReply code = reply (SOUP_STATUS_OK,
-    "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_url\":\"https://example.invalid/link\",\"expires_in\":900}");
+                              "{\"device_code\":\"device\",\"user_code\":\"code\",\"verification_url\":\"https://example.invalid/link\",\"expires_in\":900}");
   g_assert_cmpint (mesh_msa_device_code_step.accept (&flow, &code, &error), ==, MESH_AUTH_STEP_DONE);
   g_bytes_unref (code.body);
   g_assert_no_error (error);

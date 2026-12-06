@@ -3,8 +3,8 @@
 #include <string.h>
 
 #include "mesh-json.h"
-#include "mesh-skin-utils.h"
 #include "mesh-po-translator.h"
+#include "mesh-skin-utils.h"
 
 struct _MeshCapeEntry
 {

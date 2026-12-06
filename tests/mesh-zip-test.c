@@ -2,8 +2,8 @@
 #include <archive_entry.h>
 #include <glib/gstdio.h>
 
-#include "mesh-zip.h"
 #include "mesh-export-to-zip-task.h"
+#include "mesh-zip.h"
 
 typedef struct
 {

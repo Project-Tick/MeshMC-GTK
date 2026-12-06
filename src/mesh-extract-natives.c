@@ -1,9 +1,9 @@
 #include "mesh-extract-natives.h"
 
-#include "mesh-zip.h"
 #include "mesh-java-version.h"
 #include "mesh-launch-task.h"
 #include "mesh-minecraft-instance.h"
+#include "mesh-zip.h"
 
 typedef struct
 {
