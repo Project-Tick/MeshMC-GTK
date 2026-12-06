@@ -60,10 +60,17 @@ selection (void)
   g_autoptr (GError) error = NULL;
   g_autofree gchar *directory = g_dir_make_tmp ("meshmc-translation-XXXXXX", &error);
   g_assert_no_error (error);
+  g_autofree gchar *bundled = g_build_filename (directory, "bundled", NULL);
+  g_assert_cmpint (g_mkdir_with_parents (bundled, 0700), ==, 0);
+  g_autofree gchar *bundled_turkish = g_build_filename (bundled, "tr.po", NULL);
+  g_assert_true (g_file_set_contents (bundled_turkish,
+                                    "msgctxt \"AboutDialog\"\nmsgid \"Close\"\nmsgstr \"Kapat\"\n\n"
+                                    "msgid \"Open\"\nmsgstr \"\"\n", -1, &error));
+  g_assert_no_error (error);
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
   mesh_settings_register_key (settings, "Language", g_variant_new_string ("tr"));
   g_autoptr (MeshTranslationsModel) model =
-      mesh_translations_model_new (directory, g_getenv ("MESH_TEST_LOCALE_DIR"), settings, &error);
+      mesh_translations_model_new (directory, bundled, settings, &error);
   g_assert_no_error (error);
   g_assert_cmpstr (mesh_translations_selected (model), ==, "tr");
   g_assert_cmpint (mesh_translations_selected_index (model), >=, 0);

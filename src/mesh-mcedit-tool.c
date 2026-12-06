@@ -34,7 +34,7 @@ mesh_mcedit_program_path (const gchar *path, GError **error)
         return g_steal_pointer (&candidate);
     }
 #endif
-  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, mesh_tr_context ("QObject|", "Path does not seem to be a MCEdit path"));
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, mesh_tr_context ("MCEdit", "Path does not seem to be a MCEdit path"));
   return NULL;
 }
 

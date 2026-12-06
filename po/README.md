@@ -7,4 +7,4 @@ meson compile -C build meshmc-pot
 msgfmt --check --output-file=/dev/null po/tr.po
 ```
 
-Submit translation changes to the GNOME GitLab repository. The existing [Crowdin project](https://crowdin.com/project/projtlauncher) contains the legacy catalogs.
+Submit translation changes through merge requests on [GNOME GitLab](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/merge_requests).

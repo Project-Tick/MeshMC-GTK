@@ -25,11 +25,11 @@ mesh_external_tool_check_directory (const gchar *path, GError **error)
 {
   if (!path || !*path)
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("QObject|", "Path is empty"));
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("ExternalTool", "Path is empty"));
       return FALSE;
     }
   if (g_file_test (path, G_FILE_TEST_IS_DIR))
     return TRUE;
-  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY, mesh_tr_context ("QObject|", "Path does not exist"));
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_DIRECTORY, mesh_tr_context ("ExternalTool", "Path does not exist"));
   return FALSE;
 }

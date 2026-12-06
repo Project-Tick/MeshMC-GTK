@@ -22,7 +22,7 @@ mesh_jprofiler_check (const gchar *path, GError **error)
 {
   if (!path || !*path)
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("QObject|", "Empty path"));
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("JavaProfiler", "Empty path"));
       return FALSE;
     }
   if (!mesh_external_tool_check_directory (path, error))
@@ -36,7 +36,7 @@ mesh_jprofiler_check (const gchar *path, GError **error)
       g_file_test (agent, G_FILE_TEST_IS_REGULAR) && g_file_test (enable, G_FILE_TEST_IS_REGULAR) &&
       g_file_test (enable, G_FILE_TEST_IS_EXECUTABLE))
     return TRUE;
-  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, mesh_tr_context ("QObject|", "Invalid JProfiler install"));
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, mesh_tr_context ("JavaProfiler", "Invalid JProfiler install"));
   return FALSE;
 }
 

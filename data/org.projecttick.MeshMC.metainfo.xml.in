@@ -856,7 +856,7 @@
   <url type="faq">https://projecttick.org/wiki/overview/faq/</url>
   <url type="help">https://projecttick.org/wiki</url>
   <url type="bugtracker">https://github.com/Project-Tick/MeshMC/issues</url>
-  <url type="translate">https://crowdin.com/project/projtlauncher</url>
+  <url type="translate">https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/blob/develop/po/README.md</url>
   <url type="contact">https://github.com/Project-Tick/MeshMC/issues</url>
   <url type="vcs-browser">https://github.com/Project-Tick/MeshMC</url>
   <url type="contribute">https://github.com/Project-Tick/MeshMC</url>

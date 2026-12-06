@@ -20,13 +20,13 @@ mesh_jvisualvm_check (const gchar *path, GError **error)
 {
   if (!path || !*path)
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("QObject|", "Empty path"));
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT, mesh_tr_context ("JavaProfiler", "Empty path"));
       return FALSE;
     }
   g_autofree gchar *name = g_path_get_basename (path);
   if (strstr (name, "visualvm") && g_file_test (path, G_FILE_TEST_IS_REGULAR) && g_file_test (path, G_FILE_TEST_IS_EXECUTABLE))
     return TRUE;
-  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, mesh_tr_context ("QObject|", "Invalid path to JVisualVM"));
+  g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, mesh_tr_context ("JavaProfiler", "Invalid path to JVisualVM"));
   return FALSE;
 }
 

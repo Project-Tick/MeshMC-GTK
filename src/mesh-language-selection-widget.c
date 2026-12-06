@@ -218,7 +218,7 @@ mesh_language_selection_widget_retranslate (GtkWidget *widget)
   LanguageWidgets *view = language_widgets (widget);
   gtk_column_view_column_set_title (view->language_column, mesh_tr_context ("TranslationsModel|", "Language"));
   gtk_column_view_column_set_title (view->completeness_column, mesh_tr_context ("TranslationsModel|", "Completeness"));
-  const gchar *args[] = { "https://crowdin.com/project/projtlauncher", NULL };
+  const gchar *args[] = { "https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/blob/develop/po/README.md", NULL };
   g_autofree gchar *help = mesh_tr_format ("LanguageSelectionWidget|",
                                            "Don't see your language or the quality is poor?<br/><a href=\"%1\">Help us with translations!</a>", args);
   g_auto (GStrv) lines = g_strsplit (help, "<br/>", -1);

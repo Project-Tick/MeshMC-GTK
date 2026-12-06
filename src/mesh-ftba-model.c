@@ -169,7 +169,7 @@ record (const gchar *app, const gchar *directory)
   pack->name = g_strdup (name);
   pack->directory = g_strdup (directory);
   pack->description = g_strdup (json_object_get_string_member_with_default (object, "description",
-                                                                            mesh_tr_context ("QObject|", "Description is missing in the FTB App instance.")));
+                                                                            mesh_tr_context ("FTBApp", "Description is missing in the FTB App instance.")));
   pack->minecraft = g_strdup (game);
   JsonArray *authors = mesh_json_require_array (json_object_get_member (object, "authors"), "authors", NULL);
   g_autoptr (GString) list = g_string_new (NULL);

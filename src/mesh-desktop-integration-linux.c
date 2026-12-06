@@ -81,7 +81,7 @@ unavailable (const gchar *root, const MeshMenuLocations *locations)
 
   g_autofree gchar *script = start_script (root);
   if (!(g_file_test (script, G_FILE_TEST_IS_REGULAR) && g_file_test (script, G_FILE_TEST_IS_EXECUTABLE)))
-    return mesh_tr_format ("QObject|", "This copy of MeshMC has no start script (%1).", (const gchar *const[]){ script, NULL });
+    return mesh_tr_format ("DesktopIntegration", "This copy of MeshMC has no start script (%1).", (const gchar *const[]){ script, NULL });
   return NULL;
 }
 

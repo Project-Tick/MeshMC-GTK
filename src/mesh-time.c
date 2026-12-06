@@ -17,12 +17,12 @@ mesh_time_format_duration (gint64 duration)
       if (days)
         {
           g_autofree gchar *d = g_strdup_printf ("%" G_GINT64_FORMAT, days);
-          return mesh_tr_format ("QObject|", "%1d %2h %3m", (const gchar *const[]){ d, h, m, NULL });
+          return mesh_tr_format ("PlayTime", "%1d %2h %3m", (const gchar *const[]){ d, h, m, NULL });
         }
-      return mesh_tr_format ("QObject|", "%1h %2m", (const gchar *const[]){ h, m, NULL });
+      return mesh_tr_format ("PlayTime", "%1h %2m", (const gchar *const[]){ h, m, NULL });
     }
   g_autofree gchar *s = g_strdup_printf ("%" G_GINT64_FORMAT, seconds);
-  return mesh_tr_format ("QObject|", "%1m %2s", (const gchar *const[]){ m, s, NULL });
+  return mesh_tr_format ("PlayTime", "%1m %2s", (const gchar *const[]){ m, s, NULL });
 }
 
 gchar *

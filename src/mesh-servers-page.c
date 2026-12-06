@@ -42,7 +42,7 @@ server_row_class_init (ServerRowClass *klass)
 static void
 server_row_init (ServerRow *row)
 {
-  row->name = g_strdup (mesh_tr_context ("QObject|", "Minecraft Server"));
+  row->name = g_strdup (mesh_tr_context ("ServersPage", "Minecraft Server"));
   row->address = g_strdup ("");
 }
 
