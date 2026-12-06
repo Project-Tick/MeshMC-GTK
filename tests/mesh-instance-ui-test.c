@@ -10,6 +10,7 @@
 #include "mesh-ui.h"
 #include "mesh-theme.h"
 #include "mesh-icon-engine.h"
+#include "mesh-java-common.h"
 #include "mesh-pack-browser-page.h"
 #ifdef MESH_MODPLATFORM_HTTP
 #include <libsoup/soup.h>
@@ -88,6 +89,56 @@ requires_display (gboolean mapped)
   (void) mapped;
 #endif
   return TRUE;
+}
+
+static void
+dialog_opening_selection (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  GtkWindow *parent = GTK_WINDOW (adw_window_new ());
+  gtk_window_present (parent);
+
+  mesh_offline_name_dialog_choose (GTK_WIDGET (parent), "ExamplePlayer", NULL, NULL, NULL);
+  settle_window_layout ();
+  AdwDialog *dialog = adw_window_get_visible_dialog (ADW_WINDOW (parent));
+  g_assert_true (ADW_IS_ALERT_DIALOG (dialog));
+  GtkWidget *entry = adw_alert_dialog_get_extra_child (ADW_ALERT_DIALOG (dialog));
+  GtkWidget *focus = adw_dialog_get_focus (dialog);
+  g_assert_nonnull (focus);
+  g_assert_true (focus == entry || gtk_widget_is_ancestor (focus, entry));
+  g_assert_cmpstr (gtk_editable_get_text (GTK_EDITABLE (entry)), ==, "ExamplePlayer");
+  g_assert_false (gtk_editable_get_selection_bounds (GTK_EDITABLE (entry), NULL, NULL));
+  gtk_editable_select_region (GTK_EDITABLE (entry), 0, -1);
+  gint start, end;
+  g_assert_true (gtk_editable_get_selection_bounds (GTK_EDITABLE (entry), &start, &end));
+  g_assert_cmpint (start, ==, 0);
+  g_assert_cmpint (end, ==, 13);
+  g_assert_true (adw_dialog_close (dialog));
+  settle_window_layout ();
+
+  g_assert_false (mesh_java_check_jvm_args ("-Xmx2G", parent));
+  settle_window_layout ();
+  g_autoptr (GListModel) windows = g_object_ref (gtk_window_get_toplevels ());
+  g_autoptr (GtkWindow) warning = NULL;
+  for (guint i = 0; i < g_list_model_get_n_items (windows); ++i)
+    {
+      g_autoptr (GtkWindow) candidate = g_list_model_get_item (windows, i);
+      if (gtk_window_get_transient_for (candidate) == parent)
+        {
+          warning = g_steal_pointer (&candidate);
+          break;
+        }
+    }
+  g_assert_nonnull (warning);
+  GtkLabel *message = GTK_LABEL (find_widget (gtk_window_get_child (warning), GTK_TYPE_LABEL, NULL));
+  g_assert_true (gtk_label_get_selectable (message));
+  g_assert_false (gtk_label_get_selection_bounds (message, NULL, NULL));
+  gtk_label_select_region (message, 0, -1);
+  g_assert_true (gtk_label_get_selection_bounds (message, NULL, NULL));
+  g_assert_true (GTK_IS_BUTTON (gtk_window_get_focus (warning)));
+  gtk_window_destroy (warning);
+  gtk_window_destroy (parent);
 }
 
 #ifdef MESH_MODPLATFORM_HTTP
@@ -437,7 +488,9 @@ adaptive_page_navigation (void)
   g_signal_emit_by_name (sidebar, "row-activated", gtk_list_box_get_row_at_index (sidebar, 1));
   g_assert_true (adw_navigation_split_view_get_show_content (split));
   g_assert_cmpstr (adw_navigation_page_get_title (detail), ==, "Second");
+  settle_window_layout ();
   gtk_window_destroy (window);
+  iterate ();
 }
 
 static void
@@ -588,7 +641,12 @@ version_and_log (void)
   g_autoptr (MeshComponent) component = g_list_model_get_item (mesh_pack_profile_model (profile), 1);
   g_assert_cmpstr (mesh_component_uid (component), ==, "net.fabricmc.fabric-loader");
   if (window)
-    gtk_window_destroy (window);
+    {
+      gtk_popover_popdown (actions);
+      settle_window_layout ();
+      gtk_window_destroy (window);
+      iterate ();
+    }
 
   MeshPageSpec log = mesh_log_page_new (instance, settings, NULL, NULL, NULL);
   g_autoptr (GtkWidget) log_page = g_object_ref_sink (log.content);
@@ -687,6 +745,12 @@ new_instance_and_icons (void)
 
   GtkListBox *sidebar = GTK_LIST_BOX (find_widget (GTK_WIDGET (window), GTK_TYPE_LIST_BOX, "pageList"));
   g_assert_nonnull (sidebar);
+  mesh_new_instance_dialog_suggest (window, "Suggested instance", NULL);
+  GtkWidget *name = find_widget (GTK_WIDGET (window), GTK_TYPE_ENTRY, NULL);
+  g_assert_nonnull (name);
+  g_assert_cmpstr (gtk_editable_get_text (GTK_EDITABLE (name)), ==, "Suggested instance");
+  g_assert_true (gtk_widget_grab_focus (name));
+  g_assert_false (gtk_editable_get_selection_bounds (GTK_EDITABLE (name), NULL, NULL));
   gtk_list_box_select_row (sidebar, gtk_list_box_get_row_at_index (sidebar, 1));
   GtkPaned *panes = GTK_PANED (find_widget (pack.content, GTK_TYPE_PANED, NULL));
   g_assert_nonnull (panes);
@@ -1079,7 +1143,10 @@ main (int argc, char **argv)
 #endif
   display_available = gtk_init_check ();
   if (display_available)
-    adw_init ();
+    {
+      adw_init ();
+      mesh_gui_configure_text_focus (gdk_display_get_default ());
+    }
   g_test_add_func ("/instance-ui/library-header-and-search", library_header_and_search);
   g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
   g_test_add_func ("/instance-ui/version-and-log", version_and_log);
@@ -1088,6 +1155,7 @@ main (int argc, char **argv)
   g_test_add_func ("/instance-ui/catalog-icons", catalog_icons);
 #endif
   g_test_add_func ("/instance-ui/new-instance-and-icons", new_instance_and_icons);
+  g_test_add_func ("/instance-ui/dialog-opening-selection", dialog_opening_selection);
   g_test_add_func ("/instance-ui/progress-dialog", progress_dialog_layout);
   g_test_add_func ("/instance-ui/pack-prompts", pack_prompts);
   g_test_add_func ("/instance-ui/download-summary-ownership", download_summary_ownership);

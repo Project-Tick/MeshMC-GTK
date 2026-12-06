@@ -25,6 +25,15 @@ mesh_gui_remove_closed_popover (GtkPopover *popover)
   g_idle_add_full (G_PRIORITY_DEFAULT_IDLE, unparent_popover, g_object_ref (popover), g_object_unref);
 }
 
+void
+mesh_gui_configure_text_focus (GdkDisplay *display)
+{
+  if (display)
+    g_object_set (gtk_settings_get_for_display (display),
+                  "gtk-entry-select-on-focus", FALSE,
+                  "gtk-label-select-on-focus", FALSE, NULL);
+}
+
 static guint32
 read_be32 (const guchar *data)
 {

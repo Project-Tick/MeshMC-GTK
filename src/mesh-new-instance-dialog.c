@@ -75,15 +75,6 @@ name_changed (GtkEditable *entry, GtkWindow *window)
 }
 
 static void
-name_focused (GtkEventControllerFocus *focus, GtkWindow *window)
-{
-  (void) focus;
-  NewInstanceDialog *view = dialog_widgets (window);
-  if (!view->name_edited)
-    gtk_editable_select_region (mesh_instance_identity_name_entry (view->form), 0, -1);
-}
-
-static void
 reset_name (GtkButton *button, GtkWindow *window)
 {
   (void) button;
@@ -296,9 +287,6 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   mesh_page_container_prepend_content (view->pages, view->form);
   GtkEditable *name = mesh_instance_identity_name_entry (view->form);
   g_signal_connect_object (name, "changed", G_CALLBACK (name_changed), window, 0);
-  GtkEventController *focus = gtk_event_controller_focus_new ();
-  g_signal_connect_object (focus, "enter", G_CALLBACK (name_focused), window, 0);
-  gtk_widget_add_controller (GTK_WIDGET (name), focus);
 
   GtkWidget *cancel = gtk_button_new_with_label (mesh_tr ("Cancel"));
   adw_header_bar_pack_start (header, cancel);

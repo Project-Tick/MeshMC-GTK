@@ -44,6 +44,7 @@ show_text (GtkWindow *parent, const gchar *title, const gchar *message, const gc
   gtk_widget_set_halign (close, GTK_ALIGN_END);
   gtk_box_append (GTK_BOX (body), close);
   g_signal_connect_swapped (close, "clicked", G_CALLBACK (gtk_window_destroy), dialog);
+  gtk_window_set_focus (GTK_WINDOW (dialog), close);
   gtk_window_present (GTK_WINDOW (dialog));
 }
 

@@ -349,6 +349,7 @@ initialize (MeshApplication *app, GError **error)
   if (!s->translations)
     return FALSE;
   GdkDisplay *display = gdk_display_get_default ();
+  mesh_gui_configure_text_focus (display);
   s->themes = mesh_theme_manager_new (display);
   GtkIconTheme *icons = display ? gtk_icon_theme_get_for_display (display) : NULL;
   if (icons && !in_build)

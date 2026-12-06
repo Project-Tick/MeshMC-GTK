@@ -58,6 +58,7 @@ static void
 page_widgets_free (gpointer data)
 {
   PageWidgets *view = data;
+  g_clear_weak_pointer (&view->stack);
   g_ptr_array_unref (view->pages);
   g_clear_object (&view->themes);
   g_free (view);
@@ -117,6 +118,8 @@ row_selected (GtkListBox *list, GtkListBoxRow *row, GtkWidget *container)
 {
   (void) list;
   PageWidgets *view = page_widgets (container);
+  if (!view->stack)
+    return;
   Page *previous = view->current;
   Page *page = row ? g_object_get_data (G_OBJECT (row), "mesh-page") : NULL;
   if (page == previous)
@@ -163,7 +166,7 @@ page_container_new (GtkWindow *window, const gchar *title, AdwHeaderBar **header
   gtk_list_box_set_selection_mode (view->list, GTK_SELECTION_SINGLE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->sidebar), GTK_WIDGET (view->list));
 
-  view->stack = GTK_STACK (gtk_stack_new ());
+  g_set_weak_pointer (&view->stack, GTK_STACK (gtk_stack_new ()));
   view->empty = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
   gtk_stack_add_child (view->stack, view->empty);
   gtk_widget_set_hexpand (body, TRUE);
