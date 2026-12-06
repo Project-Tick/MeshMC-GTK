@@ -45,9 +45,8 @@ set_response (AdwAlertDialog *dialog, const gchar *id, const gchar *label, gint 
 static void
 update_responses (AdwAlertDialog *dialog, gint remaining)
 {
-  const gchar *context = "NotificationDialog|";
-  set_response (dialog, "suppress", g_dpgettext2 (GETTEXT_PACKAGE, context, "Don't show again"), remaining);
-  set_response (dialog, "close", g_dpgettext2 (GETTEXT_PACKAGE, context, "Close"), remaining - 5);
+  set_response (dialog, "suppress", C_ ("NotificationDialog|", "Don't show again"), remaining);
+  set_response (dialog, "close", C_ ("NotificationDialog|", "Close"), remaining - 5);
   adw_dialog_set_can_close (ADW_DIALOG (dialog), remaining <= 5);
 }
 

@@ -105,7 +105,7 @@ update_buttons (ProviderPage *view)
     text = C_ ("ContentProviderPage|", "Cannot select invalid version :(");
   else
     {
-      label = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ContentProviderPage|", queued ? "Deselect %1 for download" : "Select %1 for download"), (const gchar *[]){ noun, NULL });
+      label = mesh_format (queued ? C_ ("ContentProviderPage|", "Deselect %1 for download") : C_ ("ContentProviderPage|", "Select %1 for download"), (const gchar *[]){ noun, NULL });
       text = label;
     }
   gtk_button_set_label (GTK_BUTTON (view->choose), text);

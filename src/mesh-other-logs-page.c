@@ -309,7 +309,7 @@ delete_files (GtkWidget *page, GStrv files, gboolean all)
   request->all = all;
   guint count = g_strv_length (files);
   g_autofree gchar *names = all ? g_strjoinv ("\n", files) : g_strdup (files[0]);
-  g_autofree gchar *question = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "OtherLogsPage|", all ? "Do you really want to delete these files?\n%1" : "Do you really want to delete %1?"), (const gchar *[]){ names, NULL });
+  g_autofree gchar *question = mesh_format (all ? C_ ("OtherLogsPage|", "Do you really want to delete these files?\n%1") : C_ ("OtherLogsPage|", "Do you really want to delete %1?"), (const gchar *[]){ names, NULL });
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new ((all ? C_ ("OtherLogsPage|", "Clean up") : C_ ("OtherLogsPage|", "Delete")),
                                                                    all && count > 5 ? C_ ("OtherLogsPage|", "Do you really want to delete all log files?") : question));
   if (all && count > 5)
@@ -323,7 +323,7 @@ delete_files (GtkWidget *page, GStrv files, gboolean all)
       gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), list);
       adw_alert_dialog_set_extra_child (dialog, scroll);
     }
-  adw_alert_dialog_add_responses (dialog, "cancel", _ (all ? "Cancel" : "No"), "delete", _ (all ? "OK" : "Yes"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", all ? _("Cancel") : _("No"), "delete", all ? _("OK") : _("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);

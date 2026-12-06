@@ -20,8 +20,9 @@ messages (void)
   g_assert_cmpstr (_("Missing test message"), ==, "Missing test message");
   g_assert_cmpstr (C_ ("Unknown context", "Open"), ==, "Open");
 
-  if (g_str_equal (setlocale (LC_CTYPE, NULL), "C"))
-    g_test_skip ("No UTF-8 locale available for the Gettext test");
+  const gchar *locale = setlocale (LC_CTYPE, NULL);
+  if (g_str_equal (locale, "C") || g_str_has_prefix (locale, "C.") || g_str_equal (locale, "POSIX"))
+    g_test_skip ("The system has no locale that enables Gettext language overrides");
   else
     {
       g_assert_cmpstr (_("Open"), ==, "Aç");
@@ -40,7 +41,11 @@ gint
 main (gint argc, gchar **argv)
 {
   if (!setlocale (LC_ALL, ""))
+#ifdef G_OS_WIN32
+    g_setenv ("LC_ALL", "en-US.UTF-8", TRUE);
+#else
     g_setenv ("LC_ALL", "C.UTF-8", TRUE);
+#endif
   g_test_init (&argc, &argv, NULL);
   g_assert_cmpint (argc, ==, 2);
   catalog = argv[1];

@@ -52,14 +52,13 @@ mesh_offline_name_dialog_choose (GtkWidget *parent, const gchar *current_name, G
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  const gchar *context = "OfflineNameDialog|";
-  const gchar *prompt = g_dpgettext2 (GETTEXT_PACKAGE, context, "Choose your offline mode player name.");
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Player name"), prompt));
+  const gchar *prompt = C_ ("OfflineNameDialog|", "Choose your offline mode player name.");
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("OfflineNameDialog|", "Player name"), prompt));
   GtkWidget *entry = gtk_entry_new ();
   gtk_editable_set_text (GTK_EDITABLE (entry), current_name ? current_name : "");
   gtk_accessible_update_property (GTK_ACCESSIBLE (entry), GTK_ACCESSIBLE_PROPERTY_LABEL, prompt, -1);
   adw_alert_dialog_set_extra_child (dialog, entry);
-  adw_alert_dialog_add_responses (dialog, "retry", g_dpgettext2 (GETTEXT_PACKAGE, context, "Retry Online"),
+  adw_alert_dialog_add_responses (dialog, "retry", C_ ("OfflineNameDialog|", "Retry Online"),
                                   "cancel", _ ("Cancel"), "ok", _ ("OK"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "ok");

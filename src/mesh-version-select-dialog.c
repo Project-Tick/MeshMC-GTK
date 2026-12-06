@@ -52,8 +52,7 @@ mesh_version_select_dialog_choose (GtkWidget *parent, MeshVersionList *versions,
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  const gchar *context = "VersionSelectDialog|";
-  const gchar *title = options && options->title ? options->title : g_dpgettext2 (GETTEXT_PACKAGE, context, "Choose Version");
+  const gchar *title = options && options->title ? options->title : C_ ("VersionSelectDialog|", "Choose Version");
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, NULL));
   gboolean required = options && options->require_selection;
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 400);
@@ -63,11 +62,11 @@ mesh_version_select_dialog_choose (GtkWidget *parent, MeshVersionList *versions,
   GtkWidget *selector = mesh_version_select_widget_new (proxy);
   gtk_widget_set_size_request (selector, -1, 260);
   gtk_box_append (GTK_BOX (box), selector);
-  GtkWidget *button = gtk_button_new_with_mnemonic (g_dpgettext2 (GETTEXT_PACKAGE, context, "&Refresh")[0] == '&'
+  GtkWidget *button = gtk_button_new_with_mnemonic (C_ ("VersionSelectDialog|", "&Refresh")[0] == '&'
                                                         ? "_Refresh"
-                                                        : g_dpgettext2 (GETTEXT_PACKAGE, context, "&Refresh"));
+                                                        : C_ ("VersionSelectDialog|", "&Refresh"));
   gtk_widget_set_halign (button, GTK_ALIGN_START);
-  gtk_widget_set_tooltip_text (button, g_dpgettext2 (GETTEXT_PACKAGE, context, "Reloads the version list."));
+  gtk_widget_set_tooltip_text (button, C_ ("VersionSelectDialog|", "Reloads the version list."));
   gtk_box_append (GTK_BOX (box), button);
   g_signal_connect_object (button, "clicked", G_CALLBACK (refresh), selector, 0);
 

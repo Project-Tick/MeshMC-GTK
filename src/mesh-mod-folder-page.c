@@ -514,7 +514,7 @@ download_error (DownloadFlow *flow, const GError *error)
 {
   if (!error || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_CANCELLED) || !flow_active (flow))
     return;
-  g_autofree gchar *message = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ModFolderPage|", flow->update ? "Some updates failed to download: %1" : "Some files failed to download: %1"), (const gchar *[]){ error->message, NULL });
+  g_autofree gchar *message = mesh_format (flow->update ? C_ ("ModFolderPage|", "Some updates failed to download: %1") : C_ ("ModFolderPage|", "Some files failed to download: %1"), (const gchar *[]){ error->message, NULL });
   mesh_custom_message_box_show (flow->page, (flow->update ? C_ ("ModFolderPage|", "Update Failed") : C_ ("ModFolderPage|", "Download Failed")), message);
 }
 

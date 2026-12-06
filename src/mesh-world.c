@@ -23,6 +23,7 @@
 #include <glib/gstdio.h>
 
 #include "mesh-gzip.h"
+#include "mesh-i18n.h"
 #include "mesh-nbt.h"
 #include "mesh-zip.h"
 
@@ -238,13 +239,16 @@ mesh_world_game_mode (MeshWorld *world)
 gchar *
 mesh_world_game_mode_label (MeshWorld *world)
 {
-  static const gchar *const labels[] = { "Survival", "Creative", "Adventure", "Spectator" };
+  static const gchar *const labels[] = {
+    NC_ ("GameType", "Survival"), NC_ ("GameType", "Creative"),
+    NC_ ("GameType", "Adventure"), NC_ ("GameType", "Spectator"),
+  };
   const MeshGameMode mode = mesh_world_game_mode (world);
   if (mode != MESH_GAME_MODE_UNKNOWN)
-    return g_strdup (g_dpgettext2 (NULL, "GameType", labels[mode]));
+    return g_strdup (g_dpgettext2 (GETTEXT_PACKAGE, "GameType", labels[mode]));
   if (world->has_game_mode)
-    return g_strdup_printf (g_dpgettext2 (NULL, "GameType", "Unknown (%" G_GINT64_FORMAT ")"), world->game_mode);
-  return g_strdup (g_dpgettext2 (NULL, "GameType", "Undefined"));
+    return g_strdup_printf (C_ ("GameType", "Unknown (%" G_GINT64_FORMAT ")"), world->game_mode);
+  return g_strdup (C_ ("GameType", "Undefined"));
 }
 
 gboolean

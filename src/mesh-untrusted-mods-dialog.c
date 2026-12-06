@@ -59,9 +59,8 @@ mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths,
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  const gchar *context = "UntrustedModsDialog|";
   g_autofree gchar *body = as_markup ("<html><head/><body><p>This modpack installs code that is not hosted on Modrinth or CurseForge - either downloaded from another host, or carried inside the pack itself:</p></body></html>");
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Easy There!"), body));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("UntrustedModsDialog|", "Easy There!"), body));
   adw_alert_dialog_set_body_use_markup (dialog, TRUE);
 
   GtkWidget *content = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
@@ -90,12 +89,12 @@ mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths,
   gtk_label_set_xalign (label, 0.0f);
   gtk_box_append (GTK_BOX (content), GTK_WIDGET (label));
 
-  GtkWidget *check = gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "I trust this modpack and wish to proceed regardless"));
+  GtkWidget *check = gtk_check_button_new_with_label (C_ ("UntrustedModsDialog|", "I trust this modpack and wish to proceed regardless"));
   gtk_widget_set_sensitive (check, FALSE);
   gtk_box_append (GTK_BOX (content), check);
   adw_alert_dialog_set_extra_child (dialog, content);
   adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"),
-                                  "install", g_dpgettext2 (GETTEXT_PACKAGE, context, "Install anyway"), NULL);
+                                  "install", C_ ("UntrustedModsDialog|", "Install anyway"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_enabled (dialog, "install", FALSE);

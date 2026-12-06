@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: meshmc\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues\n"
-"POT-Creation-Date: 2026-12-06 15:46+0300\n"
+"POT-Creation-Date: 2026-12-06 16:46+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -217,9 +217,9 @@ msgstr ""
 #: src/mesh-java-settings-widget.c:383 src/mesh-launcher-page.c:223
 #: src/mesh-log-page.c:233 src/mesh-log-pages.h:96
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
-#: src/mesh-mod-folder-page.c:446 src/mesh-screenshots-page.c:202
-#: src/mesh-screenshots-page.c:450 src/mesh-world-list-page.c:427
-#: src/mesh-world-list-page.c:437
+#: src/mesh-mod-folder-page.c:446 src/mesh-other-logs-page.c:326
+#: src/mesh-screenshots-page.c:202 src/mesh-screenshots-page.c:450
+#: src/mesh-world-list-page.c:427 src/mesh-world-list-page.c:437
 msgid "No"
 msgstr ""
 
@@ -229,9 +229,9 @@ msgstr ""
 #: src/mesh-java-settings-widget.c:383 src/mesh-launcher-page.c:223
 #: src/mesh-log-page.c:233 src/mesh-log-pages.h:96
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
-#: src/mesh-mod-folder-page.c:446 src/mesh-screenshots-page.c:202
-#: src/mesh-screenshots-page.c:450 src/mesh-world-list-page.c:427
-#: src/mesh-world-list-page.c:437
+#: src/mesh-mod-folder-page.c:446 src/mesh-other-logs-page.c:326
+#: src/mesh-screenshots-page.c:202 src/mesh-screenshots-page.c:450
+#: src/mesh-world-list-page.c:427 src/mesh-world-list-page.c:437
 msgid "Yes"
 msgstr ""
 
@@ -259,10 +259,10 @@ msgstr ""
 #: src/mesh-launch-controller.c:583 src/mesh-main-window.c:307
 #: src/mesh-main-window.c:397 src/mesh-mod-folder-page.c:878
 #: src/mesh-mod-update-dialog.c:142 src/mesh-modrinth-export-dialog.c:363
-#: src/mesh-new-component-dialog.c:127 src/mesh-new-instance-dialog.c:310
-#: src/mesh-offline-name-dialog.c:63 src/mesh-other-logs-page.c:326
-#: src/mesh-profile-select-dialog.c:134 src/mesh-screenshots-page.c:247
-#: src/mesh-untrusted-mods-dialog.c:97 src/mesh-version-select-dialog.c:75
+#: src/mesh-new-component-dialog.c:126 src/mesh-new-instance-dialog.c:310
+#: src/mesh-offline-name-dialog.c:62 src/mesh-other-logs-page.c:326
+#: src/mesh-profile-select-dialog.c:133 src/mesh-screenshots-page.c:247
+#: src/mesh-untrusted-mods-dialog.c:96 src/mesh-version-select-dialog.c:74
 #: src/mesh-world-list-page.c:332
 msgid "Cancel"
 msgstr ""
@@ -567,6 +567,11 @@ msgctxt "ContentProviderPage|"
 msgid "Deselect %1 for download"
 msgstr ""
 
+#: src/mesh-content-provider-page.c:108
+msgctxt "ContentProviderPage|"
+msgid "Select %1 for download"
+msgstr ""
+
 #: src/mesh-content-provider-page.c:134
 msgctxt "ContentProviderPage|"
 msgid "by %1"
@@ -652,9 +657,9 @@ msgstr ""
 #: src/mesh-icon-picker-dialog.c:350 src/mesh-launch-controller.c:261
 #: src/mesh-main-window.c:397 src/mesh-mod-folder-page.c:878
 #: src/mesh-modrinth-export-dialog.c:277 src/mesh-modrinth-export-dialog.c:363
-#: src/mesh-new-component-dialog.c:127 src/mesh-offline-name-dialog.c:63
-#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:134
-#: src/mesh-screenshots-page.c:406 src/mesh-version-select-dialog.c:75
+#: src/mesh-new-component-dialog.c:126 src/mesh-offline-name-dialog.c:62
+#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
+#: src/mesh-screenshots-page.c:406 src/mesh-version-select-dialog.c:74
 #: src/mesh-version-select-widget.c:107 src/mesh-world-list-page.c:332
 msgid "OK"
 msgstr ""
@@ -3056,6 +3061,11 @@ msgctxt "MainWindow|"
 msgid "Total playtime: %1 hours"
 msgstr ""
 
+#: src/mesh-main-window.c:753
+msgctxt "MainWindow|"
+msgid "Total playtime: %1"
+msgstr ""
+
 #: src/mesh-main-window.c:803
 msgctxt "MainWindow|"
 msgid "Kill the running instance."
@@ -3507,6 +3517,11 @@ msgctxt "ModFolderPage|"
 msgid "Some updates failed to download: %1"
 msgstr ""
 
+#: src/mesh-mod-folder-page.c:517
+msgctxt "ModFolderPage|"
+msgid "Some files failed to download: %1"
+msgstr ""
+
 #: src/mesh-mod-folder-page.c:518
 msgctxt "ModFolderPage|"
 msgid "Update Failed"
@@ -3926,9 +3941,19 @@ msgctxt "NetJob|"
 msgid "%1 out of %2 files done"
 msgstr ""
 
-#: src/mesh-new-component-dialog.c:64
+#: src/mesh-new-component-dialog.c:64 src/mesh-new-component-dialog.c:122
 msgctxt "NewComponentDialog|"
 msgid "uid"
+msgstr ""
+
+#: src/mesh-new-component-dialog.c:118
+msgctxt "NewComponentDialog|"
+msgid "Add Empty Component"
+msgstr ""
+
+#: src/mesh-new-component-dialog.c:121
+msgctxt "NewComponentDialog|"
+msgid "Name"
 msgstr ""
 
 #: src/mesh-new-instance-dialog.c:259
@@ -4017,9 +4042,34 @@ msgctxt "NotesPage|"
 msgid "Notes"
 msgstr ""
 
-#: src/mesh-notification-dialog.c:84
+#: src/mesh-notification-dialog.c:48
+msgctxt "NotificationDialog|"
+msgid "Don't show again"
+msgstr ""
+
+#: src/mesh-notification-dialog.c:49
+msgctxt "NotificationDialog|"
+msgid "Close"
+msgstr ""
+
+#: src/mesh-notification-dialog.c:83
 msgctxt "NotificationDialog|"
 msgid "Notification"
+msgstr ""
+
+#: src/mesh-offline-name-dialog.c:55
+msgctxt "OfflineNameDialog|"
+msgid "Choose your offline mode player name."
+msgstr ""
+
+#: src/mesh-offline-name-dialog.c:56
+msgctxt "OfflineNameDialog|"
+msgid "Player name"
+msgstr ""
+
+#: src/mesh-offline-name-dialog.c:61
+msgctxt "OfflineNameDialog|"
+msgid "Retry Online"
 msgstr ""
 
 #: src/mesh-other-logs-page.c:154
@@ -4072,6 +4122,11 @@ msgctxt "OtherLogsPage|"
 msgid ""
 "Do you really want to delete these files?\n"
 "%1"
+msgstr ""
+
+#: src/mesh-other-logs-page.c:312
+msgctxt "OtherLogsPage|"
+msgid "Do you really want to delete %1?"
 msgstr ""
 
 #: src/mesh-other-logs-page.c:313
@@ -4209,6 +4264,26 @@ msgctxt "PreLaunchCommand|"
 msgid "Running Pre-Launch command: %1"
 msgstr ""
 
+#: src/mesh-profile-select-dialog.c:85
+msgctxt "ProfileSelectDialog|"
+msgid "Select an Account"
+msgstr ""
+
+#: src/mesh-profile-select-dialog.c:104
+msgctxt "ProfileSelectDialog|"
+msgid "%1 (in use)"
+msgstr ""
+
+#: src/mesh-profile-select-dialog.c:124
+msgctxt "ProfileSelectDialog|"
+msgid "Use as default?"
+msgstr ""
+
+#: src/mesh-profile-select-dialog.c:125
+msgctxt "ProfileSelectDialog|"
+msgid "Use as default for this instance only?"
+msgstr ""
+
 #: src/mesh-progress-dialog.c:224
 msgctxt "ProgressDialog|"
 msgid "Please wait..."
@@ -4338,6 +4413,13 @@ msgctxt "ScreenshotsPage|"
 msgid ""
 "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in "
 "your clipboard."
+msgstr ""
+
+#: src/mesh-screenshots-page.c:404
+msgctxt "ScreenshotsPage|"
+msgid ""
+"The <a href=\"%1\">link  to the uploaded album</a> has been placed in your "
+"clipboard."
 msgstr ""
 
 #: src/mesh-screenshots-page.c:405
@@ -4511,6 +4593,21 @@ msgstr ""
 #, c-format
 msgctxt "PlayTime"
 msgid "%1m %2s"
+msgstr ""
+
+#: src/mesh-untrusted-mods-dialog.c:63
+msgctxt "UntrustedModsDialog|"
+msgid "Easy There!"
+msgstr ""
+
+#: src/mesh-untrusted-mods-dialog.c:92
+msgctxt "UntrustedModsDialog|"
+msgid "I trust this modpack and wish to proceed regardless"
+msgstr ""
+
+#: src/mesh-untrusted-mods-dialog.c:97
+msgctxt "UntrustedModsDialog|"
+msgid "Install anyway"
 msgstr ""
 
 #: src/mesh-update.c:55
@@ -4873,6 +4970,21 @@ msgstr ""
 msgid "Latest"
 msgstr ""
 
+#: src/mesh-version-select-dialog.c:55
+msgctxt "VersionSelectDialog|"
+msgid "Choose Version"
+msgstr ""
+
+#: src/mesh-version-select-dialog.c:65 src/mesh-version-select-dialog.c:67
+msgctxt "VersionSelectDialog|"
+msgid "&Refresh"
+msgstr ""
+
+#: src/mesh-version-select-dialog.c:69
+msgctxt "VersionSelectDialog|"
+msgid "Reloads the version list."
+msgstr ""
+
 #: src/mesh-version-select-widget.c:105
 msgctxt "VersionSelectWidget|"
 msgid ""
@@ -5030,6 +5142,36 @@ msgstr ""
 #: src/mesh-world-list-page.c:701
 msgctxt "WorldListPage|"
 msgid "Worlds"
+msgstr ""
+
+#: src/mesh-world.c:243
+msgctxt "GameType"
+msgid "Survival"
+msgstr ""
+
+#: src/mesh-world.c:243
+msgctxt "GameType"
+msgid "Creative"
+msgstr ""
+
+#: src/mesh-world.c:244
+msgctxt "GameType"
+msgid "Adventure"
+msgstr ""
+
+#: src/mesh-world.c:244
+msgctxt "GameType"
+msgid "Spectator"
+msgstr ""
+
+#: src/mesh-world.c:250
+msgctxt "GameType"
+msgid "Unknown (%"
+msgstr ""
+
+#: src/mesh-world.c:251
+msgctxt "GameType"
+msgid "Undefined"
 msgstr ""
 
 #: data/org.projecttick.MeshMC.desktop.in:3

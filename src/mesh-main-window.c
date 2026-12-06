@@ -750,7 +750,7 @@ refresh_playtime (MainWindow *view)
   MeshSettings *settings = view->services->settings;
   gboolean hours = setting_boolean (settings, "ShowGameTimeHours");
   g_autofree gchar *duration = hours ? mesh_time_format_hours (seconds) : mesh_time_format_duration (seconds);
-  g_autofree gchar *total = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "MainWindow|", hours ? "Total playtime: %1 hours" : "Total playtime: %1"), (const gchar *[]){ duration, NULL });
+  g_autofree gchar *total = mesh_format (hours ? C_ ("MainWindow|", "Total playtime: %1 hours") : C_ ("MainWindow|", "Total playtime: %1"), (const gchar *[]){ duration, NULL });
   gboolean show_total = setting_boolean (settings, "ShowGlobalGameTime");
   adw_window_title_set_subtitle (view->title, show_total ? total : "");
   gtk_label_set_text (view->playtime, total);

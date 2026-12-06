@@ -115,12 +115,11 @@ mesh_new_component_dialog_choose (GtkWidget *parent, const gchar *name, const gc
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  const gchar *context = "NewComponentDialog|";
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Add Empty Component"), NULL));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("NewComponentDialog|", "Add Empty Component"), NULL));
   ComponentFields *fields = g_new0 (ComponentFields, 1);
   GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 6));
-  fields->name = field_new (box, g_dpgettext2 (GETTEXT_PACKAGE, context, "Name"), name);
-  fields->uid = field_new (box, g_dpgettext2 (GETTEXT_PACKAGE, context, "uid"), uid);
+  fields->name = field_new (box, C_ ("NewComponentDialog|", "Name"), name);
+  fields->uid = field_new (box, C_ ("NewComponentDialog|", "uid"), uid);
   fields->blacklist = g_strdupv ((GStrv) blacklist);
   g_object_set_data_full (G_OBJECT (dialog), "mesh-component-fields", fields, fields_free);
   adw_alert_dialog_set_extra_child (dialog, GTK_WIDGET (box));

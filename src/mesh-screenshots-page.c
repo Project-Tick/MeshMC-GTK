@@ -401,7 +401,7 @@ uploaded (GObject *source, GAsyncResult *result, gpointer data)
         {
           mesh_gui_copy_text (page, link);
           g_autofree gchar *escaped = g_markup_escape_text (link, -1);
-          g_autofree gchar *message = mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, "ScreenshotsPage|", progress->task->shots->len == 1 ? "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in your clipboard." : "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your clipboard."), (const gchar *[]){ escaped, NULL });
+          g_autofree gchar *message = mesh_format (progress->task->shots->len == 1 ? C_ ("ScreenshotsPage|", "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in your clipboard.") : C_ ("ScreenshotsPage|", "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your clipboard."), (const gchar *[]){ escaped, NULL });
           AdwAlertDialog *box = mesh_custom_message_box_new (C_ ("ScreenshotsPage|", "Upload finished"), message, TRUE);
           adw_alert_dialog_add_response (box, "ok", _ ("OK"));
           adw_dialog_present (ADW_DIALOG (box), page);

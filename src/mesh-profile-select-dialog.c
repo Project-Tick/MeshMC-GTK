@@ -82,8 +82,7 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
   g_autoptr (GTask) task = g_task_new (NULL, cancel, callback, data);
   if (g_task_return_error_if_cancelled (task))
     return;
-  const gchar *context = "ProfileSelectDialog|";
-  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Select an Account"), message));
+  AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ProfileSelectDialog|", "Select an Account"), message));
   ProfileFields *fields = g_new0 (ProfileFields, 1);
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   GtkWidget *scroll = gtk_scrolled_window_new ();
@@ -102,7 +101,7 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
     {
       g_autoptr (MeshMinecraftAccount) account = g_list_model_get_item (model, i);
       const gchar *name = mesh_minecraft_account_profile_name (account);
-      g_autofree gchar *in_use = mesh_minecraft_account_is_in_use (account) ? mesh_format (g_dpgettext2 (GETTEXT_PACKAGE, context, "%1 (in use)"), (const gchar *const[]){ name, NULL }) : NULL;
+      g_autofree gchar *in_use = mesh_minecraft_account_is_in_use (account) ? mesh_format (C_ ("ProfileSelectDialog|", "%1 (in use)"), (const gchar *const[]){ name, NULL }) : NULL;
       g_autoptr (GdkPixbuf) face = mesh_minecraft_account_face (account);
       g_autoptr (GdkTexture) texture = NULL;
       if (face)
@@ -122,8 +121,8 @@ mesh_profile_select_dialog_choose (GtkWidget *parent, MeshAccountList *accounts,
       g_object_set_data_full (G_OBJECT (row), "mesh-account", g_steal_pointer (&account), g_object_unref);
       gtk_list_box_append (fields->accounts, row);
     }
-  fields->global = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Use as default?")));
-  fields->instance = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Use as default for this instance only?")));
+  fields->global = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("ProfileSelectDialog|", "Use as default?")));
+  fields->instance = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("ProfileSelectDialog|", "Use as default for this instance only?")));
   gtk_widget_set_visible (GTK_WIDGET (fields->global), global_option);
   gtk_widget_set_visible (GTK_WIDGET (fields->instance), instance_option);
   gtk_box_append (GTK_BOX (box), GTK_WIDGET (fields->global));
