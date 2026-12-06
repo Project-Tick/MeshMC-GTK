@@ -747,10 +747,14 @@ instance_window_width (void)
   AdwNavigationSplitView *split = ADW_NAVIGATION_SPLIT_VIEW (find_widget (content, ADW_TYPE_NAVIGATION_SPLIT_VIEW, NULL));
   g_assert_nonnull (split);
   g_assert_true (mesh_instance_window_select (window, "settings"));
-  gint width = 0;
+  gint width = 0, height = 0;
+  gtk_widget_measure (content, GTK_ORIENTATION_VERTICAL, 850, &height, NULL, NULL, NULL);
+  g_assert_cmpint (height, <=, 470);
   gtk_widget_measure (content, GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
   g_assert_cmpint (width, <=, 651);
   adw_navigation_split_view_set_collapsed (split, TRUE);
+  gtk_widget_measure (content, GTK_ORIENTATION_VERTICAL, 400, &height, NULL, NULL, NULL);
+  g_assert_cmpint (height, <=, 470);
   gtk_widget_measure (content, GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
   g_assert_cmpint (width, <=, 400);
   adw_navigation_split_view_set_collapsed (split, FALSE);
@@ -763,12 +767,14 @@ instance_window_width (void)
       gtk_window_present (window);
       for (guint i = 0; i < G_N_ELEMENTS (sizes); ++i)
         {
-          gtk_window_set_default_size (window, sizes[i], 580);
+          gtk_window_set_default_size (window, sizes[i], 470);
           settle_window_layout ();
           gint available = gtk_widget_get_width (content);
           g_assert_cmpint (ABS (available - sizes[i]), <=, 1);
           gtk_widget_measure (content, GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
           g_assert_cmpint (width, <=, available);
+          gtk_widget_measure (content, GTK_ORIENTATION_VERTICAL, available, &height, NULL, NULL, NULL);
+          g_assert_cmpint (height, <=, gtk_widget_get_height (content));
           g_assert_cmpint (adw_navigation_split_view_get_collapsed (split), ==, available <= 650);
         }
     }

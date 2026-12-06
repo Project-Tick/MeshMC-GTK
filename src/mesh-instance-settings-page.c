@@ -491,8 +491,15 @@ static GtkWidget *
 tab (InstanceSettingsPage *view, const gchar *id, const gchar *title, const gchar *icon, const gchar *destination, gboolean form)
 {
   GtkWidget *widget = form ? adw_preferences_page_new () : gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  g_object_set_data (G_OBJECT (widget), "mesh-global-destination", (gpointer) destination);
-  adw_view_stack_add_titled_with_icon (view->tabs, widget, id, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title), icon);
+  GtkWidget *page = widget;
+  if (!form)
+    {
+      page = gtk_scrolled_window_new ();
+      gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (page), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+      gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (page), widget);
+    }
+  g_object_set_data (G_OBJECT (page), "mesh-global-destination", (gpointer) destination);
+  adw_view_stack_add_titled_with_icon (view->tabs, page, id, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title), icon);
   return widget;
 }
 

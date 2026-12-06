@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: meshmc\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues\n"
-"POT-Creation-Date: 2026-12-06 18:23+0300\n"
+"POT-Creation-Date: 2026-12-06 21:01+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1658,57 +1658,57 @@ msgstr ""
 msgid "Java executable or checker JAR is missing"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:486 src/mesh-instance-settings-page.c:604
+#: src/mesh-instance-settings-page.c:486 src/mesh-instance-settings-page.c:611
 msgctxt "InstanceSettingsPage|"
 msgid "Settings"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:536
+#: src/mesh-instance-settings-page.c:543
 msgctxt "InstanceSettingsPage|"
 msgid "Open Global Settings"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:541
+#: src/mesh-instance-settings-page.c:548
 msgctxt "InstanceSettingsPage|"
 msgid "Java"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:542
+#: src/mesh-instance-settings-page.c:549
 msgctxt "InstanceSettingsPage|"
 msgid "Game windows"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:543
+#: src/mesh-instance-settings-page.c:550
 msgctxt "InstanceSettingsPage|"
 msgid "Custom commands"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:544
+#: src/mesh-instance-settings-page.c:551
 msgctxt "InstanceSettingsPage|"
 msgid "Workarounds"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:545
+#: src/mesh-instance-settings-page.c:552
 msgctxt "InstanceSettingsPage|"
 msgid "Miscellaneous"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:560
+#: src/mesh-instance-settings-page.c:567
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory Minecraft is started with."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:560
+#: src/mesh-instance-settings-page.c:567
 msgctxt "InstanceSettingsPage|"
 msgid "The maximum amount of memory Minecraft is allowed to use."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:561
+#: src/mesh-instance-settings-page.c:568
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory available to store loaded Java classes."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:572
+#: src/mesh-instance-settings-page.c:579
 msgctxt "InstanceSettingsPage|"
 msgid ""
 "Manage one data pack folder shared by every world. Minecraft only reads data "
@@ -1717,39 +1717,39 @@ msgid ""
 "world's data packs."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:575
+#: src/mesh-instance-settings-page.c:582
 msgctxt "InstanceSettingsPage|"
 msgid "Note: Permgen is set automatically by Java 8 and later"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:579
+#: src/mesh-instance-settings-page.c:586
 msgctxt "InstanceSettingsPage|"
 msgid "Auto-detect..."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:580
+#: src/mesh-instance-settings-page.c:587
 msgctxt "InstanceSettingsPage|"
 msgid "Browse..."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:583
+#: src/mesh-instance-settings-page.c:590
 msgctxt "InstanceSettingsPage|"
 msgid "Test Java Settings"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:584
+#: src/mesh-instance-settings-page.c:591
 msgctxt "InstanceSettingsPage|"
 msgid ""
 "Test Java with the settings this instance would use, including the global "
 "ones it doesn't override."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:588 src/mesh-instance-settings-page.c:592
+#: src/mesh-instance-settings-page.c:595 src/mesh-instance-settings-page.c:599
 msgctxt "InstanceSettingsPage|"
 msgid "Server address:"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:589
+#: src/mesh-instance-settings-page.c:596
 msgctxt "InstanceSettingsPage|"
 msgid "Singleplayer world:"
 msgstr ""
