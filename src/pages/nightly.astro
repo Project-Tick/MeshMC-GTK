@@ -1,0 +1,87 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+---
+
+<!--
+	The nightly redirect used to be a server route, which needs a hosting
+	adapter; on static hosting the GitHub API lookup happens in the browser
+	instead, with the exact same result.
+-->
+<MainLayout
+	title="Nightly"
+	description="Redirecting to the latest MeshMC nightly build."
+>
+	<h1>Nightly builds</h1>
+	<p>Taking you to the latest nightly build…</p>
+	<noscript>
+		<p>
+			This page needs JavaScript to find the latest build. You can also browse
+			the builds directly on
+			<a
+				href="https://github.com/Project-Tick/MeshMC/actions/workflows/build.yml"
+				>GitHub Actions</a
+			>.
+		</p>
+	</noscript>
+	<p>
+		<a href="https://github.com/Project-Tick/MeshMC/actions/workflows/build.yml"
+			>Browse builds on GitHub Actions</a
+		>
+	</p>
+</MainLayout>
+
+<script is:inline>
+	const GITHUB_API = "https://api.github.com";
+	const GITHUB_API_HEADERS = {
+		Accept: "application/vnd.github+json",
+		"User-Agent": "projecttick.org",
+		"X-GitHub-Api-Version": "2022-11-28",
+	};
+	const REPO = "Project-Tick/MeshMC";
+	const WORKFLOW_FILE = "build.yml";
+	const NIGHTLY_LINK = "https://nightly.link";
+
+	async function redirectToLatestNightly() {
+		// TODO(@getchoo): Find a better way to do this?
+		// It seems GitHub's API has no real support for merge groups, or
+		// querying them by base branch, so we look up the workflow runs for
+		// the latest commit on develop instead.
+		const headCommit = await fetch(
+			`${GITHUB_API}/repos/${REPO}/commits/develop`,
+			{ headers: GITHUB_API_HEADERS },
+		).then((res) => {
+			if (res.ok) {
+				return res.json();
+			}
+
+			throw new Error(
+				`GitHub reported status code '${res.status}': ${res.statusText}`,
+			);
+		});
+
+		const workflowRuns = await fetch(
+			`${GITHUB_API}/repos/${REPO}/actions/workflows/${WORKFLOW_FILE}/runs?event=merge_group&head_sha=${headCommit.sha}`,
+			{ headers: GITHUB_API_HEADERS },
+		).then((res) => {
+			if (res.ok) {
+				return res.json();
+			}
+
+			throw new Error(
+				`GitHub reported status code '${res.status}': ${res.statusText}`,
+			);
+		});
+
+		if (workflowRuns.workflow_runs.length < 1) {
+			throw new Error(
+				`Unable to find merge group workflow runs associated with '${REPO}' Git SHA '${headCommit.sha}'.`,
+			);
+		}
+
+		location.replace(
+			`${NIGHTLY_LINK}/${REPO}/actions/runs/${workflowRuns.workflow_runs[0].id}`,
+		);
+	}
+
+	redirectToLatestNightly().catch(console.error);
+</script>

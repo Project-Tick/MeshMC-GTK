@@ -1,0 +1,19 @@
+image: registry.fedoraproject.org/fedora:43
+
+variables:
+  # astro.config.mjs turns this into the canonical site URL
+  DEPLOY_URL: https://yongdo-hyun.pages.gitlab.gnome.org/MeshMC
+
+pages:
+  stage: deploy
+  script:
+    - dnf install -y nodejs npm
+    - npm install -g pnpm@10.33.0
+    - pnpm install --frozen-lockfile
+    - pnpm run build
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "website"
