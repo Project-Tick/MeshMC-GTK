@@ -11,6 +11,9 @@ pages:
     - npm install -g pnpm@10.33.0
     - pnpm install --frozen-lockfile
     - pnpm run build
+    # the repo already has a public/ source directory, so it has to go
+    # before dist can take its place as the pages artifact root
+    - rm -rf public
     - mv dist public
   artifacts:
     paths:
