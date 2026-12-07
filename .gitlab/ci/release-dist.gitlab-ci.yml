@@ -1,0 +1,53 @@
+release-dist:
+  stage: release
+  image: "registry.gitlab.com/gitlab-org/cli:latest"
+  rules:
+    - if: $CI_COMMIT_TAG
+  needs:
+    - job: release-tarball
+      artifacts: true
+  retry:
+    max: 2
+    when:
+      - "runner_system_failure"
+      - "stuck_or_timeout_failure"
+      - "scheduler_failure"
+      - "api_failure"
+  before_script: []
+  after_script: []
+  script:
+    - echo "running release_job"
+    # https://gitlab.com/gitlab-org/gitlab/-/issues/382536
+    - echo "Fixing up release tag message for gitlab"
+    - a=$(git tag -l $CI_COMMIT_TAG --format='%(contents)')
+    - tag_msg=$(printf '%s\n' "${a%%-----BEGIN*}")
+    - echo "$tag_msg"
+
+    # Add bash cause god has forsaken the heavens and clouds
+    # and everyone is using alpine with busybox and ash instead
+    - apk add --no-cache bash
+    - |
+      cat > get_files.sh <<'EOF'
+      #! /bin/bash
+      set -eu
+
+      get_files_from_public_dist () {
+          for _file in public-dist/*.tar.{xz,gz}; do
+              if [[ -f "$_file" && -f "$_file.sha256sum" ]]; then
+                  echo "$_file" "$_file.sha256sum"
+                  return 0
+              fi
+          done
+
+          return 1
+      }
+
+      get_files_from_public_dist
+      EOF
+    - to_upload=$(bash ./get_files.sh)
+
+    - echo "running release_job"
+    - glab version
+    - glab auth login --hostname $CI_SERVER_HOST --job-token $CI_JOB_TOKEN
+    - echo "Creating release uploading $to_upload"
+    - glab release create "$CI_COMMIT_TAG" $to_upload --notes "$tag_msg" --tag-message "$tag_msg" --no-update --use-package-registry
