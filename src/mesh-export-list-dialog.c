@@ -287,7 +287,7 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
   GtkWidget *settings = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
   GtkWidget *pattern = text_area (&view->pattern, TRUE);
   gtk_widget_set_tooltip_text (pattern, C_ ("ExportListDialog|", "This text supports the following placeholders:\n"
-                                                                              "{name}     - Mod name\n{mod_id}   - Mod ID\n{url}      - Mod URL\n{version}  - Mod version\n{authors}  - Mod authors"));
+                                                                 "{name}     - Mod name\n{mod_id}   - Mod ID\n{url}      - Mod URL\n{version}  - Mod version\n{authors}  - Mod authors"));
   GtkWidget *frame = gtk_frame_new (C_ ("ExportListDialog|", "Template"));
   gtk_frame_set_child (GTK_FRAME (frame), pattern);
   gtk_widget_set_hexpand (frame, TRUE);

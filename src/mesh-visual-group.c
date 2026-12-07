@@ -17,8 +17,8 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "mesh-instance-view-api.h"
 #include "mesh-i18n.h"
+#include "mesh-instance-view-api.h"
 
 typedef struct
 {

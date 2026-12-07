@@ -21,4 +21,8 @@ if [ "$ID" = "org.gnome.os" ]; then
   jq '.modules[] | select(.name=="extensions/mesa/mesa.bst")' /usr/manifest.json
 fi
 
-ls -l /dev/udmabuf
+if [ -e /dev/udmabuf ]; then
+  ls -l /dev/udmabuf
+else
+  printf '%s\n' '/dev/udmabuf is unavailable on this runner'
+fi

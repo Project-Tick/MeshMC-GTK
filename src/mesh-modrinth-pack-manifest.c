@@ -19,9 +19,9 @@
 
 #include "mesh-modrinth-pack-manifest.h"
 
+#include "mesh-i18n.h"
 #include "mesh-mod-metadata-index.h"
 #include "mesh-modrinth-api.h"
-#include "mesh-i18n.h"
 #include "mesh-zip.h"
 
 #define MAX_INDEX_SIZE (16 * 1024 * 1024)

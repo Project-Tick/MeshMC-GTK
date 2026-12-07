@@ -63,10 +63,16 @@ icons_changed (GtkIconTheme *theme, MeshThemeManager *self)
 MeshThemeManager *
 mesh_theme_manager_new (GdkDisplay *display)
 {
+  return mesh_theme_manager_new_for_icon_theme (display ? gtk_icon_theme_get_for_display (display) : NULL);
+}
+
+MeshThemeManager *
+mesh_theme_manager_new_for_icon_theme (GtkIconTheme *theme)
+{
   MeshThemeManager *self = g_object_new (MESH_TYPE_THEME_MANAGER, NULL);
-  if (display)
+  if (theme)
     {
-      self->desktop = g_object_ref (gtk_icon_theme_get_for_display (display));
+      self->desktop = g_object_ref (theme);
       g_signal_connect_object (self->desktop, "changed", G_CALLBACK (icons_changed), self, 0);
     }
   return self;

@@ -20,10 +20,10 @@
 #include "mesh-instance-import-task.h"
 
 #include "mesh-flame-pack-manifest.h"
+#include "mesh-i18n.h"
 #include "mesh-ini-file.h"
 #include "mesh-modrinth-pack-manifest.h"
 #include "mesh-pack-contents.h"
-#include "mesh-i18n.h"
 #include "mesh-single-zip-pack-install-task.h"
 #include "mesh-zip.h"
 

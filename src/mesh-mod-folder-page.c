@@ -439,8 +439,8 @@ reset_metadata (GSimpleAction *action, GVariant *parameter, gpointer data)
   if (!mods->len)
     return;
   const gchar *phrase = g_dngettext (GETTEXT_PACKAGE,
-                                       "Remove the recorded download source for %u selected file?",
-                                       "Remove the recorded download source for %u selected files?", mods->len);
+                                     "Remove the recorded download source for %u selected file?",
+                                     "Remove the recorded download source for %u selected files?", mods->len);
   g_autofree gchar *text = g_strdup_printf (phrase, mods->len);
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("ModFolderPage|", "Reset Metadata"), text));
   adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "reset", _ ("Reset"), NULL);

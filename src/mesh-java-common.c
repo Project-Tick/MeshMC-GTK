@@ -75,13 +75,13 @@ args_warning (const gchar *args)
   if (strstr (args, "-XX:PermSize=") || strstr (args, "-Xms") || strstr (args, "-Xmx") ||
       strstr (args, "-XX-MaxHeapSize") || strstr (args, "-XX:InitialHeapSize"))
     return _ ("You tried to manually set a JVM memory option (using \"-XX:PermSize\", \"-XX-MaxHeapSize\", "
-                    "\"-XX:InitialHeapSize\", \"-Xmx\" or \"-Xms\").\n"
-                    "There are dedicated boxes for these in the settings (Java tab, in the Memory group at the top).\n"
-                    "This message will be displayed until you remove them from the JVM arguments.");
+              "\"-XX:InitialHeapSize\", \"-Xmx\" or \"-Xms\").\n"
+              "There are dedicated boxes for these in the settings (Java tab, in the Memory group at the top).\n"
+              "This message will be displayed until you remove them from the JVM arguments.");
   if (strstr (args, "-version:") || strstr (args, "-version="))
     return _ ("You tried to pass a required Java version argument to the JVM. "
-                    "This is not safe and will not be allowed.\n"
-                    "Remove the argument to run the Java test.");
+              "This is not safe and will not be allowed.\n"
+              "Remove the argument to run the Java test.");
   return NULL;
 }
 

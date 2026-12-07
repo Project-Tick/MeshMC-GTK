@@ -19,8 +19,8 @@
 
 #include "mesh-base-profiler.h"
 
-#include "mesh-logged-process.h"
 #include "mesh-i18n.h"
+#include "mesh-logged-process.h"
 
 struct _MeshProfiler
 {

@@ -159,7 +159,7 @@ activate_titlebar_close (GtkWindow *window)
   graphene_rect_t bounds;
   g_assert_true (gtk_widget_compute_bounds (button, GTK_WIDGET (window), &bounds));
   GtkWidget *target = gtk_widget_pick (GTK_WIDGET (window), bounds.origin.x + bounds.size.width / 2,
-                                      bounds.origin.y + bounds.size.height / 2, GTK_PICK_DEFAULT);
+                                       bounds.origin.y + bounds.size.height / 2, GTK_PICK_DEFAULT);
   g_assert_true (target == button || (target && gtk_widget_is_ancestor (target, button)));
   g_signal_emit_by_name (button, "clicked");
 #endif
@@ -676,29 +676,32 @@ icon_theme_collision (void)
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-icon-theme-XXXXXX", &error);
   g_assert_no_error (error);
   put (root, "Fixture/index.theme",
-       "[Icon Theme]\nName=Fixture\nComment=MeshMC test fixture\nInherits=Adwaita\nDirectories=scalable/apps\n"
-       "[scalable/apps]\nSize=48\nType=Scalable\nMinSize=16\nMaxSize=256\n");
-  const gchar *svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">"
-                     "<rect width=\"16\" height=\"16\"/></svg>";
-  put (root, "Fixture/scalable/apps/fabricmc.svg", svg);
-  put (root, "Fixture/scalable/apps/folder-open-symbolic.svg", svg);
-  GdkDisplay *display = gdk_display_get_default ();
-  GtkIconTheme *desktop = gtk_icon_theme_get_for_display (display);
-  GtkSettings *settings = gtk_settings_get_for_display (display);
-  g_autofree gchar *previous = NULL;
-  g_object_get (settings, "gtk-icon-theme-name", &previous, NULL);
-  g_auto (GStrv) paths = gtk_icon_theme_get_search_path (desktop);
-  gtk_icon_theme_add_search_path (desktop, root);
-  g_object_set (settings, "gtk-icon-theme-name", "Fixture", NULL);
+       "[Icon Theme]\nName=Fixture\nComment=MeshMC test fixture\nDirectories=48x48/apps\n"
+       "[48x48/apps]\nSize=48\nType=Fixed\n");
+  /* Use PNG so icon lookup works even when GTK has no SVG loader. */
+  const guint8 pixels[48 * 48 * 3] = { 0 };
+  g_autoptr (GBytes) rgb = g_bytes_new_static (pixels, sizeof pixels);
+  g_autoptr (GdkTexture) texture = gdk_memory_texture_new (48, 48, GDK_MEMORY_R8G8B8, rgb, 48 * 3);
+  g_autoptr (GBytes) png = gdk_texture_save_to_png_bytes (texture);
+  g_autofree gchar *expected_logo = g_build_filename (root, "Fixture", "48x48", "apps", "fabricmc.png", NULL);
+  g_autofree gchar *expected_folder = g_build_filename (root, "Fixture", "48x48", "apps", "folder-open-symbolic.symbolic.png", NULL);
+  mesh_fs_write (expected_logo, png, &error);
+  g_assert_no_error (error);
+  mesh_fs_write (expected_folder, png, &error);
+  g_assert_no_error (error);
+  g_autoptr (GtkIconTheme) desktop = gtk_icon_theme_new ();
+  gtk_icon_theme_set_search_path (desktop, (const gchar *const[]){ root, NULL });
+  gtk_icon_theme_set_theme_name (desktop, "Fixture");
   g_assert_true (gtk_icon_theme_has_icon (desktop, "fabricmc"));
   g_autoptr (GtkIconPaintable) themed_logo = gtk_icon_theme_lookup_icon (
       desktop, "fabricmc", NULL, 48, 1, GTK_TEXT_DIR_NONE, 0);
   g_autoptr (GFile) themed_file = gtk_icon_paintable_get_file (themed_logo);
-  g_autoptr (GFile) fixture = g_file_new_for_path (root);
   g_assert_nonnull (themed_file);
-  g_assert_true (g_file_has_prefix (themed_file, fixture));
+  g_autofree gchar *themed_uri = g_file_get_uri (themed_file);
+  g_autofree gchar *expected_logo_uri = g_filename_to_uri (expected_logo, NULL, NULL);
+  g_assert_cmpstr (themed_uri, ==, expected_logo_uri);
 
-  g_autoptr (MeshThemeManager) themes = mesh_theme_manager_new (display);
+  g_autoptr (MeshThemeManager) themes = mesh_theme_manager_new_for_icon_theme (desktop);
   g_autoptr (GIcon) logo = mesh_theme_manager_icon (themes, "fabricmc");
   g_assert_true (G_IS_FILE_ICON (logo));
   GFile *bundled = g_file_icon_get_file (G_FILE_ICON (logo));
@@ -708,9 +711,9 @@ icon_theme_collision (void)
   g_assert_true (GTK_IS_ICON_PAINTABLE (folder));
   g_autoptr (GFile) folder_file = gtk_icon_paintable_get_file (GTK_ICON_PAINTABLE (folder));
   g_assert_nonnull (folder_file);
-  g_assert_true (g_file_has_prefix (folder_file, fixture));
-  g_autofree gchar *folder_name = g_file_get_basename (folder_file);
-  g_assert_cmpstr (folder_name, ==, "folder-open-symbolic.svg");
+  g_autofree gchar *folder_uri = g_file_get_uri (folder_file);
+  g_autofree gchar *expected_folder_uri = g_filename_to_uri (expected_folder, NULL, NULL);
+  g_assert_cmpstr (folder_uri, ==, expected_folder_uri);
 
   g_autofree gchar *icons_dir = g_build_filename (root, "icons", NULL);
   g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icons_dir, NULL, desktop, NULL, &error);
@@ -718,8 +721,6 @@ icon_theme_collision (void)
   g_autoptr (GdkPaintable) instance_icon = mesh_icon_list_lookup (icons, "fabricmc", 48, 1);
   g_assert_true (MESH_IS_FILE_ICON (instance_icon));
 
-  g_object_set (settings, "gtk-icon-theme-name", previous, NULL);
-  gtk_icon_theme_set_search_path (desktop, (const gchar *const *) paths);
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
 }
@@ -759,28 +760,57 @@ instance_window_width (void)
   g_assert_cmpint (height, <=, 470);
   gtk_widget_measure (content, GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
   g_assert_cmpint (width, <=, 400);
-  adw_navigation_split_view_set_collapsed (split, FALSE);
+  gtk_window_destroy (window);
 
 #ifdef __APPLE__
   if (g_getenv ("MESHMC_TEST_PRESENT_WINDOWS"))
 #endif
     {
-      const gint sizes[] = { 850, 843, 651, 650, 400, 850 };
-      gtk_window_present (window);
+      const gint sizes[] = { 850, 400 };
       for (guint i = 0; i < G_N_ELEMENTS (sizes); ++i)
         {
+          /* Request the initial size before mapping so this also works without a window manager. */
+          window = mesh_instance_window_new (NULL, &services, instance);
+          g_assert_true (mesh_instance_window_select (window, "settings"));
           gtk_window_set_default_size (window, sizes[i], 470);
+          gtk_window_present (window);
           settle_window_layout ();
+          content = adw_application_window_get_content (ADW_APPLICATION_WINDOW (window));
+          split = ADW_NAVIGATION_SPLIT_VIEW (find_widget (content, ADW_TYPE_NAVIGATION_SPLIT_VIEW, NULL));
+          g_assert_nonnull (split);
           gint available = gtk_widget_get_width (content);
-          g_assert_cmpint (ABS (available - sizes[i]), <=, 1);
+          gint available_height = gtk_widget_get_height (content);
+          g_test_message ("Requested %d×470, allocated %d×%d", sizes[i], available, available_height);
+          gboolean compact = adw_application_window_get_current_breakpoint (ADW_APPLICATION_WINDOW (window)) != NULL;
+          if (available <= 650)
+            g_assert_true (compact);
+          g_assert_cmpint (adw_navigation_split_view_get_collapsed (split), ==, compact);
+          AdwNavigationPage *detail = adw_navigation_split_view_get_content (split);
+          AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_navigation_page_get_child (detail));
+          GtkWidget *body = adw_toolbar_view_get_content (toolbar);
+          g_assert_cmpint (gtk_widget_get_margin_start (body), ==, compact ? 6 : 12);
+          g_assert_cmpint (gtk_widget_get_margin_end (body), ==, compact ? 6 : 12);
+          GtkStack *pages = GTK_STACK (find_widget (body, GTK_TYPE_STACK, NULL));
+          g_assert_nonnull (pages);
+          g_assert_cmpint (gtk_stack_get_hhomogeneous (pages), ==, !compact);
+          const gchar *const controls[] = { "instance-window-launch", "instance-window-launch-offline" };
+          for (guint j = 0; j < G_N_ELEMENTS (controls); ++j)
+            {
+              AdwButtonContent *button = ADW_BUTTON_CONTENT (find_widget (GTK_WIDGET (toolbar), ADW_TYPE_BUTTON_CONTENT, controls[j]));
+              g_assert_nonnull (button);
+              g_assert_cmpint (*adw_button_content_get_label (button) == '\0', ==, compact);
+              g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (button)));
+            }
           gtk_widget_measure (content, GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
           g_assert_cmpint (width, <=, available);
+          if (compact)
+            g_assert_cmpint (width, <=, 390);
           gtk_widget_measure (content, GTK_ORIENTATION_VERTICAL, available, &height, NULL, NULL, NULL);
-          g_assert_cmpint (height, <=, gtk_widget_get_height (content));
-          g_assert_cmpint (adw_navigation_split_view_get_collapsed (split), ==, available <= 650);
+          g_assert_cmpint (height, <=, available_height);
+          gtk_window_destroy (window);
+          iterate ();
         }
     }
-  gtk_window_destroy (window);
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
 }

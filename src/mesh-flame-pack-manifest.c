@@ -19,9 +19,9 @@
 
 #include "mesh-flame-pack-manifest.h"
 #include "mesh-file-resolving-task.h"
+#include "mesh-i18n.h"
 #include "mesh-json-format.h"
 #include "mesh-pack-profile.h"
-#include "mesh-i18n.h"
 #include "mesh-zip.h"
 
 static void

@@ -17,7 +17,7 @@ messages (void)
   g_assert_true (mesh_fs_write (locale_file, contents, &error));
   g_assert_no_error (error);
   mesh_i18n_init (directory);
-  g_assert_cmpstr (_("Missing test message"), ==, "Missing test message");
+  g_assert_cmpstr (_ ("Missing test message"), ==, "Missing test message");
   g_assert_cmpstr (C_ ("Unknown context", "Open"), ==, "Open");
 
   const gchar *locale = setlocale (LC_CTYPE, NULL);
@@ -25,7 +25,7 @@ messages (void)
     g_test_skip ("The system has no locale that enables Gettext language overrides");
   else
     {
-      g_assert_cmpstr (_("Open"), ==, "Aç");
+      g_assert_cmpstr (_ ("Open"), ==, "Aç");
       g_assert_cmpstr (C_ ("door", "Open"), ==, "Açık");
       g_assert_cmpstr (g_dngettext (GETTEXT_PACKAGE, "%u file", "%u files", 1), ==, "%u dosya");
       g_assert_cmpstr (g_dngettext (GETTEXT_PACKAGE, "%u file", "%u files", 2), ==, "Dosya: %u");

@@ -4,6 +4,6 @@
     when: always
     reports:
       junit:
-        - "${CI_PROJECT_DIR}/_build/meson-logs/testlog.junit.xml"
+        - "_build/meson-logs/testlog*.junit.xml"
     paths:
-      - "${CI_PROJECT_DIR}/_build/meson-logs"
+      - "_build/meson-logs"

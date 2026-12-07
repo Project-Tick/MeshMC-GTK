@@ -18,8 +18,8 @@
  */
 
 #include "mesh-update.h"
-#include "mesh-launch-task.h"
 #include "mesh-i18n.h"
+#include "mesh-launch-task.h"
 
 typedef struct
 {

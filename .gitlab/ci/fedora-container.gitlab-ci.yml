@@ -1,8 +1,8 @@
-.container.fedora:
+.fedora:
   variables:
-    BASE_TAG: '2026-12-11.2'
+    BASE_TAG: '2026-12-11.3'
     FDO_DISTRIBUTION_VERSION: 45
-    FDO_DISTRIBUTION_TAG: "x86_64-${BASE_TAG}"
+    FDO_DISTRIBUTION_COMPRESSION_FORMAT: zstd:chunked
     FDO_DISTRIBUTION_PACKAGES:
       ccache
       clang
@@ -17,9 +17,11 @@
       desktop-file-utils
       diffutils
       gettext
+      gcovr
       git
       glibc-langpack-en
       libasan
+      libubsan
       ninja-build
       pkgconf-pkg-config
       gtk4-devel

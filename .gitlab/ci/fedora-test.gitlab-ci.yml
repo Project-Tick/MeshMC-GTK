@@ -1,13 +1,55 @@
 include:
   - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
-  - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-defaults.gitlab-ci.yml'
 
-fedora-x86_64:
+fedora@x86_64:
   extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-x86_64
     - .test-runner
-    - .build-fedora-default
   stage: build
-  needs: ["container:fedora"]
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=debug -Db_coverage=true"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - export CC_LD=mold
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build meshmc-pot
+    - for catalog in po/*.po; do msgfmt --check --output-file=/dev/null "$catalog" || exit 1; done
+    - meson compile -C _build
+    - sh .gitlab/ci/scripts/test-linux.sh _build
+    - ninja -C _build coverage
+  coverage: '/^[[:space:]]*lines:[[:space:]]+([0-9.]+%)/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: _build/meson-logs/coverage.xml
+
+fedora-clang@x86_64:
+  extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-x86_64
+    - .test-runner
+  stage: build
+  variables:
+    EXTRA_MESON_FLAGS: "--buildtype=release"
+  script:
+    - .gitlab/ci/scripts/show-info-linux.sh
+    - export PATH="$HOME/.local/bin:$PATH"
+    - export CC=clang
+    - export CC_LD=mold
+    - meson setup ${EXTRA_MESON_FLAGS} _build
+    - meson compile -C _build
+    - sh .gitlab/ci/scripts/test-linux.sh _build
+
+fedora@arm64:
+  extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-arm64
+    - .test-runner
+  stage: build
   variables:
     EXTRA_MESON_FLAGS: "--buildtype=debug"
   script:
@@ -18,14 +60,14 @@ fedora-x86_64:
     - meson compile -C _build meshmc-pot
     - for catalog in po/*.po; do msgfmt --check --output-file=/dev/null "$catalog" || exit 1; done
     - meson compile -C _build
-    - GTK_A11Y=none MESHMC_TEST_REQUIRE_DISPLAY=1 xvfb-run -a dbus-run-session -- meson test -C _build --quiet --print-errorlogs
+    - sh .gitlab/ci/scripts/test-linux.sh _build
 
-fedora-x86_64-clang:
+fedora-clang@arm64:
   extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-arm64
     - .test-runner
-    - .build-fedora-default
   stage: build
-  needs: ["container:fedora"]
   variables:
     EXTRA_MESON_FLAGS: "--buildtype=release"
   script:
@@ -35,4 +77,4 @@ fedora-x86_64-clang:
     - export CC_LD=mold
     - meson setup ${EXTRA_MESON_FLAGS} _build
     - meson compile -C _build
-    - GTK_A11Y=none MESHMC_TEST_REQUIRE_DISPLAY=1 xvfb-run -a dbus-run-session -- meson test -C _build --quiet --print-errorlogs
+    - sh .gitlab/ci/scripts/test-linux.sh _build

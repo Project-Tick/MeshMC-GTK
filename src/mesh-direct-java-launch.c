@@ -92,7 +92,7 @@ report_launch_method (MeshLaunchStep *step, MeshMinecraftLaunchPolicy policy, Me
   if (method == MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART)
     {
       const gchar *reason = profiler_attached ? "a profiler is attached" : applet_era ? "this is an applet-era instance"
-                                                                                     : "instance settings";
+                                                                                      : "instance settings";
       g_autofree gchar *line = g_strdup_printf ("Launching Minecraft through the launcher part (%s).\n", reason);
       mesh_launch_step_log (step, MESH_LOG_LAUNCHER, line);
     }

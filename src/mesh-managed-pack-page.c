@@ -166,7 +166,7 @@ update_buttons (ManagedPackPage *view)
   MeshManagedPackVersion *version = selected (view);
   gboolean can_update = local || (version && version->uri && *version->uri);
   const gchar *label = can_update ? C_ ("ManagedPackPage|", "Update Pack") : view->versions_request ? C_ ("ManagedPackPage|", "Fetching versions...")
-                                                                                                                 : C_ ("ManagedPackPage|", "Cannot update!");
+                                                                                                    : C_ ("ManagedPackPage|", "Cannot update!");
   gtk_button_set_label (GTK_BUTTON (view->update), label);
   gtk_widget_set_sensitive (view->update, ready (view) && can_update);
   gtk_widget_set_sensitive (view->file, ready (view));

@@ -209,7 +209,12 @@ page_container_new (GtkWindow *window, const gchar *title, AdwHeaderBar **header
       view->detail = adw_navigation_page_new (content_layout, title);
       adw_navigation_split_view_set_content (view->navigation, view->detail);
       AdwBreakpoint *narrow = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 650sp or max-width: 650px"));
-      adw_breakpoint_add_setters (narrow, G_OBJECT (view->navigation), "collapsed", TRUE, NULL);
+      adw_breakpoint_add_setters (narrow,
+                                  G_OBJECT (view->navigation), "collapsed", TRUE,
+                                  G_OBJECT (view->stack), "hhomogeneous", FALSE,
+                                  G_OBJECT (body), "margin-start", 6,
+                                  G_OBJECT (body), "margin-end", 6,
+                                  NULL);
       if (ADW_IS_APPLICATION_WINDOW (window))
         adw_application_window_add_breakpoint (ADW_APPLICATION_WINDOW (window), narrow);
       else

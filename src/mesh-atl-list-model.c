@@ -17,9 +17,9 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "mesh-config.h"
 #include "mesh-atl-pack-index.h"
 #include "mesh-atl-pages.h"
+#include "mesh-config.h"
 
 GPtrArray *
 mesh_atl_list_model_parse (GBytes *bytes, GError **error)

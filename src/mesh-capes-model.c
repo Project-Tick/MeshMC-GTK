@@ -21,8 +21,8 @@
 
 #include <string.h>
 
-#include "mesh-json.h"
 #include "mesh-i18n.h"
+#include "mesh-json.h"
 #include "mesh-skin-utils.h"
 
 struct _MeshCapeEntry

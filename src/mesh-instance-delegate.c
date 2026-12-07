@@ -17,10 +17,10 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+#include "mesh-i18n.h"
 #include "mesh-icon-engine.h"
 #include "mesh-instance-view-api.h"
 #include "mesh-launch-task.h"
-#include "mesh-i18n.h"
 #include "mesh-widgets.h"
 
 typedef struct
@@ -114,8 +114,8 @@ refresh_card (MeshInstance *instance, GtkWidget *widget)
   gtk_accessible_update_property (GTK_ACCESSIBLE (widget), GTK_ACCESSIBLE_PROPERTY_LABEL, name,
                                   GTK_ACCESSIBLE_PROPERTY_DESCRIPTION,
                                   running ? _ ("Running") : broken ? _ ("Broken")
-                                                              : update   ? _ ("Update available")
-                                                                         : "",
+                                                        : update   ? _ ("Update available")
+                                                                   : "",
                                   -1);
 
   if (card->icons)

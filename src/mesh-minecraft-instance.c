@@ -19,10 +19,10 @@
 
 #include "mesh-minecraft-instance.h"
 
-#include "mesh-config.h"
 #include "mesh-check-java.h"
 #include "mesh-claim-account.h"
 #include "mesh-commandline.h"
+#include "mesh-config.h"
 #include "mesh-create-game-folders.h"
 #include "mesh-datapack-folder-model.h"
 #include "mesh-direct-java-launch.h"

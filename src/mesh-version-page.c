@@ -352,7 +352,7 @@ pick_version (GtkWidget *page, const gchar *uid, const LoaderChoice *loader)
     .expand_column = -1,
     .empty = mappings ? C_ ("VersionPage|", "No intermediary mappings versions are currently available.") : empty,
     .empty_error = mappings ? C_ ("VersionPage|", "Couldn't load or download the intermediary mappings version lists!") : loader ? g_dpgettext2 (GETTEXT_PACKAGE, "VersionPage|", loader->error)
-                                                                                                                                              : NULL,
+                                                                                                                                 : NULL,
   };
   VersionRequest *request = g_new0 (VersionRequest, 1);
   request->page = g_object_ref (page);

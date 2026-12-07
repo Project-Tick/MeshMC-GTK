@@ -323,7 +323,7 @@ delete_files (GtkWidget *page, GStrv files, gboolean all)
       gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), list);
       adw_alert_dialog_set_extra_child (dialog, scroll);
     }
-  adw_alert_dialog_add_responses (dialog, "cancel", all ? _("Cancel") : _("No"), "delete", all ? _("OK") : _("Yes"), NULL);
+  adw_alert_dialog_add_responses (dialog, "cancel", all ? _ ("Cancel") : _ ("No"), "delete", all ? _ ("OK") : _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "cancel");
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_response_appearance (dialog, "delete", ADW_RESPONSE_DESTRUCTIVE);

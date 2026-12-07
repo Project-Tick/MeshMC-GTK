@@ -240,8 +240,10 @@ gchar *
 mesh_world_game_mode_label (MeshWorld *world)
 {
   static const gchar *const labels[] = {
-    NC_ ("GameType", "Survival"), NC_ ("GameType", "Creative"),
-    NC_ ("GameType", "Adventure"), NC_ ("GameType", "Spectator"),
+    NC_ ("GameType", "Survival"),
+    NC_ ("GameType", "Creative"),
+    NC_ ("GameType", "Adventure"),
+    NC_ ("GameType", "Spectator"),
   };
   const MeshGameMode mode = mesh_world_game_mode (world);
   if (mode != MESH_GAME_MODE_UNKNOWN)

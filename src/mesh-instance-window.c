@@ -28,7 +28,7 @@ typedef struct
   MeshInstance *instance;
   GtkWindow *window;
   GtkWidget *pages, *settings_page, *launch, *offline;
-  AdwButtonContent *launch_content;
+  AdwButtonContent *launch_content, *offline_content;
 } InstanceWindow;
 
 static void
@@ -64,7 +64,9 @@ change_title_and_buttons (InstanceWindow *view)
   gboolean running = mesh_instance_is_running (view->instance);
   gboolean launchable = mesh_instance_can_launch (view->instance);
   const gchar *label = running ? C_ ("InstanceWindow|", "Kill") : C_ ("InstanceWindow|", "Launch");
-  adw_button_content_set_label (view->launch_content, label);
+  gboolean compact = adw_application_window_get_current_breakpoint (ADW_APPLICATION_WINDOW (view->window)) != NULL;
+  adw_button_content_set_label (view->launch_content, compact ? "" : label);
+  adw_button_content_set_label (view->offline_content, compact ? "" : C_ ("InstanceWindow|", "Launch Offline"));
   adw_button_content_set_icon_name (view->launch_content, running ? "media-playback-stop-symbolic" : "media-playback-start-symbolic");
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->launch), GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
   gtk_widget_set_tooltip_text (view->launch, (running ? C_ ("InstanceWindow|", "Kill the running instance") : C_ ("InstanceWindow|", "Launch the instance")));
@@ -72,6 +74,14 @@ change_title_and_buttons (InstanceWindow *view)
   gtk_widget_set_sensitive (view->offline, !running && launchable);
   gtk_widget_remove_css_class (view->launch, running ? "suggested-action" : "destructive-action");
   gtk_widget_add_css_class (view->launch, running ? "destructive-action" : "suggested-action");
+}
+
+static void
+breakpoint_changed (AdwApplicationWindow *window, GParamSpec *property, InstanceWindow *view)
+{
+  (void) window;
+  (void) property;
+  change_title_and_buttons (view);
 }
 
 static void
@@ -297,21 +307,23 @@ mesh_instance_window_new (MeshApplication *app, const MeshServices *services, Me
   adw_header_bar_pack_end (header, help);
   view->launch = gtk_button_new ();
   view->launch_content = ADW_BUTTON_CONTENT (adw_button_content_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->launch_content), "instance-window-launch");
   adw_button_content_set_can_shrink (view->launch_content, TRUE);
   gtk_button_set_child (GTK_BUTTON (view->launch), GTK_WIDGET (view->launch_content));
   adw_header_bar_pack_end (header, view->launch);
   view->offline = gtk_button_new ();
-  AdwButtonContent *offline_content = ADW_BUTTON_CONTENT (adw_button_content_new ());
+  view->offline_content = ADW_BUTTON_CONTENT (adw_button_content_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->offline_content), "instance-window-launch-offline");
   const gchar *offline_label = C_ ("InstanceWindow|", "Launch Offline");
-  adw_button_content_set_label (offline_content, offline_label);
-  adw_button_content_set_icon_name (offline_content, "network-offline-symbolic");
-  adw_button_content_set_can_shrink (offline_content, TRUE);
-  gtk_button_set_child (GTK_BUTTON (view->offline), GTK_WIDGET (offline_content));
+  adw_button_content_set_icon_name (view->offline_content, "network-offline-symbolic");
+  adw_button_content_set_can_shrink (view->offline_content, TRUE);
+  gtk_button_set_child (GTK_BUTTON (view->offline), GTK_WIDGET (view->offline_content));
   gtk_widget_set_tooltip_text (view->offline, offline_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->offline), GTK_ACCESSIBLE_PROPERTY_LABEL, offline_label, -1);
   adw_header_bar_pack_end (header, view->offline);
 
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
+  g_signal_connect (window, "notify::current-breakpoint", G_CALLBACK (breakpoint_changed), view);
   g_signal_connect (help, "clicked", G_CALLBACK (help_clicked), view);
   g_signal_connect (view->launch, "clicked", G_CALLBACK (launch_clicked), view);
   g_signal_connect (view->offline, "clicked", G_CALLBACK (launch_clicked), view);

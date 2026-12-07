@@ -1,8 +1,11 @@
 include:
   - local: '.gitlab/ci/macos-defaults.gitlab-ci.yml'
+  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
 
 macos-arm64:
-  extends: .macos-defaults
+  extends:
+    - .macos-defaults
+    - .test-runner
   tags:
     - macos
     - arm64
@@ -13,7 +16,4 @@ macos-arm64:
   script:
     - meson setup ${EXTRA_MESON_FLAGS} _build
     - meson compile -C _build
-  artifacts:
-    when: always
-    paths:
-      - "${CI_PROJECT_DIR}/_build/meson-logs"
+    - meson test -C _build --no-suite display --no-suite translations --print-errorlogs

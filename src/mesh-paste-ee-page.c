@@ -64,7 +64,7 @@ mesh_paste_ee_page_new (MeshSettings *settings)
   gtk_check_button_set_active (built_in ? GTK_CHECK_BUTTON (standard) : view->custom, TRUE);
   g_signal_connect_object (entry, "changed", G_CALLBACK (key_changed), view->custom, 0);
   page_note (page_group (page, NULL), C_ ("PasteEEPage|", "<a href=\"https://paste.ee\">paste.ee</a> is used by MeshMC for log uploads. If you have a "
-                                                                       "<a href=\"https://paste.ee\">paste.ee</a> account, you can add your API key here and have your uploaded logs paired with your account."),
+                                                          "<a href=\"https://paste.ee\">paste.ee</a> account, you can add your API key here and have your uploaded logs paired with your account."),
              TRUE);
   return (MeshPageSpec){ .id = "log-upload", .title = C_ ("PasteEEPage|", "Log Upload"), .help = "Log-Upload", .content = page, .apply = apply };
 }

@@ -1,0 +1,17 @@
+include:
+  - local: '.gitlab/ci/fedora-defaults.gitlab-ci.yml'
+  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
+
+sanitizers@x86_64:
+  extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-x86_64
+    - .test-runner
+  stage: analysis
+  variables:
+    ASAN_OPTIONS: "detect_leaks=0:halt_on_error=1:abort_on_error=1"
+    UBSAN_OPTIONS: "halt_on_error=1:print_stacktrace=1"
+  script:
+    - meson setup --buildtype=debug -Db_sanitize=address,undefined _build
+    - meson compile -C _build
+    - sh .gitlab/ci/scripts/test-linux.sh _build --timeout-multiplier 3

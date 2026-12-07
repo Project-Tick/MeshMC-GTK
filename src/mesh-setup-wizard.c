@@ -77,7 +77,7 @@ java_validated (GObject *source, GAsyncResult *result, gpointer data)
         gtk_window_close (wizard->window);
     }
   if (error)
-    mesh_custom_message_box_show (GTK_WIDGET (window), _("Error"), error->message);
+    mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), error->message);
 }
 
 static void

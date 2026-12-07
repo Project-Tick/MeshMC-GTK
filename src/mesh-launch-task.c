@@ -310,8 +310,9 @@ mesh_launch_task_log_model (MeshLaunchTask *task)
       const guint limit = configured_limit ? configured_limit : 100000;
       g_autofree gchar *lines = g_strdup_printf ("%u", limit);
       g_autofree gchar *overflow = mesh_format (C_ ("LaunchTask|", "MeshMC stopped watching the game log because the log length surpassed %1 lines.\n"
-                                                   "You may have to fix your mods because the game is still logging to files and"
-                                                   " likely wasting harddrive space at an alarming rate!"), (const gchar *const[]){ lines, NULL });
+                                                                   "You may have to fix your mods because the game is still logging to files and"
+                                                                   " likely wasting harddrive space at an alarming rate!"),
+                                                (const gchar *const[]){ lines, NULL });
       mesh_log_model_set_limit (task->log, limit, mesh_instance_stops_on_console_overflow (task->instance), overflow);
     }
   return task->log;

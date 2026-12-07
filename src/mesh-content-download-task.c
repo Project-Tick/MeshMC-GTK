@@ -24,9 +24,9 @@
 
 #include "mesh-download.h"
 #include "mesh-file-system.h"
+#include "mesh-i18n.h"
 #include "mesh-json-format.h"
 #include "mesh-net-job.h"
-#include "mesh-i18n.h"
 
 typedef struct
 {

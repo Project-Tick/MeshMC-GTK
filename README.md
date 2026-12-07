@@ -25,6 +25,8 @@ Repository: https://gitlab.gnome.org/YongDo-Hyun/MeshMC
 
 [![Please do not theme this app](https://stopthemingmy.app/badge.svg)](https://stopthemingmy.app)
 
+MeshMC does not guarantee Windows support for this variant, provides no support for it, and does not guarantee that it can be compiled.
+
 Licensed under GNU General Public License version 2 or later
 
 ## Contributing

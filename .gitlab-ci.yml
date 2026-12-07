@@ -2,11 +2,11 @@ include:
   - local: '.gitlab/ci/clang-format-check.gitlab-ci.yml'
   - local: '.gitlab/ci/fedora-container-job.gitlab-ci.yml'
   - local: '.gitlab/ci/fedora-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/debian-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/linux-analysis.gitlab-ci.yml'
   - local: '.gitlab/ci/gnome-os-test.gitlab-ci.yml'
   - local: '.gitlab/ci/macos-packaging.gitlab-ci.yml'
   - local: '.gitlab/ci/macos-test.gitlab-ci.yml'
-  - local: '.gitlab/ci/msys2-packaging.gitlab-ci.yml'
-  - local: '.gitlab/ci/msys2-test.gitlab-ci.yml'
   - local: '.gitlab/ci/release-build.gitlab-ci.yml'
   - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
     inputs:
