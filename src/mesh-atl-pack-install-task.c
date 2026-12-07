@@ -18,9 +18,9 @@
  */
 
 #include "mesh-atl-pack-install-task.h"
-#include "mesh-config.h"
 #include "mesh-atl-pack-manifest.h"
 #include "mesh-commandline.h"
+#include "mesh-config.h"
 #include "mesh-json-format.h"
 #include "mesh-pack-contents.h"
 #include "mesh-pack-profile.h"

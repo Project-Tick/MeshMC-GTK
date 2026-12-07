@@ -1,0 +1,21 @@
+include:
+  - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
+
+debian-stable@x86_64:
+  extends: .test-runner
+  image: debian:trixie-slim
+  stage: build
+  needs: []
+  before_script:
+    - apt-get update
+    - >-
+      apt-get install -y --no-install-recommends
+      build-essential ca-certificates dbus desktop-file-utils fonts-dejavu-core gettext git glib-networking
+      libadwaita-1-dev libarchive-dev libepoxy-dev libgdk-pixbuf-2.0-dev libgl1-mesa-dri libgtk-4-dev
+      libjson-glib-dev libqrencode-dev librsvg2-common libsoup-3.0-dev libwebp-dev libxml2-dev locales meson ninja-build
+      openjdk-21-jdk-headless pkg-config xauth xvfb
+    - localedef -i en_US -f UTF-8 en_US.UTF-8
+  script:
+    - meson setup --buildtype=debug --wrap-mode=nodownload _build
+    - meson compile -C _build
+    - sh .gitlab/ci/scripts/test-linux.sh _build

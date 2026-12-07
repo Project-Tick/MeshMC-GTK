@@ -18,8 +18,8 @@
  */
 
 #include "mesh-managed-pack-versions.h"
-#include "mesh-modrinth-content-model.h"
 #include "mesh-i18n.h"
+#include "mesh-modrinth-content-model.h"
 
 static void
 version_free (gpointer data)

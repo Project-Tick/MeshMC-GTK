@@ -95,7 +95,6 @@ gboolean mesh_page_container_save (GtkWidget *container, GError **error);
 gboolean mesh_page_container_prepare_close (GtkWidget *container, GError **error);
 gboolean mesh_page_container_help (GtkWidget *container, GError **error);
 
-
 GtkWidget *mesh_version_list_view_new (MeshVersionProxy *proxy);
 void mesh_version_list_view_set_empty_text (GtkWidget *widget, const gchar *text);
 GtkSingleSelection *mesh_version_list_view_selection (GtkWidget *widget);

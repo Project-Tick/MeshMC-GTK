@@ -19,10 +19,10 @@
 
 #include "mesh-base-external-tool.h"
 
+#include "mesh-i18n.h"
 #include "mesh-jprofiler.h"
 #include "mesh-jvisualvm.h"
 #include "mesh-mcedit-tool.h"
-#include "mesh-i18n.h"
 
 void
 mesh_external_tools_register_settings (MeshSettings *settings)

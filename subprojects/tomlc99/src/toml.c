@@ -453,7 +453,8 @@ expand (void *p, gint sz, gint newsz)
   if (!s)
     return 0;
 
-  memcpy (s, p, sz);
+  if (sz > 0)
+    memcpy (s, p, sz);
   FREE (p);
   return s;
 }
@@ -466,7 +467,8 @@ expand_ptrarr (void **p, gint n)
     return 0;
 
   s[n] = 0;
-  memcpy (s, p, n * sizeof (void *));
+  if (n > 0)
+    memcpy (s, p, n * sizeof (void *));
   FREE (p);
   return s;
 }

@@ -1,0 +1,27 @@
+include:
+  - local: '.gitlab/ci/fedora-container.gitlab-ci.yml'
+  - project: 'Infrastructure/freedesktop-ci-templates'
+    ref: '707b49ef'
+    file:
+      - 'templates/fedora.yml'
+      - 'templates/debian.yml'
+
+.fedora-x86_64:
+    extends:
+        - .fedora
+    variables:
+        FDO_DISTRIBUTION_TAG: "x86_64-$BASE_TAG"
+    needs:
+        - job: "fedora-image@x86_64"
+          optional: true
+
+.fedora-arm64:
+    extends:
+        - .fedora
+    tags:
+        - aarch64
+    variables:
+        FDO_DISTRIBUTION_TAG: "aarch64-$BASE_TAG"
+    needs:
+        - job: "fedora-image@arm64"
+          optional: true

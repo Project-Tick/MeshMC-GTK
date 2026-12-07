@@ -27,6 +27,7 @@ G_BEGIN_DECLS
 G_DECLARE_FINAL_TYPE (MeshThemeManager, mesh_theme_manager, MESH, THEME_MANAGER, GObject)
 
 MeshThemeManager *mesh_theme_manager_new (GdkDisplay *display);
+MeshThemeManager *mesh_theme_manager_new_for_icon_theme (GtkIconTheme *theme);
 GdkPaintable *mesh_theme_manager_lookup_icon (MeshThemeManager *manager, const gchar *name, gint size, gint scale);
 GIcon *mesh_theme_manager_icon (MeshThemeManager *manager, const gchar *name);
 

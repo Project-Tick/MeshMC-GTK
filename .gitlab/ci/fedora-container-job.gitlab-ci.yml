@@ -4,14 +4,33 @@ include:
     file:
       - 'templates/fedora.yml'
       - 'templates/debian.yml'
+  - local: '.gitlab/ci/fedora-defaults.gitlab-ci.yml'
   - local: '.gitlab/ci/fedora-container.gitlab-ci.yml'
 
-container:fedora:
-  extends:
-    - .container.fedora
-    - .fdo.container-build@fedora@x86_64
-  # DNS issues can cause this to fail
-  retry:
-    max: 2
-    exit_codes: 137
-  stage: prepare
+fedora-image@x86_64:
+    extends:
+        - .fdo.container-build@fedora
+        - .fedora-x86_64
+    stage: prepare
+    needs: []
+    variables:
+        GIT_STRATEGY: none
+        CFLAGS: "-fno-omit-frame-pointer"
+    rules:
+        - changes:
+            - .gitlab-ci.yml
+            - .gitlab/**/*
+
+fedora-image@arm64:
+    extends:
+        - .fdo.container-build@fedora
+        - .fedora-arm64
+    stage: prepare
+    needs: []
+    variables:
+        GIT_STRATEGY: none
+        CFLAGS: "-fno-omit-frame-pointer"
+    rules:
+        - changes:
+            - .gitlab-ci.yml
+            - .gitlab/**/*

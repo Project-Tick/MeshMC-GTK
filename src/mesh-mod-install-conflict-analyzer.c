@@ -109,7 +109,7 @@ classify (MeshInstallDecision *decision, MeshModMetadataIndex *index)
         {
           replace (decision, MESH_INSTALL_UPDATE, project->filename);
           decision->reason = mesh_format (_ ("Will replace %1 (version %2 → %3)"), (const gchar *const[]){ project->filename, project->version_id ? project->version_id : "",
-                                                                     requested->version_id ? requested->version_id : "", NULL });
+                                                                                                           requested->version_id ? requested->version_id : "", NULL });
         }
       return;
     }
@@ -120,7 +120,7 @@ classify (MeshInstallDecision *decision, MeshModMetadataIndex *index)
     {
       replace (decision, MESH_INSTALL_NAME_CONFLICT, name->filename);
       decision->reason = mesh_format (_ ("%1 already provides this mod (%2)"), (const gchar *const[]){ nonempty (name->platform) ? name->platform : _ ("Local copy"),
-                                                                 name->filename, NULL });
+                                                                                                       name->filename, NULL });
       return;
     }
 

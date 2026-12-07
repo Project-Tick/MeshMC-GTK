@@ -19,10 +19,10 @@
 
 #include <qrencode.h>
 
-#include "mesh-config.h"
 #include "mesh-auth-request.h"
 #include "mesh-auth-step.h"
 #include "mesh-capes-model.h"
+#include "mesh-config.h"
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-skin-widget.h"

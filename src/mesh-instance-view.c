@@ -17,8 +17,8 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "mesh-instance-view-api.h"
 #include "mesh-i18n.h"
+#include "mesh-instance-view-api.h"
 #include <adwaita.h>
 
 typedef struct
@@ -424,8 +424,10 @@ context_key_pressed (GtkEventControllerKey *controller, guint key, guint hardwar
     return FALSE;
 
   const GdkRectangle point = {
-    (gint) bounds.origin.x, (gint) bounds.origin.y,
-    MAX (1, (gint) bounds.size.width), MAX (1, (gint) bounds.size.height),
+    (gint) bounds.origin.x,
+    (gint) bounds.origin.y,
+    MAX (1, (gint) bounds.size.width),
+    MAX (1, (gint) bounds.size.height),
   };
   show_context_menu (widget, focus, &point);
   return TRUE;

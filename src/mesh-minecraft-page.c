@@ -68,7 +68,8 @@ apply (GtkWidget *page, GError **error)
       return FALSE;
   return write_setting (settings, "MCLaunchMethod",
                         g_variant_new_string (mesh_minecraft_launch_policy_value (
-                            (MeshMinecraftLaunchPolicy) adw_combo_row_get_selected (ADW_COMBO_ROW (view->launch_method)))), error);
+                            (MeshMinecraftLaunchPolicy) adw_combo_row_get_selected (ADW_COMBO_ROW (view->launch_method)))),
+                        error);
 }
 
 MeshPageSpec

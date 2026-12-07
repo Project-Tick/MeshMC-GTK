@@ -19,10 +19,10 @@
 
 #include "mesh-pre-launch-command.h"
 #include "mesh-commandline.h"
+#include "mesh-i18n.h"
 #include "mesh-java-utils.h"
 #include "mesh-launch-task.h"
 #include "mesh-logged-process.h"
-#include "mesh-i18n.h"
 
 typedef struct
 {
@@ -102,7 +102,7 @@ state_changed (MeshLoggedProcess *process, gint state, MeshLaunchStep *step)
       g_autofree gchar *number = g_strdup_printf ("%d", code);
       const gchar *arguments[] = { number, NULL };
       g_autofree gchar *reason = command->game ? mesh_format (C_ ("LaunchTask", "Minecraft failed with code %1.\n\n"), arguments) : command->post_exit ? mesh_format (C_ ("PostLaunchCommand|", "Post-Launch command failed with code %1.\n\n"), arguments)
-                                                                                                                                                     : mesh_format (C_ ("PreLaunchCommand|", "Pre-Launch command failed with code %1.\n\n"), arguments);
+                                                                                                                                                       : mesh_format (C_ ("PreLaunchCommand|", "Pre-Launch command failed with code %1.\n\n"), arguments);
       mesh_launch_step_log (step, MESH_LOG_FATAL, reason);
       mesh_task_fail_message (MESH_TASK (step), reason);
     }

@@ -376,9 +376,10 @@ mesh_java_settings_widget_validate_async (GtkWidget *widget, GCancellable *cance
     }
   const gchar *args[] = { mesh_build_config.launcher_name, NULL };
   g_autofree gchar *body = mesh_format (C_ ("JavaSettingsWidget|", "You didn't select a Java version or selected something that doesn't work.\n"
-                                           "%1 will not be able to start Minecraft.\n"
-                                           "Do you wish to proceed without any Java?\n\n"
-                                           "You can change the Java version in the settings later.\n"), args);
+                                                                   "%1 will not be able to start Minecraft.\n"
+                                                                   "Do you wish to proceed without any Java?\n\n"
+                                                                   "You can change the Java version in the settings later.\n"),
+                                        args);
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (C_ ("JavaSettingsWidget|", "No Java version selected"), body));
   adw_alert_dialog_add_responses (dialog, "no", _ ("No"), "yes", _ ("Yes"), NULL);
   adw_alert_dialog_set_close_response (dialog, "no");

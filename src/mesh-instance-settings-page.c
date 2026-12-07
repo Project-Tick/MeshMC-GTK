@@ -597,7 +597,7 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
       else if (i == MEMORY_MIN || i == MEMORY_MAX || i == PERMGEN)
         {
           const gchar *tooltip = i == MEMORY_MIN ? C_ ("InstanceSettingsPage|", "The amount of memory Minecraft is started with.") : i == MEMORY_MAX ? C_ ("InstanceSettingsPage|", "The maximum amount of memory Minecraft is allowed to use.")
-                                                                                                                                                                  : C_ ("InstanceSettingsPage|", "The amount of memory available to store loaded Java classes.");
+                                                                                                                                                     : C_ ("InstanceSettingsPage|", "The amount of memory available to store loaded Java classes.");
           gint maximum = i != PERMGEN && ram > 0 ? MAX (ram, spec->min) : spec->max;
           view->fields[i] = page_memory (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), tooltip,
                                          spec->min, maximum, i == PERMGEN ? 8 : 128, spec->min);

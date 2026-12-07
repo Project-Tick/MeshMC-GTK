@@ -1,13 +1,13 @@
 include:
   - local: '.gitlab/ci/test-runner.gitlab-ci.yml'
-  - local: '.gitlab/ci/fedora-build-default.gitlab-ci.yml'
+  - local: '.gitlab/ci/fedora-defaults.gitlab-ci.yml'
 
-release-build:
+release-build@x86_64:
   extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-x86_64
     - .test-runner
-    - .build-fedora-default
   stage: build
-  needs: ['container:fedora']
   variables:
     EXTRA_MESON_FLAGS: "--buildtype=release"
   script:
@@ -17,5 +17,10 @@ release-build:
     - meson setup --prefix=${CI_PROJECT_DIR}/_install ${EXTRA_MESON_FLAGS} _build
     - meson compile -C _build
     - meson install -C _build
-    - meson test -C _build --quiet --print-errorlogs
-    - meson dist -C _build --include-subprojects --no-tests
+    - sh .gitlab/ci/scripts/test-linux.sh _build
+    - GTK_A11Y=none GDK_BACKEND=x11 MESHMC_TEST_REQUIRE_DISPLAY=1 dbus-run-session -- xvfb-run -a meson dist -C _build --include-subprojects
+  artifacts:
+    paths:
+      - _build/meson-logs
+      - _build/meson-dist
+      - _build/meson-private/dist-build/meson-logs

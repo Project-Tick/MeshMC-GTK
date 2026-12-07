@@ -18,11 +18,11 @@
  */
 
 #include "mesh-pack-contents.h"
+#include "mesh-i18n.h"
 #include "mesh-ini-file.h"
 #include "mesh-json.h"
 #include "mesh-net-job.h"
 #include "mesh-pack-profile.h"
-#include "mesh-i18n.h"
 #include "mesh-zip.h"
 
 #ifdef MESH_MODPLATFORM_HTTP

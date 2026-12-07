@@ -44,6 +44,7 @@ translation_fixture = custom_target('i18n-test-catalog',
 )
 translations_test = executable('translations-test', 'mesh-i18n-test.c', dependencies: launcher_support_dep)
 test('translations', translations_test,
+  suite: 'translations',
   args: [translation_fixture],
   env: ['LC_ALL=en_US.UTF-8', 'LANGUAGE=tr'],
 )
@@ -93,10 +94,10 @@ endif
 instance_ui_test = executable('instance-ui-test', 'mesh-instance-ui-test.c',
   link_with: launcher_runtime, c_args: http_defines, dependencies: instance_ui_deps)
 # The context-menu tests take X11 input grabs on the shared display.
-test('instance-ui', instance_ui_test, is_parallel: false)
+test('instance-ui', instance_ui_test, suite: 'display', is_parallel: false)
 
 settings_ui_test = executable('settings-ui-test', 'mesh-settings-ui-test.c', dependencies: launcher_support_dep)
-test('settings-ui', settings_ui_test)
+test('settings-ui', settings_ui_test, suite: 'display')
 
 instance_list_test = executable('instance-list-test', 'mesh-instance-list-test.c', dependencies: launcher_support_dep)
 test('instance-list', instance_list_test)
@@ -108,7 +109,7 @@ log_model_test = executable('log-model-test', 'mesh-log-model-test.c', dependenc
 test('log-model', log_model_test)
 
 console_ui_test = executable('console-ui-test', 'mesh-console-ui-test.c', dependencies: launcher_support_dep)
-test('console-ui', console_ui_test)
+test('console-ui', console_ui_test, suite: 'display')
 
 if libsoup.found()
   imgur_test = executable('imgur-test', 'mesh-imgur-upload-test.c', dependencies: launcher_support_dep)

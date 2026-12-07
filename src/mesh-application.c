@@ -31,9 +31,9 @@
 #include <windows.h>
 #endif
 
-#include "mesh-config.h"
 #include "mesh-base-external-tool.h"
 #include "mesh-commandline.h"
+#include "mesh-config.h"
 #include "mesh-desktop-integration.h"
 #include "mesh-desktop-services.h"
 #include "mesh-index.h"
@@ -733,7 +733,7 @@ begin_request (MeshApplication *app, StartupRequest *request, GError **error)
       install_menu_entry (app);
       const MeshServices *s = &app->services;
       app->wizard = mesh_setup_wizard_new (s->gtk, s->settings, s->runtimes, s->checker_jar,
-                                          s->binary_directory, s->ram, startup_finished, app);
+                                           s->binary_directory, s->ram, startup_finished, app);
     }
   g_queue_push_tail (&app->pending, request);
   if (app->wizard)

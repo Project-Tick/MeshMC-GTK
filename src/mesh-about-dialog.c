@@ -17,8 +17,8 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "mesh-config.h"
 #include "mesh-about-assets.h"
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 
 static void

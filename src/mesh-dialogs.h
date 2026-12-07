@@ -43,7 +43,6 @@ gboolean mesh_progress_dialog_run_finish (GAsyncResult *result, GError **error);
 void mesh_offline_name_dialog_choose (GtkWidget *parent, const gchar *current_name, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 gchar *mesh_offline_name_dialog_finish (GAsyncResult *result, gboolean *retry_online, GError **error);
 
-
 void mesh_untrusted_mods_dialog_choose (GtkWidget *parent, const gchar *const *paths, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
 gboolean mesh_untrusted_mods_dialog_finish (GAsyncResult *result, GError **error);
 

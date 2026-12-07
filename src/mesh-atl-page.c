@@ -19,10 +19,10 @@
 
 #include <glib/gstdio.h>
 
-#include "mesh-config.h"
 #include "mesh-atl-pack-install-task.h"
 #include "mesh-atl-pack-manifest.h"
 #include "mesh-atl-pages.h"
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 
 #ifdef MESH_MINECRAFT_HTTP

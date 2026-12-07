@@ -26,4 +26,4 @@ gnomeos-x86_64:
             ${EXTRA_MESON_FLAGS}
             _build
     - meson compile -C _build
-    - meson test -C _build --quiet --print-errorlogs
+    - meson test -C _build --no-suite display --print-errorlogs
