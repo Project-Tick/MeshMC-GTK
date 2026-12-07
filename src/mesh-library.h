@@ -57,8 +57,8 @@ gboolean mesh_library_is_always_stale (const MeshLibrary *library);
 GPtrArray *mesh_library_files (const MeshLibrary *library, MeshOpSys system, const gchar *library_directory, const gchar *override_directory);
 
 #ifdef MESH_MINECRAFT_HTTP
-/* Appends owned actions and the paths of missing local files. */
-void mesh_library_queue_downloads (const MeshLibrary *library, MeshOpSys system, const gchar *library_directory, const gchar *override_directory, SoupSession *session, MeshHttpCache *cache, GPtrArray *actions, GPtrArray *missing_local_files);
+/* Appends owned actions and paths for artifacts without a file or download URL. */
+void mesh_library_queue_downloads (const MeshLibrary *library, MeshOpSys system, guint java_bits, const gchar *library_directory, const gchar *override_directory, SoupSession *session, MeshHttpCache *cache, GPtrArray *actions, GPtrArray *missing_files);
 #endif
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshLibrary, mesh_library_unref)

@@ -23,8 +23,11 @@
 typedef struct
 {
   gboolean allow;
-  gboolean global;
+  gboolean has_system;
+  gboolean match_family;
   MeshOpSys system;
+  gboolean has_architecture;
+  MeshArchitecture architecture;
 } LibraryRule;
 
 GArray *
@@ -48,28 +51,54 @@ mesh_library_rules_read (JsonObject *library, GError **error)
         continue;
       JsonObject *os = mesh_json_require_object (json_object_get_member (item, "os"), "os", NULL);
       const gchar *name = os ? mesh_json_require_string (json_object_get_member (os, "name"), "OS name", NULL) : NULL;
-      if (os && !name)
-        continue;
-      LibraryRule rule = { .allow = allow, .global = !os, .system = mesh_os_from_string (name) };
+      const gchar *arch = os ? mesh_json_require_string (json_object_get_member (os, "arch"), "OS architecture", NULL) : NULL;
+      MeshOpSys system = mesh_os_from_string (name);
+      LibraryRule rule = {
+        .allow = allow,
+        .has_system = os && json_object_has_member (os, "name"),
+        .match_family = g_strcmp0 (name, mesh_os_to_string (mesh_os_family (system))) == 0 ||
+                        g_strcmp0 (name, "macos") == 0,
+        .system = system,
+        .has_architecture = os && json_object_has_member (os, "arch"),
+        .architecture = mesh_architecture_from_string (arch),
+      };
       g_array_append_val (rules, rule);
     }
   return g_steal_pointer (&rules);
 }
 
-gboolean
-mesh_library_rules_allow (const GArray *rules, const MeshGradleSpecifier *coordinate, MeshOpSys system)
+static MeshOpSys
+coordinate_platform (const MeshGradleSpecifier *coordinate)
 {
   const gchar *artifact = mesh_gradle_specifier_artifact (coordinate);
   const gchar *classifier = mesh_gradle_specifier_classifier (coordinate);
-  const gboolean intel_native = (artifact && g_str_has_suffix (artifact, "-natives-macos")) ||
-                                g_strcmp0 (classifier, "natives-macos") == 0;
+  if (classifier && g_str_has_prefix (classifier, "natives-"))
+    return mesh_os_from_string (classifier + strlen ("natives-"));
+  const gchar *native = artifact ? g_strrstr (artifact, "-natives-") : NULL;
+  if (native)
+    return mesh_os_from_string (native + strlen ("-natives-"));
+  if (classifier && artifact && g_str_has_prefix (artifact, "netty-transport-native-"))
+    return mesh_os_from_string (classifier);
+  return MESH_OS_OTHER;
+}
+
+gboolean
+mesh_library_rules_allow (const GArray *rules, const MeshGradleSpecifier *coordinate, MeshOpSys system)
+{
+  MeshOpSys native = coordinate_platform (coordinate);
+  if (native != MESH_OS_OTHER && native != system)
+    return FALSE;
   gboolean allowed = rules->len == 0;
   for (guint i = 0; i < rules->len; ++i)
     {
       LibraryRule rule = g_array_index (rules, LibraryRule, i);
-      if (rule.global || rule.system == system ||
-          (rule.system == MESH_OS_MACOS && system == MESH_OS_MACOS_ARM64 && !intel_native))
-        allowed = rule.allow;
+      if (rule.has_system &&
+          (rule.system == MESH_OS_OTHER || rule.system != (rule.match_family ? mesh_os_family (system) : system)))
+        continue;
+      if (rule.has_architecture &&
+          (rule.architecture == MESH_ARCH_UNKNOWN || rule.architecture != mesh_os_architecture (system)))
+        continue;
+      allowed = rule.allow;
     }
   return allowed;
 }

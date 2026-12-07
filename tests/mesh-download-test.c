@@ -411,6 +411,20 @@ batch (void)
   g_assert_null (result.responses);
   g_clear_error (&result.error);
   g_strfreev (result.failed);
+
+  result = (BatchResult){ .loop = loop };
+  TestAction *action = actions->pdata[0];
+  action->times = 0;
+  action->failures = 4;
+  mesh_net_job_run_async ("failed downloads", actions, NULL, NULL, NULL, batch_done, &result);
+  g_main_loop_run (loop);
+  g_assert_error (result.error, G_IO_ERROR, G_IO_ERROR_FAILED);
+  g_assert_nonnull (strstr (result.error->message, "test-action: Transient test error"));
+  g_assert_null (result.responses);
+  g_assert_cmpstr (result.failed[0], ==, "test-action");
+  g_assert_null (result.failed[1]);
+  g_clear_error (&result.error);
+  g_strfreev (result.failed);
 }
 
 #ifdef MESH_TEST_HTTP

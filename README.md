@@ -33,6 +33,8 @@ Licensed under GNU General Public License version 2 or later
 
 Contributions are welcome from all. This repository is managed in [GNOME GitLab](https://gitlab.gnome.org/YongDo-Hyun/MeshMC).
 
+The [GNOME Code of Conduct](https://conduct.gnome.org/) applies to this project.
+
 * Want to contribute code? Fork this project and send PR.
 * Reporting a bug? Please submit it on the [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items).
 * If you get stuck or need help with anything at all, please use [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items) system.

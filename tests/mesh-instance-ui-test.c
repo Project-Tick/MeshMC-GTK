@@ -497,6 +497,9 @@ library_header_and_search (void)
   g_assert_nonnull (search);
   GtkToggleButton *search_toggle = GTK_TOGGLE_BUTTON (find_widget (GTK_WIDGET (window), GTK_TYPE_TOGGLE_BUTTON, "library-search-toggle"));
   g_assert_nonnull (search_toggle);
+  g_assert_cmpstr (gtk_widget_get_tooltip_text (GTK_WIDGET (search_toggle)), ==, "Search Instances");
+  g_auto (GStrv) search_actions = gtk_application_get_actions_for_accel (app, "<Primary>f");
+  g_assert_true (g_strv_contains ((const gchar *const *) search_actions, "win.search"));
   g_assert_false (gtk_search_bar_get_search_mode (search));
   g_assert_false (gtk_widget_is_sensitive (GTK_WIDGET (search_toggle)));
   g_assert_false (g_action_group_get_action_enabled (G_ACTION_GROUP (window), "search"));
@@ -519,6 +522,8 @@ library_header_and_search (void)
   g_assert_true (gtk_search_bar_get_key_capture_widget (search) == library);
   g_assert_true (mesh_instance_view_select (library, "alpha"));
   GtkMenuButton *view_menu = GTK_MENU_BUTTON (find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "library-view-menu"));
+  g_assert_nonnull (view_menu);
+  g_assert_nonnull (gtk_widget_get_tooltip_text (GTK_WIDGET (view_menu)));
   GtkPopover *view_options = gtk_menu_button_get_popover (view_menu);
   GtkLabel *time = GTK_LABEL (find_widget (GTK_WIDGET (view_options), GTK_TYPE_LABEL, "library-playtime"));
   g_assert_nonnull (time);
@@ -665,6 +670,32 @@ adaptive_page_navigation (void)
   g_assert_cmpstr (adw_navigation_page_get_title (detail), ==, "Second");
   settle_window_layout ();
   activate_titlebar_close (window);
+}
+
+static void
+adaptive_page_navigation_large_text (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  GtkSettings *settings = gtk_settings_get_default ();
+  g_autoptr (GtkWidget) label = g_object_ref_sink (gtk_label_new ("Fixture"));
+  gint normal_height, large_height;
+  pango_layout_get_pixel_size (gtk_label_get_layout (GTK_LABEL (label)), NULL, &normal_height);
+  g_autofree gchar *original_font = NULL;
+  g_object_get (settings, "gtk-font-name", &original_font, NULL);
+  g_autoptr (PangoFontDescription) font = pango_font_description_from_string (original_font);
+  gint size = pango_font_description_get_size (font) * 3 / 2;
+  if (pango_font_description_get_size_is_absolute (font))
+    pango_font_description_set_absolute_size (font, size);
+  else
+    pango_font_description_set_size (font, size);
+  g_autofree gchar *large_font = pango_font_description_to_string (font);
+  g_object_set (settings, "gtk-font-name", large_font, NULL);
+  g_autoptr (GtkWidget) large_label = g_object_ref_sink (gtk_label_new ("Fixture"));
+  pango_layout_get_pixel_size (gtk_label_get_layout (GTK_LABEL (large_label)), NULL, &large_height);
+  g_assert_cmpint (large_height, >, normal_height);
+  adaptive_page_navigation ();
+  g_object_set (settings, "gtk-font-name", original_font, NULL);
 }
 
 static void
@@ -1588,6 +1619,7 @@ main (int argc, char **argv)
     }
   g_test_add_func ("/instance-ui/library-header-and-search", library_header_and_search);
   g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
+  g_test_add_func ("/instance-ui/adaptive-page-navigation-large-text", adaptive_page_navigation_large_text);
   g_test_add_func ("/instance-ui/version-and-log", version_and_log);
   g_test_add_func ("/instance-ui/instance-window-width", instance_window_width);
   g_test_add_func ("/instance-ui/icon-theme-collision", icon_theme_collision);

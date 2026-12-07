@@ -1,0 +1,15 @@
+include:
+  - local: '.gitlab/ci/fedora-defaults.gitlab-ci.yml'
+
+release-tarball:
+  stage: deploy
+  extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-x86_64
+  script:
+    - meson setup _build
+    - meson dist -C _build --include-subprojects
+    - cp -r _build/meson-dist public-dist
+  artifacts:
+    paths:
+      - public-dist/

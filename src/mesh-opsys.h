@@ -29,12 +29,33 @@ typedef enum
   MESH_OS_FREEBSD,
   MESH_OS_LINUX,
   MESH_OS_MACOS,
-  MESH_OS_MACOS_ARM64
+  MESH_OS_MACOS_ARM64,
+  MESH_OS_LINUX_ARM64,
+  MESH_OS_LINUX_ARM32,
+  MESH_OS_LINUX_RISCV64,
+  MESH_OS_LINUX_X86,
+  MESH_OS_WINDOWS_ARM64,
+  MESH_OS_WINDOWS_X86
 } MeshOpSys;
+
+typedef enum
+{
+  MESH_ARCH_UNKNOWN,
+  MESH_ARCH_X86,
+  MESH_ARCH_X86_64,
+  MESH_ARCH_ARM32,
+  MESH_ARCH_ARM64,
+  MESH_ARCH_RISCV64
+} MeshArchitecture;
 
 MeshOpSys mesh_os_from_string (const gchar *name);
 const gchar *mesh_os_to_string (MeshOpSys system);
+MeshOpSys mesh_os_family (MeshOpSys system);
+MeshArchitecture mesh_os_architecture (MeshOpSys system);
+MeshArchitecture mesh_architecture_from_string (const gchar *name);
+const gchar *mesh_architecture_to_string (MeshArchitecture architecture);
 MeshOpSys mesh_os_current (void);
+MeshOpSys mesh_os_for_architecture (MeshOpSys system, MeshArchitecture architecture);
 MeshOpSys mesh_os_library_system (const gchar *java_architecture);
 
 G_END_DECLS

@@ -5,6 +5,7 @@
 
 #include "mesh-base-external-tool.h"
 #include "mesh-check-java.h"
+#include "mesh-file-system.h"
 #include "mesh-ini-settings-object.h"
 #include "mesh-jprofiler.h"
 #include "mesh-jvisualvm.h"
@@ -246,13 +247,26 @@ pipeline (LaunchMode mode)
   g_assert_null (mesh_instance_launch_task (instance));
   g_assert_false (mesh_instance_has_crashed (instance));
   g_assert_cmpint (mesh_instance_last_launch (instance), >, 0);
-  if (check_java)
-    g_assert_cmpint (mesh_instance_setting_integer (instance, "JavaTimestamp"), >, 0);
   g_assert_cmpint (mesh_launch_task_pid (launch), ==, -1);
   g_autoptr (GPtrArray) snapshots = mesh_task_steps (MESH_TASK (launch));
   g_assert_cmpuint (snapshots->len, >=, 5);
 
   g_autofree gchar *log = mesh_log_model_to_text (mesh_launch_task_log_model (launch));
+  if (check_java)
+    {
+      if (!strstr (log, "Java is version "))
+        g_test_message ("%s", log);
+      g_assert_nonnull (strstr (log, "Java is version "));
+      g_autofree gchar *resolved_java = mesh_fs_resolve_executable (java);
+      g_assert_nonnull (resolved_java);
+      g_autoptr (GFile) executable = g_file_new_for_path (resolved_java);
+      g_autoptr (GFileInfo) info = g_file_query_info (executable, "time::modified,time::modified-usec", G_FILE_QUERY_INFO_NONE, NULL, &error);
+      g_assert_no_error (error);
+      g_autoptr (GDateTime) modified = g_file_info_get_modification_date_time (info);
+      g_assert_nonnull (modified);
+      gint64 timestamp = g_date_time_to_unix (modified) * 1000 + g_date_time_get_microsecond (modified) / 1000;
+      g_assert_cmpint (mesh_instance_setting_integer (instance, "JavaTimestamp"), ==, timestamp);
+    }
   g_assert_nonnull (strstr (log, "Preparation\n"));
   g_assert_nonnull (strstr (log, "hook pre\n"));
   if (mode == ABORT || mode == PROFILER_FAILURE)

@@ -159,9 +159,16 @@ guint
 mesh_minecraft_instance_java_bits (MeshMinecraftInstance *instance)
 {
   g_autofree gchar *architecture = mesh_instance_setting_string (MESH_INSTANCE (instance), "JavaArchitecture", "");
-  if (g_str_equal (architecture, "x86"))
-    return 32;
-  return *architecture && !g_str_has_prefix (architecture, "Unknown") ? 64 : sizeof (void *) * 8;
+  switch (mesh_architecture_from_string (architecture))
+    {
+    case MESH_ARCH_X86:
+    case MESH_ARCH_ARM32:
+      return 32;
+    case MESH_ARCH_UNKNOWN:
+      return sizeof (void *) * 8;
+    default:
+      return 64;
+    }
 }
 
 MeshLaunchProfile *

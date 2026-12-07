@@ -8,6 +8,9 @@ include:
   - local: '.gitlab/ci/macos-packaging.gitlab-ci.yml'
   - local: '.gitlab/ci/macos-test.gitlab-ci.yml'
   - local: '.gitlab/ci/release-build.gitlab-ci.yml'
+  - local: '.gitlab/ci/release-tarball.gitlab-ci.yml'
+  - local: '.gitlab/ci/release-dist.gitlab-ci.yml'
+  - local: '.gitlab/ci/flatpak.gitlab-ci.yml'
   - component: "gitlab.gnome.org/GNOME/citemplates/goblint@master"
     inputs:
       job-stage: "analysis"
@@ -27,10 +30,10 @@ stages:
   - packaging-test
   # - docs
   # - android
-  # - flatpak
+  - flatpak
   # - publish
-  # - deploy
-  # - release
+  - deploy
+  - release
 
 variables:
   FDO_UPSTREAM_REPO: YongDo-Hyun/MeshMC

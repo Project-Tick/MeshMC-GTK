@@ -23,11 +23,12 @@ static void
 queue_libraries (MeshMinecraftInstance *instance, const GPtrArray *libraries, const gchar *override_directory, GPtrArray *downloads, GPtrArray *missing)
 {
   MeshOpSys system = mesh_minecraft_instance_rule_system (instance);
+  guint java_bits = mesh_minecraft_instance_java_bits (instance);
   const gchar *directory = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_SHARED_LIBRARIES);
   SoupSession *session = mesh_minecraft_instance_session (instance);
   MeshHttpCache *cache = mesh_minecraft_instance_cache (instance);
   for (guint i = 0; i < libraries->len; ++i)
-    mesh_library_queue_downloads (libraries->pdata[i], system, directory, override_directory, session, cache, downloads, missing);
+    mesh_library_queue_downloads (libraries->pdata[i], system, java_bits, directory, override_directory, session, cache, downloads, missing);
 }
 
 GPtrArray *
@@ -48,13 +49,14 @@ mesh_minecraft_library_downloads (MeshMinecraftInstance *instance, MeshLaunchPro
   queue_libraries (instance, mesh_launch_profile_libraries (profile, MESH_VERSION_MAVEN_FILES), local, downloads, missing);
   queue_libraries (instance, mesh_launch_profile_libraries (profile, MESH_VERSION_JAR_MODS), jar_mods, downloads, missing);
   mesh_library_queue_downloads (main_jar, mesh_minecraft_instance_rule_system (instance),
+                                mesh_minecraft_instance_java_bits (instance),
                                 mesh_minecraft_instance_path (instance, MESH_MINECRAFT_SHARED_LIBRARIES), local,
                                 mesh_minecraft_instance_session (instance), mesh_minecraft_instance_cache (instance), downloads, missing);
   if (missing->len)
     {
       g_ptr_array_add (missing, NULL);
       g_autofree gchar *paths = g_strjoinv ("\n", (GStrv) missing->pdata);
-      g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Missing local Minecraft artifacts:\n%s", paths);
+      g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Missing Minecraft artifacts without a download URL:\n%s", paths);
       return NULL;
     }
   return g_steal_pointer (&downloads);

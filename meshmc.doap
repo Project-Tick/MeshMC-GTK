@@ -7,7 +7,7 @@
   <shortname>meshmc</shortname>
   <shortdesc>A launcher for Minecraft: Java Edition</shortdesc>
   <homepage rdf:resource="https://gitlab.gnome.org/YongDo-Hyun/MeshMC"/>
-  <bug-database rdf:resource="https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues"/>
+  <bug-database rdf:resource="https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items"/>
   <programming-language>C</programming-language>
   <maintainer>
     <foaf:Person>

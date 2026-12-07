@@ -20,6 +20,7 @@
 #include "mesh-java-checker.h"
 #include "mesh-commandline.h"
 #include "mesh-java-utils.h"
+#include "mesh-opsys.h"
 
 typedef struct
 {
@@ -64,14 +65,8 @@ check_free (gpointer data)
 static gchar *
 format_architecture (const gchar *arch)
 {
-  const gchar *const x86[] = { "x86", "i386", "i486", "i586", "i686", NULL };
-  if (g_strv_contains (x86, arch))
-    return g_strdup ("x86");
-  if (g_str_equal (arch, "x86_64") || g_str_equal (arch, "amd64"))
-    return g_strdup ("amd64");
-  if (g_str_equal (arch, "aarch64") || g_str_equal (arch, "arm64"))
-    return g_strdup ("aarch64");
-  return g_strdup_printf ("Unknown(%s)", arch);
+  const gchar *canonical = mesh_architecture_to_string (mesh_architecture_from_string (arch));
+  return canonical ? g_strdup (canonical) : g_strdup_printf ("Unknown(%s)", arch);
 }
 
 static void
