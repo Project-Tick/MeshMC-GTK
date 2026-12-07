@@ -1,3 +1,4 @@
+#include "mesh-direct-java-launch.h"
 #include "mesh-file-system.h"
 #include "mesh-ini-file.h"
 #include "mesh-minecraft-instance.h"
@@ -155,6 +156,7 @@ window_dimensions (void)
     mesh_settings_register_key (settings, toggles[i], g_variant_new_boolean (FALSE));
   mesh_settings_register (settings, (const gchar *[]){ "MinecraftWinWidth", "MCWindowWidth", NULL }, g_variant_new_int32 (854));
   mesh_settings_register (settings, (const gchar *[]){ "MinecraftWinHeight", "MCWindowHeight", NULL }, g_variant_new_int32 (480));
+  mesh_settings_register_key (settings, "MCLaunchMethod", g_variant_new_string (mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_LAUNCHER_PART)));
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-window-settings-XXXXXX", &error);
   g_assert_no_error (error);
@@ -261,6 +263,70 @@ console_font_updates (void)
   g_assert_cmpfloat (size, ==, 11);
 }
 
+static void
+launch_method_settings (void)
+{
+  if (!requires_display ())
+    return;
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  const gchar *const toggles[] = {
+    "LaunchMaximized",
+    "UseNativeGLFW",
+    "UseNativeOpenAL",
+    "ShowGameTime",
+    "ShowGlobalGameTime",
+    "RecordGameTime",
+    "ShowGameTimeHours",
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (toggles); ++i)
+    mesh_settings_register_key (settings, toggles[i], g_variant_new_boolean (FALSE));
+  mesh_settings_register (settings, (const gchar *[]){ "MinecraftWinWidth", "MCWindowWidth", NULL }, g_variant_new_int32 (854));
+  mesh_settings_register (settings, (const gchar *[]){ "MinecraftWinHeight", "MCWindowHeight", NULL }, g_variant_new_int32 (480));
+  mesh_settings_register_key (settings, "MCLaunchMethod", g_variant_new_string (mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_AUTO)));
+  MeshPageSpec spec = mesh_minecraft_page_new (settings);
+  g_autoptr (GtkWidget) page = g_object_ref_sink (spec.content);
+  GtkWidget *method = find_preferences_row (page, "Launch method");
+  g_assert_true (ADW_IS_COMBO_ROW (method));
+  g_assert_cmpuint (adw_combo_row_get_selected (ADW_COMBO_ROW (method)), ==, MESH_MINECRAFT_LAUNCH_AUTO);
+  adw_combo_row_set_selected (ADW_COMBO_ROW (method), MESH_MINECRAFT_LAUNCH_DIRECT);
+  g_autoptr (GError) error = NULL;
+  g_assert_true (spec.apply (page, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (setting_string (settings, "MCLaunchMethod"), ==, mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_DIRECT));
+  g_clear_object (&page);
+
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-launch-method-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "instances/test/instance.cfg", "InstanceType=OneSix\n");
+  put (root, "instances/test/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "test");
+  g_assert_nonnull (instance);
+  g_autoptr (MeshJavaInstallList) runtimes = mesh_java_install_list_new (settings, NULL, NULL);
+  MeshPageSpec instance_spec = mesh_instance_settings_page_new (instance, settings, runtimes, NULL, NULL, 2048, NULL, NULL);
+  g_autoptr (GtkWidget) instance_page = g_object_ref_sink (instance_spec.content);
+  GtkWidget *override = find_preferences_row (instance_page, "Override the global launch method");
+  g_assert_true (ADW_IS_SWITCH_ROW (override));
+  adw_switch_row_set_active (ADW_SWITCH_ROW (override), TRUE);
+  method = find_preferences_row (instance_page, "Launch method");
+  g_assert_true (ADW_IS_COMBO_ROW (method));
+  adw_combo_row_set_selected (ADW_COMBO_ROW (method), MESH_MINECRAFT_LAUNCH_LAUNCHER_PART);
+  g_assert_true (instance_spec.apply (instance_page, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *configured = mesh_instance_setting_string (instance, "MCLaunchMethod", "");
+  g_assert_cmpstr (configured, ==, mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_LAUNCHER_PART));
+  adw_switch_row_set_active (ADW_SWITCH_ROW (override), FALSE);
+  g_assert_true (instance_spec.apply (instance_page, &error));
+  g_assert_no_error (error);
+  configured = mesh_instance_setting_string (instance, "MCLaunchMethod", "");
+  g_assert_cmpstr (configured, ==, mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_LAUNCHER_PART));
+  g_clear_object (&instance_page);
+  g_clear_object (&instance);
+  g_clear_object (&instances);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -276,5 +342,6 @@ main (int argc, char **argv)
   g_test_add_func ("/settings-ui/window-dimensions", window_dimensions);
   g_test_add_func ("/settings-ui/system-appearance-and-setup", system_appearance_and_setup);
   g_test_add_func ("/settings-ui/console-font-updates", console_font_updates);
+  g_test_add_func ("/settings-ui/launch-method", launch_method_settings);
   return g_test_run ();
 }

@@ -31,7 +31,7 @@ typedef struct
 {
   MeshAuthSession *session;
   MeshQuickPlayTarget *target;
-  gboolean launcher_part;
+  MeshMinecraftLaunchPolicy policy;
 } GameProcess;
 
 static void
@@ -41,6 +41,72 @@ game_process_free (gpointer data)
   g_clear_object (&game->session);
   g_clear_object (&game->target);
   g_free (game);
+}
+
+static const gchar *const launch_policy_values[MESH_MINECRAFT_LAUNCH_POLICY_COUNT] = {
+  [MESH_MINECRAFT_LAUNCH_AUTO] = "Auto",
+  [MESH_MINECRAFT_LAUNCH_LAUNCHER_PART] = "LauncherPart",
+  [MESH_MINECRAFT_LAUNCH_DIRECT] = "DirectJava",
+};
+
+const gchar *
+mesh_minecraft_launch_policy_value (MeshMinecraftLaunchPolicy policy)
+{
+  g_return_val_if_fail (policy >= 0 && policy < MESH_MINECRAFT_LAUNCH_POLICY_COUNT, launch_policy_values[MESH_MINECRAFT_LAUNCH_AUTO]);
+  return launch_policy_values[policy];
+}
+
+MeshMinecraftLaunchPolicy
+mesh_minecraft_launch_policy_parse (const gchar *value, MeshMinecraftLaunchPolicy fallback)
+{
+  for (guint policy = 0; policy < MESH_MINECRAFT_LAUNCH_POLICY_COUNT; ++policy)
+    if (g_strcmp0 (value, launch_policy_values[policy]) == 0)
+      return (MeshMinecraftLaunchPolicy) policy;
+  return fallback;
+}
+
+gboolean
+mesh_minecraft_launch_policy_valid (const gchar *value)
+{
+  for (guint policy = 0; policy < MESH_MINECRAFT_LAUNCH_POLICY_COUNT; ++policy)
+    if (g_strcmp0 (value, launch_policy_values[policy]) == 0)
+      return TRUE;
+  return FALSE;
+}
+
+MeshMinecraftLaunchMethod
+mesh_minecraft_launch_method_resolve (MeshMinecraftLaunchPolicy policy, gboolean applet_era, gboolean has_main_class, gboolean has_applet_class, gboolean profiler_attached)
+{
+  if (policy == MESH_MINECRAFT_LAUNCH_LAUNCHER_PART)
+    return MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART;
+  if (policy == MESH_MINECRAFT_LAUNCH_DIRECT)
+    return MESH_MINECRAFT_LAUNCH_METHOD_DIRECT;
+  if (applet_era || profiler_attached || (has_applet_class && !has_main_class))
+    return MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART;
+  return MESH_MINECRAFT_LAUNCH_METHOD_DIRECT;
+}
+
+static void
+report_launch_method (MeshLaunchStep *step, MeshMinecraftLaunchPolicy policy, MeshMinecraftLaunchMethod method, gboolean applet_era, gboolean profiler_attached)
+{
+  if (method == MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART)
+    {
+      const gchar *reason = profiler_attached ? "a profiler is attached" : applet_era ? "this is an applet-era instance"
+                                                                                     : "instance settings";
+      g_autofree gchar *line = g_strdup_printf ("Launching Minecraft through the launcher part (%s).\n", reason);
+      mesh_launch_step_log (step, MESH_LOG_LAUNCHER, line);
+    }
+  else
+    mesh_launch_step_log (step, MESH_LOG_LAUNCHER, "Launching Minecraft directly.\n");
+  if (policy == MESH_MINECRAFT_LAUNCH_DIRECT)
+    {
+      if (applet_era)
+        mesh_launch_step_log (step, MESH_LOG_WARNING,
+                              "The DirectJava launch method does not support applet-era instances; Minecraft may fail to start.\n");
+      if (profiler_attached)
+        mesh_launch_step_log (step, MESH_LOG_WARNING,
+                              "The DirectJava launch method cannot hold the game for the profiler, so the profiler will not start.\n");
+    }
 }
 
 static gchar *
@@ -221,15 +287,26 @@ static gboolean
 prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_directory, GBytes **initial_input, GBytes **activation_input, GError **error)
 {
   GameProcess *game = data;
-  MeshInstance *base = mesh_launch_task_instance (mesh_launch_step_owner (step));
+  MeshLaunchTask *owner = mesh_launch_step_owner (step);
+  MeshInstance *base = mesh_launch_task_instance (owner);
   MeshMinecraftInstance *instance = MESH_MINECRAFT_INSTANCE (base);
   g_autoptr (MeshLaunchProfile) profile = mesh_minecraft_instance_build_profile (instance, error);
   if (!profile)
     return FALSE;
   const gchar *main_class = mesh_launch_profile_string (profile, "mainClass");
-  if (!*main_class && (!game->launcher_part || !*mesh_launch_profile_string (profile, "appletClass")))
+  const gchar *applet_class = mesh_launch_profile_string (profile, "appletClass");
+  const gboolean applet_era = mesh_launch_profile_has_trait (profile, "legacyLaunch") ||
+                              mesh_launch_profile_has_trait (profile, "alphaLaunch");
+  const gboolean profiler_attached = mesh_launch_task_has_profiler (owner);
+  const MeshMinecraftLaunchMethod method =
+      mesh_minecraft_launch_method_resolve (game->policy, applet_era, *main_class, *applet_class, profiler_attached);
+  report_launch_method (step, game->policy, method, applet_era, profiler_attached);
+  if (!*main_class && (method == MESH_MINECRAFT_LAUNCH_METHOD_DIRECT || !*applet_class))
     {
-      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA, "Minecraft has no launch class");
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA,
+                           method == MESH_MINECRAFT_LAUNCH_METHOD_DIRECT && *applet_class
+                               ? "This applet-era instance has no main class, so the DirectJava launch method cannot start it. Use Auto or the launcher part."
+                               : "Minecraft has no launch class");
       return FALSE;
     }
   g_autofree gchar *configured = mesh_instance_setting_string (base, "JavaPath", "");
@@ -258,10 +335,18 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
   g_auto (GStrv) vm = mesh_minecraft_instance_java_arguments (instance);
   for (guint i = 0; vm[i]; ++i)
     g_ptr_array_add (args, g_strdup (vm[i]));
-  const gchar *natives = mesh_launch_task_native_directory (mesh_launch_step_owner (step));
+  const gchar *natives = mesh_launch_task_native_directory (owner);
   if (!natives)
     natives = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_NATIVES);
   g_ptr_array_add (args, g_strconcat ("-Djava.library.path=", natives, NULL));
+  if (method == MESH_MINECRAFT_LAUNCH_METHOD_DIRECT)
+    {
+      /* The launcher part sets these properties in process; keep parity for the CraftPresence mod. */
+      g_autofree gchar *title = mesh_instance_display_title (base);
+      g_autofree gchar *icon = mesh_instance_icon (base);
+      g_ptr_array_add (args, g_strconcat ("-Dmultimc.instance.title=", title, NULL));
+      g_ptr_array_add (args, g_strconcat ("-Dmultimc.instance.icon=", icon, NULL));
+    }
 
   g_autoptr (GPtrArray) jars = g_ptr_array_new_with_free_func (g_free);
   g_autoptr (GPtrArray) native_jars = g_ptr_array_new_with_free_func (g_free);
@@ -281,12 +366,12 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
         return FALSE;
       }
 
-  if (game->launcher_part)
+  if (method == MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART)
     {
-      g_autofree gchar *launcher = mesh_java_find_launch_jar (".", "NewLaunch.jar");
+      g_autofree gchar *launcher = mesh_java_find_launch_jar (".", "MeshLaunch.jar");
       if (!launcher)
         {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Minecraft launcher JAR (NewLaunch.jar) was not found");
+          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Minecraft launcher JAR (MeshLaunch.jar) was not found");
           return FALSE;
         }
       *initial_input = launch_script (instance, profile, game, jars, native_jars, natives);
@@ -297,8 +382,8 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
   g_ptr_array_add (jars, NULL);
   g_ptr_array_add (args, g_strdup ("-cp"));
   g_ptr_array_add (args, g_strjoinv (G_SEARCHPATH_SEPARATOR_S, (GStrv) jars->pdata));
-  g_ptr_array_add (args, g_strdup (game->launcher_part ? "org.multimc.EntryPoint" : main_class));
-  if (!game->launcher_part)
+  g_ptr_array_add (args, g_strdup (method == MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART ? "org.projecttick.meshmc.EntryPoint" : main_class));
+  if (method == MESH_MINECRAFT_LAUNCH_METHOD_DIRECT)
     {
       g_autoptr (GPtrArray) minecraft = game_arguments (instance, profile, game, TRUE);
       g_ptr_array_extend_and_steal (args, g_steal_pointer (&minecraft));
@@ -310,17 +395,11 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
 }
 
 MeshLaunchStep *
-mesh_minecraft_process_step_new (MeshAuthSession *session, MeshQuickPlayTarget *target, gboolean launcher_part)
+mesh_minecraft_process_step_new (MeshAuthSession *session, MeshQuickPlayTarget *target, MeshMinecraftLaunchPolicy policy)
 {
   GameProcess *game = g_new0 (GameProcess, 1);
   game->session = g_object_ref (session);
   game->target = target ? g_object_ref (target) : NULL;
-  game->launcher_part = launcher_part;
+  game->policy = policy;
   return mesh_launch_game_process_deferred_new (prepare, game, game_process_free);
-}
-
-MeshLaunchStep *
-mesh_direct_java_launch_new (MeshAuthSession *session, MeshQuickPlayTarget *target)
-{
-  return mesh_minecraft_process_step_new (session, target, FALSE);
 }

@@ -124,7 +124,7 @@ instance_paths_and_update (void)
 #ifdef MESH_MINECRAFT_HTTP
   g_autofree gchar *java = g_build_filename (data, "java", NULL);
   put (data, "java", "#!/bin/sh\nprintf '%s\\n' \"$@\" > launched.txt\n"
-                     "case \"$*\" in *org.multimc.EntryPoint*)\n"
+                     "case \"$*\" in *org.projecttick.meshmc.EntryPoint*)\n"
                      "  while IFS= read -r line; do printf '%s\\n' \"$line\"; [ \"$line\" = launch ] && break; done > launch-script.txt;;\n"
                      "esac\n");
   g_assert_cmpint (g_chmod (java, 0700), ==, 0);
@@ -138,7 +138,8 @@ instance_paths_and_update (void)
   g_assert_true (mesh_instance_set_setting (instance, "JavaVersion", g_variant_new_string ("21"), &error));
   g_assert_true (mesh_instance_set_setting (instance, "JavaVendor", g_variant_new_string ("test"), &error));
   g_assert_true (mesh_instance_set_setting (instance, "JavaTimestamp", g_variant_new_int64 (timestamp), &error));
-  g_assert_true (mesh_instance_set_setting (instance, "MCLaunchMethod", g_variant_new_string ("DirectJava"), &error));
+  g_assert_cmpstr (mesh_instance_setting_string (instance, "MCLaunchMethod", ""), ==, "LauncherPart");
+  g_assert_true (mesh_instance_set_setting (instance, "MCLaunchMethod", g_variant_new_string ("Auto"), &error));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinWidth", g_variant_new_int64 (1280), &error));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinHeight", g_variant_new_int64 (720), &error));
   g_assert_no_error (error);
@@ -164,6 +165,10 @@ instance_paths_and_update (void)
   g_assert_nonnull (strstr (arguments, "-Xdock:icon=icon.png\n"));
   g_assert_nonnull (strstr (arguments, "-Xdock:name=MeshMC: Test world\n"));
 #endif
+  g_assert_nonnull (strstr (arguments, "-Dmultimc.instance.title="));
+  g_assert_nonnull (strstr (arguments, "-Dmultimc.instance.icon="));
+  g_autofree gchar *auto_log = mesh_log_model_to_text (mesh_instance_launch_log (instance));
+  g_assert_nonnull (strstr (auto_log, "Launching Minecraft directly.\n"));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinWidth", g_variant_new_int64 (1), &error));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinHeight", g_variant_new_int64 (1), &error));
   g_assert_no_error (error);
@@ -188,7 +193,7 @@ instance_paths_and_update (void)
   g_clear_object (&restored_size);
   g_assert_false (g_file_test (second_native, G_FILE_TEST_EXISTS));
 
-  g_autofree gchar *launcher_jar = mesh_java_find_launch_jar (".", "NewLaunch.jar");
+  g_autofree gchar *launcher_jar = mesh_java_find_launch_jar (".", "MeshLaunch.jar");
   if (launcher_jar)
     {
       g_assert_true (mesh_instance_set_setting (instance, "MCLaunchMethod", g_variant_new_string ("LauncherPart"), &error));
@@ -196,6 +201,8 @@ instance_paths_and_update (void)
       g_autoptr (MeshLaunchTask) wrapper = mesh_instance_create_launch_task (instance, G_OBJECT (auth), NULL);
       g_assert_nonnull (wrapper);
       run_task (MESH_TASK (wrapper), MESH_TASK_SUCCEEDED);
+      g_autofree gchar *wrapper_log = mesh_log_model_to_text (mesh_instance_launch_log (instance));
+      g_assert_nonnull (strstr (wrapper_log, "Launching Minecraft through the launcher part (instance settings).\n"));
       g_autofree gchar *script = g_build_filename (game_root, "launch-script.txt", NULL);
       g_autofree gchar *commands = NULL;
       g_assert_true (g_file_get_contents (script, &commands, NULL, &error));
@@ -226,6 +233,18 @@ instance_paths_and_update (void)
   g_assert_no_error (error);
   g_assert_null (strstr (arguments, "--width\n"));
   g_assert_null (strstr (arguments, "--height\n"));
+
+  /* Configurations from the Old-Qt branch carry the historical "MeshMCPart" value. Like the
+   * Qt side, an invalid method stops the launch with a fatal message instead of starting the game. */
+  g_assert_true (mesh_instance_set_setting (instance, "MCLaunchMethod", g_variant_new_string ("MeshMCPart"), &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (g_remove (launched), ==, 0);
+  g_autoptr (MeshLaunchTask) invalid = mesh_instance_create_launch_task (instance, G_OBJECT (auth), NULL);
+  g_assert_nonnull (invalid);
+  run_task (MESH_TASK (invalid), MESH_TASK_SUCCEEDED);
+  g_autofree gchar *invalid_log = mesh_log_model_to_text (mesh_instance_launch_log (instance));
+  g_assert_nonnull (strstr (invalid_log, "Selected launch method \"MeshMCPart\" is not valid."));
+  g_assert_false (g_file_test (launched, G_FILE_TEST_EXISTS));
 #endif
 #endif
   g_clear_object (&instance);

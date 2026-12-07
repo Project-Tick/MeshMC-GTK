@@ -121,6 +121,20 @@ page_entry (AdwPreferencesGroup *group, const gchar *title, const gchar *value, 
   return row;
 }
 
+static inline GtkWidget *
+page_combo (AdwPreferencesGroup *group, const gchar *title, const gchar *const *labels, guint selected)
+{
+  GtkWidget *row = adw_combo_row_new ();
+  adw_preferences_row_set_title (ADW_PREFERENCES_ROW (row), title);
+  g_autoptr (GtkStringList) values = gtk_string_list_new (NULL);
+  for (const gchar *const *label = labels; *label; ++label)
+    gtk_string_list_append (values, *label);
+  adw_combo_row_set_model (ADW_COMBO_ROW (row), G_LIST_MODEL (values));
+  adw_combo_row_set_selected (ADW_COMBO_ROW (row), selected);
+  adw_preferences_group_add (group, row);
+  return row;
+}
+
 static inline void
 page_note (AdwPreferencesGroup *group, const gchar *text, gboolean markup)
 {

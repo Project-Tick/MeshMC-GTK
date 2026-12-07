@@ -153,14 +153,14 @@ launch_finished (MeshTask *task, MeshProfiler *profiler)
 gboolean
 mesh_profiler_attach (MeshProfiler *profiler, MeshLaunchTask *launch, GError **error)
 {
-  if (profiler->attached || g_object_get_data (G_OBJECT (launch), "mesh-profiler") ||
+  if (profiler->attached || g_object_get_data (G_OBJECT (launch), MESH_LAUNCH_TASK_PROFILER_DATA) ||
       mesh_task_state (MESH_TASK (launch)) != MESH_TASK_IDLE)
     {
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_PENDING, "A profiler must be attached to a new launch and used once");
       return FALSE;
     }
   profiler->attached = TRUE;
-  g_object_set_data_full (G_OBJECT (launch), "mesh-profiler", g_object_ref (profiler), g_object_unref);
+  g_object_set_data_full (G_OBJECT (launch), MESH_LAUNCH_TASK_PROFILER_DATA, g_object_ref (profiler), g_object_unref);
   g_signal_connect_object (launch, "ready-for-launch", G_CALLBACK (launch_ready), profiler, G_CONNECT_DEFAULT);
   g_signal_connect_object (launch, "finished", G_CALLBACK (launch_finished), profiler, G_CONNECT_DEFAULT);
   g_signal_connect_object (profiler, "abort-launch", G_CALLBACK (launch_aborted), launch, G_CONNECT_DEFAULT);

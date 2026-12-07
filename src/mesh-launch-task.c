@@ -259,6 +259,11 @@ mesh_launch_task_pid (MeshLaunchTask *task)
   return task->pid;
 }
 gboolean
+mesh_launch_task_has_profiler (MeshLaunchTask *task)
+{
+  return g_object_get_data (G_OBJECT (task), MESH_LAUNCH_TASK_PROFILER_DATA) != NULL;
+}
+gboolean
 mesh_launch_task_waiting (MeshLaunchTask *task)
 {
   return task->waiting;

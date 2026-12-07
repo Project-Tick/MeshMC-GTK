@@ -41,6 +41,9 @@ gchar *mesh_launch_task_censor (MeshLaunchTask *task, const gchar *text);
 gchar *mesh_launch_task_substitute (MeshLaunchTask *task, const gchar *command);
 void mesh_launch_task_set_pid (MeshLaunchTask *task, gint64 pid);
 gint64 mesh_launch_task_pid (MeshLaunchTask *task);
+/* Object data key set by mesh_profiler_attach() while the task is still idle. */
+#define MESH_LAUNCH_TASK_PROFILER_DATA "mesh-profiler"
+gboolean mesh_launch_task_has_profiler (MeshLaunchTask *task);
 gboolean mesh_launch_task_waiting (MeshLaunchTask *task);
 void mesh_launch_task_proceed (MeshLaunchTask *task);
 void mesh_launch_task_wait (MeshLaunchTask *task, MeshLaunchStep *step, MeshTask *progress);

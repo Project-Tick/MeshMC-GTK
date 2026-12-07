@@ -17,10 +17,41 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "mesh-launcher-part-launch.h"
+package org.projecttick.meshmc;
 
-MeshLaunchStep *
-mesh_launcher_part_launch_new (MeshAuthSession *session, MeshQuickPlayTarget *target)
+/**
+ * Console messages in the tagged format MeshMC recognizes when it watches the
+ * game log: every line of the message is prefixed with "!![Level]!".
+ */
+final class Log
 {
-  return mesh_minecraft_process_step_new (session, target, TRUE);
+    private Log()
+    {
+    }
+
+    static void launcher(String message)
+    {
+        tagged(message, "Launcher");
+    }
+
+    static void error(String message)
+    {
+        tagged(message, "Error");
+    }
+
+    static void fatal(String message)
+    {
+        tagged(message, "Fatal");
+    }
+
+    static void blank()
+    {
+        System.out.println();
+    }
+
+    private static void tagged(String message, String level)
+    {
+        String tag = "!![" + level + "]!";
+        System.out.println(tag + message.replace("\n", "\n" + tag));
+    }
 }

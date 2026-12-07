@@ -1061,7 +1061,7 @@ mesh_application_run (gint argc, gchar **argv)
   app.resources = resources_path (app.binary);
   set_packaged_runtime (&app);
   set_build_jar ("MESH_JAVA_CHECK_JAR", "JavaCheck.jar", MESH_BUILD_CHECKER, app.binary);
-  set_build_jar ("MESH_JAVA_LAUNCH_JAR", "NewLaunch.jar", MESH_BUILD_LAUNCHER, app.binary);
+  set_build_jar ("MESH_JAVA_LAUNCH_JAR", "MeshLaunch.jar", MESH_BUILD_LAUNCHER, app.binary);
   app.checker_jar = mesh_java_find_checker_jar (app.binary);
   const gchar *application_id = mesh_desktop_application_id ();
   g_autofree gchar *data_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256, app.directory, -1);

@@ -18,6 +18,7 @@
  */
 
 #include "mesh-dialogs.h"
+#include "mesh-direct-java-launch.h"
 #include "mesh-java-common.h"
 #include "mesh-settings-page.h"
 #include "mesh-version-filter-data.h"
@@ -30,6 +31,7 @@ enum
   WINDOW,
   CONSOLE,
   NATIVE,
+  LAUNCH_METHOD_GROUP,
   GAME_TIME,
   QUICK_PLAY,
   DATA_PACKS,
@@ -40,7 +42,8 @@ typedef enum
 {
   FIELD_BOOL,
   FIELD_INT,
-  FIELD_TEXT
+  FIELD_TEXT,
+  FIELD_POLICY
 } FieldKind;
 typedef enum
 {
@@ -57,6 +60,7 @@ typedef enum
   ERROR_CONSOLE,
   GLFW,
   OPENAL,
+  LAUNCH_METHOD,
   SHOW_TIME,
   RECORD_TIME,
   DATA_PATH,
@@ -85,6 +89,7 @@ static const FieldSpec fields[FIELD_COUNT] = {
   [ERROR_CONSOLE] = { CONSOLE, FIELD_BOOL, "ShowConsoleOnError", NC_ ("InstanceSettingsPage|", "Show console when the game crashes?"), 0, 0 },
   [GLFW] = { NATIVE, FIELD_BOOL, "UseNativeGLFW", NC_ ("InstanceSettingsPage|", "Use system installation of GLFW"), 0, 0 },
   [OPENAL] = { NATIVE, FIELD_BOOL, "UseNativeOpenAL", NC_ ("InstanceSettingsPage|", "Use system installation of OpenAL"), 0, 0 },
+  [LAUNCH_METHOD] = { LAUNCH_METHOD_GROUP, FIELD_POLICY, "MCLaunchMethod", NC_ ("InstanceSettingsPage|", "Launch method"), 0, 0 },
   [SHOW_TIME] = { GAME_TIME, FIELD_BOOL, "ShowGameTime", NC_ ("InstanceSettingsPage|", "Show time spent playing this instance"), 0, 0 },
   [RECORD_TIME] = { GAME_TIME, FIELD_BOOL, "RecordGameTime", NC_ ("InstanceSettingsPage|", "Record time spent playing this instance"), 0, 0 },
   [DATA_PATH] = { DATA_PACKS, FIELD_TEXT, "GlobalDataPacksPath", NC_ ("InstanceSettingsPage|", "Folder (relative to .minecraft):"), 0, 0 },
@@ -97,6 +102,7 @@ static const gchar *const group_keys[] = {
   "OverrideWindow",
   "OverrideConsole",
   "OverrideNativeWorkarounds",
+  "OverrideMCLaunchMethod",
   "OverrideGameTime",
   "JoinWorldOnLaunch",
   "GlobalDataPacksEnabled",
@@ -108,10 +114,25 @@ static const gchar *const group_titles[] = {
   NC_ ("InstanceSettingsPage|", "Game Window"),
   NC_ ("InstanceSettingsPage|", "Console Settings"),
   NC_ ("InstanceSettingsPage|", "Native libraries"),
+  NC_ ("InstanceSettingsPage|", "Override the global launch method"),
   NC_ ("InstanceSettingsPage|", "Override global game time settings"),
   NC_ ("InstanceSettingsPage|", "Set a world to join on launch"),
   NC_ ("InstanceSettingsPage|", "Global data packs folder"),
 };
+
+static const gchar *const launch_policy_labels[MESH_MINECRAFT_LAUNCH_POLICY_COUNT] = {
+  [MESH_MINECRAFT_LAUNCH_AUTO] = NC_ ("MinecraftLaunchMethod|", "Automatic"),
+  [MESH_MINECRAFT_LAUNCH_LAUNCHER_PART] = NC_ ("MinecraftLaunchMethod|", "Launcher part"),
+  [MESH_MINECRAFT_LAUNCH_DIRECT] = NC_ ("MinecraftLaunchMethod|", "Direct Java"),
+};
+
+static void
+launch_policy_texts (const gchar *labels[MESH_MINECRAFT_LAUNCH_POLICY_COUNT + 1])
+{
+  for (guint policy = 0; policy < MESH_MINECRAFT_LAUNCH_POLICY_COUNT; ++policy)
+    labels[policy] = g_dpgettext2 (GETTEXT_PACKAGE, "MinecraftLaunchMethod|", launch_policy_labels[policy]);
+  labels[MESH_MINECRAFT_LAUNCH_POLICY_COUNT] = NULL;
+}
 
 typedef struct
 {
@@ -198,6 +219,9 @@ field_value (InstanceSettingsPage *view, FieldId field)
           return g_variant_new_string (trimmed);
         }
       return g_variant_new_string (field_text (view, field));
+    case FIELD_POLICY:
+      return g_variant_new_string (mesh_minecraft_launch_policy_value (
+          (MeshMinecraftLaunchPolicy) adw_combo_row_get_selected (ADW_COMBO_ROW (view->fields[field]))));
     }
   return NULL;
 }
@@ -336,6 +360,14 @@ mesh_instance_settings_page_reload (GtkWidget *page)
         case FIELD_BOOL:
           adw_switch_row_set_active (ADW_SWITCH_ROW (widget), mesh_instance_setting_boolean (instance, fields[i].key));
           break;
+        case FIELD_POLICY:
+          {
+            g_autofree gchar *value =
+                mesh_instance_setting_string (instance, fields[i].key, mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_AUTO));
+            adw_combo_row_set_selected (ADW_COMBO_ROW (widget),
+                                        mesh_minecraft_launch_policy_parse (value, MESH_MINECRAFT_LAUNCH_AUTO));
+            break;
+          }
         }
     }
   gboolean permgen_visible = mesh_instance_setting_boolean (instance, "PermGenVisible");
@@ -550,7 +582,7 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   view->commands_tab = tab (view, "commands", NC_ ("InstanceSettingsPage|", "Custom commands"), "utilities-terminal-symbolic", "custom-commands", FALSE);
   GtkWidget *native = tab (view, "native", NC_ ("InstanceSettingsPage|", "Workarounds"), "applications-system-symbolic", NULL, TRUE);
   GtkWidget *misc = tab (view, "misc", NC_ ("InstanceSettingsPage|", "Miscellaneous"), "preferences-system-symbolic", NULL, TRUE);
-  GtkWidget *sections[] = { java, java, java, window, window, native, misc, misc, misc };
+  GtkWidget *sections[] = { java, java, java, window, window, native, native, misc, misc, misc };
   for (guint i = 0; i < GROUP_COUNT; ++i)
     if (i != DATA_PACKS || MESH_IS_MINECRAFT_INSTANCE (instance))
       overridden_group (view, sections[i], i);
@@ -572,6 +604,13 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
         }
       else if (spec->kind == FIELD_INT)
         view->fields[i] = page_spin (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), spec->min, spec->max, spec->min);
+      else if (spec->kind == FIELD_POLICY)
+        {
+          const gchar *labels[MESH_MINECRAFT_LAUNCH_POLICY_COUNT + 1];
+          launch_policy_texts (labels);
+          view->fields[i] = page_combo (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), labels,
+                                        MESH_MINECRAFT_LAUNCH_AUTO);
+        }
       else
         view->fields[i] = page_entry (group, g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", spec->label), "", FALSE);
     }

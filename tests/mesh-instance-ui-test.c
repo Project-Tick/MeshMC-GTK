@@ -446,9 +446,10 @@ library_header_and_search (void)
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-library-window-XXXXXX", &error);
   g_assert_no_error (error);
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new (NULL, G_APPLICATION_NON_UNIQUE));
-  g_assert_true (g_application_register (G_APPLICATION (app), NULL, &error));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.Library", G_APPLICATION_NON_UNIQUE));
+  gboolean registered = g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
+  g_assert_true (registered);
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
   mesh_settings_register_key (settings, "SelectedInstance", g_variant_new_string (""));
   mesh_settings_register_key (settings, "InstanceIconSize", g_variant_new_int32 (120));
@@ -736,9 +737,10 @@ instance_window_width (void)
   g_autoptr (MeshInstanceList) instances = instances_new (root);
   g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "test");
   g_assert_true (MESH_IS_MINECRAFT_INSTANCE (instance));
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new (NULL, G_APPLICATION_NON_UNIQUE));
-  g_assert_true (g_application_register (G_APPLICATION (app), NULL, &error));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.InstanceSize", G_APPLICATION_NON_UNIQUE));
+  gboolean registered = g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
+  g_assert_true (registered);
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
   g_autoptr (MeshJavaInstallList) runtimes = mesh_java_install_list_new (settings, NULL, NULL);
   MeshServices services = { .gtk = app, .settings = settings, .instances = instances, .runtimes = runtimes, .ram = 16384 };

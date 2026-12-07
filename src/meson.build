@@ -153,7 +153,6 @@ launcher_support = static_library(
   'mesh-create-game-folders.c',
   'mesh-direct-java-launch.c',
   'mesh-extract-natives.c',
-  'mesh-launcher-part-launch.c',
   'mesh-mod-minecraft-jar.c',
   'mesh-print-instance-info.c',
   'mesh-quick-play-target.c',

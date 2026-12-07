@@ -31,7 +31,6 @@
 #include "mesh-java-utils.h"
 #include "mesh-java-version.h"
 #include "mesh-launch-task.h"
-#include "mesh-launcher-part-launch.h"
 #include "mesh-legacy-instance.h"
 #include "mesh-lookup-server-address.h"
 #include "mesh-minecraft-load-and-check.h"
@@ -534,6 +533,14 @@ create_launch (MeshInstance *instance, GObject *auth, MeshQuickPlayTarget *targe
   append_step (launch, mesh_launch_text_line_step_new (header, MESH_LOG_LAUNCHER));
   g_autofree gchar *jar = mesh_java_find_checker_jar (".");
   append_step (launch, mesh_launch_check_java_new (jar, NULL));
+  g_autofree gchar *configured = mesh_instance_setting_string (instance, "MCLaunchMethod", mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_LAUNCHER_PART));
+  if (!mesh_minecraft_launch_policy_valid (configured))
+    {
+      g_autofree gchar *invalid = g_strdup_printf ("Selected launch method \"%s\" is not valid.\n\n", configured);
+      append_step (launch, mesh_launch_text_line_step_new (invalid, MESH_LOG_FATAL));
+      return launch;
+    }
+  const MeshMinecraftLaunchPolicy policy = mesh_minecraft_launch_policy_parse (configured, MESH_MINECRAFT_LAUNCH_LAUNCHER_PART);
   append_step (launch, mesh_create_game_folders_step_new ());
   g_autoptr (MeshQuickPlayTarget) fallback = NULL;
   if (account->demo)
@@ -554,16 +561,7 @@ create_launch (MeshInstance *instance, GObject *auth, MeshQuickPlayTarget *targe
   append_step (launch, mesh_print_instance_info_step_new ());
   append_step (launch, mesh_reconstruct_assets_step_new ());
   append_step (launch, mesh_verify_java_install_step_new ());
-  g_autofree gchar *method = mesh_instance_setting_string (instance, "MCLaunchMethod", "LauncherPart");
-  if (g_str_equal (method, "LauncherPart"))
-    append_step (launch, mesh_launcher_part_launch_new (session, target));
-  else if (g_str_equal (method, "DirectJava"))
-    append_step (launch, mesh_direct_java_launch_new (session, target));
-  else
-    {
-      g_object_unref (launch);
-      return NULL;
-    }
+  append_step (launch, mesh_minecraft_process_step_new (session, target, policy));
   g_autofree gchar *post = mesh_instance_setting_string (instance, "PostExitCommand", "");
   if (*post)
     append_step (launch, mesh_launch_post_command_new (self->game));
@@ -656,7 +654,7 @@ register_settings (MeshSettings *local, MeshSettings *global)
   register_inherited (local, global, "MinMemAlloc", g_variant_new_int64 (512), "OverrideMemory", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "MaxMemAlloc", g_variant_new_int64 (1024), "OverrideMemory", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "PermGen", g_variant_new_int64 (128), "OverrideMemory", MESH_SETTING_OVERRIDE);
-  register_inherited (local, global, "MCLaunchMethod", g_variant_new_string ("LauncherPart"), "OverrideMCLaunchMethod", MESH_SETTING_OVERRIDE);
+  register_inherited (local, global, "MCLaunchMethod", g_variant_new_string (mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_LAUNCHER_PART)), "OverrideMCLaunchMethod", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "UseNativeOpenAL", g_variant_new_boolean (FALSE), "OverrideNativeWorkarounds", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "UseNativeGLFW", g_variant_new_boolean (FALSE), "OverrideNativeWorkarounds", MESH_SETTING_OVERRIDE);
   register_inherited (local, global, "LaunchMaximized", g_variant_new_boolean (FALSE), "OverrideWindow", MESH_SETTING_OVERRIDE);

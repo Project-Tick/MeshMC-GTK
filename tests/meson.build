@@ -31,6 +31,12 @@ test('icon-list', icon_list_test)
 launch_test = executable('launch-test', 'mesh-launch-task-test.c', dependencies: launcher_support_dep)
 test('launch', launch_test, env: java_test_env, depends: java_targets)
 
+launch_method_test = executable('launch-method-test', 'mesh-launch-method-test.c', dependencies: launcher_support_dep)
+test('launch-method', launch_method_test)
+
+launcher_part_test = executable('launcher-part-test', 'mesh-launcher-part-test.c', dependencies: launcher_support_dep)
+test('launcher-part', launcher_part_test, env: java_test_env, depends: java_targets)
+
 translation_fixture = custom_target('i18n-test-catalog',
   input: 'fixtures/i18n-tr.po',
   output: 'i18n-tr.mo',

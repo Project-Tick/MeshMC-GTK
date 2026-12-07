@@ -60,7 +60,7 @@ changed (GtkEditable *editable, AdwAlertDialog *dialog)
     if (g_ascii_isalpha (*p))
       g_string_append_c (suffix, g_ascii_tolower (*p));
   g_free (fields->suggested);
-  fields->suggested = suffix->len ? g_strconcat ("org.multimc.custom.", suffix->str, NULL) : g_strdup ("");
+  fields->suggested = suffix->len ? g_strconcat ("org.projecttick.meshmc.custom.", suffix->str, NULL) : g_strdup ("");
   gtk_entry_set_placeholder_text (fields->uid, *fields->suggested ? fields->suggested : C_ ("NewComponentDialog|", "uid"));
 
   g_autofree gchar *uid = selected_uid (fields);

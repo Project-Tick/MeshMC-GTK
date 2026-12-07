@@ -95,7 +95,7 @@ collect_libraries (JsonArray *output, JsonObject *input, const gchar *key, GErro
           if (!name)
             return FALSE;
           g_autofree gchar *uuid = g_uuid_string_random ();
-          g_autofree gchar *coordinate = g_strconcat ("org.multimc.jarmods:", uuid, ":1", NULL);
+          g_autofree gchar *coordinate = g_strconcat ("org.projecttick.meshmc.jarmods:", uuid, ":1", NULL);
           result = json_object_new ();
           json_object_set_string_member (result, "name", coordinate);
           json_object_set_string_member (result, "MMC-filename", name);
