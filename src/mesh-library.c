@@ -35,6 +35,7 @@ struct _MeshLibrary
   GHashTable *classifiers;
   MeshMojangDownloadInfo *artifact;
   gboolean has_downloads;
+  gboolean has_natives;
 };
 
 static const gchar *
@@ -90,6 +91,7 @@ read_natives (MeshLibrary *library, JsonObject *object, GError **error)
   JsonObject *natives = mesh_json_require_object (node, "natives", error);
   if (!natives)
     return FALSE;
+  library->has_natives = json_object_get_size (natives) != 0;
   JsonObjectIter iter;
   const gchar *name;
   json_object_iter_init (&iter, natives);
@@ -196,9 +198,22 @@ static const gchar *
 native_classifier (const MeshLibrary *library, MeshOpSys system)
 {
   const gchar *classifier = g_hash_table_lookup (library->natives, GINT_TO_POINTER (system));
-  if (!classifier && system == MESH_OS_MACOS_ARM64)
-    classifier = g_hash_table_lookup (library->natives, GINT_TO_POINTER (MESH_OS_MACOS));
-  return classifier;
+  if (classifier || !library->has_natives || system == MESH_OS_OTHER)
+    return classifier;
+
+  MeshOpSys family = mesh_os_family (system);
+  classifier = g_hash_table_lookup (library->natives, GINT_TO_POINTER (family));
+  if (!classifier)
+    return NULL;
+  /* Some manifests declare a generic native mapping but list extra architectures in classifiers. */
+  g_autofree gchar *specific = g_strconcat ("natives-", mesh_os_to_string (system), NULL);
+  gpointer match = NULL;
+  if (g_hash_table_lookup_extended (library->classifiers, specific, &match, NULL) ||
+      (system == MESH_OS_MACOS_ARM64 &&
+       g_hash_table_lookup_extended (library->classifiers, "natives-macos-arm64", &match, NULL)))
+    return match;
+  /* Older Intel native archives can contain both variants or use a bitness template. */
+  return mesh_os_architecture (system) == MESH_ARCH_X86 ? classifier : NULL;
 }
 
 gchar *
@@ -223,7 +238,7 @@ mesh_library_is_active (const MeshLibrary *library, MeshOpSys system)
 gboolean
 mesh_library_is_native (const MeshLibrary *library)
 {
-  return g_hash_table_size (library->natives) != 0;
+  return library->has_natives;
 }
 
 gboolean
@@ -337,7 +352,7 @@ mesh_library_files (const MeshLibrary *library, MeshOpSys system, const gchar *l
 
 #ifdef MESH_MINECRAFT_HTTP
 void
-mesh_library_queue_downloads (const MeshLibrary *library, MeshOpSys system, const gchar *library_directory, const gchar *override_directory, SoupSession *session, MeshHttpCache *cache, GPtrArray *actions, GPtrArray *missing_local_files)
+mesh_library_queue_downloads (const MeshLibrary *library, MeshOpSys system, guint java_bits, const gchar *library_directory, const gchar *override_directory, SoupSession *session, MeshHttpCache *cache, GPtrArray *actions, GPtrArray *missing_files)
 {
   const gchar *cache_base = cache ? mesh_http_cache_base_path (cache, "libraries") : NULL;
   if (!library_directory || !*library_directory)
@@ -351,19 +366,20 @@ mesh_library_queue_downloads (const MeshLibrary *library, MeshOpSys system, cons
   for (guint i = 0; i < files->len; ++i)
     {
       const MeshLibraryFile *file = files->pdata[i];
-      if (local)
+      if (file->architecture_bits && file->architecture_bits != java_bits)
+        continue;
+      if (local || !file->uri || !*file->uri)
         {
           if (!g_file_test (file->path, G_FILE_TEST_IS_REGULAR))
-            g_ptr_array_add (missing_local_files, g_strdup (file->path));
+            g_ptr_array_add (missing_files, g_strdup (file->path));
           continue;
         }
-      if (!file->uri || !*file->uri)
-        continue;
       g_autoptr (MeshCacheEntry) entry = use_cache ? mesh_http_cache_resolve (cache, "libraries", file->repository_path, NULL) : NULL;
       if (entry && accept_local)
         mesh_cache_entry_set_stale (entry, TRUE);
       if (entry && !mesh_cache_entry_is_stale (entry))
         continue;
+      const gchar *digest = file->sha1 && *file->sha1 ? file->sha1 : NULL;
       MeshDownloadOptions options = {
         .uri = file->uri,
         .destination = file->path,
@@ -371,10 +387,12 @@ mesh_library_queue_downloads (const MeshLibrary *library, MeshOpSys system, cons
         .entry = entry,
         .flags = accept_local ? MESH_DOWNLOAD_ACCEPT_LOCAL : MESH_DOWNLOAD_DEFAULT,
         .validation = {
-            .require_exact_size = file->size >= 0,
+            /* The checksum identifies the exact archive even when metadata overstates its size. */
+            .require_exact_size = file->size >= 0 && !digest,
+            .has_maximum_size = file->size >= 0,
             .maximum_size = file->size >= 0 ? (guint64) file->size : 0,
             .algorithm = G_CHECKSUM_SHA1,
-            .expected_digest = file->sha1 && *file->sha1 ? file->sha1 : NULL,
+            .expected_digest = digest,
         },
       };
       g_ptr_array_add (actions, mesh_download_new (session, &options));

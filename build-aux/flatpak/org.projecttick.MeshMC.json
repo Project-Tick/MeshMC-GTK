@@ -172,6 +172,10 @@
         {
             "name": "meshmc",
             "buildsystem": "meson",
+            "test-rule": "",
+            "test-commands": [
+                "env GLYCIN_DISABLE_SANDBOX=i-know-the-risks ninja test"
+            ],
             "build-options": {
                 "append-path": "/usr/lib/sdk/openjdk17/jvm/openjdk-17/bin",
                 "env": {

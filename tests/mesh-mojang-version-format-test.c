@@ -90,6 +90,48 @@ merge_profile (void)
 }
 
 static void
+native_launch_profile (void)
+{
+  g_autoptr (MeshVersionFile) patch = read_patch (
+      "{\"uid\":\"org.lwjgl3\",\"version\":\"3.4.3\",\"libraries\":["
+      "{\"name\":\"org.lwjgl:lwjgl:3.4.3\"},"
+      "{\"name\":\"org.lwjgl:lwjgl-natives-linux:3.4.3\",\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"linux\"}}]},"
+      "{\"name\":\"org.lwjgl:lwjgl-natives-linux-arm64:3.4.3-lwjgl.1\",\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"linux-arm64\"}}],"
+      "\"downloads\":{\"artifact\":{\"sha1\":\"101c753b129dbdeed565798d259b2b9544ef3878\",\"size\":126343,"
+      "\"url\":\"https://build.lwjgl.org/release/3.4.3/bin/lwjgl/lwjgl-natives-linux-arm64.jar\"}}},"
+      "{\"name\":\"io.netty:netty-transport-native-epoll:4.2.16.Final:linux-aarch_64\","
+      "\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"linux\"}}]},"
+      "{\"name\":\"io.netty:netty-transport-native-epoll:4.2.16.Final:linux-x86_64\","
+      "\"rules\":[{\"action\":\"allow\",\"os\":{\"name\":\"linux\"}}]}]}");
+  const MeshOpSys platforms[] = { MESH_OS_LINUX_ARM64, MESH_OS_LINUX };
+  for (guint i = 0; i < G_N_ELEMENTS (platforms); ++i)
+    {
+      gboolean arm = platforms[i] == MESH_OS_LINUX_ARM64;
+      g_autoptr (MeshLaunchProfile) profile = mesh_launch_profile_new (platforms[i]);
+      mesh_launch_profile_apply (profile, patch);
+      g_autoptr (GPtrArray) jars = g_ptr_array_new_with_free_func (g_free);
+      g_autoptr (GPtrArray) natives = g_ptr_array_new_with_free_func (g_free);
+      mesh_launch_profile_collect_classpath (profile, 64, "libraries", NULL, NULL, jars, natives);
+      g_assert_cmpuint (jars->len, ==, 3);
+      g_assert_cmpuint (natives->len, ==, 0);
+      g_assert_true (g_str_has_suffix (jars->pdata[0], "lwjgl-3.4.3.jar"));
+      g_assert_true (g_str_has_suffix (jars->pdata[1], arm ? "lwjgl-natives-linux-arm64-3.4.3-lwjgl.1.jar" : "lwjgl-natives-linux-3.4.3.jar"));
+      g_assert_true (g_str_has_suffix (jars->pdata[2], arm ? "-linux-aarch_64.jar" : "-linux-x86_64.jar"));
+      const GPtrArray *libraries = mesh_launch_profile_libraries (profile, MESH_VERSION_LIBRARIES);
+      g_autoptr (GPtrArray) files = mesh_library_files (libraries->pdata[1], platforms[i], "libraries", NULL);
+      g_assert_cmpuint (files->len, ==, 1);
+      const MeshLibraryFile *file = files->pdata[0];
+      g_assert_cmpstr (file->path, ==, jars->pdata[1]);
+      if (arm)
+        {
+          g_assert_cmpstr (file->uri, ==, "https://build.lwjgl.org/release/3.4.3/bin/lwjgl/lwjgl-natives-linux-arm64.jar");
+          g_assert_cmpstr (file->sha1, ==, "101c753b129dbdeed565798d259b2b9544ef3878");
+          g_assert_cmpint (file->size, ==, 126343);
+        }
+    }
+}
+
+static void
 local_component_files (void)
 {
   g_autoptr (GError) error = NULL;
@@ -148,6 +190,7 @@ main (int argc, char **argv)
   g_test_add_data_func ("/mojang/simple-round-trip", "1.9-simple.json", round_trip);
   g_test_add_data_func ("/mojang/full-round-trip", "1.9.json", round_trip);
   g_test_add_func ("/mojang/merge-launch-profile", merge_profile);
+  g_test_add_func ("/mojang/native-launch-profile", native_launch_profile);
   g_test_add_func ("/mojang/local-component-files", local_component_files);
   return g_test_run ();
 }

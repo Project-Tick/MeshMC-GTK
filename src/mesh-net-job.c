@@ -77,6 +77,7 @@ typedef struct
   GTask *inflight;
   gchar *step_id;
   gchar *step_name;
+  GError *failure;
 } JobPart;
 
 typedef struct
@@ -99,6 +100,7 @@ part_free (gpointer data)
   g_object_unref (part->action);
   g_free (part->step_id);
   g_free (part->step_name);
+  g_clear_error (&part->failure);
   g_free (part);
 }
 
@@ -216,7 +218,8 @@ part_done (GObject *source, GAsyncResult *result, gpointer data)
         }
       else
         {
-          g_ptr_array_add (job->failures, g_strdup (mesh_net_action_name (part->action)));
+          part->failure = g_steal_pointer (&error);
+          g_ptr_array_add (job->failures, part);
           publish (job, part, MESH_NET_PART_FAILED, 0, -1);
         }
     }
@@ -249,7 +252,12 @@ start_more (GTask *task)
     {
       g_autoptr (GString) description = g_string_new (NULL);
       for (guint i = 0; i < job->failures->len; ++i)
-        g_string_append_printf (description, "\n%s", (const gchar *) job->failures->pdata[i]);
+        {
+          const JobPart *part = job->failures->pdata[i];
+          g_string_append_printf (description, "\n%s", mesh_net_action_name (part->action));
+          if (part->failure)
+            g_string_append_printf (description, ": %s", part->failure->message);
+        }
       g_task_return_new_error (task, G_IO_ERROR, G_IO_ERROR_FAILED, "Job '%s' failed to process:%s",
                                job->name, description->str);
     }
@@ -275,7 +283,7 @@ mesh_net_job_run_with_steps_async (MeshTask *owner, const gchar *name, GPtrArray
   job->owner = owner ? g_object_ref (owner) : NULL;
   job->parts = g_ptr_array_new_with_free_func (part_free);
   job->successes = g_ptr_array_new_with_free_func ((GDestroyNotify) mesh_net_response_free);
-  job->failures = g_ptr_array_new_with_free_func (g_free);
+  job->failures = g_ptr_array_new ();
   job->progress = progress;
   job->progress_data = progress_data;
   g_ptr_array_set_size (job->successes, actions->len);
@@ -308,7 +316,10 @@ mesh_net_job_run_finish (GAsyncResult *result, GStrv *failed, GError **error)
       const NetJob *job = g_task_get_task_data (task);
       *failed = g_new0 (gchar *, job->failures->len + 1);
       for (guint i = 0; i < job->failures->len; ++i)
-        (*failed)[i] = g_strdup (job->failures->pdata[i]);
+        {
+          const JobPart *part = job->failures->pdata[i];
+          (*failed)[i] = g_strdup (mesh_net_action_name (part->action));
+        }
     }
   return g_task_propagate_pointer (task, error);
 }
