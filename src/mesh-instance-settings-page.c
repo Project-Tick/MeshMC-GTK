@@ -547,10 +547,9 @@ overridden_group (InstanceSettingsPage *view, GtkWidget *page, guint group)
 }
 
 static GtkWidget *
-button (GtkBox *row, const gchar *title, GCallback callback, GtkWidget *page)
+button (const gchar *title, GCallback callback, GtkWidget *page)
 {
   GtkWidget *widget = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "InstanceSettingsPage|", title));
-  gtk_box_append (row, widget);
   g_signal_connect_object (widget, "clicked", callback, page, 0);
   return widget;
 }
@@ -572,8 +571,9 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   GtkWidget *switcher = adw_view_switcher_new ();
   adw_view_switcher_set_policy (ADW_VIEW_SWITCHER (switcher), ADW_VIEW_SWITCHER_POLICY_NARROW);
   adw_view_switcher_set_stack (ADW_VIEW_SWITCHER (switcher), view->tabs);
-  view->global_button = button (GTK_BOX (page), NC_ ("InstanceSettingsPage|", "Open Global Settings"), G_CALLBACK (open_global), page);
+  view->global_button = button (NC_ ("InstanceSettingsPage|", "Open Global Settings"), G_CALLBACK (open_global), page);
   gtk_widget_set_halign (view->global_button, GTK_ALIGN_START);
+  gtk_box_append (GTK_BOX (page), view->global_button);
   gtk_box_append (GTK_BOX (page), switcher);
   gtk_widget_set_vexpand (GTK_WIDGET (view->tabs), TRUE);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
@@ -621,14 +621,13 @@ mesh_instance_settings_page_new (MeshInstance *instance, MeshSettings *settings,
   view->permgen_note = gtk_label_new (C_ ("InstanceSettingsPage|", "Note: Permgen is set automatically by Java 8 and later"));
   gtk_label_set_wrap (GTK_LABEL (view->permgen_note), TRUE);
   adw_preferences_group_add (ADW_PREFERENCES_GROUP (view->options[MEMORY]), view->permgen_note);
-  GtkBox *java_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  button (java_actions, NC_ ("InstanceSettingsPage|", "Auto-detect..."), G_CALLBACK (detect), page);
-  button (java_actions, NC_ ("InstanceSettingsPage|", "Browse..."), G_CALLBACK (browse), page);
-  adw_preferences_group_add (ADW_PREFERENCES_GROUP (view->options[JAVA_LOCATION]), GTK_WIDGET (java_actions));
-  GtkBox *test = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->java_test = button (test, NC_ ("InstanceSettingsPage|", "Test Java Settings"), G_CALLBACK (test_java), page);
+  AdwWrapBox *java_actions = ADW_WRAP_BOX (page_actions (ADW_PREFERENCES_GROUP (view->options[JAVA_LOCATION])));
+  adw_wrap_box_append (java_actions, button (NC_ ("InstanceSettingsPage|", "Browse…"), G_CALLBACK (browse), page));
+  adw_wrap_box_append (java_actions, button (NC_ ("InstanceSettingsPage|", "Detect Java…"), G_CALLBACK (detect), page));
+  view->java_test = button (NC_ ("InstanceSettingsPage|", "Test Java Settings"), G_CALLBACK (test_java), page);
+  gtk_widget_set_halign (view->java_test, GTK_ALIGN_START);
   gtk_widget_set_tooltip_text (view->java_test, C_ ("InstanceSettingsPage|", "Test Java with the settings this instance would use, including the global ones it doesn't override."));
-  adw_preferences_group_add (page_group (java, NULL), GTK_WIDGET (test));
+  adw_preferences_group_add (page_group (java, NULL), view->java_test);
 
   AdwPreferencesGroup *quick = ADW_PREFERENCES_GROUP (view->options[QUICK_PLAY]);
   view->server_radio = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("InstanceSettingsPage|", "Server address:")));

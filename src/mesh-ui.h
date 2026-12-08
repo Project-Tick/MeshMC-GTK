@@ -30,6 +30,7 @@ void mesh_gui_configure_text_focus (GdkDisplay *display);
 void mesh_gui_restore_window_geometry (GtkWindow *window, MeshSettings *settings, const gchar *key);
 gboolean mesh_gui_save_window_geometry (GtkWindow *window, MeshSettings *settings, const gchar *key, GError **error);
 gboolean mesh_gui_close_visible_dialog (GtkWindow *window);
+GtkWidget *mesh_gui_adaptive_panes (GtkPaned *paned);
 
 GtkWindow *mesh_page_dialog_new (GtkWindow *parent, const gchar *title, MeshSettings *settings, const MeshPageSpec *pages, gsize count, const gchar *default_id);
 

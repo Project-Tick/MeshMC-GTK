@@ -535,7 +535,7 @@ mesh_application_show_settings (MeshApplication *app, GtkWindow *parent, const g
   for (guint i = 0; i < G_N_ELEMENTS (pages); ++i)
     pages[i].icon_name = icons[i];
   GtkWindow *window = mesh_page_dialog_new_full (parent, C_ ("MainWindow|", "Preferences"), s->settings, pages, G_N_ELEMENTS (pages),
-                                                 page ? page : pages[0].id, "SettingsGeometry");
+                                                 page, "SettingsGeometry");
   mesh_gui_set_window_theme (window, s->themes);
   mesh_page_container_set_theme (mesh_page_dialog_container (window), s->themes);
   gtk_window_set_application (window, s->gtk);

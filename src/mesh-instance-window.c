@@ -63,15 +63,16 @@ change_title_and_buttons (InstanceWindow *view)
   gtk_window_set_title (view->window, name);
   gboolean running = mesh_instance_is_running (view->instance);
   gboolean launchable = mesh_instance_can_launch (view->instance);
-  const gchar *label = running ? C_ ("InstanceWindow|", "Kill") : C_ ("InstanceWindow|", "Launch");
+  const gchar *label = running ? _ ("Stop") : C_ ("InstanceWindow|", "Launch");
   gboolean compact = adw_application_window_get_current_breakpoint (ADW_APPLICATION_WINDOW (view->window)) != NULL;
   adw_button_content_set_label (view->launch_content, compact ? "" : label);
   adw_button_content_set_label (view->offline_content, compact ? "" : C_ ("InstanceWindow|", "Launch Offline"));
   adw_button_content_set_icon_name (view->launch_content, running ? "media-playback-stop-symbolic" : "media-playback-start-symbolic");
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->launch), GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
-  gtk_widget_set_tooltip_text (view->launch, (running ? C_ ("InstanceWindow|", "Kill the running instance") : C_ ("InstanceWindow|", "Launch the instance")));
+  gtk_widget_set_tooltip_text (view->launch, label);
   gtk_widget_set_sensitive (view->launch, running || launchable);
-  gtk_widget_set_sensitive (view->offline, !running && launchable);
+  gtk_widget_set_visible (view->offline, !running);
+  gtk_widget_set_sensitive (view->offline, launchable);
   gtk_widget_remove_css_class (view->launch, running ? "suggested-action" : "destructive-action");
   gtk_widget_add_css_class (view->launch, running ? "destructive-action" : "suggested-action");
 }
@@ -127,12 +128,23 @@ launch_clicked (GtkButton *button, InstanceWindow *view)
 }
 
 static void
-help_clicked (GtkButton *button, InstanceWindow *view)
+help_action (GSimpleAction *action, GVariant *parameter, gpointer data)
 {
-  (void) button;
+  (void) action;
+  (void) parameter;
+  InstanceWindow *view = data;
   g_autoptr (GError) error = NULL;
   if (!mesh_page_container_help (view->pages, &error) && error)
     mesh_custom_message_box_show (GTK_WIDGET (view->window), _ ("Error"), error->message);
+}
+
+static void
+close_action (GSimpleAction *action, GVariant *parameter, gpointer data)
+{
+  (void) action;
+  (void) parameter;
+  InstanceWindow *view = data;
+  gtk_window_close (view->window);
 }
 
 static void
@@ -301,7 +313,13 @@ mesh_instance_window_new (MeshApplication *app, const MeshServices *services, Me
   add_pages (view);
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), view->pages);
 
+  const GActionEntry actions[] = {
+    { .name = "help", .activate = help_action },
+    { .name = "close", .activate = close_action },
+  };
+  g_action_map_add_action_entries (G_ACTION_MAP (window), actions, G_N_ELEMENTS (actions), view);
   GtkWidget *help = gtk_button_new_from_icon_name ("help-browser-symbolic");
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (help), "win.help");
   gtk_widget_set_tooltip_text (help, _ ("Help"));
   gtk_accessible_update_property (GTK_ACCESSIBLE (help), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Help"), -1);
   adw_header_bar_pack_end (header, help);
@@ -324,7 +342,6 @@ mesh_instance_window_new (MeshApplication *app, const MeshServices *services, Me
 
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
   g_signal_connect (window, "notify::current-breakpoint", G_CALLBACK (breakpoint_changed), view);
-  g_signal_connect (help, "clicked", G_CALLBACK (help_clicked), view);
   g_signal_connect (view->launch, "clicked", G_CALLBACK (launch_clicked), view);
   g_signal_connect (view->offline, "clicked", G_CALLBACK (launch_clicked), view);
   g_signal_connect_object (instance, "running-status-changed", G_CALLBACK (running_changed), window, 0);

@@ -283,19 +283,19 @@ mesh_java_settings_widget_new (MeshJavaInstallList *list, const gchar *jar, cons
   mesh_version_select_widget_expand_column (view->versions, 2);
   gtk_box_append (GTK_BOX (widget), view->versions);
 
-  GtkWidget *path = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   view->path = GTK_EDITABLE (gtk_entry_new ());
   gtk_widget_set_hexpand (GTK_WIDGET (view->path), TRUE);
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->path), GTK_ACCESSIBLE_PROPERTY_LABEL, C_ ("JavaSettingsWidget|", "Find Java executable"), -1);
-  gtk_box_append (GTK_BOX (path), GTK_WIDGET (view->path));
+  gtk_box_append (GTK_BOX (widget), GTK_WIDGET (view->path));
+  GtkWidget *actions = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
   GtkWidget *browse_button = gtk_button_new_with_label (C_ ("JavaSettingsWidget|", "Browse"));
-  gtk_box_append (GTK_BOX (path), browse_button);
+  gtk_box_append (GTK_BOX (actions), browse_button);
   view->status_button = GTK_BUTTON (gtk_button_new ());
   gtk_widget_set_tooltip_text (GTK_WIDGET (view->status_button), _ ("Test"));
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->status_button), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Test"), -1);
   gtk_widget_set_sensitive (GTK_WIDGET (view->status_button), FALSE);
-  gtk_box_append (GTK_BOX (path), GTK_WIDGET (view->status_button));
-  gtk_box_append (GTK_BOX (widget), path);
+  gtk_box_append (GTK_BOX (actions), GTK_WIDGET (view->status_button));
+  gtk_box_append (GTK_BOX (widget), actions);
 
   AdwPreferencesGroup *memory = ADW_PREFERENCES_GROUP (adw_preferences_group_new ());
   adw_preferences_group_set_title (memory, C_ ("JavaSettingsWidget|", "Memory"));

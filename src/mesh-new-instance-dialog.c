@@ -249,6 +249,28 @@ close_requested (GtkWindow *window, gpointer data)
   return FALSE;
 }
 
+static void
+folder_setup (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
+{
+  (void) factory;
+  (void) data;
+  GtkWidget *label = gtk_label_new (NULL);
+  gtk_label_set_xalign (GTK_LABEL (label), 0);
+  gtk_label_set_ellipsize (GTK_LABEL (label), PANGO_ELLIPSIZE_MIDDLE);
+  gtk_list_item_set_child (item, label);
+}
+
+static void
+folder_bind (GtkSignalListItemFactory *factory, GtkListItem *item, gpointer data)
+{
+  (void) factory;
+  (void) data;
+  GtkWidget *label = gtk_list_item_get_child (item);
+  const gchar *path = gtk_string_object_get_string (GTK_STRING_OBJECT (gtk_list_item_get_item (item)));
+  gtk_label_set_text (GTK_LABEL (label), path);
+  gtk_widget_set_tooltip_text (label, path);
+}
+
 GtkWindow *
 mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, MeshIconList *icons, MeshSettings *settings, const gchar *initial_group)
 {
@@ -280,6 +302,10 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   for (guint i = 0; i < roots->len; ++i)
     gtk_string_list_append (folders, roots->pdata[i]);
   view->directory = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (folders), NULL));
+  g_autoptr (GtkListItemFactory) folder_factory = gtk_signal_list_item_factory_new ();
+  g_signal_connect (folder_factory, "setup", G_CALLBACK (folder_setup), NULL);
+  g_signal_connect (folder_factory, "bind", G_CALLBACK (folder_bind), NULL);
+  gtk_drop_down_set_factory (view->directory, folder_factory);
   if (settings && mesh_settings_contains (settings, "LastUsedInstDirForNewInstance"))
     {
       g_autoptr (GVariant) previous = mesh_settings_get (settings, "LastUsedInstDirForNewInstance");

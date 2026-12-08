@@ -1,4 +1,5 @@
 #include <epoxy/gl.h>
+#include <libsoup/soup.h>
 
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
@@ -24,7 +25,6 @@
 #endif
 #ifdef MESH_MODPLATFORM_HTTP
 #include "mesh-atl-pages.h"
-#include <libsoup/soup.h>
 #include <webp/encode.h>
 #endif
 
@@ -238,6 +238,142 @@ dialog_opening_selection (void)
   gtk_window_destroy (parent);
 }
 
+static void
+route_local_request (SoupSession *session, SoupMessage *message, GUri *server)
+{
+  (void) session;
+  GUri *original = soup_message_get_uri (message);
+  g_autoptr (GUri) local = g_uri_build (G_URI_FLAGS_ENCODED, g_uri_get_scheme (server), NULL, g_uri_get_host (server),
+                                        g_uri_get_port (server), g_uri_get_path (original), g_uri_get_query (original), NULL);
+  soup_message_set_uri (message, local);
+}
+
+static void
+microsoft_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) query;
+  gboolean request_code = g_str_has_suffix (path, "/devicecode");
+  const gchar *body = request_code
+                          ? "{\"device_code\":\"test-device\",\"user_code\":\"TEST-123\","
+                            "\"verification_uri\":\"https://example.org/verify\",\"expires_in\":60,\"interval\":1}"
+                      : *(gboolean *) data ? "{\"error\":\"authorization_declined\"}"
+                                           : "{\"error\":\"authorization_pending\"}";
+  soup_server_message_set_status (message, request_code ? SOUP_STATUS_OK : SOUP_STATUS_BAD_REQUEST, NULL);
+  soup_server_message_set_response (message, "application/json", SOUP_MEMORY_COPY, body, strlen (body));
+}
+
+static void
+microsoft_verification_layout (gconstpointer data)
+{
+  if (!requires_display (TRUE))
+    return;
+  gint requested_width = GPOINTER_TO_INT (data);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  gboolean decline = FALSE;
+  soup_server_add_handler (server, NULL, microsoft_response, &decline, NULL);
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_local_request), base);
+
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-microsoft-layout-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *account_path = g_build_filename (root, "accounts.json", NULL);
+  g_autofree gchar *cape_path = g_build_filename (root, "capes", NULL);
+  g_autoptr (MeshAccountList) accounts = mesh_account_list_new (account_path, FALSE);
+  g_autoptr (MeshSkinsModel) skins = g_object_new (MESH_TYPE_SKINS_MODEL, NULL);
+  g_autoptr (MeshCapeCache) capes = mesh_cape_cache_new (cape_path, session);
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  mesh_settings_register_key (settings, "AccountsDialogSplitterState", g_variant_new_string ("200"));
+  GtkWindow *window = mesh_accounts_dialog_new (NULL, accounts, skins, capes, settings, session, NULL);
+  gtk_window_set_default_size (window, requested_width, 460);
+  gtk_window_present (window);
+  GtkWidget *qr = find_widget (GTK_WIDGET (window), GTK_TYPE_PICTURE, "microsoft-verification-qr");
+  GtkWidget *code = find_widget (GTK_WIDGET (window), GTK_TYPE_LABEL, "microsoft-verification-code");
+  GtkWidget *open = find_button (GTK_WIDGET (window), "Open Verification Page");
+  g_assert_nonnull (qr);
+  g_assert_nonnull (code);
+  g_assert_nonnull (open);
+  g_assert_false (gtk_widget_get_visible (qr));
+  g_assert_null (gtk_widget_get_ancestor (qr, GTK_TYPE_BUTTON));
+  g_assert_true (gtk_widget_has_css_class (open, "suggested-action"));
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (!gtk_widget_get_mapped (qr) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_true (gtk_widget_get_mapped (qr));
+  settle_window_layout ();
+  g_assert_true (gtk_widget_get_mapped (open));
+  AdwNavigationSplitView *split = ADW_NAVIGATION_SPLIT_VIEW (adw_window_get_content (ADW_WINDOW (window)));
+  gint available = gtk_widget_get_width (GTK_WIDGET (split));
+  gboolean compact = adw_window_get_current_breakpoint (ADW_WINDOW (window)) != NULL;
+  g_test_message ("Accounts requested %d px, allocated %d px (%s)", requested_width, available, compact ? "compact" : "wide");
+  g_assert_cmpint (adw_navigation_split_view_get_collapsed (split), ==, compact);
+  g_assert_true (adw_navigation_split_view_get_show_content (split));
+  g_assert_cmpfloat (adw_navigation_split_view_get_min_sidebar_width (split), ==, 230);
+  g_assert_cmpfloat (adw_navigation_split_view_get_max_sidebar_width (split), ==, 240);
+  GtkWidget *sidebar = GTK_WIDGET (adw_navigation_split_view_get_sidebar (split));
+  g_assert_cmpint (gtk_widget_get_mapped (sidebar), ==, !compact);
+  if (!compact)
+    {
+      gint width = CLAMP ((gint) (available * 0.30), 230, 240);
+      g_assert_cmpint (ABS (gtk_widget_get_width (sidebar) - width), <=, 1);
+    }
+  g_assert_cmpstr (gtk_label_get_text (GTK_LABEL (code)), ==, "TEST-123");
+  GtkWidget *page = gtk_widget_get_parent (qr);
+  graphene_rect_t qr_bounds, open_bounds;
+  g_assert_true (gtk_widget_compute_bounds (qr, page, &qr_bounds));
+  g_assert_true (gtk_widget_compute_bounds (open, page, &open_bounds));
+  gfloat center = gtk_widget_get_width (page) / 2.0f;
+  g_assert_cmpfloat_with_epsilon (qr_bounds.origin.x + qr_bounds.size.width / 2.0f, center, 1.0f);
+  g_assert_cmpfloat_with_epsilon (open_bounds.origin.x + open_bounds.size.width / 2.0f, center, 1.0f);
+  g_assert_cmpfloat_with_epsilon (open_bounds.origin.y - qr_bounds.origin.y - qr_bounds.size.height, 12.0f, 1.0f);
+  GtkWidget *account_menu = find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "account-actions");
+  g_assert_nonnull (account_menu);
+  g_assert_false (gtk_widget_get_visible (account_menu));
+  GtkWidget *scroll = gtk_widget_get_ancestor (page, GTK_TYPE_SCROLLED_WINDOW);
+  g_assert_nonnull (scroll);
+  g_assert_cmpint (gtk_widget_get_width (page), >=, gtk_widget_get_width (scroll) - 20);
+  GtkWidget *layout = gtk_widget_get_ancestor (scroll, ADW_TYPE_TOOLBAR_VIEW);
+  g_assert_nonnull (layout);
+  GtkWidget *copy_code = find_button (layout, "Copy Code");
+  GtkWidget *copy_link = find_button (layout, "Copy Link");
+  GtkWidget *countdown = find_widget (layout, GTK_TYPE_PROGRESS_BAR, NULL);
+  g_assert_nonnull (copy_code);
+  g_assert_nonnull (copy_link);
+  g_assert_nonnull (countdown);
+  g_assert_false (gtk_widget_is_ancestor (copy_code, scroll));
+  g_assert_false (gtk_widget_is_ancestor (copy_link, scroll));
+  g_assert_false (gtk_widget_is_ancestor (countdown, scroll));
+  graphene_rect_t bounds;
+  g_assert_true (gtk_widget_compute_bounds (countdown, layout, &bounds));
+  g_assert_cmpfloat_with_epsilon (bounds.origin.y + bounds.size.height, gtk_widget_get_height (layout), 1.0f);
+  decline = TRUE;
+  deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (gtk_widget_get_visible (qr) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_false (gtk_widget_get_visible (open));
+  g_assert_false (gtk_widget_get_visible (qr));
+  g_assert_null (gtk_picture_get_paintable (GTK_PICTURE (qr)));
+  g_assert_cmpstr (gtk_label_get_text (GTK_LABEL (code)), ==, "");
+  gtk_window_destroy (window);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
 #ifdef MESH_MODPLATFORM_HTTP
 typedef struct
 {
@@ -249,7 +385,6 @@ static void
 catalog_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
 {
   (void) server;
-  (void) query;
   CatalogFixture *fixture = data;
   const gchar *body = NULL;
   const gchar *type = "application/json";
@@ -264,8 +399,12 @@ catalog_response (SoupServer *server, SoupServerMessage *message, const gchar *p
       image = fixture->png;
     }
   else if (g_str_equal (path, "/v2/search"))
-    body = "{\"total_hits\":1,\"hits\":[{\"project_id\":\"Example\",\"title\":\"Project\","
-           "\"icon_url\":\"https://cdn.modrinth.com/data/Example/icon_96.webp\"}]}";
+    body = query && g_strcmp0 (g_hash_table_lookup (query, "query"), "missing project") == 0
+               ? "{\"total_hits\":0,\"hits\":[]}"
+               : "{\"total_hits\":1,\"hits\":[{\"project_id\":\"Example\",\"title\":\"Project\","
+                 "\"icon_url\":\"https://cdn.modrinth.com/data/Example/icon_96.webp\"}]}";
+  else if (g_str_equal (path, "/v2/tag/category"))
+    body = "[]";
   else if (g_str_equal (path, "/data/Example/icon_96.webp"))
     {
       ++fixture->modrinth_icons;
@@ -282,16 +421,6 @@ catalog_response (SoupServer *server, SoupServerMessage *message, const gchar *p
     body = g_bytes_get_data (image, &size);
   soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
   soup_server_message_set_response (message, type, SOUP_MEMORY_COPY, body, size);
-}
-
-static void
-route_catalog_request (SoupSession *session, SoupMessage *message, GUri *server)
-{
-  (void) session;
-  GUri *original = soup_message_get_uri (message);
-  g_autoptr (GUri) local = g_uri_build (G_URI_FLAGS_ENCODED, g_uri_get_scheme (server), NULL, g_uri_get_host (server),
-                                        g_uri_get_port (server), g_uri_get_path (original), g_uri_get_query (original), NULL);
-  soup_message_set_uri (message, local);
 }
 
 static void
@@ -353,7 +482,7 @@ catalog_icons (void)
   g_autoptr (GUri) base = g_uri_ref (uris->data);
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
   g_autoptr (SoupSession) session = soup_session_new ();
-  g_signal_connect (session, "request-queued", G_CALLBACK (route_catalog_request), base);
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_local_request), base);
   const MeshContentType types[] = { MESH_CONTENT_MOD, MESH_CONTENT_SHADER_PACK, MESH_CONTENT_DATA_PACK, MESH_CONTENT_RESOURCE_PACK };
   for (guint i = 0; i <= G_N_ELEMENTS (types); ++i)
     {
@@ -386,6 +515,7 @@ catalog_icons (void)
   mesh_new_instance_dialog_add_page (window, &atl);
   mesh_new_instance_dialog_choose (window, "atl", NULL, NULL);
   GtkPaned *paned = GTK_PANED (find_widget (atl.content, GTK_TYPE_PANED, NULL));
+  g_assert_true (ADW_IS_BREAKPOINT_BIN (gtk_widget_get_parent (GTK_WIDGET (paned))));
   GtkScrolledWindow *scroll = GTK_SCROLLED_WINDOW (gtk_paned_get_start_child (paned));
   GtkWidget *list = gtk_scrolled_window_get_child (scroll);
   assert_catalog_icon (list, 3, 2);
@@ -395,6 +525,68 @@ catalog_icons (void)
   iterate ();
   g_assert_cmpuint (fixture.atl_icons, ==, 1);
   gtk_window_destroy (window);
+  iterate ();
+
+  put (root, "instances/catalog/instance.cfg", "InstanceType=OneSix\nname=Fixture\n");
+  put (root, "instances/catalog/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  g_assert_true (mesh_instance_list_reload (instances, &error));
+  g_assert_no_error (error);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "catalog");
+  g_assert_true (MESH_IS_MINECRAFT_INSTANCE (instance));
+  GtkWindow *downloads = mesh_download_content_dialog_new (NULL, MESH_MINECRAFT_INSTANCE (instance), NULL, MESH_CONTENT_MOD);
+  mesh_content_provider_pages_add (downloads, MESH_MINECRAFT_INSTANCE (instance), MESH_CONTENT_MOD, NULL, session, NULL);
+  gtk_window_set_default_size (downloads, 520, 450);
+  mesh_download_content_dialog_choose (downloads, NULL, NULL);
+  settle_window_layout ();
+  GtkStack *pages = GTK_STACK (find_widget (GTK_WIDGET (downloads), GTK_TYPE_STACK, NULL));
+  g_assert_nonnull (pages);
+  GtkWidget *provider = gtk_stack_get_visible_child (pages);
+  g_assert_nonnull (provider);
+  g_assert_nonnull (find_widget (provider, ADW_TYPE_BREAKPOINT_BIN, NULL));
+  GtkWidget *search = find_widget (provider, GTK_TYPE_SEARCH_ENTRY, NULL);
+  g_assert_nonnull (search);
+  g_assert_true (gtk_widget_get_mapped (search));
+  g_assert_cmpstr (gtk_search_entry_get_placeholder_text (GTK_SEARCH_ENTRY (search)), ==, "Search for mods");
+  GtkWidget *search_bar = gtk_widget_get_parent (search);
+  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (search_bar)), ==, GTK_ORIENTATION_VERTICAL);
+  GtkWidget *filters = find_button (provider, "Filter options");
+  GtkWidget *revealer = find_widget (provider, GTK_TYPE_REVEALER, NULL);
+  g_assert_true (GTK_IS_TOGGLE_BUTTON (filters));
+  g_assert_nonnull (revealer);
+  g_assert_true (gtk_widget_grab_focus (filters));
+  g_assert_false (gtk_revealer_get_reveal_child (GTK_REVEALER (revealer)));
+  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (filters), TRUE);
+  g_assert_true (gtk_revealer_get_reveal_child (GTK_REVEALER (revealer)));
+  gtk_toggle_button_set_active (GTK_TOGGLE_BUTTON (filters), FALSE);
+  g_assert_false (gtk_revealer_get_reveal_child (GTK_REVEALER (revealer)));
+
+  g_autoptr (GListModel) controllers = gtk_widget_observe_controllers (provider);
+  guint key;
+  GdkModifierType modifiers;
+  g_assert_true (gtk_accelerator_parse ("<Primary>f", &key, &modifiers));
+  gboolean handled = FALSE;
+  for (guint i = 0; i < g_list_model_get_n_items (controllers) && !handled; ++i)
+    {
+      g_autoptr (GtkEventController) controller = g_list_model_get_item (controllers, i);
+      if (GTK_IS_EVENT_CONTROLLER_KEY (controller))
+        g_signal_emit_by_name (controller, "key-pressed", key, 0, modifiers, &handled);
+    }
+  g_assert_true (handled);
+  GtkWidget *focus = gtk_window_get_focus (downloads);
+  g_assert_true (focus == search || (focus && gtk_widget_is_ancestor (focus, search)));
+  GtkWidget *empty = find_widget (provider, ADW_TYPE_STATUS_PAGE, NULL);
+  g_assert_nonnull (empty);
+  gtk_editable_set_text (GTK_EDITABLE (search), "missing project");
+  g_signal_emit_by_name (search, "activate");
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (!gtk_widget_get_mapped (empty) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (1000);
+    }
+  g_assert_true (gtk_widget_get_mapped (empty));
+  g_assert_cmpstr (adw_status_page_get_title (ADW_STATUS_PAGE (empty)), ==, "No Results");
+  gtk_window_destroy (downloads);
   iterate ();
   g_assert_true (mesh_fs_remove (root, NULL));
 }
@@ -437,6 +629,98 @@ action_activated (GSimpleAction *action, GVariant *value, gboolean *activated)
   (void) action;
   (void) value;
   *activated = TRUE;
+}
+
+static MeshMinecraftAccount *
+test_account (const gchar *profile, const gchar *xid)
+{
+  g_autofree gchar *data = g_strdup_printf ("{\"type\":\"MSA\",\"xrp-main\":{\"extra\":{\"xid\":\"%s\"}},"
+                                            "\"profile\":{\"id\":\"0123456789abcdef0123456789abcdef\",\"name\":\"%s\"}}",
+                                            xid, profile);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (JsonParser) parser = json_parser_new ();
+  g_assert_true (json_parser_load_from_data (parser, data, -1, &error));
+  g_assert_no_error (error);
+  MeshMinecraftAccount *account = mesh_minecraft_account_read (json_node_get_object (json_parser_get_root (parser)), &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (account);
+  return account;
+}
+
+static void
+profile_account_menu (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-profile-menu-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *accounts_path = g_build_filename (root, "accounts.json", NULL);
+  g_autofree gchar *cape_path = g_build_filename (root, "capes", NULL);
+  g_autoptr (MeshAccountList) accounts = mesh_account_list_new (accounts_path, FALSE);
+  g_autoptr (MeshMinecraftAccount) other = test_account ("OtherPlayer", "100");
+  g_autoptr (MeshMinecraftAccount) selected = test_account ("SelectedPlayer", "200");
+  g_autoptr (MeshMinecraftAccount) added_other = mesh_account_list_add (accounts, other, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (added_other);
+  g_autoptr (MeshMinecraftAccount) added_selected = mesh_account_list_add (accounts, selected, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (added_selected);
+  g_assert_true (mesh_account_list_set_default (accounts, other, &error));
+  g_assert_no_error (error);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_autoptr (MeshSkinsModel) skins = g_object_new (MESH_TYPE_SKINS_MODEL, NULL);
+  g_autoptr (MeshCapeCache) capes = mesh_cape_cache_new (cape_path, session);
+  GtkWindow *window = mesh_accounts_dialog_new (NULL, accounts, skins, capes, NULL, session, mesh_minecraft_account_id (selected));
+  gtk_window_set_default_size (window, 400, 550);
+  gtk_window_present (window);
+  settle_window_layout ();
+
+  AdwNavigationSplitView *split = ADW_NAVIGATION_SPLIT_VIEW (find_widget (GTK_WIDGET (window), ADW_TYPE_NAVIGATION_SPLIT_VIEW, NULL));
+  g_assert_nonnull (split);
+  g_assert_true (adw_navigation_split_view_get_collapsed (split));
+  g_assert_true (adw_navigation_split_view_get_show_content (split));
+  GtkWidget *panels = find_widget (GTK_WIDGET (window), GTK_TYPE_BOX, "account-skin-panels");
+  g_assert_nonnull (panels);
+  g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (panels)), ==, GTK_ORIENTATION_VERTICAL);
+  adw_navigation_split_view_set_show_content (split, FALSE);
+  GtkListBox *list = GTK_LIST_BOX (find_widget (GTK_WIDGET (window), GTK_TYPE_LIST_BOX, "accounts-list"));
+  g_assert_nonnull (list);
+  g_signal_emit_by_name (list, "row-activated", gtk_list_box_get_selected_row (list));
+  g_assert_true (adw_navigation_split_view_get_show_content (split));
+
+  GtkWidget *menu = find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "account-actions");
+  g_assert_nonnull (menu);
+  g_assert_true (gtk_widget_get_mapped (menu));
+  g_assert_nonnull (gtk_widget_get_ancestor (menu, ADW_TYPE_HEADER_BAR));
+  g_assert_cmpstr (gtk_menu_button_get_icon_name (GTK_MENU_BUTTON (menu)), ==, "view-more-symbolic");
+  GtkWidget *apply = find_button (GTK_WIDGET (window), "Apply Changes");
+  g_assert_nonnull (apply);
+  g_assert_true (gtk_widget_get_mapped (apply));
+  g_assert_true (ADW_IS_WRAP_BOX (gtk_widget_get_parent (apply)));
+
+  GtkWidget *popover = GTK_WIDGET (gtk_menu_button_get_popover (GTK_MENU_BUTTON (menu)));
+  GtkWidget *make_default = find_menu_item (popover, "Set as Default");
+  GtkWidget *refresh = find_menu_item (popover, "Refresh Account");
+  g_assert_nonnull (make_default);
+  g_assert_nonnull (refresh);
+  g_assert_true (gtk_widget_is_sensitive (refresh));
+  g_assert_true (gtk_widget_activate_action (menu, "account.set-default", NULL));
+  g_assert_true (mesh_account_list_default (accounts) == selected);
+  g_assert_false (gtk_widget_is_sensitive (make_default));
+
+  mesh_minecraft_account_set_state (selected, MESH_ACCOUNT_EXPIRED);
+  refresh = find_menu_item (popover, "Refresh Account");
+  g_assert_true (!refresh || !gtk_widget_get_visible (refresh));
+  GtkWidget *sign_out = find_menu_item (popover, "Sign Out");
+  g_assert_nonnull (sign_out);
+  g_assert_true (gtk_widget_activate_action (menu, "account.sign-out", NULL));
+  g_assert_cmpuint (g_list_model_get_n_items (mesh_account_list_model (accounts)), ==, 1);
+  g_autoptr (MeshMinecraftAccount) remaining = g_list_model_get_item (mesh_account_list_model (accounts), 0);
+  g_assert_true (remaining == other);
+  gtk_window_destroy (window);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
 }
 
 static void
@@ -518,6 +802,9 @@ library_header_and_search (void)
   g_assert_nonnull (empty);
   g_assert_nonnull (no_results);
   g_assert_true (gtk_widget_get_visible (empty));
+  GtkWidget *instance_menu = find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "library-instance-menu");
+  g_assert_nonnull (instance_menu);
+  g_assert_false (gtk_widget_get_visible (instance_menu));
 
   put (root, "instances/alpha/instance.cfg", "InstanceType=OneSix\nname=Alpha\ntotalTimePlayed=3660\n");
   put (root, "instances/alpha/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
@@ -530,6 +817,7 @@ library_header_and_search (void)
   g_assert_true (gtk_widget_is_sensitive (GTK_WIDGET (search_toggle)));
   g_assert_true (gtk_search_bar_get_key_capture_widget (search) == library);
   g_assert_true (mesh_instance_view_select (library, "alpha"));
+  g_assert_true (gtk_widget_get_visible (instance_menu));
   GtkMenuButton *view_menu = GTK_MENU_BUTTON (find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "library-view-menu"));
   g_assert_nonnull (view_menu);
   g_assert_nonnull (gtk_widget_get_tooltip_text (GTK_WIDGET (view_menu)));
@@ -555,6 +843,13 @@ library_header_and_search (void)
   g_assert_true (gtk_widget_get_visible (no_results));
   g_assert_false (gtk_widget_get_visible (empty));
   g_assert_null (mesh_instance_view_selected (library));
+  g_assert_false (gtk_widget_get_visible (instance_menu));
+  GtkWidget *clear = adw_status_page_get_child (ADW_STATUS_PAGE (no_results));
+  g_assert_true (GTK_IS_BUTTON (clear));
+  g_signal_emit_by_name (clear, "clicked");
+  g_assert_true (gtk_search_bar_get_search_mode (search));
+  g_assert_cmpstr (gtk_editable_get_text (GTK_EDITABLE (entry)), ==, "");
+  g_assert_false (gtk_widget_get_visible (no_results));
   g_signal_emit_by_name (entry, "stop-search");
   g_assert_false (gtk_search_bar_get_search_mode (search));
   g_assert_false (gtk_toggle_button_get_active (search_toggle));
@@ -736,6 +1031,120 @@ adaptive_page_navigation (void)
   activate_titlebar_close (window);
 }
 
+static gint
+pane_axis_length (GtkPaned *paned)
+{
+  GtkWidget *widget = GTK_WIDGET (paned);
+  return gtk_orientable_get_orientation (GTK_ORIENTABLE (paned)) == GTK_ORIENTATION_HORIZONTAL
+             ? gtk_widget_get_width (widget)
+             : gtk_widget_get_height (widget);
+}
+
+static void
+adaptive_catalog_panes (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  const gint widths[] = { 440, 850 };
+  for (guint i = 0; i < G_N_ELEMENTS (widths); ++i)
+    {
+      GtkWindow *window = GTK_WINDOW (gtk_window_new ());
+      g_autoptr (GListStore) projects = g_list_store_new (MESH_TYPE_CONTENT_PROJECT);
+      MeshPackCatalogControls catalog = mesh_pack_catalog_controls_new (G_LIST_MODEL (projects), NULL, NULL, "InstanceUiTest|", "test", TRUE, TRUE);
+      GtkPaned *paned = GTK_PANED (find_widget (catalog.widget, GTK_TYPE_PANED, NULL));
+      g_assert_nonnull (paned);
+      gtk_window_set_child (window, catalog.widget);
+      gtk_window_set_default_size (window, widths[i], 450);
+      gtk_window_present (window);
+      settle_window_layout ();
+      GtkOrientation expected = i == 0 ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL;
+      g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (paned)), ==, expected);
+      g_assert_cmpint (ABS (pane_axis_length (paned) / 2 - gtk_paned_get_position (paned)), <=, 2);
+      graphene_rect_t results_bounds, description_bounds;
+      g_assert_true (gtk_widget_compute_bounds (catalog.scroll, GTK_WIDGET (paned), &results_bounds));
+      g_assert_true (gtk_widget_compute_bounds (catalog.details, GTK_WIDGET (paned), &description_bounds));
+      if (expected == GTK_ORIENTATION_VERTICAL)
+        g_assert_cmpfloat (description_bounds.origin.y, >=, results_bounds.origin.y + results_bounds.size.height);
+      else
+        g_assert_cmpfloat (description_bounds.origin.x, >=, results_bounds.origin.x + results_bounds.size.width);
+      gtk_window_destroy (window);
+    }
+}
+
+static void
+preferences_compact_width (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  g_autoptr (MeshJavaInstallList) runtimes = mesh_java_install_list_new (settings, NULL, NULL);
+  MeshPageSpec pages[] = {
+    mesh_launcher_page_new (settings, ".", NULL, NULL),
+    mesh_minecraft_page_new (settings),
+    mesh_java_page_new (settings, runtimes, NULL, NULL, NULL, 8192),
+    mesh_custom_commands_page_new (settings),
+    mesh_proxy_page_new (settings, NULL, NULL),
+    mesh_external_tools_page_new (settings),
+    mesh_paste_ee_page_new (settings),
+  };
+  GtkWindow *window = mesh_page_dialog_new (NULL, "Preferences", NULL, pages, G_N_ELEMENTS (pages), NULL);
+  gtk_window_set_default_size (window, 400, 470);
+  gtk_window_present (window);
+  settle_window_layout ();
+  GtkWidget *container = mesh_page_dialog_container (window);
+  AdwNavigationSplitView *split = ADW_NAVIGATION_SPLIT_VIEW (find_widget (container, ADW_TYPE_NAVIGATION_SPLIT_VIEW, NULL));
+  g_assert_nonnull (split);
+  g_assert_true (adw_navigation_split_view_get_collapsed (split));
+  g_assert_false (adw_navigation_split_view_get_show_content (split));
+  gint available = gtk_widget_get_width (container);
+  AdwNavigationPage *detail = adw_navigation_split_view_get_content (split);
+  for (guint i = 0; i < G_N_ELEMENTS (pages); ++i)
+    {
+      g_test_message ("Measuring Preferences page %s at %d px", pages[i].id, available);
+      g_assert_true (mesh_page_container_select (container, pages[i].id));
+      g_assert_true (adw_navigation_split_view_get_show_content (split));
+      g_assert_cmpstr (adw_navigation_page_get_title (detail), ==, pages[i].title);
+      gint width;
+      gtk_widget_measure (GTK_WIDGET (detail), GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
+      g_assert_cmpint (width, <=, available);
+      settle_window_layout ();
+    }
+  g_assert_true (mesh_page_container_select (container, "java-settings"));
+  GtkWidget *java = gtk_stack_get_visible_child (GTK_STACK (find_widget (GTK_WIDGET (detail), GTK_TYPE_STACK, NULL)));
+  GtkWidget *browse = find_button (java, "Browse…");
+  GtkWidget *detect = find_button (java, "Detect Java…");
+  GtkWidget *test = find_button (java, "Test Java");
+  g_assert_nonnull (browse);
+  g_assert_nonnull (detect);
+  g_assert_nonnull (test);
+  GtkWidget *actions = gtk_widget_get_parent (browse);
+  g_assert_true (ADW_IS_WRAP_BOX (actions));
+  g_assert_true (gtk_widget_get_parent (detect) == actions);
+  g_assert_true (gtk_widget_get_parent (test) == actions);
+  g_assert_cmpint (adw_wrap_box_get_child_spacing (ADW_WRAP_BOX (actions)), ==, 12);
+  settle_window_layout ();
+  GtkWidget *arguments = NULL;
+  for (GtkWidget *row = find_widget (java, ADW_TYPE_ENTRY_ROW, NULL); row; row = gtk_widget_get_next_sibling (row))
+    if (ADW_IS_ENTRY_ROW (row) && g_str_equal (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (row)), "JVM arguments:"))
+      {
+        arguments = row;
+        break;
+      }
+  g_assert_nonnull (arguments);
+  graphene_rect_t field_bounds, action_bounds;
+  g_assert_true (gtk_widget_compute_bounds (arguments, java, &field_bounds));
+  g_assert_true (gtk_widget_compute_bounds (actions, java, &action_bounds));
+  g_assert_cmpfloat (action_bounds.origin.y - graphene_rect_get_y (&field_bounds) - field_bounds.size.height, >=, 11.0f);
+  GtkStack *java_tabs = GTK_STACK (gtk_widget_get_ancestor (actions, GTK_TYPE_STACK));
+  g_assert_nonnull (java_tabs);
+  gtk_stack_set_visible_child_name (java_tabs, "installations");
+  settle_window_layout ();
+  gint width;
+  gtk_widget_measure (GTK_WIDGET (detail), GTK_ORIENTATION_HORIZONTAL, -1, &width, NULL, NULL, NULL);
+  g_assert_cmpint (width, <=, available);
+  gtk_window_destroy (window);
+}
+
 static void
 adaptive_page_navigation_large_text (void)
 {
@@ -902,7 +1311,8 @@ instance_window_width (void)
             g_assert_cmpint (width, <=, 390);
           gtk_widget_measure (content, GTK_ORIENTATION_VERTICAL, available, &height, NULL, NULL, NULL);
           g_assert_cmpint (height, <=, available_height);
-          gtk_window_destroy (window);
+          g_assert_true (g_action_group_has_action (G_ACTION_GROUP (window), "help"));
+          g_assert_true (gtk_widget_activate_action (GTK_WIDGET (window), "win.close", NULL));
           iterate ();
         }
     }
@@ -1069,6 +1479,68 @@ instance_chosen (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
+new_instance_compact_width (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-new-instance-width-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autofree gchar *primary = g_strdup (mesh_instance_list_primary (instances));
+  g_autofree gchar *long_root = g_build_filename (root, "a-long-folder-for-additional-instances-that-must-not-grow-the-window", "another-long-directory-component-with-extra-words", NULL);
+  g_assert_true (mesh_fs_ensure_directory (long_root, &error));
+  g_assert_no_error (error);
+  g_assert_true (mesh_instance_list_set_roots (instances, primary, (const gchar *[]){ long_root, NULL }, &error));
+  g_assert_no_error (error);
+  g_autofree gchar *icons_path = g_build_filename (root, "icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icons_path, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  mesh_settings_register_key (settings, "LastUsedInstDirForNewInstance", g_variant_new_string (long_root));
+  g_autoptr (MeshMetaSource) source = mesh_meta_source_new (root, NULL, NULL, NULL, NULL);
+  g_autoptr (MeshMetaIndex) metadata = mesh_meta_index_new (source);
+  g_autoptr (MeshMetaVersionList) versions = mesh_meta_index_get (metadata, "net.minecraft");
+  g_autofree gchar *version = g_strnfill (96, 'v');
+  g_autofree gchar *sha = g_strnfill (64, 'a');
+  g_autofree gchar *listing = g_strdup_printf ("{\"formatVersion\":1,\"uid\":\"net.minecraft\",\"name\":\"Minecraft\",\"versions\":["
+                                               "{\"version\":\"%s\",\"releaseTime\":\"2026-11-01T00:00:00Z\",\"type\":\"release\","
+                                               "\"recommended\":true,\"sha256\":\"%s\"}]}",
+                                               version, sha);
+  put (root, "net.minecraft/index.json", listing);
+  g_assert_true (mesh_meta_entity_load_local (mesh_meta_version_list_entity (versions), &error));
+  g_assert_no_error (error);
+
+  const gint widths[] = { 670, 400 };
+  for (guint i = 0; i < G_N_ELEMENTS (widths); ++i)
+    {
+      GtkWindow *window = mesh_new_instance_dialog_new (NULL, instances, icons, settings, "Example");
+      MeshPageSpec vanilla = mesh_vanilla_page_new (window, metadata);
+      mesh_new_instance_dialog_add_page (window, &vanilla);
+      gtk_window_set_default_size (window, widths[i], 510);
+      mesh_new_instance_dialog_choose (window, "vanilla", NULL, NULL);
+      settle_window_layout ();
+
+      GtkWidget *content = adw_window_get_content (ADW_WINDOW (window));
+      gint minimum, available = gtk_widget_get_width (content);
+      gtk_widget_measure (content, GTK_ORIENTATION_HORIZONTAL, -1, &minimum, NULL, NULL, NULL);
+      g_test_message ("New Instance requested %d px, minimum %d px, allocated %d px", widths[i], minimum, available);
+      g_assert_cmpint (minimum, <=, available);
+      g_assert_cmpint (available, <=, widths[i] + 1);
+      GtkWidget *table = find_widget (vanilla.content, GTK_TYPE_COLUMN_VIEW, NULL);
+      g_assert_nonnull (table);
+      g_assert_true (gtk_widget_get_mapped (table));
+      GtkDropDown *folder = GTK_DROP_DOWN (find_widget (content, GTK_TYPE_DROP_DOWN, NULL));
+      g_assert_nonnull (folder);
+      g_assert_cmpstr (gtk_string_object_get_string (GTK_STRING_OBJECT (gtk_drop_down_get_selected_item (folder))), ==, long_root);
+      gtk_window_close (window);
+      iterate ();
+    }
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
 new_instance_and_icons (void)
 {
   if (!requires_display (TRUE))
@@ -1093,6 +1565,7 @@ new_instance_and_icons (void)
   g_autoptr (GListStore) projects = g_list_store_new (MESH_TYPE_CONTENT_PROJECT);
   MeshPackCatalogControls catalog =
       mesh_pack_catalog_controls_new (G_LIST_MODEL (projects), NULL, NULL, "InstanceUiTest|", "test", TRUE, TRUE);
+  g_assert_cmpstr (gtk_search_entry_get_placeholder_text (catalog.search), ==, "Search Modpacks");
   MeshPageSpec pack = { .id = "pack", .title = "Packs", .content = catalog.widget };
   mesh_new_instance_dialog_add_page (window, &pack);
   GtkWidget *wide = gtk_label_new ("");
@@ -1118,17 +1591,17 @@ new_instance_and_icons (void)
   gtk_list_box_select_row (sidebar, gtk_list_box_get_row_at_index (sidebar, 1));
   GtkPaned *panes = GTK_PANED (find_widget (pack.content, GTK_TYPE_PANED, NULL));
   g_assert_nonnull (panes);
-  gint width = 0;
+  gint length = 0;
   for (guint i = 0; i < 60; ++i)
     {
       iterate ();
-      width = gtk_widget_get_width (GTK_WIDGET (panes));
-      if (width > 0 && ABS (width / 2 - gtk_paned_get_position (panes)) <= 2)
+      length = pane_axis_length (panes);
+      if (length > 0 && ABS (length / 2 - gtk_paned_get_position (panes)) <= 2)
         break;
       g_usleep (10000);
     }
-  g_assert_cmpint (width, >, 0);
-  g_assert_cmpint (ABS (width / 2 - gtk_paned_get_position (panes)), <=, 2);
+  g_assert_cmpint (length, >, 0);
+  g_assert_cmpint (ABS (length / 2 - gtk_paned_get_position (panes)), <=, 2);
   gtk_list_box_select_row (sidebar, gtk_list_box_get_row_at_index (sidebar, 0));
   iterate ();
 
@@ -1682,8 +2155,13 @@ main (int argc, char **argv)
       mesh_gui_configure_text_focus (gdk_display_get_default ());
     }
   g_test_add_func ("/instance-ui/library-header-and-search", library_header_and_search);
+  g_test_add_data_func ("/instance-ui/microsoft-verification-layout/wide", GINT_TO_POINTER (850), microsoft_verification_layout);
+  g_test_add_data_func ("/instance-ui/microsoft-verification-layout/compact", GINT_TO_POINTER (400), microsoft_verification_layout);
+  g_test_add_func ("/instance-ui/profile-account-menu", profile_account_menu);
   g_test_add_func ("/instance-ui/first-run-setup", first_run_setup);
   g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
+  g_test_add_func ("/instance-ui/adaptive-catalog-panes", adaptive_catalog_panes);
+  g_test_add_func ("/instance-ui/preferences-compact-width", preferences_compact_width);
   g_test_add_func ("/instance-ui/adaptive-page-navigation-large-text", adaptive_page_navigation_large_text);
   g_test_add_func ("/instance-ui/version-and-log", version_and_log);
   g_test_add_func ("/instance-ui/instance-window-width", instance_window_width);
@@ -1692,6 +2170,7 @@ main (int argc, char **argv)
   g_test_add_func ("/instance-ui/catalog-icons", catalog_icons);
 #endif
   g_test_add_func ("/instance-ui/new-instance-and-icons", new_instance_and_icons);
+  g_test_add_func ("/instance-ui/new-instance-compact-width", new_instance_compact_width);
   g_test_add_func ("/instance-ui/dialog-opening-selection", dialog_opening_selection);
   g_test_add_func ("/instance-ui/progress-dialog", progress_dialog_layout);
   g_test_add_func ("/instance-ui/pack-prompts", pack_prompts);

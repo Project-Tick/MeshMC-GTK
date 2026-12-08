@@ -492,6 +492,13 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
       gtk_search_bar_set_search_mode (view->search, TRUE);
       gtk_widget_grab_focus (gtk_search_bar_get_child (view->search));
     }
+  else if (ACTION ("clear-search"))
+    {
+      GtkWidget *entry = gtk_search_bar_get_child (view->search);
+      gtk_editable_set_text (GTK_EDITABLE (entry), "");
+      mesh_instance_view_set_search (view->view, "");
+      gtk_widget_grab_focus (entry);
+    }
   else if (ACTION ("shortcuts"))
     show_shortcuts (view);
   else if (ACTION ("close"))
@@ -792,7 +799,7 @@ refresh_instance (MainWindow *view)
       gtk_widget_remove_css_class (button, running ? "suggested-action" : "destructive-action");
       gtk_widget_add_css_class (button, running ? "destructive-action" : "suggested-action");
     }
-  gtk_widget_set_sensitive (GTK_WIDGET (view->instance_menu), instance != NULL);
+  gtk_widget_set_visible (GTK_WIDGET (view->instance_menu), instance != NULL);
   gboolean empty = g_list_model_get_n_items (mesh_instance_list_model (view->services->instances)) == 0;
   gtk_widget_set_visible (view->empty, empty);
   gtk_widget_set_sensitive (GTK_WIDGET (view->search_button), !empty);
@@ -1188,6 +1195,7 @@ main_header (MainWindow *view)
   adw_header_bar_pack_end (header, GTK_WIDGET (view->view_menu));
 
   view->instance_menu = GTK_MENU_BUTTON (gtk_menu_button_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->instance_menu), "library-instance-menu");
   gtk_menu_button_set_icon_name (view->instance_menu, "view-more-symbolic");
   adw_header_bar_pack_end (header, GTK_WIDGET (view->instance_menu));
   return GTK_WIDGET (header);
@@ -1208,7 +1216,7 @@ static void
 add_actions (MainWindow *view)
 {
   const gchar *actions[] = { "add", "settings", "accounts", "about", "bug",
-                             "show-menu", "shortcuts", "help", "close", "search",
+                             "show-menu", "shortcuts", "help", "close", "search", "clear-search",
                              "reload", "logs", "instance-settings", "instance-mods-folder", "demo", "export-modrinth", "export-curseforge",
                              "jprofiler-online", "jprofiler-offline", "jvisualvm-online", "jvisualvm-offline" };
   const gchar *targets[] = { "add-group", "delete-group", "launch-as" };

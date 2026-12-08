@@ -270,7 +270,8 @@ mesh_atl_optional_mod_dialog_choose (GtkWidget *parent, JsonObject *manifest, GC
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 570);
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   GtkWidget *scroll = gtk_scrolled_window_new ();
-  gtk_widget_set_size_request (scroll, -1, 280);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroll), 280);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroll), TRUE);
   GtkWidget *rows = gtk_list_box_new ();
   gtk_list_box_set_selection_mode (GTK_LIST_BOX (rows), GTK_SELECTION_NONE);
   gtk_widget_add_css_class (rows, "boxed-list");

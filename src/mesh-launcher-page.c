@@ -327,7 +327,7 @@ control (const gchar *label, GCallback callback, gpointer data)
 MeshPageSpec
 mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (*restart) (gpointer), gpointer data)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+  GtkWidget *page = adw_preferences_page_new ();
   page_set_settings (page, settings);
   LauncherPage *view = g_new0 (LauncherPage, 1);
   view->binary_root = g_strdup (binary_root);
@@ -335,32 +335,29 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   view->restart_data = data;
   g_object_set_data_full (G_OBJECT (page), "mesh-launcher-settings", view, free_view);
 
-  GtkStack *stack = GTK_STACK (gtk_stack_new ());
-  GtkWidget *switcher = gtk_stack_switcher_new ();
-  gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (switcher), stack);
-  gtk_widget_set_halign (switcher, GTK_ALIGN_CENTER);
-  gtk_widget_set_vexpand (GTK_WIDGET (stack), TRUE);
-  gtk_box_append (GTK_BOX (page), switcher);
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (stack));
-
-  GtkWidget *features = adw_preferences_page_new ();
-  gtk_stack_add_titled (stack, features, "features", C_ ("LauncherPage|", "Features"));
-  AdwPreferencesGroup *folders = page_group (features, C_ ("LauncherPage|", "Folders"));
+  AdwPreferencesGroup *folders = page_group (page, C_ ("LauncherPage|", "Folders"));
   for (guint i = 0; i < G_N_ELEMENTS (folder_keys); ++i)
     {
       g_autofree gchar *value = setting_string (settings, folder_keys[i]);
       GtkWidget *row = page_entry (folders, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_labels[i]), value, FALSE);
       view->folders[i] = (Folder){ page, GTK_EDITABLE (row), i };
-      GtkWidget *pick = control (NC_ ("LauncherPage|", "..."), G_CALLBACK (browse), &view->folders[i]);
-      gtk_widget_set_tooltip_text (pick, g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_titles[i]));
-      GtkWidget *open = control (NC_ ("LauncherPage|", "Open"), G_CALLBACK (folder_open), &view->folders[i]);
+      GtkWidget *pick = gtk_button_new_from_icon_name ("document-open-symbolic");
+      const gchar *pick_label = g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", folder_titles[i]);
+      gtk_widget_set_tooltip_text (pick, pick_label);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (pick), GTK_ACCESSIBLE_PROPERTY_LABEL, pick_label, -1);
+      g_signal_connect (pick, "clicked", G_CALLBACK (browse), &view->folders[i]);
+      GtkWidget *open = gtk_button_new_from_icon_name ("go-jump-symbolic");
+      const gchar *open_label = C_ ("LauncherPage|", "Open Folder");
+      gtk_widget_set_tooltip_text (open, open_label);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (open), GTK_ACCESSIBLE_PROPERTY_LABEL, open_label, -1);
+      g_signal_connect (open, "clicked", G_CALLBACK (folder_open), &view->folders[i]);
       gtk_widget_set_valign (pick, GTK_ALIGN_CENTER);
       gtk_widget_set_valign (open, GTK_ALIGN_CENTER);
       adw_entry_row_add_suffix (ADW_ENTRY_ROW (row), pick);
       adw_entry_row_add_suffix (ADW_ENTRY_ROW (row), open);
     }
 
-  AdwPreferencesGroup *extra = page_group (features, C_ ("LauncherPage|", "Additional instance folders:"));
+  AdwPreferencesGroup *extra = page_group (page, C_ ("LauncherPage|", "Additional instance folders:"));
   view->additional = GTK_LIST_BOX (gtk_list_box_new ());
   gtk_widget_add_css_class (GTK_WIDGET (view->additional), "boxed-list");
   GtkWidget *scroll = gtk_scrolled_window_new ();
@@ -373,25 +370,22 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   g_auto (GStrv) roots = mesh_instance_list_decode_roots (encoded);
   for (guint i = 0; roots && roots[i]; ++i)
     append_folder (view, roots[i]);
-  GtkBox *buttons = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  gtk_box_append (buttons, control (NC_ ("LauncherPage|", "Add…"), G_CALLBACK (add), page));
+  AdwWrapBox *buttons = ADW_WRAP_BOX (page_actions (extra));
+  adw_wrap_box_append (buttons, control (NC_ ("LauncherPage|", "Add…"), G_CALLBACK (add), page));
   view->remove = control (NC_ ("LauncherPage|", "Remove"), G_CALLBACK (remove_selected), page);
   gtk_widget_set_sensitive (view->remove, FALSE);
-  gtk_box_append (buttons, view->remove);
-  adw_preferences_group_add (extra, GTK_WIDGET (buttons));
+  adw_wrap_box_append (buttons, view->remove);
   g_signal_connect_object (view->additional, "row-selected", G_CALLBACK (folder_selected), page, 0);
   if (restart && g_file_test ("dontmovemacdata", G_FILE_TEST_EXISTS))
-    adw_preferences_group_add (page_group (features, NULL),
+    adw_preferences_group_add (page_group (page, NULL),
                                control (NC_ ("LauncherPage|", "Move the data to new location (will restart the launcher)"), G_CALLBACK (migrate), page));
 
-  GtkWidget *interface = adw_preferences_page_new ();
-  gtk_stack_add_titled (stack, interface, "interface", C_ ("LauncherPage|", "User Interface"));
-  AdwPreferencesGroup *sort = page_group (interface, C_ ("LauncherPage|", "Instance view sorting mode"));
+  AdwPreferencesGroup *sort = page_group (page, C_ ("LauncherPage|", "Instance view sorting mode"));
   g_autofree gchar *selected = setting_string (settings, "InstSortMode");
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings ((const gchar *[]){ C_ ("LauncherPage|", "By last launched"), C_ ("LauncherPage|", "By name"), NULL }));
   gtk_drop_down_set_selected (view->sort, g_str_equal (selected, "LastLaunch") ? 0 : 1);
   adw_preferences_group_add (sort, GTK_WIDGET (view->sort));
-  view->menu_group = page_group (interface, C_ ("LauncherPage|", "Applications menu"));
+  view->menu_group = page_group (page, C_ ("LauncherPage|", "Applications menu"));
   view->shown = ADW_SWITCH_ROW (page_switch (view->menu_group, C_ ("LauncherPage|", "Show MeshMC in the applications menu"),
                                              setting_boolean (settings, "ApplicationsMenuEntry")));
   view->menu_status = GTK_LABEL (gtk_label_new (NULL));
@@ -404,10 +398,8 @@ mesh_launcher_page_new (MeshSettings *settings, const gchar *binary_root, void (
   g_signal_connect_object (view->shown, "notify::active", G_CALLBACK (shown_changed), page, 0);
   menu_update (page);
 
-  GtkWidget *console = adw_preferences_page_new ();
-  gtk_stack_add_titled (stack, console, "console", C_ ("LauncherPage|", "Console"));
-  AdwPreferencesGroup *console_options = page_group (console, C_ ("LauncherPage|", "Console Settings"));
-  AdwPreferencesGroup *limit = page_group (console, C_ ("LauncherPage|", "History limit"));
+  AdwPreferencesGroup *console_options = page_group (page, C_ ("LauncherPage|", "Console Settings"));
+  AdwPreferencesGroup *limit = page_group (page, C_ ("LauncherPage|", "History limit"));
   for (guint i = 0; i < G_N_ELEMENTS (console_keys); ++i)
     view->console[i] = ADW_SWITCH_ROW (page_switch (i + 1 < G_N_ELEMENTS (console_keys) ? console_options : limit,
                                                     g_dpgettext2 (GETTEXT_PACKAGE, "LauncherPage|", console_labels[i]),

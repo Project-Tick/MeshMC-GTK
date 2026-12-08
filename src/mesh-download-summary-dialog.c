@@ -276,7 +276,8 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
   gtk_box_append (GTK_BOX (head), GTK_WIDGET (summary->all));
   gtk_box_append (box, head);
   GtkWidget *scroller = gtk_scrolled_window_new ();
-  gtk_widget_set_size_request (scroller, -1, 250);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroller), 250);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroller), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   summary->list = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), GTK_WIDGET (summary->list));
