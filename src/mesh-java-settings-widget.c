@@ -291,6 +291,7 @@ mesh_java_settings_widget_new (MeshJavaInstallList *list, const gchar *jar, cons
   GtkWidget *browse_button = gtk_button_new_with_label (C_ ("JavaSettingsWidget|", "Browse"));
   gtk_box_append (GTK_BOX (path), browse_button);
   view->status_button = GTK_BUTTON (gtk_button_new ());
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->status_button), _ ("Test"));
   gtk_accessible_update_property (GTK_ACCESSIBLE (view->status_button), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Test"), -1);
   gtk_widget_set_sensitive (GTK_WIDGET (view->status_button), FALSE);
   gtk_box_append (GTK_BOX (path), GTK_WIDGET (view->status_button));

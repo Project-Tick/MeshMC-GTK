@@ -166,6 +166,9 @@ mesh_instance_identity_form_new (MeshInstanceList *instances, MeshIconList *icon
   g_object_set_data_full (G_OBJECT (widget), "mesh-instance-identity", form, form_free);
 
   form->icon = GTK_BUTTON (gtk_button_new ());
+  const gchar *icon_label = _ ("Choose Icon");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (form->icon), icon_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (form->icon), GTK_ACCESSIBLE_PROPERTY_LABEL, icon_label, -1);
   gtk_widget_set_valign (GTK_WIDGET (form->icon), GTK_ALIGN_CENTER);
   gtk_accessible_update_property (GTK_ACCESSIBLE (form->icon), GTK_ACCESSIBLE_PROPERTY_LABEL,
                                   C_ ("IconPickerDialog|", "Pick icon"), -1);

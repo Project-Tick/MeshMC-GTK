@@ -2,7 +2,7 @@
 Version=1.0
 Name=MeshMC
 GenericName=Minecraft Launcher
-Comment=Discover, manage, and play Minecraft instances
+Comment=Manage and play Minecraft instances
 Type=Application
 Terminal=false
 Exec=meshmc %U

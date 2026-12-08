@@ -134,7 +134,14 @@ mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshJavaInst
   gtk_window_set_title (window, title);
 
   GtkWidget *toolbar = adw_toolbar_view_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
+  AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (header));
+  wizard->refresh = gtk_button_new_from_icon_name ("view-refresh-symbolic");
+  const gchar *refresh_label = C_ ("SetupWizard|", "Refresh");
+  gtk_widget_set_tooltip_text (wizard->refresh, refresh_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (wizard->refresh), GTK_ACCESSIBLE_PROPERTY_LABEL, refresh_label, -1);
+  adw_header_bar_pack_end (header, wizard->refresh);
+
   GtkWidget *body = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
   gtk_widget_set_margin_top (body, 18);
   gtk_widget_set_margin_bottom (body, 18);
@@ -144,29 +151,35 @@ mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshJavaInst
   gtk_widget_add_css_class (heading, "title-1");
   gtk_label_set_xalign (GTK_LABEL (heading), 0);
   gtk_box_append (GTK_BOX (body), heading);
-  GtkWidget *subtitle = gtk_label_new (C_ ("JavaWizardPage|", "You do not have a working Java set up yet or it went missing.\nPlease select one of the following or browse for a java executable."));
+  GtkWidget *subtitle = gtk_label_new (C_ ("JavaWizardPage|", "Minecraft needs Java to run. Select an installed version or browse for a Java executable."));
   gtk_label_set_wrap (GTK_LABEL (subtitle), TRUE);
   gtk_label_set_xalign (GTK_LABEL (subtitle), 0);
   gtk_box_append (GTK_BOX (body), subtitle);
   gtk_widget_set_vexpand (wizard->java, TRUE);
   gtk_box_append (GTK_BOX (body), wizard->java);
+  GtkWidget *scroller = gtk_scrolled_window_new ();
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), body);
 
   GtkWidget *buttons = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  wizard->refresh = gtk_button_new_with_label (C_ ("SetupWizard|", "Refresh"));
+  gtk_widget_set_halign (buttons, GTK_ALIGN_END);
+  gtk_widget_set_margin_top (buttons, 12);
+  gtk_widget_set_margin_bottom (buttons, 12);
+  gtk_widget_set_margin_start (buttons, 18);
+  gtk_widget_set_margin_end (buttons, 18);
+  GtkWidget *later = gtk_button_new_with_label (C_ ("SetupWizard|", "Set Up Later"));
   wizard->finish = gtk_button_new_with_label (C_ ("SetupWizard|", "Finish"));
   gtk_widget_add_css_class (wizard->finish, "suggested-action");
-  GtkWidget *spacer = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 0);
-  gtk_widget_set_hexpand (spacer, TRUE);
-  gtk_box_append (GTK_BOX (buttons), wizard->refresh);
-  gtk_box_append (GTK_BOX (buttons), spacer);
+  gtk_box_append (GTK_BOX (buttons), later);
   gtk_box_append (GTK_BOX (buttons), wizard->finish);
-  gtk_box_append (GTK_BOX (body), buttons);
 
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), body);
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), scroller);
+  adw_toolbar_view_add_bottom_bar (ADW_TOOLBAR_VIEW (toolbar), buttons);
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), toolbar);
   gtk_window_set_default_widget (window, wizard->finish);
   g_signal_connect (wizard->finish, "clicked", G_CALLBACK (finish_clicked), wizard);
   g_signal_connect (wizard->refresh, "clicked", G_CALLBACK (refresh_clicked), wizard);
+  g_signal_connect_object (later, "clicked", G_CALLBACK (gtk_window_close), window, G_CONNECT_SWAPPED);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), wizard);
   return window;
 }

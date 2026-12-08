@@ -13,6 +13,7 @@
 #include "mesh-theme.h"
 #include "mesh-ui.h"
 #include "mesh-windows.h"
+#include "mesh-wizard.h"
 #include "mesh-zip.h"
 #ifdef GDK_WINDOWING_X11
 #include <gdk/x11/gdkx.h>
@@ -498,8 +499,16 @@ library_header_and_search (void)
   GtkToggleButton *search_toggle = GTK_TOGGLE_BUTTON (find_widget (GTK_WIDGET (window), GTK_TYPE_TOGGLE_BUTTON, "library-search-toggle"));
   g_assert_nonnull (search_toggle);
   g_assert_cmpstr (gtk_widget_get_tooltip_text (GTK_WIDGET (search_toggle)), ==, "Search Instances");
-  g_auto (GStrv) search_actions = gtk_application_get_actions_for_accel (app, "<Primary>f");
-  g_assert_true (g_strv_contains ((const gchar *const *) search_actions, "win.search"));
+  const gchar *const shortcuts[][2] = {
+    { "<Primary>f", "win.search" },
+    { "F1", "win.help" },
+    { "F10", "win.show-menu" },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (shortcuts); ++i)
+    {
+      g_auto (GStrv) actions = gtk_application_get_actions_for_accel (app, shortcuts[i][0]);
+      g_assert_true (g_strv_contains ((const gchar *const *) actions, shortcuts[i][1]));
+    }
   g_assert_false (gtk_search_bar_get_search_mode (search));
   g_assert_false (gtk_widget_is_sensitive (GTK_WIDGET (search_toggle)));
   g_assert_false (g_action_group_get_action_enabled (G_ACTION_GROUP (window), "search"));
@@ -639,6 +648,61 @@ library_header_and_search (void)
   activate_titlebar_close (window);
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
+}
+
+static void
+setup_finished (gpointer data)
+{
+  guint *calls = data;
+  ++*calls;
+}
+
+static void
+first_run_setup (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.Setup", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GError) error = NULL;
+  g_application_register (G_APPLICATION (app), NULL, &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  mesh_settings_register_key (settings, "LastHostname", g_variant_new_string (""));
+  mesh_settings_register_key (settings, "JavaPath", g_variant_new_string (""));
+  mesh_settings_register_key (settings, "MinMemAlloc", g_variant_new_int32 (512));
+  mesh_settings_register_key (settings, "MaxMemAlloc", g_variant_new_int32 (2048));
+  mesh_settings_register_key (settings, "PermGen", g_variant_new_int32 (128));
+  const gchar *checker = g_getenv ("MESH_TEST_JAVA_JAR");
+  g_assert_nonnull (checker);
+  g_assert_true (g_file_test (checker, G_FILE_TEST_IS_REGULAR));
+  g_autoptr (MeshJavaInstallList) runtimes = mesh_java_install_list_new (settings, checker, NULL);
+  guint calls = 0;
+  g_autoptr (GtkWindow) window = mesh_setup_wizard_new (app, settings, runtimes, checker, NULL, 8192, setup_finished, &calls);
+  g_assert_nonnull (window);
+  g_object_ref (window);
+  gtk_window_set_default_size (window, 540, 420);
+  gtk_window_present (window);
+  settle_window_layout ();
+
+  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_application_window_get_content (ADW_APPLICATION_WINDOW (window)));
+  GtkWidget *body = adw_toolbar_view_get_content (toolbar);
+  g_assert_true (GTK_IS_SCROLLED_WINDOW (body));
+  GtkWidget *later = find_button (GTK_WIDGET (window), "Set Up Later");
+  GtkWidget *finish = find_button (GTK_WIDGET (window), "Finish");
+  g_assert_nonnull (later);
+  g_assert_nonnull (finish);
+  g_assert_true (gtk_widget_get_mapped (later));
+  g_assert_true (gtk_widget_get_mapped (finish));
+  g_assert_false (gtk_widget_is_ancestor (later, body));
+  g_assert_true (gtk_window_get_default_widget (window) == finish);
+  g_assert_null (adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (window)));
+  g_assert_true (gtk_widget_grab_focus (later));
+  g_signal_emit_by_name (later, "clicked");
+  settle_window_layout ();
+  g_assert_cmpuint (calls, ==, 1);
+  g_assert_false (gtk_widget_get_visible (GTK_WIDGET (window)));
+  g_autoptr (GVariant) java = mesh_settings_get (settings, "JavaPath");
+  g_assert_cmpstr (g_variant_get_string (java, NULL), ==, "");
 }
 
 static void
@@ -1618,6 +1682,7 @@ main (int argc, char **argv)
       mesh_gui_configure_text_focus (gdk_display_get_default ());
     }
   g_test_add_func ("/instance-ui/library-header-and-search", library_header_and_search);
+  g_test_add_func ("/instance-ui/first-run-setup", first_run_setup);
   g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
   g_test_add_func ("/instance-ui/adaptive-page-navigation-large-text", adaptive_page_navigation_large_text);
   g_test_add_func ("/instance-ui/version-and-log", version_and_log);

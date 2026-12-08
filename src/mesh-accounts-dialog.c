@@ -917,6 +917,9 @@ build_login (GtkWindow *window)
   gtk_label_set_selectable (view->login_status, TRUE);
   GtkWidget *link = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   view->verification = GTK_BUTTON (gtk_button_new ());
+  const gchar *verification_label = C_ ("AccountsDialog|", "Open Verification Page");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->verification), verification_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->verification), GTK_ACCESSIBLE_PROPERTY_LABEL, verification_label, -1);
   view->qr = GTK_PICTURE (gtk_picture_new ());
   gtk_widget_set_name (GTK_WIDGET (view->qr), "microsoft-verification-qr");
   gtk_picture_set_content_fit (view->qr, GTK_CONTENT_FIT_SCALE_DOWN);

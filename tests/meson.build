@@ -94,7 +94,8 @@ endif
 instance_ui_test = executable('instance-ui-test', 'mesh-instance-ui-test.c',
   link_with: launcher_runtime, c_args: http_defines, dependencies: instance_ui_deps)
 # The context-menu tests take X11 input grabs on the shared display.
-test('instance-ui', instance_ui_test, suite: 'display', is_parallel: false)
+test('instance-ui', instance_ui_test, suite: 'display', is_parallel: false,
+  env: java_test_env, depends: java_targets)
 
 settings_ui_test = executable('settings-ui-test', 'mesh-settings-ui-test.c', dependencies: launcher_support_dep)
 test('settings-ui', settings_ui_test, suite: 'display')
