@@ -24,6 +24,7 @@
 #include "mesh-instance-import-task.h"
 #include "mesh-json-format.h"
 #include "mesh-pack-browser-page.h"
+#include "mesh-ui.h"
 
 typedef struct
 {
@@ -304,10 +305,11 @@ balance_panes (GtkWidget *widget, GdkFrameClock *clock, gpointer data)
 {
   (void) clock;
   (void) data;
-  gint width = gtk_widget_get_width (widget);
-  if (!width)
+  GtkOrientation orientation = gtk_orientable_get_orientation (GTK_ORIENTABLE (widget));
+  gint size = orientation == GTK_ORIENTATION_HORIZONTAL ? gtk_widget_get_width (widget) : gtk_widget_get_height (widget);
+  if (!size)
     return G_SOURCE_CONTINUE;
-  gtk_paned_set_position (GTK_PANED (widget), width / 2);
+  gtk_paned_set_position (GTK_PANED (widget), size / 2);
   return G_SOURCE_REMOVE;
 }
 
@@ -327,6 +329,17 @@ closed (GtkWidget *page)
   view_for (page)->open = FALSE;
 }
 
+static GtkSearchEntry *
+pack_search_entry_new (void)
+{
+  GtkSearchEntry *entry = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
+  const gchar *label = _ ("Search Modpacks");
+  gtk_search_entry_set_placeholder_text (entry, label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (entry), GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+  gtk_widget_set_hexpand (GTK_WIDGET (entry), TRUE);
+  return entry;
+}
+
 MeshPageSpec
 mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCache *cache, MeshContentProvider provider, const gchar *id, const gchar *title, const gchar *help, const gchar *context, const gchar *const *sorts)
 {
@@ -339,8 +352,7 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   view->model = mesh_content_provider_model_new_packs (session, provider);
   g_object_set_data_full (G_OBJECT (page), "mesh-pack-browser", view, free_view);
   GtkWidget *header = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
-  view->term = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
-  gtk_widget_set_hexpand (GTK_WIDGET (view->term), TRUE);
+  view->term = pack_search_entry_new ();
   gtk_box_append (GTK_BOX (header), GTK_WIDGET (view->term));
   GtkWidget *search_button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Search"));
   gtk_box_append (GTK_BOX (header), search_button);
@@ -348,6 +360,7 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   for (guint i = 0; sorts[i]; ++i)
     gtk_string_list_append (sort_model, g_dpgettext2 (GETTEXT_PACKAGE, context, sorts[i]));
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (g_steal_pointer (&sort_model)), NULL));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->sort), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Sort By"), -1);
   gtk_box_append (GTK_BOX (header), GTK_WIDGET (view->sort));
   gtk_box_append (GTK_BOX (page), header);
   view->progress = gtk_spinner_new ();
@@ -362,13 +375,13 @@ mesh_pack_browser_page_new (GtkWindow *dialog, SoupSession *session, MeshHttpCac
   gtk_single_selection_set_autoselect (view->selection, FALSE);
   gtk_single_selection_set_can_unselect (view->selection, TRUE);
   GtkWidget *list = gtk_list_view_new (GTK_SELECTION_MODEL (view->selection), mesh_project_item_delegate_new (view->model, NULL, "screenshot-placeholder", NULL, NULL));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (list), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Search Results"), -1);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), list);
   gtk_paned_set_start_child (GTK_PANED (paned), scroll);
   view->description = mesh_project_description_page_new (session, cache);
   mesh_project_description_page_set_cache_bucket (view->description, id);
   gtk_paned_set_end_child (GTK_PANED (paned), view->description);
-  gtk_widget_set_vexpand (paned, TRUE);
-  gtk_box_append (GTK_BOX (page), paned);
+  gtk_box_append (GTK_BOX (page), mesh_gui_adaptive_panes (GTK_PANED (paned)));
 
   GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   GtkWidget *label = gtk_label_new (g_dpgettext2 (GETTEXT_PACKAGE, context, "Version selected:"));
@@ -399,8 +412,7 @@ mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHtt
   gtk_box_append (GTK_BOX (controls.widget), controls.header);
   if (search)
     {
-      controls.search = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
-      gtk_widget_set_hexpand (GTK_WIDGET (controls.search), TRUE);
+      controls.search = pack_search_entry_new ();
       gtk_box_append (GTK_BOX (controls.header), GTK_WIDGET (controls.search));
       controls.search_button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, context, "Search"));
       gtk_box_append (GTK_BOX (controls.header), controls.search_button);
@@ -419,13 +431,13 @@ mesh_pack_catalog_controls_new (GListModel *items, SoupSession *session, MeshHtt
   gtk_single_selection_set_selected (controls.selection, GTK_INVALID_LIST_POSITION);
   const gchar *fallback = g_strcmp0 (bucket, "ATLauncherPacks") == 0 ? "atlauncher-placeholder" : "screenshot-placeholder";
   GtkWidget *list = gtk_list_view_new (GTK_SELECTION_MODEL (controls.selection), mesh_project_item_delegate_new (NULL, session, fallback, NULL, NULL));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (list), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Modpacks"), -1);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (controls.scroll), list);
   gtk_paned_set_start_child (GTK_PANED (paned), controls.scroll);
   controls.details = mesh_project_description_page_new (session, cache);
   mesh_project_description_page_set_cache_bucket (controls.details, bucket);
   gtk_paned_set_end_child (GTK_PANED (paned), controls.details);
-  gtk_widget_set_vexpand (paned, TRUE);
-  gtk_box_append (GTK_BOX (controls.widget), paned);
+  gtk_box_append (GTK_BOX (controls.widget), mesh_gui_adaptive_panes (GTK_PANED (paned)));
 
   if (versions)
     {

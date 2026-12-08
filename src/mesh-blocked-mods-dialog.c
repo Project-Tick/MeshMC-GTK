@@ -168,7 +168,8 @@ mesh_blocked_mods_dialog_choose (GtkWidget *parent, const gchar *title, const gc
   AdwAlertDialog *dialog = ADW_ALERT_DIALOG (adw_alert_dialog_new (title, description));
   adw_dialog_set_content_width (ADW_DIALOG (dialog), 620);
   GtkWidget *scroller = gtk_scrolled_window_new ();
-  gtk_widget_set_size_request (scroller, -1, 220);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroller), 220);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroller), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   GtkGrid *grid = GTK_GRID (gtk_grid_new ());
   gtk_widget_set_valign (GTK_WIDGET (grid), GTK_ALIGN_START);

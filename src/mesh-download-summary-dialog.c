@@ -268,13 +268,16 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
   GtkBox *box = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
   GtkWidget *head = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   GtkWidget *expand = gtk_button_new_from_icon_name ("pan-down-symbolic");
-  gtk_accessible_update_property (GTK_ACCESSIBLE (expand), GTK_ACCESSIBLE_PROPERTY_LABEL, contents, -1);
+  const gchar *details_label = C_ ("DownloadSummaryDialog|", "Toggle Download Details");
+  gtk_widget_set_tooltip_text (expand, details_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (expand), GTK_ACCESSIBLE_PROPERTY_LABEL, details_label, -1);
   summary->all = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (contents));
   gtk_box_append (GTK_BOX (head), expand);
   gtk_box_append (GTK_BOX (head), GTK_WIDGET (summary->all));
   gtk_box_append (box, head);
   GtkWidget *scroller = gtk_scrolled_window_new ();
-  gtk_widget_set_size_request (scroller, -1, 250);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroller), 250);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroller), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   summary->list = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroller), GTK_WIDGET (summary->list));

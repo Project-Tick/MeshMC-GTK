@@ -20,6 +20,7 @@
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-modrinth-content-model.h"
+#include "mesh-ui.h"
 
 typedef struct
 {
@@ -310,16 +311,17 @@ mesh_export_list_dialog_new (GtkWindow *parent, const gchar *name, const GPtrArr
   gtk_box_append (GTK_BOX (settings), optional);
   gtk_box_append (box, settings);
 
-  GtkWidget *results = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkPaned *results = GTK_PANED (gtk_paned_new (GTK_ORIENTATION_HORIZONTAL));
+  gtk_paned_set_resize_start_child (results, TRUE);
+  gtk_paned_set_resize_end_child (results, TRUE);
   GtkWidget *raw = text_area (&view->raw, FALSE);
-  gtk_widget_set_size_request (raw, -1, 143);
-  gtk_box_append (GTK_BOX (results), raw);
+  gtk_paned_set_start_child (results, raw);
   view->rendered = mesh_project_description_page_new (NULL, NULL);
   mesh_project_description_page_set_link_handler (view->rendered, open_preview_link, NULL);
   gtk_widget_set_hexpand (view->rendered, TRUE);
-  gtk_box_append (GTK_BOX (results), view->rendered);
+  gtk_paned_set_end_child (results, view->rendered);
   GtkWidget *result_frame = gtk_frame_new (C_ ("ExportListDialog|", "Result"));
-  gtk_frame_set_child (GTK_FRAME (result_frame), results);
+  gtk_frame_set_child (GTK_FRAME (result_frame), mesh_gui_adaptive_panes (results));
   gtk_widget_set_vexpand (result_frame, TRUE);
   gtk_box_append (box, result_frame);
 

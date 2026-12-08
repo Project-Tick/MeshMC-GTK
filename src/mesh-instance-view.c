@@ -462,6 +462,11 @@ mesh_instance_view_new (MeshInstanceList *instances, MeshIconList *icons, MeshTh
   adw_status_page_set_icon_name (ADW_STATUS_PAGE (no_results), "system-search-symbolic");
   adw_status_page_set_title (ADW_STATUS_PAGE (no_results), _ ("No Results"));
   adw_status_page_set_description (ADW_STATUS_PAGE (no_results), _ ("Try a different search."));
+  GtkWidget *clear = gtk_button_new_with_label (_ ("Clear Search"));
+  gtk_widget_set_halign (clear, GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (clear, "pill");
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (clear), "win.clear-search");
+  adw_status_page_set_child (ADW_STATUS_PAGE (no_results), clear);
   gtk_overlay_add_overlay (GTK_OVERLAY (widget), no_results);
   g_object_set_data (G_OBJECT (widget), "search-placeholder", no_results);
 

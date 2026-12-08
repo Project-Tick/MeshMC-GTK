@@ -93,7 +93,8 @@ mesh_mod_update_dialog_choose (GtkWidget *parent, const GPtrArray *updates, Mesh
 
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
   GtkWidget *scroll = gtk_scrolled_window_new ();
-  gtk_widget_set_size_request (scroll, -1, 250);
+  gtk_scrolled_window_set_max_content_height (GTK_SCROLLED_WINDOW (scroll), 250);
+  gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (scroll), TRUE);
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   GtkGrid *grid = GTK_GRID (gtk_grid_new ());
   gtk_widget_set_valign (GTK_WIDGET (grid), GTK_ALIGN_START);

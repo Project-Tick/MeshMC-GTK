@@ -39,18 +39,18 @@ typedef struct
   MeshMinecraftAccount *login_account;
   MeshTask *login;
   gulong account_signal;
-  GtkPaned *split;
+  AdwNavigationSplitView *split;
+  AdwNavigationPage *detail;
   GtkListBox *list;
   GtkStack *pages;
   GtkWidget *account_header;
   GtkLabel *account_name;
   GtkPicture *face;
-  GtkWidget *refresh;
-  GtkWidget *sign_out;
-  GtkWidget *make_default;
+  GtkWidget *account_menu;
+  GSimpleActionGroup *actions;
   GtkLabel *login_status;
   GtkButton *verification;
-  GtkLabel *url_label;
+  GtkLabel *verification_code;
   GtkPicture *qr;
   GtkWidget *copy_code;
   GtkWidget *copy_link;
@@ -74,6 +74,7 @@ typedef struct
   GtkWidget *reset;
   GtkWidget *apply;
   GtkWidget *save_skin;
+  GtkWidget *skin_panels;
   MeshSkinEntry *current_skin;
   MeshSkinEntry *edited_skin;
   gchar *edited_cape;
@@ -133,6 +134,7 @@ free_view (gpointer data)
   g_object_unref (view->cape_cache);
   g_object_unref (view->capes);
   g_clear_object (&view->settings);
+  g_clear_object (&view->actions);
   g_object_unref (view->session);
   g_free (view->edited_cape);
   g_free (view->url);
@@ -157,7 +159,8 @@ button_new (GtkBox *box, const gchar *title, GCallback callback, GtkWindow *wind
 {
   GtkWidget *button = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "AccountsDialog|", title));
   gtk_widget_set_halign (button, GTK_ALIGN_START);
-  gtk_box_append (box, button);
+  if (box)
+    gtk_box_append (box, button);
   g_signal_connect_object (button, "clicked", callback, window, 0);
   return button;
 }
@@ -256,9 +259,15 @@ static void
 account_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
 {
   (void) list;
-  (void) row;
-  if (!view_of (window)->rebuilding)
+  if (row && !view_of (window)->rebuilding)
     update_state (window);
+}
+
+static void
+account_activated (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
+{
+  gtk_list_box_select_row (list, row);
+  adw_navigation_split_view_set_show_content (view_of (window)->split, TRUE);
 }
 
 static void
@@ -273,6 +282,10 @@ verification_cleared (MeshTask *task, GtkWindow *window)
     }
   g_clear_pointer (&view->url, g_free);
   g_clear_pointer (&view->code, g_free);
+  gtk_label_set_text (view->verification_code, "");
+  gtk_widget_set_visible (GTK_WIDGET (view->verification_code), FALSE);
+  gtk_picture_set_paintable (view->qr, NULL);
+  gtk_widget_set_visible (GTK_WIDGET (view->qr), FALSE);
   gtk_widget_set_visible (GTK_WIDGET (view->verification), FALSE);
   gtk_widget_set_visible (view->copy_code, FALSE);
   gtk_widget_set_visible (view->copy_link, FALSE);
@@ -326,14 +339,17 @@ verification_ready (MeshTask *task, const gchar *url, const gchar *code, guint e
   view->remaining = view->expires = (gint) MIN (expires, (guint) G_MAXINT);
   g_autoptr (GdkTexture) qr = qr_texture (url);
   gtk_picture_set_paintable (view->qr, GDK_PAINTABLE (qr));
-  gtk_label_set_text (view->url_label, url);
+  gtk_widget_set_visible (GTK_WIDGET (view->qr), qr != NULL);
+  gtk_label_set_text (view->verification_code, code);
+  gtk_widget_set_visible (GTK_WIDGET (view->verification_code), TRUE);
   gtk_widget_set_visible (GTK_WIDGET (view->verification), TRUE);
   gtk_widget_set_visible (view->copy_code, TRUE);
   gtk_widget_set_visible (view->copy_link, TRUE);
   gtk_widget_set_visible (GTK_WIDGET (view->countdown), TRUE);
   gtk_progress_bar_set_fraction (view->countdown, 1.0);
-  g_autofree gchar *message = mesh_format (C_ ("AccountsDialog|", "Scan the QR code or open the link, then enter this code on Microsoft's page: %1"), (const gchar *const[]){ code, NULL });
-  gtk_label_set_text (view->login_status, message);
+  gtk_label_set_text (view->login_status, qr
+                                              ? C_ ("AccountsDialog|", "Open the verification page or scan the QR code, then enter the code below.")
+                                              : C_ ("AccountsDialog|", "Open the verification page, then enter the code below."));
   view->login_timer = g_timeout_add_seconds (1, tick_login, window);
 }
 
@@ -574,17 +590,20 @@ apply_skin (GtkButton *button, GtkWindow *window)
 }
 
 static void
-refresh_account (GtkButton *button, GtkWindow *window)
+refresh_account (GSimpleAction *action, GVariant *parameter, gpointer data)
 {
-  (void) button;
+  (void) action;
+  (void) parameter;
   const MeshAccountOptions options = { .operation = MESH_ACCOUNT_REFRESH, .client_id = mesh_build_config.msa_client_id };
-  run_account_operation (window, &options);
+  run_account_operation (GTK_WINDOW (data), &options);
 }
 
 static void
-set_default (GtkButton *button, GtkWindow *window)
+set_default (GSimpleAction *action, GVariant *parameter, gpointer data)
 {
-  (void) button;
+  (void) action;
+  (void) parameter;
+  GtkWindow *window = data;
   AccountsDialog *view = view_of (window);
   if (view->account)
     {
@@ -611,10 +630,52 @@ remove_account (GtkWindow *window)
 }
 
 static void
-sign_out (GtkButton *button, GtkWindow *window)
+sign_out (GSimpleAction *action, GVariant *parameter, gpointer data)
 {
-  (void) button;
-  remove_account (window);
+  (void) action;
+  (void) parameter;
+  remove_account (GTK_WINDOW (data));
+}
+
+static void
+enable_account_action (AccountsDialog *view, const gchar *name, gboolean enabled)
+{
+  GAction *action = g_action_map_lookup_action (G_ACTION_MAP (view->actions), name);
+  g_simple_action_set_enabled (G_SIMPLE_ACTION (action), enabled);
+}
+
+static GtkWidget *
+account_menu_new (GtkWindow *window)
+{
+  AccountsDialog *view = view_of (window);
+  const GActionEntry entries[] = {
+    { .name = "set-default", .activate = set_default },
+    { .name = "refresh", .activate = refresh_account },
+    { .name = "sign-out", .activate = sign_out },
+  };
+  view->actions = g_simple_action_group_new ();
+  g_action_map_add_action_entries (G_ACTION_MAP (view->actions), entries, G_N_ELEMENTS (entries), window);
+  gtk_widget_insert_action_group (GTK_WIDGET (window), "account", G_ACTION_GROUP (view->actions));
+
+  g_autoptr (GMenu) menu = g_menu_new ();
+  g_autoptr (GMenu) account = g_menu_new ();
+  g_menu_append (account, C_ ("AccountsDialog|", "Set as Default"), "account.set-default");
+  g_autoptr (GMenuItem) refresh = g_menu_item_new (C_ ("AccountsDialog|", "Refresh Account"), "account.refresh");
+  g_menu_item_set_attribute (refresh, "hidden-when", "s", "action-disabled");
+  g_menu_append_item (account, refresh);
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (account));
+  g_autoptr (GMenu) session = g_menu_new ();
+  g_menu_append (session, C_ ("AccountsDialog|", "Sign Out"), "account.sign-out");
+  g_menu_append_section (menu, NULL, G_MENU_MODEL (session));
+
+  GtkWidget *button = gtk_menu_button_new ();
+  gtk_widget_set_name (button, "account-actions");
+  gtk_menu_button_set_icon_name (GTK_MENU_BUTTON (button), "view-more-symbolic");
+  gtk_menu_button_set_menu_model (GTK_MENU_BUTTON (button), G_MENU_MODEL (menu));
+  const gchar *label = C_ ("AccountsDialog|", "Account Actions");
+  gtk_widget_set_tooltip_text (button, label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (button), GTK_ACCESSIBLE_PROPERTY_LABEL, label, -1);
+  return button;
 }
 
 static void
@@ -773,8 +834,13 @@ update_state (GtkWindow *window)
     }
 
   gtk_widget_set_visible (view->account_header, next != NULL);
+  gtk_widget_set_visible (view->account_menu, next != NULL);
+  adw_navigation_page_set_title (view->detail, next ? C_ ("AccountsDialog|", "Account Profile") : C_ ("AccountsDialog|", "Add Microsoft Account"));
   if (!next)
     {
+      enable_account_action (view, "refresh", FALSE);
+      enable_account_action (view, "sign-out", FALSE);
+      enable_account_action (view, "set-default", FALSE);
       gtk_stack_set_visible_child_name (view->pages, "login");
       if (!view->login && !gtk_widget_get_sensitive (view->fresh_code))
         start_login (window);
@@ -785,10 +851,9 @@ update_state (GtkWindow *window)
   gtk_label_set_text (view->account_name, account_name (next));
   gboolean expired = mesh_minecraft_account_state (next) == MESH_ACCOUNT_EXPIRED;
   gboolean ready = mesh_minecraft_account_state (next) != MESH_ACCOUNT_WORKING && !mesh_minecraft_account_is_in_use (next);
-  gtk_widget_set_visible (view->refresh, !expired);
-  gtk_widget_set_sensitive (view->refresh, ready);
-  gtk_widget_set_sensitive (view->sign_out, ready);
-  gtk_widget_set_sensitive (view->make_default, ready && mesh_account_list_default (view->accounts) != next);
+  enable_account_action (view, "refresh", ready && !expired);
+  enable_account_action (view, "sign-out", ready);
+  enable_account_action (view, "set-default", ready && mesh_account_list_default (view->accounts) != next);
   g_autoptr (JsonObject) record = mesh_minecraft_account_write (next);
   if (expired)
     gtk_stack_set_visible_child_name (view->pages, "expired");
@@ -870,8 +935,10 @@ static void
 build_profile (GtkWindow *window)
 {
   AccountsDialog *view = view_of (window);
-  GtkBox *page = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
-  GtkWidget *panels = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkBox *page = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
+  GtkWidget *panels = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+  view->skin_panels = panels;
+  gtk_widget_set_name (panels, "account-skin-panels");
   view->preview = MESH_SKIN_WIDGET (mesh_skin_widget_new ());
   gtk_widget_set_size_request (GTK_WIDGET (view->preview), 210, 220);
   gtk_box_append (GTK_BOX (panels), GTK_WIDGET (view->preview));
@@ -885,7 +952,7 @@ build_profile (GtkWindow *window)
   gtk_widget_set_vexpand (panels, TRUE);
   gtk_box_append (page, panels);
 
-  GtkBox *models = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  GtkBox *models = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
   text_label (models, C_ ("AccountsDialog|", "Model"));
   view->classic = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("AccountsDialog|", "Classic")));
   view->slim = GTK_CHECK_BUTTON (gtk_check_button_new_with_label (C_ ("AccountsDialog|", "Slim")));
@@ -894,13 +961,22 @@ build_profile (GtkWindow *window)
   gtk_box_append (models, GTK_WIDGET (view->classic));
   gtk_box_append (models, GTK_WIDGET (view->slim));
   gtk_box_append (page, GTK_WIDGET (models));
-  GtkBox *buttons = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  button_new (buttons, NC_ ("AccountsDialog|", "Open Skins Folder"), G_CALLBACK (open_skins), window);
-  view->save_skin = button_new (buttons, NC_ ("AccountsDialog|", "Save Skin To File"), G_CALLBACK (save_skin), window);
-  view->reset = button_new (buttons, NC_ ("AccountsDialog|", "Reset Changes"), G_CALLBACK (reset_skin), window);
-  view->apply = button_new (buttons, NC_ ("AccountsDialog|", "Apply Changes"), G_CALLBACK (apply_skin), window);
+  AdwWrapBox *buttons = ADW_WRAP_BOX (adw_wrap_box_new ());
+  adw_wrap_box_set_child_spacing (buttons, 12);
+  adw_wrap_box_set_line_spacing (buttons, 8);
+  adw_wrap_box_append (buttons, button_new (NULL, NC_ ("AccountsDialog|", "Open Skins Folder"), G_CALLBACK (open_skins), window));
+  view->save_skin = button_new (NULL, NC_ ("AccountsDialog|", "Save Skin To File"), G_CALLBACK (save_skin), window);
+  view->reset = button_new (NULL, NC_ ("AccountsDialog|", "Reset Changes"), G_CALLBACK (reset_skin), window);
+  view->apply = button_new (NULL, NC_ ("AccountsDialog|", "Apply Changes"), G_CALLBACK (apply_skin), window);
+  gtk_widget_add_css_class (view->apply, "suggested-action");
+  adw_wrap_box_append (buttons, view->save_skin);
+  adw_wrap_box_append (buttons, view->reset);
+  adw_wrap_box_append (buttons, view->apply);
   gtk_box_append (page, GTK_WIDGET (buttons));
-  gtk_stack_add_named (view->pages, GTK_WIDGET (page), "profile");
+  GtkWidget *scroll = gtk_scrolled_window_new ();
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (page));
+  gtk_stack_add_named (view->pages, scroll, "profile");
   g_signal_connect_object (view->skin_selection, "notify::selected-item", G_CALLBACK (skin_selected), window, 0);
   g_signal_connect_object (view->cape_selection, "notify::selected-item", G_CALLBACK (cape_selected), window, 0);
   g_signal_connect_object (view->classic, "toggled", G_CALLBACK (model_toggled), window, 0);
@@ -911,36 +987,47 @@ static void
 build_login (GtkWindow *window)
 {
   AccountsDialog *view = view_of (window);
-  GtkBox *page = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
-  gtk_widget_set_valign (GTK_WIDGET (page), GTK_ALIGN_START);
+  GtkBox *page = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
+  gtk_widget_set_valign (GTK_WIDGET (page), GTK_ALIGN_CENTER);
   view->login_status = text_label (page, NULL);
-  gtk_label_set_selectable (view->login_status, TRUE);
-  GtkWidget *link = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  view->verification = GTK_BUTTON (gtk_button_new ());
+  gtk_label_set_xalign (view->login_status, 0.5f);
+  gtk_label_set_justify (view->login_status, GTK_JUSTIFY_CENTER);
+  view->verification_code = text_label (page, NULL);
+  gtk_label_set_xalign (view->verification_code, 0.5f);
+  gtk_widget_set_name (GTK_WIDGET (view->verification_code), "microsoft-verification-code");
+  gtk_widget_add_css_class (GTK_WIDGET (view->verification_code), "title-2");
+  gtk_widget_add_css_class (GTK_WIDGET (view->verification_code), "monospace");
   view->qr = GTK_PICTURE (gtk_picture_new ());
   gtk_widget_set_name (GTK_WIDGET (view->qr), "microsoft-verification-qr");
   gtk_picture_set_content_fit (view->qr, GTK_CONTENT_FIT_SCALE_DOWN);
   gtk_widget_set_halign (GTK_WIDGET (view->qr), GTK_ALIGN_CENTER);
-  gtk_widget_add_css_class (GTK_WIDGET (view->verification), "flat");
-  gtk_box_append (GTK_BOX (link), GTK_WIDGET (view->qr));
-  view->url_label = text_label (GTK_BOX (link), NULL);
-  gtk_button_set_child (view->verification, link);
+  gtk_box_append (page, GTK_WIDGET (view->qr));
+  view->verification = GTK_BUTTON (button_new (page, NC_ ("AccountsDialog|", "Open Verification Page"), G_CALLBACK (open_verification), window));
   gtk_widget_set_halign (GTK_WIDGET (view->verification), GTK_ALIGN_CENTER);
-  gtk_box_append (page, GTK_WIDGET (view->verification));
-  g_signal_connect_object (view->verification, "clicked", G_CALLBACK (open_verification), window, 0);
-  GtkBox *commands = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->fresh_code = button_new (commands, NC_ ("AccountsDialog|", "Get Fresh Code"), G_CALLBACK (new_code), window);
+  gtk_widget_add_css_class (GTK_WIDGET (view->verification), "suggested-action");
+  AdwWrapBox *commands = ADW_WRAP_BOX (adw_wrap_box_new ());
+  adw_wrap_box_set_child_spacing (commands, 12);
+  adw_wrap_box_set_line_spacing (commands, 8);
+  view->fresh_code = button_new (NULL, NC_ ("AccountsDialog|", "Get Fresh Code"), G_CALLBACK (new_code), window);
   gtk_widget_set_sensitive (view->fresh_code, FALSE);
-  view->copy_code = button_new (commands, NC_ ("AccountsDialog|", "Copy Code"), G_CALLBACK (copy_value), window);
-  view->copy_link = button_new (commands, NC_ ("AccountsDialog|", "Copy Link"), G_CALLBACK (copy_value), window);
-  gtk_box_append (page, GTK_WIDGET (commands));
+  view->copy_code = button_new (NULL, NC_ ("AccountsDialog|", "Copy Code"), G_CALLBACK (copy_value), window);
+  view->copy_link = button_new (NULL, NC_ ("AccountsDialog|", "Copy Link"), G_CALLBACK (copy_value), window);
+  adw_wrap_box_append (commands, view->copy_code);
+  adw_wrap_box_append (commands, view->copy_link);
+  adw_wrap_box_append (commands, view->fresh_code);
+  GtkBox *footer = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
+  gtk_widget_set_margin_top (GTK_WIDGET (footer), 8);
+  gtk_box_append (footer, GTK_WIDGET (commands));
   view->countdown = GTK_PROGRESS_BAR (gtk_progress_bar_new ());
-  gtk_box_append (page, GTK_WIDGET (view->countdown));
+  gtk_box_append (footer, GTK_WIDGET (view->countdown));
   verification_cleared (NULL, window);
   GtkWidget *scroll = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (scroll), GTK_WIDGET (page));
-  gtk_stack_add_named (view->pages, scroll, "login");
+  AdwToolbarView *layout = ADW_TOOLBAR_VIEW (adw_toolbar_view_new ());
+  adw_toolbar_view_set_content (layout, scroll);
+  adw_toolbar_view_add_bottom_bar (layout, GTK_WIDGET (footer));
+  gtk_stack_add_named (view->pages, GTK_WIDGET (layout), "login");
 }
 
 static gboolean
@@ -950,11 +1037,6 @@ close_requested (GtkWindow *window, gpointer data)
   if (mesh_gui_close_visible_dialog (window))
     return TRUE;
   AccountsDialog *view = view_of (window);
-  if (view->settings && mesh_settings_contains (view->settings, "AccountsDialogSplitterState"))
-    {
-      g_autofree gchar *width = g_strdup_printf ("%d", gtk_paned_get_position (view->split));
-      mesh_settings_set (view->settings, "AccountsDialogSplitterState", g_variant_new_string (width), NULL);
-    }
   mesh_gui_save_window_geometry (window, view->settings, "AccountsDialogGeometry", NULL);
   return FALSE;
 }
@@ -979,9 +1061,15 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   g_object_set_data_full (G_OBJECT (window), "mesh-accounts-dialog", view, free_view);
 
   GtkWidget *toolbar = adw_toolbar_view_new ();
-  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), adw_header_bar_new ());
-  view->split = GTK_PANED (gtk_paned_new (GTK_ORIENTATION_HORIZONTAL));
-  gtk_paned_set_position (view->split, 200);
+  AdwHeaderBar *titlebar = ADW_HEADER_BAR (adw_header_bar_new ());
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (titlebar));
+  view->account_menu = account_menu_new (window);
+  adw_header_bar_pack_end (titlebar, view->account_menu);
+  view->split = ADW_NAVIGATION_SPLIT_VIEW (adw_navigation_split_view_new ());
+  adw_navigation_split_view_set_sidebar_width_unit (view->split, ADW_LENGTH_UNIT_PX);
+  adw_navigation_split_view_set_min_sidebar_width (view->split, 230);
+  adw_navigation_split_view_set_sidebar_width_fraction (view->split, 0.30);
+  gdouble sidebar_width = 265;
   if (settings && mesh_settings_contains (settings, "AccountsDialogSplitterState"))
     {
       g_autoptr (GVariant) stored = mesh_settings_get (settings, "AccountsDialogSplitterState");
@@ -989,26 +1077,32 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
         {
           gint64 saved = 0;
           if (g_ascii_string_to_signed (g_variant_get_string (stored, NULL), 10, 100, 600, &saved, NULL))
-            gtk_paned_set_position (view->split, (gint) saved);
+            sidebar_width = CLAMP (saved, 240, 280);
         }
     }
-  gtk_paned_set_resize_start_child (view->split, FALSE);
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (view->split));
-  adw_window_set_content (ADW_WINDOW (window), toolbar);
+  adw_navigation_split_view_set_max_sidebar_width (view->split, sidebar_width);
+  GtkWidget *sidebar_layout = adw_toolbar_view_new ();
+  adw_toolbar_view_add_top_bar (ADW_TOOLBAR_VIEW (sidebar_layout), adw_header_bar_new ());
   GtkWidget *sidebar = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (sidebar), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   view->list = GTK_LIST_BOX (gtk_list_box_new ());
+  gtk_widget_set_name (GTK_WIDGET (view->list), "accounts-list");
   gtk_widget_add_css_class (GTK_WIDGET (view->list), "navigation-sidebar");
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (sidebar), GTK_WIDGET (view->list));
-  gtk_paned_set_start_child (view->split, sidebar);
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (sidebar_layout), sidebar);
+  adw_navigation_split_view_set_sidebar (view->split, adw_navigation_page_new (sidebar_layout, gtk_window_get_title (window)));
   GtkBox *content = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 12));
   gtk_widget_set_margin_start (GTK_WIDGET (content), 12);
   gtk_widget_set_margin_end (GTK_WIDGET (content), 12);
   gtk_widget_set_margin_top (GTK_WIDGET (content), 12);
   gtk_widget_set_margin_bottom (GTK_WIDGET (content), 12);
-  gtk_paned_set_end_child (view->split, GTK_WIDGET (content));
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (toolbar), GTK_WIDGET (content));
+  view->detail = adw_navigation_page_new (toolbar, "");
+  adw_navigation_split_view_set_content (view->split, view->detail);
+  adw_navigation_split_view_set_show_content (view->split, TRUE);
+  adw_window_set_content (ADW_WINDOW (window), GTK_WIDGET (view->split));
 
-  GtkBox *header = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  GtkBox *header = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12));
   view->account_header = GTK_WIDGET (header);
   view->face = GTK_PICTURE (gtk_picture_new ());
   gtk_widget_set_size_request (GTK_WIDGET (view->face), 48, 48);
@@ -1016,9 +1110,6 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   view->account_name = text_label (header, NULL);
   gtk_widget_set_hexpand (GTK_WIDGET (view->account_name), TRUE);
   gtk_widget_add_css_class (GTK_WIDGET (view->account_name), "title-3");
-  view->make_default = button_new (header, NC_ ("AccountsDialog|", "Set as Default"), G_CALLBACK (set_default), window);
-  view->refresh = button_new (header, NC_ ("AccountsDialog|", "Refresh Account"), G_CALLBACK (refresh_account), window);
-  view->sign_out = button_new (header, NC_ ("AccountsDialog|", "Sign Out"), G_CALLBACK (sign_out), window);
   gtk_box_append (content, GTK_WIDGET (header));
   view->pages = GTK_STACK (gtk_stack_new ());
   gtk_stack_set_hhomogeneous (view->pages, FALSE);
@@ -1027,6 +1118,15 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   gtk_box_append (content, GTK_WIDGET (view->pages));
   build_login (window);
   build_profile (window);
+  AdwBreakpoint *compact = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 650sp or max-width: 650px"));
+  adw_breakpoint_add_setters (compact,
+                              G_OBJECT (view->split), "collapsed", TRUE,
+                              G_OBJECT (content), "margin-start", 6,
+                              G_OBJECT (content), "margin-end", 6,
+                              G_OBJECT (view->skin_panels), "orientation", GTK_ORIENTATION_VERTICAL,
+                              NULL);
+  adw_window_add_breakpoint (ADW_WINDOW (window), compact);
+  gtk_widget_set_size_request (GTK_WIDGET (window), 400, 360);
 
   GtkBox *setup = GTK_BOX (gtk_box_new (GTK_ORIENTATION_VERTICAL, 8));
   text_label (setup, C_ ("AccountsDialog|", "You just need to take one more step to be able to play Minecraft on this account."));
@@ -1050,6 +1150,7 @@ mesh_accounts_dialog_new (GtkWindow *parent, MeshAccountList *accounts, MeshSkin
   gtk_stack_add_named (view->pages, GTK_WIDGET (demo), "demo");
 
   g_signal_connect_object (view->list, "row-selected", G_CALLBACK (account_selected), window, 0);
+  g_signal_connect_object (view->list, "row-activated", G_CALLBACK (account_activated), window, 0);
   g_signal_connect_object (mesh_account_list_model (accounts), "items-changed", G_CALLBACK (accounts_changed), window, 0);
   g_signal_connect_object (cape_cache, "cape-ready", G_CALLBACK (cape_ready), window, 0);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), NULL);

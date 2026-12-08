@@ -20,6 +20,7 @@
 #include "mesh-desktop-services.h"
 #include "mesh-dialogs.h"
 #include "mesh-pages.h"
+#include "mesh-ui.h"
 #include "mesh-version-picker.h"
 
 typedef struct
@@ -32,6 +33,7 @@ typedef struct
   MeshContentType content_type;
   GtkWidget *search_bar, *list_panel, *description, *filters, *choose, *cancel;
   GtkWidget *filter_button, *filter_revealer, *load_indicator, *error;
+  GtkWidget *results, *empty_results;
   GtkLabel *error_text;
   GtkSearchEntry *search;
   GtkDropDown *sort, *versions;
@@ -102,7 +104,7 @@ update_buttons (ProviderPage *view)
   else if (project && !queued && !versions)
     text = C_ ("ContentProviderPage|", "Loading versions...");
   else if (project && !enabled)
-    text = C_ ("ContentProviderPage|", "Cannot select invalid version :(");
+    text = C_ ("ContentProviderPage|", "No Compatible Version");
   else
     {
       label = mesh_format (queued ? C_ ("ContentProviderPage|", "Deselect %1 for download") : C_ ("ContentProviderPage|", "Select %1 for download"), (const gchar *[]){ noun, NULL });
@@ -325,6 +327,9 @@ model_changed (MeshContentProviderModel *model, GtkWidget *page)
   gboolean loading = mesh_content_provider_model_loading (model);
   gtk_widget_set_visible (view->load_indicator, loading);
   gtk_spinner_set_spinning (GTK_SPINNER (view->load_indicator), loading);
+  gboolean empty = view->opened && !loading && !gtk_widget_get_visible (view->error) &&
+                   g_list_model_get_n_items (mesh_content_provider_model_items (model)) == 0;
+  gtk_stack_set_visible_child (GTK_STACK (view->list_panel), empty ? view->empty_results : view->results);
   const GPtrArray *categories = mesh_content_provider_model_categories (model);
   if (categories && categories != view->categories_seen)
     {
@@ -452,14 +457,6 @@ filter_changed (GtkWidget *filters, gboolean search, gpointer data)
 }
 
 static void
-toggle_filters (GtkButton *button, ProviderPage *view)
-{
-  (void) button;
-  GtkRevealer *revealer = GTK_REVEALER (view->filter_revealer);
-  gtk_revealer_set_reveal_child (revealer, !gtk_revealer_get_reveal_child (revealer));
-}
-
-static void
 reached_edge (GtkScrolledWindow *scroll, GtkPositionType position, ProviderPage *view)
 {
   (void) scroll;
@@ -547,9 +544,6 @@ opened (GtkWidget *page)
 {
   ProviderPage *view = view_for (page);
   view->opened = TRUE;
-  const gchar *noun = _ (mesh_content_type_noun (view->content_type, TRUE));
-  g_autofree gchar *placeholder = mesh_format (C_ ("ContentProviderPage|", "Search for %1..."), (const gchar *[]){ noun, NULL });
-  gtk_search_entry_set_placeholder_text (view->search, placeholder);
   if (!view->reinstall)
     {
       search_changed (NULL, view);
@@ -566,10 +560,16 @@ closed (GtkWidget *page)
 }
 
 static gboolean
-reinstall_shortcut (GtkEventControllerKey *keys, guint key, guint code, GdkModifierType mods, ProviderPage *view)
+keyboard_shortcuts (GtkEventControllerKey *keys, guint key, guint code, GdkModifierType mods, ProviderPage *view)
 {
   (void) keys;
   (void) code;
+  guint search_key;
+  GdkModifierType search_mods;
+  gtk_accelerator_parse ("<Primary>f", &search_key, &search_mods);
+  if (key == search_key && (mods & gtk_accelerator_get_default_mod_mask ()) == search_mods &&
+      gtk_widget_get_mapped (GTK_WIDGET (view->search)))
+    return gtk_widget_grab_focus (GTK_WIDGET (view->search));
   if (!view->reinstall || !(mods & (GDK_CONTROL_MASK | GDK_META_MASK)) || (key != GDK_KEY_Return && key != GDK_KEY_KP_Enter))
     return FALSE;
   if (gtk_widget_get_sensitive (view->choose))
@@ -592,20 +592,27 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   view->version_positions = g_array_new (FALSE, FALSE, sizeof (gint));
   g_object_set_data_full (G_OBJECT (page), "mesh-content-provider-page", view, free_view);
 
-  view->search_bar = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  view->search_bar = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
   view->search = GTK_SEARCH_ENTRY (gtk_search_entry_new ());
-  gtk_widget_set_hexpand (GTK_WIDGET (view->search), TRUE);
+  const gchar *noun = _ (mesh_content_type_noun (type, TRUE));
+  g_autofree gchar *search_label = mesh_format (C_ ("ContentProviderPage|", "Search for %1"), (const gchar *[]){ noun, NULL });
+  gtk_search_entry_set_placeholder_text (view->search, search_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->search), GTK_ACCESSIBLE_PROPERTY_LABEL, search_label, -1);
   gtk_box_append (GTK_BOX (view->search_bar), GTK_WIDGET (view->search));
+  GtkWidget *options = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
+  gtk_widget_set_halign (options, GTK_ALIGN_END);
   g_autoptr (GtkStringList) sort_labels = gtk_string_list_new (NULL);
   gsize length;
   const MeshContentSort *sorts = mesh_content_provider_sorts (provider, &length);
   for (gsize i = 0; i < length; ++i)
     gtk_string_list_append (sort_labels, _ (sorts[i].label));
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new (G_LIST_MODEL (g_steal_pointer (&sort_labels)), NULL));
-  gtk_box_append (GTK_BOX (view->search_bar), GTK_WIDGET (view->sort));
-  view->filter_button = gtk_button_new_with_label (C_ ("ContentProviderPage|", "Filter options"));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->sort), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Sort By"), -1);
+  gtk_box_append (GTK_BOX (options), GTK_WIDGET (view->sort));
+  view->filter_button = gtk_toggle_button_new_with_label (C_ ("ContentProviderPage|", "Filter options"));
   gtk_widget_set_visible (view->filter_button, mesh_content_type_uses_loader (type));
-  gtk_box_append (GTK_BOX (view->search_bar), view->filter_button);
+  gtk_box_append (GTK_BOX (options), view->filter_button);
+  gtk_box_append (GTK_BOX (view->search_bar), options);
   gtk_box_append (GTK_BOX (page), view->search_bar);
   view->load_indicator = gtk_spinner_new ();
   gtk_widget_set_visible (view->load_indicator, FALSE);
@@ -623,21 +630,34 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   gtk_scrolled_window_set_propagate_natural_height (GTK_SCROLLED_WINDOW (filter_scroll), TRUE);
   gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (filter_scroll), view->filters);
   gtk_revealer_set_child (GTK_REVEALER (view->filter_revealer), filter_scroll);
+  g_object_bind_property (view->filter_button, "active", view->filter_revealer, "reveal-child", G_BINDING_SYNC_CREATE);
+  gtk_accessible_update_relation (GTK_ACCESSIBLE (view->filter_button), GTK_ACCESSIBLE_RELATION_CONTROLS,
+                                  view->filter_revealer, NULL, -1);
   gtk_box_append (GTK_BOX (page), view->filter_revealer);
 
   GtkWidget *paned = gtk_paned_new (GTK_ORIENTATION_HORIZONTAL);
-  gtk_widget_set_vexpand (paned, TRUE);
   gtk_paned_set_position (GTK_PANED (paned), 290);
-  gtk_box_append (GTK_BOX (page), paned);
-  view->list_panel = gtk_scrolled_window_new ();
+  gtk_box_append (GTK_BOX (page), mesh_gui_adaptive_panes (GTK_PANED (paned)));
+  view->list_panel = gtk_stack_new ();
   gtk_widget_set_size_request (view->list_panel, 220, -1);
-  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (view->list_panel), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  view->results = gtk_scrolled_window_new ();
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (view->results), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
   view->selection = gtk_single_selection_new (g_object_ref (mesh_content_provider_model_items (view->model)));
   gtk_single_selection_set_autoselect (view->selection, FALSE);
   gtk_single_selection_set_can_unselect (view->selection, TRUE);
   GtkListItemFactory *factory = mesh_project_item_delegate_new (view->model, NULL, "centralmods", toggle_project, view);
   view->list = GTK_LIST_VIEW (gtk_list_view_new (GTK_SELECTION_MODEL (view->selection), factory));
-  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->list_panel), GTK_WIDGET (view->list));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->list), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Search Results"), -1);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (view->results), GTK_WIDGET (view->list));
+  gtk_stack_add_child (GTK_STACK (view->list_panel), view->results);
+  view->empty_results = adw_status_page_new ();
+  gtk_widget_add_css_class (view->empty_results, "compact");
+  adw_status_page_set_icon_name (ADW_STATUS_PAGE (view->empty_results), "system-search-symbolic");
+  adw_status_page_set_title (ADW_STATUS_PAGE (view->empty_results), _ ("No Results"));
+  adw_status_page_set_description (ADW_STATUS_PAGE (view->empty_results), _ ("Try a different search."));
+  gtk_stack_add_child (GTK_STACK (view->list_panel), view->empty_results);
+  gtk_stack_set_hhomogeneous (GTK_STACK (view->list_panel), FALSE);
+  gtk_stack_set_vhomogeneous (GTK_STACK (view->list_panel), FALSE);
   gtk_paned_set_start_child (GTK_PANED (paned), view->list_panel);
   view->description = mesh_project_description_page_new (session, cache);
   gtk_widget_set_hexpand (view->description, TRUE);
@@ -665,8 +685,7 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   g_signal_connect (view->versions, "notify::selected", G_CALLBACK (version_changed), view);
   g_signal_connect (view->choose, "clicked", G_CALLBACK (select_clicked), view);
   g_signal_connect_object (view->cancel, "clicked", G_CALLBACK (gtk_window_close), dialog, G_CONNECT_SWAPPED);
-  g_signal_connect (view->filter_button, "clicked", G_CALLBACK (toggle_filters), view);
-  g_signal_connect (view->list_panel, "edge-reached", G_CALLBACK (reached_edge), view);
+  g_signal_connect (view->results, "edge-reached", G_CALLBACK (reached_edge), view);
   g_signal_connect (view->selection, "notify::selected-item", G_CALLBACK (selection_changed), view);
   g_signal_connect (view->list, "activate", G_CALLBACK (activated), view);
   g_signal_connect_object (view->model, "changed", G_CALLBACK (model_changed), page, 0);
@@ -674,7 +693,7 @@ provider_page_new (GtkWindow *dialog, MeshContentProvider provider, MeshContentT
   mesh_content_filter_widget_set_changed (view->filters, filter_changed, view);
   GtkEventController *keys = gtk_event_controller_key_new ();
   gtk_event_controller_set_propagation_phase (keys, GTK_PHASE_CAPTURE);
-  g_signal_connect (keys, "key-pressed", G_CALLBACK (reinstall_shortcut), view);
+  g_signal_connect (keys, "key-pressed", G_CALLBACK (keyboard_shortcuts), view);
   gtk_widget_add_controller (page, keys);
   update_versions (view, NULL);
   if (mesh_content_type_uses_loader (type))

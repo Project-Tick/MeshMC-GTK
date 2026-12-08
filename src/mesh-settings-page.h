@@ -80,6 +80,17 @@ page_group (GtkWidget *page, const gchar *title)
 }
 
 static inline GtkWidget *
+page_actions (AdwPreferencesGroup *group)
+{
+  GtkWidget *box = adw_wrap_box_new ();
+  adw_wrap_box_set_child_spacing (ADW_WRAP_BOX (box), 12);
+  adw_wrap_box_set_line_spacing (ADW_WRAP_BOX (box), 8);
+  gtk_widget_set_margin_top (box, 12);
+  adw_preferences_group_add (group, box);
+  return box;
+}
+
+static inline GtkWidget *
 page_switch (AdwPreferencesGroup *group, const gchar *title, gboolean active)
 {
   GtkWidget *row = adw_switch_row_new ();

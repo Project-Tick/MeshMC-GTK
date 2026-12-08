@@ -23,6 +23,28 @@
 #include "mesh-theme.h"
 #include "mesh-ui.h"
 
+static void
+pane_orientation_changed (GtkPaned *paned, GParamSpec *property, gpointer data)
+{
+  (void) property;
+  (void) data;
+  g_object_set (paned, "position-set", FALSE, NULL);
+}
+
+GtkWidget *
+mesh_gui_adaptive_panes (GtkPaned *paned)
+{
+  AdwBreakpointBin *bin = ADW_BREAKPOINT_BIN (adw_breakpoint_bin_new ());
+  gtk_widget_set_vexpand (GTK_WIDGET (bin), TRUE);
+  gtk_widget_set_size_request (GTK_WIDGET (bin), 280, 160);
+  adw_breakpoint_bin_set_child (bin, GTK_WIDGET (paned));
+  AdwBreakpoint *compact = adw_breakpoint_new (adw_breakpoint_condition_parse ("max-width: 520sp or max-width: 520px"));
+  adw_breakpoint_add_setters (compact, G_OBJECT (paned), "orientation", GTK_ORIENTATION_VERTICAL, NULL);
+  adw_breakpoint_bin_add_breakpoint (bin, compact);
+  g_signal_connect (paned, "notify::orientation", G_CALLBACK (pane_orientation_changed), NULL);
+  return GTK_WIDGET (bin);
+}
+
 static gboolean
 unparent_popover (gpointer data)
 {

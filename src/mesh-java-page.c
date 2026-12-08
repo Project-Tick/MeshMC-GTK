@@ -174,11 +174,11 @@ test_runtime (GtkButton *button, GtkWidget *page)
 }
 
 static GtkWidget *
-button (GtkBox *box, const gchar *title, GCallback callback, GtkWidget *page)
+button (AdwWrapBox *box, const gchar *title, GCallback callback, GtkWidget *page)
 {
   GtkWidget *control = gtk_button_new_with_label (g_dpgettext2 (GETTEXT_PACKAGE, "JavaPage|", title));
   g_signal_connect_object (control, "clicked", callback, page, 0);
-  gtk_box_append (box, control);
+  adw_wrap_box_append (box, control);
   return control;
 }
 
@@ -373,15 +373,11 @@ mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupS
   g_autofree gchar *path = setting_string (settings, "JavaPath");
   g_autofree gchar *args = setting_string (settings, "JvmArgs");
   view->path = GTK_EDITABLE (page_entry (java, C_ ("JavaPage|", "Java path:"), path, FALSE));
-  GtkBox *path_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  GtkWidget *browse_button = button (path_actions, NC_ ("JavaPage|", "..."), G_CALLBACK (browse), page);
-  gtk_widget_set_tooltip_text (browse_button, C_ ("JavaPage|", "Find Java executable"));
-  button (path_actions, NC_ ("JavaPage|", "Auto-detect..."), G_CALLBACK (detect), page);
-  adw_preferences_group_add (java, GTK_WIDGET (path_actions));
   view->args = GTK_EDITABLE (page_entry (java, C_ ("JavaPage|", "JVM arguments:"), args, FALSE));
-  GtkBox *test_actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
-  view->test = button (test_actions, NC_ ("JavaPage|", "Test"), G_CALLBACK (test_runtime), page);
-  adw_preferences_group_add (java, GTK_WIDGET (test_actions));
+  AdwWrapBox *runtime_actions = ADW_WRAP_BOX (page_actions (java));
+  button (runtime_actions, NC_ ("JavaPage|", "Browse…"), G_CALLBACK (browse), page);
+  button (runtime_actions, NC_ ("JavaPage|", "Detect Java…"), G_CALLBACK (detect), page);
+  view->test = button (runtime_actions, NC_ ("JavaPage|", "Test Java"), G_CALLBACK (test_runtime), page);
   g_signal_connect_object (view->path, "changed", G_CALLBACK (path_changed), page, 0);
   path_changed (view->path, page);
 
@@ -391,7 +387,7 @@ mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupS
   view->installed = GTK_LIST_BOX (gtk_list_box_new ());
   gtk_widget_add_css_class (GTK_WIDGET (view->installed), "boxed-list");
   adw_preferences_group_add (managed, GTK_WIDGET (view->installed));
-  GtkBox *actions = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6));
+  AdwWrapBox *actions = ADW_WRAP_BOX (page_actions (managed));
 #ifdef MESH_MINECRAFT_HTTP
   GtkWidget *download_button = button (actions, NC_ ("JavaPage|", "Download Java..."), G_CALLBACK (download), page);
   gtk_widget_set_sensitive (download_button, view->session != NULL);
@@ -399,7 +395,6 @@ mesh_java_page_new (MeshSettings *settings, MeshJavaInstallList *runtimes, SoupS
   button (actions, NC_ ("JavaPage|", "Refresh"), G_CALLBACK (refresh), page);
   view->remove = button (actions, NC_ ("JavaPage|", "Remove"), G_CALLBACK (remove_selected), page);
   view->use = button (actions, NC_ ("JavaPage|", "Use Selected"), G_CALLBACK (use_selected), page);
-  adw_preferences_group_add (managed, GTK_WIDGET (actions));
   g_signal_connect_object (view->installed, "row-selected", G_CALLBACK (selected), page, 0);
   selected (view->installed, NULL, page);
   rescan (page);

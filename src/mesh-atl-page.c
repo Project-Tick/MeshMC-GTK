@@ -477,6 +477,7 @@ mesh_atl_page_new (GtkWindow *dialog, MeshMetaIndex *metadata, SoupSession *sess
     NULL,
   };
   view->sort = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->sort), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Sort By"), -1);
   gtk_box_append (GTK_BOX (view->controls.header), GTK_WIDGET (view->sort));
   GtkWidget *note = gtk_label_new (C_ ("AtlPage|", "Warning: This is still a work in progress. If you run into issues with the imported modpack, it may be a bug."));
   gtk_label_set_wrap (GTK_LABEL (note), TRUE);

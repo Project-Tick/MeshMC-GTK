@@ -157,8 +157,10 @@ mesh_external_tools_page_new (MeshSettings *settings)
       const gchar *title = spec->validate ? g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->group) : C_ ("ExternalToolsPage|", "Text Editor:");
       GtkWidget *entry = page_entry (group, title, path, FALSE);
       tools[i] = (Tool){ page, GTK_EDITABLE (entry), spec };
-      GtkWidget *browse_button = gtk_button_new_with_label ("...");
-      gtk_widget_set_tooltip_text (browse_button, g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->picker));
+      GtkWidget *browse_button = gtk_button_new_from_icon_name ("document-open-symbolic");
+      const gchar *browse_label = g_dpgettext2 (GETTEXT_PACKAGE, "ExternalToolsPage|", spec->picker);
+      gtk_widget_set_tooltip_text (browse_button, browse_label);
+      gtk_accessible_update_property (GTK_ACCESSIBLE (browse_button), GTK_ACCESSIBLE_PROPERTY_LABEL, browse_label, -1);
       gtk_widget_set_valign (browse_button, GTK_ALIGN_CENTER);
       adw_entry_row_add_suffix (ADW_ENTRY_ROW (entry), browse_button);
       g_signal_connect (browse_button, "clicked", G_CALLBACK (browse), &tools[i]);
