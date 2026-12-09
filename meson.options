@@ -1,3 +1,5 @@
 option('files_mirrors', type: 'array', value: ['https://files.projecttick.org/'])
 option('meta_mirrors', type: 'array', value: ['https://meta.projecttick.org/'])
 option('curseforge_api_key', type: 'string', value: '$2a$10$S7KcKijbCj8mCHUQcn0tgOmtHg0kA8q9FI0niNJJ7knPq0INomzrG')
+option('docs', type: 'boolean', value: false, description: 'Build the documentation site and the man page with Sphinx')
+option('sphinx', type: 'string', value: 'sphinx-build', description: 'The sphinx-build program used for the documentation; pin an absolute path to keep the build independent of PATH')
