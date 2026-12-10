@@ -116,6 +116,10 @@ test('console-ui', console_ui_test, suite: 'display')
 if libsoup.found()
   imgur_test = executable('imgur-test', 'mesh-imgur-upload-test.c', dependencies: launcher_support_dep)
   test('imgur', imgur_test)
+  java_download_test = executable('java-download-test', 'mesh-java-download-test.c', dependencies: launcher_support_dep)
+  test('java-download', java_download_test)
+  dependency_resolver_test = executable('dependency-resolver-test', 'mesh-dependency-resolver-test.c', dependencies: launcher_support_dep)
+  test('dependency-resolver', dependency_resolver_test)
 endif
 
 settings_test = executable('settings-test', 'mesh-ini-file-test.c', dependencies: launcher_support_dep)
