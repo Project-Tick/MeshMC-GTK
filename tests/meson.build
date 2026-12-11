@@ -80,6 +80,10 @@ account_list_test = executable('minecraft-account-list-test', 'mesh-account-list
   c_args: http_defines, dependencies: launcher_support_dep)
 test('minecraft-account-list', account_list_test)
 
+account_task_test = executable('account-task-test', 'mesh-account-task-test.c',
+  c_args: http_defines, dependencies: launcher_support_dep)
+test('account-task', account_task_test)
+
 mod_folder_test = executable('minecraft-mod-folder-test', 'mesh-mod-folder-model-test.c',
   c_args: libsoup.found() ? ['-DMESH_TEST_HTTP'] : [], dependencies: launcher_support_dep)
 test('minecraft-mod-folder', mod_folder_test)
@@ -140,3 +144,16 @@ test('mojang-package', mojang_test, env: ['MESH_MOJANG_TEST_DATA=' + meson.curre
 
 pathmatcher_test = executable('pathmatcher-test', 'mesh-i-path-matcher-test.c', dependencies: launcher_support_dep)
 test('pathmatcher', pathmatcher_test)
+
+ftba_model_test = executable('ftba-model-test', 'mesh-ftba-model-test.c', dependencies: launcher_support_dep)
+test('ftba-model', ftba_model_test)
+
+mod_parse_test = executable('mod-parse-test', 'mesh-local-mod-parse-test.c', dependencies: launcher_support_dep)
+test('mod-parse', mod_parse_test)
+
+atl_test = executable('atl-test', 'mesh-atl-test.c', dependencies: launcher_support_dep)
+test('atl', atl_test)
+
+content_workflow_test = executable('content-workflow-test', 'mesh-content-workflow-test.c',
+  c_args: http_defines, dependencies: launcher_support_dep)
+test('content-workflow', content_workflow_test)

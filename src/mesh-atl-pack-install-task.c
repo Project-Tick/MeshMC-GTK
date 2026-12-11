@@ -123,7 +123,7 @@ libraries_and_arguments (MeshPackProfile *profile, JsonObject *root, GHashTable 
     }
   if (!json_array_get_length (records) && json_object_get_size (patch) == 1)
     return TRUE;
-  const gchar *uid = "org.gnome.gitlab.msduman.MeshMC.atlauncher.pack";
+  const gchar *uid = "org.gnome.gitlab.msduman.meshmc.atlauncher.pack";
   if (!mesh_pack_profile_install_empty (profile, uid, "ATLauncher Pack", error))
     return FALSE;
   json_object_set_string_member (patch, "uid", uid);

@@ -21,6 +21,7 @@
 #include "mesh-ftb-app-pages.h"
 #include "mesh-gradle-specifier.h"
 #include "mesh-json-format.h"
+#include "mesh-strings.h"
 
 static void
 pack_free (gpointer data)
@@ -215,7 +216,7 @@ static gint
 compare (gconstpointer first, gconstpointer second)
 {
   MeshContentProject *a = *(MeshContentProject *const *) first, *b = *(MeshContentProject *const *) second;
-  return g_utf8_collate (mesh_content_project_info (a)->name, mesh_content_project_info (b)->name);
+  return mesh_strings_natural_compare (mesh_content_project_info (a)->name, mesh_content_project_info (b)->name, FALSE);
 }
 
 GPtrArray *
