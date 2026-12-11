@@ -3,6 +3,7 @@ include:
   - local: '.gitlab/ci/fedora-container-job.gitlab-ci.yml'
   - local: '.gitlab/ci/fedora-test.gitlab-ci.yml'
   - local: '.gitlab/ci/debian-test.gitlab-ci.yml'
+  - local: '.gitlab/ci/docs.gitlab-ci.yml'
   - local: '.gitlab/ci/linux-analysis.gitlab-ci.yml'
   - local: '.gitlab/ci/gnome-os-test.gitlab-ci.yml'
   - local: '.gitlab/ci/macos-packaging.gitlab-ci.yml'
@@ -28,7 +29,7 @@ stages:
   - build
   - analysis
   - packaging-test
-  # - docs
+  - docs
   # - android
   - flatpak
   # - publish

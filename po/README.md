@@ -8,5 +8,3 @@ Meson compiles the catalogs into `.mo` files. MeshMC loads them according to the
 meson compile -C build meshmc-pot
 msgfmt --check --output-file=/dev/null po/tr.po
 ```
-
-Submit translation changes through merge requests on [GNOME GitLab](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/merge_requests).

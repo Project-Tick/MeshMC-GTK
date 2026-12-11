@@ -90,6 +90,13 @@ check_state (MeshFileIgnore *filter, GtkListItem *item)
 }
 
 static void
+filter_changed (MeshFileIgnore *filter, const gchar *relative, GtkListItem *item)
+{
+  (void) relative;
+  check_state (filter, item);
+}
+
+static void
 file_toggled (GtkCheckButton *check, GtkListItem *item)
 {
   if (g_object_get_data (G_OBJECT (check), "mesh-state-sync"))
@@ -117,7 +124,7 @@ name_setup (GtkSignalListItemFactory *factory, GtkListItem *item, MeshFileIgnore
   gtk_tree_expander_set_child (GTK_TREE_EXPANDER (expander), check);
   gtk_list_item_set_child (item, expander);
   g_object_set_data_full (G_OBJECT (item), "mesh-export-filter", g_object_ref (filter), g_object_unref);
-  g_signal_connect_object (filter, "changed", G_CALLBACK (check_state), item, 0);
+  g_signal_connect_object (filter, "changed", G_CALLBACK (filter_changed), item, 0);
   g_signal_connect_object (check, "toggled", G_CALLBACK (file_toggled), item, 0);
 }
 

@@ -1,0 +1,23 @@
+# Publishes the Sphinx documentation site to GitLab Pages. The site and the
+# man page are produced by the meson targets in doc/meson.build when the
+# project is configured with -Ddocs=true; this job only builds and moves the
+# site output in place.
+pages:
+  extends:
+    - .fdo.distribution-image@fedora
+    - .fedora-x86_64
+  stage: docs
+  needs: []
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "YongDo-Hyun"
+  before_script:
+    - pip3 install --user sphinx myst-parser furo
+    - export PATH="$HOME/.local/bin:$PATH"
+  script:
+    - meson setup -Ddocs=true $MESON_BUILD_DIR
+    - meson compile -C $MESON_BUILD_DIR
+    - mv $MESON_BUILD_DIR/doc/site public/
+  artifacts:
+    paths:
+      - public/
+    expire_in: 2 days

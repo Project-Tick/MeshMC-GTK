@@ -32,6 +32,7 @@ hoedown_dep = subproject('hoedown').get_variable('hoedown_dep')
 
 subdir('po')
 subdir('data')
+subdir('doc')
 subdir('src')
 subdir('tests')
 subdir('build-aux')

@@ -9,6 +9,7 @@
 #include "mesh-icon-list.h"
 #include "mesh-ini-file.h"
 #include "mesh-instance-import-task.h"
+#include "mesh-managed-pack-versions.h"
 #include "mesh-mod-metadata-index.h"
 #include "mesh-modrinth-pack-export-task.h"
 #include "mesh-pack-contents.h"
@@ -208,6 +209,97 @@ assert_contents (const gchar *folder, const gchar *relative, const gchar *expect
   g_assert_true (g_file_get_contents (path, &text, NULL, &error));
   g_assert_no_error (error);
   g_assert_cmpstr (text, ==, expected);
+}
+
+static void
+export_selection_persistence (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-export-selection-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "world/region/keep.mca", "kept");
+  put (root, "world/region/other.mca", "blocked");
+  put (root, "world/playerdata/player.dat", "blocked");
+  put (root, "options.txt", "included");
+  g_autoptr (MeshFileIgnore) filter = mesh_file_ignore_new (root);
+  g_assert_true (mesh_file_ignore_set_state (filter, "world", MESH_EXPORT_EXCLUDED, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (mesh_file_ignore_state (filter, "world/region/keep.mca"), ==, MESH_EXPORT_EXCLUDED);
+  g_assert_true (mesh_file_ignore_set_state (filter, "world/region/keep.mca", MESH_EXPORT_INCLUDED, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (mesh_file_ignore_state (filter, "world"), ==, MESH_EXPORT_PARTIAL);
+  g_assert_true (mesh_file_ignore_should_expand (filter, "world"));
+  g_assert_false (mesh_file_ignore_should_expand (filter, "options.txt"));
+  g_assert_false (mesh_file_ignore_path ("world/region/keep.mca", filter));
+  g_assert_true (mesh_file_ignore_path ("world/region/other.mca", filter));
+  g_assert_true (mesh_file_ignore_path ("world/playerdata/player.dat", filter));
+  g_assert_false (mesh_file_ignore_path ("options.txt", filter));
+
+  g_autofree gchar *selection = g_build_filename (root, "export-selection", NULL);
+  g_autoptr (MeshFileIgnore) restored = mesh_file_ignore_new (root);
+  g_assert_true (mesh_file_ignore_load (restored, selection, &error));
+  g_assert_no_error (error);
+  g_assert_true (mesh_file_ignore_save (filter, selection, &error));
+  g_assert_no_error (error);
+  g_assert_true (mesh_file_ignore_load (restored, selection, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (mesh_file_ignore_state (restored, "world"), ==, MESH_EXPORT_PARTIAL);
+  g_assert_cmpint (mesh_file_ignore_state (restored, "world/region/keep.mca"), ==, MESH_EXPORT_INCLUDED);
+  g_assert_cmpint (mesh_file_ignore_state (restored, "world/playerdata/player.dat"), ==, MESH_EXPORT_EXCLUDED);
+  g_assert_true (mesh_file_ignore_set_state (restored, "world", MESH_EXPORT_INCLUDED, &error));
+  g_assert_no_error (error);
+  g_assert_cmpint (mesh_file_ignore_state (restored, "world/region/other.mca"), ==, MESH_EXPORT_INCLUDED);
+  g_assert_false (mesh_file_ignore_set_state (restored, "", MESH_EXPORT_EXCLUDED, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT);
+  g_clear_error (&error);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+assert_export_row (GtkTreeListModel *tree, guint position, const gchar *path, GFileType type)
+{
+  g_autoptr (GtkTreeListRow) row = gtk_tree_list_model_get_row (tree, position);
+  g_assert_nonnull (row);
+  g_autoptr (MeshExportFile) file = gtk_tree_list_row_get_item (row);
+  g_assert_cmpstr (mesh_export_file_path (file), ==, path);
+  g_assert_cmpint (g_file_info_get_file_type (mesh_export_file_info (file)), ==, type);
+}
+
+static void
+export_selection_tree (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-export-tree-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "config/visible.txt", "included");
+  put (root, "config/secret.txt", "ignored");
+  put (root, "file2.txt", "longer");
+  put (root, "file10.txt", "s");
+  put (root, "debug.log", "ignored");
+  put (root, "session.lock", "ignored");
+  g_autoptr (MeshFileIgnore) filter = mesh_file_ignore_new (root);
+  mesh_file_ignore_set_ignored (filter, (const gchar *const[]){ "session.lock", NULL },
+                                (const gchar *const[]){ ".log", NULL }, (const gchar *const[]){ "config/secret.txt", NULL });
+  g_assert_true (mesh_file_ignore_path ("session.lock", filter));
+  g_assert_true (mesh_file_ignore_path ("debug.log", filter));
+  g_assert_true (mesh_file_ignore_path ("config/secret.txt", filter));
+  g_autoptr (GtkTreeListModel) by_name = mesh_file_ignore_tree_model (filter, FALSE, TRUE);
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (by_name)), ==, 3);
+  assert_export_row (by_name, 0, "config", G_FILE_TYPE_DIRECTORY);
+  assert_export_row (by_name, 1, "file2.txt", G_FILE_TYPE_REGULAR);
+  assert_export_row (by_name, 2, "file10.txt", G_FILE_TYPE_REGULAR);
+  g_autoptr (GtkTreeListRow) config = gtk_tree_list_model_get_row (by_name, 0);
+  gtk_tree_list_row_set_expanded (config, TRUE);
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (by_name)), ==, 4);
+  assert_export_row (by_name, 1, "config/visible.txt", G_FILE_TYPE_REGULAR);
+  g_autoptr (GtkTreeListModel) by_size = mesh_file_ignore_tree_model (filter, TRUE, TRUE);
+  assert_export_row (by_size, 0, "config", G_FILE_TYPE_DIRECTORY);
+  assert_export_row (by_size, 1, "file10.txt", G_FILE_TYPE_REGULAR);
+  g_autoptr (GtkTreeListModel) descending = mesh_file_ignore_tree_model (filter, TRUE, FALSE);
+  assert_export_row (descending, 1, "file2.txt", G_FILE_TYPE_REGULAR);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
 }
 
 static void
@@ -1064,6 +1156,94 @@ technic_archive (void)
   g_assert_no_error (error);
 }
 
+static GPtrArray *
+managed_versions (MeshContentProvider provider, const gchar *json)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GBytes) bytes = g_bytes_new_static (json, strlen (json));
+  GPtrArray *versions = mesh_managed_pack_versions_parse (provider, bytes, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (versions);
+  return versions;
+}
+
+static void
+managed_curseforge_versions (void)
+{
+  g_autoptr (GPtrArray) versions = managed_versions (MESH_CONTENT_CURSEFORGE,
+                                                     "{\"data\":[{\"id\":9,\"fileName\":\"older.zip\",\"releaseType\":1},null,{\"id\":0},"
+                                                     "{\"id\":102,\"displayName\":\"Pack 1.21.1\",\"fileName\":\"latest.zip\",\"releaseType\":2,"
+                                                     "\"gameVersion\":[\"Forge\",\"1.21.1\",\"1.21\",null],\"downloadUrl\":\"https://example.test/latest.zip\"},"
+                                                     "{\"id\":50,\"releaseType\":42,\"gameVersions\":[\"1.20.1\",\"Java 17\",\"\"]}]}");
+  g_assert_cmpuint (versions->len, ==, 3);
+  MeshManagedPackVersion *latest = versions->pdata[0];
+  MeshManagedPackVersion *intermediate = versions->pdata[1];
+  MeshManagedPackVersion *old = versions->pdata[2];
+  g_assert_cmpstr (latest->id, ==, "102");
+  g_assert_cmpstr (old->id, ==, "9");
+  g_assert_cmpstr (old->name, ==, "older.zip");
+  g_assert_cmpstr (intermediate->name, ==, "50");
+  g_assert_cmpint (intermediate->release, ==, MESH_PACK_UNKNOWN);
+  g_assert_cmpint (latest->release, ==, MESH_PACK_BETA);
+  g_assert_false (latest->changelog_loaded);
+  g_assert_cmpstr (latest->filename, ==, "latest.zip");
+  g_assert_cmpstr (latest->uri, ==, "https://example.test/latest.zip");
+  g_assert_cmpuint (g_strv_length (latest->minecraft), ==, 2);
+  g_assert_cmpstr (latest->minecraft[0], ==, "1.21.1");
+  g_assert_cmpstr (latest->minecraft[1], ==, "1.21");
+  g_assert_cmpuint (g_strv_length (intermediate->minecraft), ==, 1);
+  g_autofree gchar *label = mesh_managed_pack_version_label (latest);
+  g_assert_cmpstr (label, ==, "Pack 1.21.1 [Beta]");
+  g_assert_cmpint (mesh_managed_pack_version_find (versions, " 9 ", FALSE), ==, 2);
+  g_assert_cmpint (mesh_managed_pack_version_find (versions, "Pack 1.21.1", TRUE), ==, 0);
+  g_assert_cmpint (mesh_managed_pack_version_find (versions, "missing", TRUE), ==, -1);
+  g_assert_cmpint (mesh_managed_pack_version_find (versions, " ", FALSE), ==, -1);
+}
+
+static void
+managed_modrinth_versions (void)
+{
+  g_autoptr (GPtrArray) versions = managed_versions (MESH_CONTENT_MODRINTH,
+                                                     "[{\"id\":\"current\",\"name\":\"Evening Pack\",\"version_number\":\"2.3\",\"version_type\":\"release\","
+                                                     "\"game_versions\":[\"1.20.4\"],\"changelog\":\"Bug fixes\","
+                                                     "\"files\":[{\"filename\":\"extras.zip\",\"url\":\"https://example.test/extras.zip\"},"
+                                                     "{\"filename\":\"pack.mrpack\",\"url\":\"https://example.test/pack.mrpack\",\"primary\":true}]},"
+                                                     "{\"id\":\"preview\",\"version_number\":\"2.4-preview\",\"version_type\":\"alpha\"},{\"id\":\"\"}]");
+  g_assert_cmpuint (versions->len, ==, 2);
+  MeshManagedPackVersion *current = versions->pdata[0];
+  MeshManagedPackVersion *preview = versions->pdata[1];
+  g_assert_cmpstr (current->id, ==, "current");
+  g_assert_cmpstr (current->filename, ==, "pack.mrpack");
+  g_assert_cmpstr (current->uri, ==, "https://example.test/pack.mrpack");
+  g_assert_cmpstr (current->changelog, ==, "Bug fixes");
+  g_assert_true (current->changelog_loaded);
+  g_assert_cmpstr (preview->name, ==, "2.4-preview");
+  g_assert_cmpint (preview->release, ==, MESH_PACK_ALPHA);
+  g_assert_null (preview->uri);
+  g_assert_cmpstr (preview->changelog, ==, "");
+  g_autofree gchar *label = mesh_managed_pack_version_label (current);
+  g_assert_cmpstr (label, ==, "Evening Pack for 1.20.4 — 2.3 [Release]");
+}
+
+static void
+managed_changelog_and_invalid_response (void)
+{
+  g_autoptr (GError) error = NULL;
+  g_autoptr (GBytes) changelog = g_bytes_new_static ("{\"data\":\"<p>Changes</p>\"}", strlen ("{\"data\":\"<p>Changes</p>\"}"));
+  g_autofree gchar *body = mesh_managed_pack_changelog_parse (changelog, &error);
+  g_assert_no_error (error);
+  g_assert_cmpstr (body, ==, "<p>Changes</p>");
+  g_autoptr (GBytes) unexpected = g_bytes_new_static ("{}", 2);
+  g_autoptr (GPtrArray) versions = mesh_managed_pack_versions_parse (MESH_CONTENT_CURSEFORGE, unexpected, &error);
+  g_assert_null (versions);
+  g_assert_nonnull (error);
+  g_clear_error (&error);
+  g_autoptr (GBytes) broken = g_bytes_new_static ("{", 1);
+  versions = mesh_managed_pack_versions_parse (MESH_CONTENT_MODRINTH, broken, &error);
+  g_assert_null (versions);
+  g_assert_nonnull (error);
+}
+
 static void
 other_catalogues (void)
 {
@@ -1106,6 +1286,8 @@ main (gint argc, gchar **argv)
   g_test_add_func ("/pack-contents/export/content-formats", provider_content_formats);
   g_test_add_func ("/pack-contents/export/invalid-preserves-existing", invalid_export_preserves_destination);
   g_test_add_func ("/pack-contents/export/extensions", provider_extensions);
+  g_test_add_func ("/pack-contents/export/selection-persistence", export_selection_persistence);
+  g_test_add_func ("/pack-contents/export/selection-tree", export_selection_tree);
   g_test_add_func ("/pack-contents/export/modrinth-duplicate-target", modrinth_duplicate_target);
   g_test_add_func ("/pack-contents/export/cancel-preserves-existing", cancelled_export_preserves_destination);
   g_test_add_func ("/pack-contents/provider-trust-prompt", provider_trust_prompt);
@@ -1116,5 +1298,8 @@ main (gint argc, gchar **argv)
   g_test_add_func ("/pack-contents/incompatible-provider-loaders", incompatible_provider_loaders);
   g_test_add_func ("/pack-contents/technic-archive", technic_archive);
   g_test_add_func ("/pack-contents/other-catalogues", other_catalogues);
+  g_test_add_func ("/pack-contents/managed/curseforge", managed_curseforge_versions);
+  g_test_add_func ("/pack-contents/managed/modrinth", managed_modrinth_versions);
+  g_test_add_func ("/pack-contents/managed/changelog-and-invalid-response", managed_changelog_and_invalid_response);
   return g_test_run ();
 }

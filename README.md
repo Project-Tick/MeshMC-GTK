@@ -50,11 +50,3 @@ meson test -C build --print-errorlogs
 ```
 
 Run the development build with `./build/src/meshmc`.
-
-## Source tree
-
-- `src/` contains the application, GResource manifests, and Java helpers.
-- `data/` contains desktop and AppStream templates, icons, and runtime assets.
-- `po/` contains the Gettext catalogs and source file list. Regenerate the template with `meson compile -C build meshmc-pot`.
-- `tests/` contains the Meson test suites and fixtures.
-- `subprojects/` contains the vendored C libraries. `build-aux/` contains Meson packaging and translation release helpers.

@@ -1,6 +1,8 @@
 #include "mesh-instance-copy-task.h"
+#include "mesh-instance-shortcuts.h"
 #include "mesh-instance-view-api.h"
 #include "mesh-minecraft-instance.h"
+#include <glib/gstdio.h>
 
 typedef struct
 {
@@ -341,6 +343,50 @@ sort_instances (Fixture *f, gconstpointer data)
   g_assert_cmpstr (mesh_instance_id (items->pdata[2]), ==, "test");
 }
 
+static void
+delete_owned_shortcuts (Fixture *f, gconstpointer data)
+{
+  (void) data;
+  g_autofree gchar *cwd = g_get_current_dir ();
+  g_assert_cmpint (g_chdir (f->root), ==, 0);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (f->list, "test");
+  g_assert_nonnull (instance);
+  const gchar *instance_root = mesh_instance_root (instance);
+  g_autofree gchar *bundle = g_build_filename (f->root, "Fixture.app", NULL);
+  g_autofree gchar *shortcut = g_build_filename (f->root, "Fixture.desktop", NULL);
+  g_autofree gchar *edited = g_build_filename (f->root, "Edited.desktop", NULL);
+  put (f->root, "Fixture.app/Contents/Info.plist", "metadata");
+  put (f->root, "Fixture.app/Contents/MacOS/Fixture", "launcher");
+  put (f->root, "Fixture.desktop", "launcher");
+  put (f->root, "Edited.desktop", "before");
+  const gchar *paths[] = { bundle, shortcut, edited };
+  for (guint i = 0; i < G_N_ELEMENTS (paths); ++i)
+    {
+      g_assert_true (mesh_instance_shortcuts_record (instance_root, paths[i], &error));
+      g_assert_no_error (error);
+    }
+  g_assert_cmpuint (mesh_instance_shortcuts_count (instance_root), ==, 3);
+  g_assert_true (mesh_instance_shortcuts_record (instance_root, shortcut, &error));
+  g_assert_no_error (error);
+  g_assert_cmpuint (mesh_instance_shortcuts_count (instance_root), ==, 3);
+  g_assert_false (mesh_instance_shortcuts_record (instance_root, f->root, &error));
+  g_assert_error (error, G_IO_ERROR, G_IO_ERROR_INVALID_DATA);
+  g_clear_error (&error);
+  put (f->root, "Edited.desktop", "user changed it");
+  g_assert_cmpuint (mesh_instance_shortcuts_count (instance_root), ==, 2);
+  g_assert_true (mesh_instance_list_delete (f->list, "test", &error));
+  g_assert_no_error (error);
+  g_assert_false (g_file_test (bundle, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (shortcut, G_FILE_TEST_EXISTS));
+  g_autofree gchar *contents = NULL;
+  g_assert_true (g_file_get_contents (edited, &contents, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (contents, ==, "user changed it");
+  g_assert_cmpuint (mesh_instance_shortcuts_count (instance_root), ==, 0);
+  g_assert_cmpint (g_chdir (cwd), ==, 0);
+}
+
 int
 main (int argc, char **argv)
 {
@@ -358,6 +404,7 @@ main (int argc, char **argv)
   g_test_add ("/instance-list/copy/cancel-before-staging", Fixture, NULL, setup, cancel_before_copy, teardown);
   g_test_add ("/instance-list/delete/update-in-progress", Fixture, NULL, setup, delete_busy, teardown);
   g_test_add ("/instance-list/delete/running", Fixture, GINT_TO_POINTER (TRUE), setup, delete_busy, teardown);
+  g_test_add ("/instance-list/delete/owned-shortcuts", Fixture, NULL, setup, delete_owned_shortcuts, teardown);
   g_test_add ("/instance-list/sort/natural-name", Fixture, NULL, setup, sort_instances, teardown);
   g_test_add ("/instance-list/sort/last-launch", Fixture, GINT_TO_POINTER (TRUE), setup, sort_instances, teardown);
   return g_test_run ();
