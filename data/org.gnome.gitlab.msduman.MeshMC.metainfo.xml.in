@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright (C) 2026 Project Tick -->
 <component type="desktop-application">
-  <id>org.projecttick.MeshMC</id>
+  <id>org.gnome.gitlab.msduman.MeshMC</id>
   <name>MeshMC</name>
   <summary>Manage and play Minecraft instances</summary>
   <developer id="org.projecttick">
@@ -867,5 +867,5 @@
     <color type="primary" scheme_preference="light">#3584e4</color>
     <color type="primary" scheme_preference="dark">#0a2d6f</color>
   </branding>
-  <launchable type="desktop-id">org.projecttick.MeshMC.desktop</launchable>
+  <launchable type="desktop-id">org.gnome.gitlab.msduman.MeshMC.desktop</launchable>
 </component>

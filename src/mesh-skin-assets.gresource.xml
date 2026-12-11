@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/org/projecttick/MeshMC/skins">
+  <gresource prefix="/org/gnome/gitlab/msduman/MeshMC/skins">
     <file alias="textures/placeholder_skin.png">data/resources/skins/textures/placeholder_skin.png</file>
     <file alias="textures/placeholder_cape.png">data/resources/skins/textures/placeholder_cape.png</file>
     <file alias="textures/no_cape.png">data/resources/skins/textures/no_cape.png</file>

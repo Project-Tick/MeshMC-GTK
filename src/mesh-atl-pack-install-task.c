@@ -95,7 +95,7 @@ libraries_and_arguments (MeshPackProfile *profile, JsonObject *root, GHashTable 
       else
         {
           g_autofree gchar *digest = g_compute_checksum_for_string (G_CHECKSUM_SHA1, uri, -1);
-          coordinate = g_strdup_printf ("org.projecttick.meshmc.atlauncher:%s:1", digest);
+          coordinate = g_strdup_printf ("org.gnome.gitlab.msduman.meshmc.atlauncher:%s:1", digest);
         }
       JsonObject *record = json_object_new ();
       json_object_set_string_member (record, "name", coordinate);
@@ -123,7 +123,7 @@ libraries_and_arguments (MeshPackProfile *profile, JsonObject *root, GHashTable 
     }
   if (!json_array_get_length (records) && json_object_get_size (patch) == 1)
     return TRUE;
-  const gchar *uid = "org.projecttick.meshmc.atlauncher.pack";
+  const gchar *uid = "org.gnome.gitlab.msduman.MeshMC.atlauncher.pack";
   if (!mesh_pack_profile_install_empty (profile, uid, "ATLauncher Pack", error))
     return FALSE;
   json_object_set_string_member (patch, "uid", uid);

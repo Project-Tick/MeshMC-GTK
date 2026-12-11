@@ -382,7 +382,7 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
   g_ptr_array_add (jars, NULL);
   g_ptr_array_add (args, g_strdup ("-cp"));
   g_ptr_array_add (args, g_strjoinv (G_SEARCHPATH_SEPARATOR_S, (GStrv) jars->pdata));
-  g_ptr_array_add (args, g_strdup (method == MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART ? "org.projecttick.meshmc.EntryPoint" : main_class));
+  g_ptr_array_add (args, g_strdup (method == MESH_MINECRAFT_LAUNCH_METHOD_LAUNCHER_PART ? "org.gnome.gitlab.msduman.meshmc.EntryPoint" : main_class));
   if (method == MESH_MINECRAFT_LAUNCH_METHOD_DIRECT)
     {
       g_autoptr (GPtrArray) minecraft = game_arguments (instance, profile, game, TRUE);

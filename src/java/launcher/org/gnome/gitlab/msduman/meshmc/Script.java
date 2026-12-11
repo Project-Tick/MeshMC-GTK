@@ -17,7 +17,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-package org.projecttick.meshmc;
+package org.gnome.gitlab.msduman.meshmc;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

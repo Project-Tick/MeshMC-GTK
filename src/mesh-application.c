@@ -438,7 +438,7 @@ initialize (MeshApplication *app, GError **error)
   if (!s->icons)
     return FALSE;
   if (icons)
-    gtk_icon_theme_add_resource_path (icons, "/org/projecttick/MeshMC/icons");
+    gtk_icon_theme_add_resource_path (icons, "/org/gnome/gitlab/msduman/MeshMC/icons");
   g_autofree gchar *skins = setting_string (s->settings, "SkinsDir");
   s->skins = mesh_skins_model_new (skins, s->settings, error);
   if (!s->skins)

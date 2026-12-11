@@ -130,7 +130,7 @@ application_icon (const gchar *name)
   const gchar *const extensions[] = { ".svg", ".png" };
   for (guint i = 0; i < G_N_ELEMENTS (extensions); ++i)
     {
-      g_autofree gchar *path = g_strconcat ("/org/projecttick/MeshMC/ui-icons/", name, extensions[i], NULL);
+      g_autofree gchar *path = g_strconcat ("/org/gnome/gitlab/msduman/MeshMC/ui-icons/", name, extensions[i], NULL);
       if (g_resources_get_info (path, G_RESOURCE_LOOKUP_FLAGS_NONE, NULL, NULL, NULL))
         {
           g_autofree gchar *uri = g_strconcat ("resource://", path, NULL);

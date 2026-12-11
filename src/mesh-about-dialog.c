@@ -36,7 +36,7 @@ ensure_resources (GtkWidget *parent)
       GtkIconTheme *icons = gtk_icon_theme_get_for_display (display);
       if (!g_object_get_data (G_OBJECT (icons), "mesh-about-icon-installed"))
         {
-          gtk_icon_theme_add_resource_path (icons, "/org/projecttick/MeshMC/icons");
+          gtk_icon_theme_add_resource_path (icons, "/org/gnome/gitlab/msduman/MeshMC/icons");
           g_object_set_data (G_OBJECT (icons), "mesh-about-icon-installed", GINT_TO_POINTER (1));
         }
     }
@@ -55,7 +55,7 @@ mesh_about_dialog_show (GtkWidget *parent)
   g_object_set (
       dialog,
       "application-name", "MeshMC",
-      "application-icon", "org.projecttick.MeshMC",
+      "application-icon", "org.gnome.gitlab.msduman.MeshMC",
       "developer-name", _ ("The Project Tick and MeshMC Contributors"),
       "developers", developers,
       "translator-credits", _ ("translator-credits"),

@@ -22,7 +22,7 @@
 const gchar *
 mesh_desktop_application_id (void)
 {
-  return "org.projecttick.MeshMC";
+  return "org.gnome.gitlab.msduman.MeshMC";
 }
 
 MeshMenuStatus

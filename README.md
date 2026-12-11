@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="data/icons/hicolor/256x256/apps/org.projecttick.MeshMC.png" alt="MeshMC logo"/>
+  <img src="data/icons/hicolor/256x256/apps/org.gnome.gitlab.msduman.MeshMC.png" alt="MeshMC logo"/>
 </p>
 
 MeshMC

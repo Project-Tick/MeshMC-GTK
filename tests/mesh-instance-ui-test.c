@@ -735,7 +735,7 @@ library_header_and_search (void)
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-library-window-XXXXXX", &error);
   g_assert_no_error (error);
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.Library", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.Library", G_APPLICATION_NON_UNIQUE));
   gboolean registered = g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
   g_assert_true (registered);
@@ -961,7 +961,7 @@ first_run_setup (void)
 {
   if (!requires_display (TRUE))
     return;
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.Setup", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.Setup", G_APPLICATION_NON_UNIQUE));
   g_autoptr (GError) error = NULL;
   g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
@@ -1398,7 +1398,7 @@ instance_window_width (void)
   g_autoptr (MeshInstanceList) instances = instances_new (root);
   g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "test");
   g_assert_true (MESH_IS_MINECRAFT_INSTANCE (instance));
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.InstanceSize", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.InstanceSize", G_APPLICATION_NON_UNIQUE));
   gboolean registered = g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
   g_assert_true (registered);
