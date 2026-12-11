@@ -32,7 +32,7 @@ mesh_skin_resource (const gchar *group, const gchar *file, GError **error)
       mesh_skin_assets_register_resource ();
       g_once_init_leave (&initialized, 1);
     }
-  g_autofree gchar *path = g_strconcat ("/org/projecttick/MeshMC/skins/", group, "/", file, NULL);
+  g_autofree gchar *path = g_strconcat ("/org/gnome/gitlab/msduman/MeshMC/skins/", group, "/", file, NULL);
   return g_resources_lookup_data (path, G_RESOURCE_LOOKUP_FLAGS_NONE, error);
 }
 

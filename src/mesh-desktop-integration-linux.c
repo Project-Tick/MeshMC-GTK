@@ -23,9 +23,9 @@
 #include "mesh-file-system.h"
 #include "mesh-i18n.h"
 
-static const gchar desktop_id[] = "org.projecttick.MeshMC";
-static const gchar desktop_file[] = "org.projecttick.MeshMC.desktop";
-static const gchar desktop_icon[] = "org.projecttick.MeshMC.svg";
+static const gchar desktop_id[] = "org.gnome.gitlab.msduman.MeshMC";
+static const gchar desktop_file[] = "org.gnome.gitlab.msduman.MeshMC.desktop";
+static const gchar desktop_icon[] = "org.gnome.gitlab.msduman.MeshMC.svg";
 static const gchar group[] = "Desktop Entry";
 static const gchar root_key[] = "X-MeshMC-Root";
 

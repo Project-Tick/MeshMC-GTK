@@ -94,5 +94,5 @@ src/mesh-version-select-widget.c
 src/mesh-visual-group.c
 src/mesh-world-list-page.c
 src/mesh-world.c
-data/org.projecttick.MeshMC.desktop.in
-data/org.projecttick.MeshMC.metainfo.xml.in
+data/org.gnome.gitlab.msduman.MeshMC.desktop.in
+data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in

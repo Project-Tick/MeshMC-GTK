@@ -68,9 +68,9 @@
 .vars-devel:
   needs: []
   variables:
-    MANIFEST_PATH: "build-aux/flatpak/org.projecttick.MeshMC.json"
+    MANIFEST_PATH: "build-aux/flatpak/org.gnome.gitlab.msduman.MeshMC.json"
     FLATPAK_MODULE: "meshmc"
-    APP_ID: "org.projecttick.MeshMC"
+    APP_ID: "org.gnome.gitlab.msduman.MeshMC"
 
 # Build Flatpak for x86_64
 flatpak@x86_64:

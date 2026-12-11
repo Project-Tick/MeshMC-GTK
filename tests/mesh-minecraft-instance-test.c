@@ -124,7 +124,7 @@ instance_paths_and_update (void)
 #ifdef MESH_MINECRAFT_HTTP
   g_autofree gchar *java = g_build_filename (data, "java", NULL);
   put (data, "java", "#!/bin/sh\nprintf '%s\\n' \"$@\" > launched.txt\n"
-                     "case \"$*\" in *org.projecttick.meshmc.EntryPoint*)\n"
+                     "case \"$*\" in *org.gnome.gitlab.msduman.meshmc.EntryPoint*)\n"
                      "  while IFS= read -r line; do printf '%s\\n' \"$line\"; [ \"$line\" = launch ] && break; done > launch-script.txt;;\n"
                      "esac\n");
   g_assert_cmpint (g_chmod (java, 0700), ==, 0);

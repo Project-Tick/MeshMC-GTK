@@ -25,8 +25,8 @@ setup (Fixture *fixture, gconstpointer unused)
   fixture->data = g_build_filename (fixture->root, "data", NULL);
   fixture->system = g_build_filename (fixture->root, "system", NULL);
   fixture->temporary = g_build_filename (fixture->root, "tmp", NULL);
-  fixture->entry = g_build_filename (fixture->data, "applications", "org.projecttick.MeshMC.desktop", NULL);
-  fixture->icon = g_build_filename (fixture->data, "icons", "hicolor", "scalable", "apps", "org.projecttick.MeshMC.svg", NULL);
+  fixture->entry = g_build_filename (fixture->data, "applications", "org.gnome.gitlab.msduman.MeshMC.desktop", NULL);
+  fixture->icon = g_build_filename (fixture->data, "icons", "hicolor", "scalable", "apps", "org.gnome.gitlab.msduman.MeshMC.svg", NULL);
   fixture->system_dirs[0] = fixture->system;
   fixture->system_dirs[1] = NULL;
   const gchar logo[] = "<svg xmlns=\"http://www.w3.org/2000/svg\"/>";
@@ -152,7 +152,7 @@ packaging (Fixture *fixture, gconstpointer unused)
   g_assert_true (g_bytes_equal (retained, bytes));
 
   g_assert_true (mesh_desktop_menu_take_over (root, TRUE, &fixture->locations, &error));
-  g_autofree gchar *installed = g_build_filename (fixture->system, "applications", "org.projecttick.MeshMC.desktop", NULL);
+  g_autofree gchar *installed = g_build_filename (fixture->system, "applications", "org.gnome.gitlab.msduman.MeshMC.desktop", NULL);
   g_assert_true (mesh_fs_write (installed, bytes, &error));
   g_assert_no_error (error);
   g_auto (MeshMenuStatus) status = mesh_desktop_menu_status (root, &fixture->locations);

@@ -482,7 +482,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
   if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
     {
       const gchar *app_id = g_getenv ("FLATPAK_ID");
-      g_ptr_array_insert (command, 0, g_strdup (app_id && *app_id ? app_id : "org.projecttick.MeshMC"));
+      g_ptr_array_insert (command, 0, g_strdup (app_id && *app_id ? app_id : "org.gnome.gitlab.msduman.MeshMC"));
       g_ptr_array_insert (command, 0, g_strdup ("run"));
       g_set_str (&program, "flatpak");
     }

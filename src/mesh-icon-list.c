@@ -25,7 +25,7 @@
 #include "mesh-icon-engine.h"
 #include "mesh-icon-utils.h"
 
-#define ICON_RESOURCE_PATH "/org/projecttick/MeshMC/instance-icons"
+#define ICON_RESOURCE_PATH "/org/gnome/gitlab/msduman/MeshMC/instance-icons"
 
 typedef struct
 {

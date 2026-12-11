@@ -5159,72 +5159,72 @@ msgctxt "GameType"
 msgid "Undefined"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.desktop.in:3
-#: data/org.projecttick.MeshMC.metainfo.xml.in:5
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:3
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:5
 msgid "MeshMC"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.desktop.in:4
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:4
 msgid "Minecraft Launcher"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.desktop.in:5
-#: data/org.projecttick.MeshMC.metainfo.xml.in:6
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:5
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:6
 msgid "Manage and play Minecraft instances"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.desktop.in:12
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:12
 msgid "game;minecraft;mod;modpack;"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:13
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:13
 msgid ""
 "MeshMC is a launcher for Minecraft: Java Edition. Create separate instances "
 "to play different versions of the game with their own mods, worlds and "
 "settings."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:15
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:15
 msgid "Install loaders such as Fabric, Forge, NeoForge and Quilt."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:16
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:16
 msgid ""
 "Browse and install mods and modpacks, or import a local modpack archive."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:17
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:17
 msgid "Manage worlds, screenshots and resource packs for each instance."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:18
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:18
 msgid "Choose a Java runtime, tune memory settings and inspect game logs."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:23
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:23
 msgid "The main MeshMC window"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:27
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:27
 msgid "Modpack installation"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:31
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:31
 msgid "Modpack updating"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:35
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:35
 msgid "Mod installation"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:39
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:39
 msgid "Mod updating"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:43
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:43
 msgid "Instance management"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:47
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:47
 msgid "Customization"
 msgstr ""

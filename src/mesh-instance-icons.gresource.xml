@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gresources>
-  <gresource prefix="/org/projecttick/MeshMC/instance-icons">
-    <file alias="logo.svg">data/icons/hicolor/scalable/apps/org.projecttick.MeshMC.svg</file>
+  <gresource prefix="/org/gnome/gitlab/msduman/MeshMC/instance-icons">
+    <file alias="logo.svg">data/icons/hicolor/scalable/apps/org.gnome.gitlab.msduman.MeshMC.svg</file>
     <file alias="bee.svg">data/resources/instance-icons/bee.svg</file>
     <file alias="bee_legacy.svg">data/resources/instance-icons/bee_legacy.svg</file>
     <file alias="brick.svg">data/resources/instance-icons/brick.svg</file>
@@ -62,10 +62,10 @@
     <file alias="tnt.svg">data/resources/instance-icons/tnt.svg</file>
     <file alias="tnt_legacy.png">data/resources/instance-icons/tnt_legacy.png</file>
   </gresource>
-  <gresource prefix="/org/projecttick/MeshMC/icons">
-    <file alias="org.projecttick.MeshMC.svg">data/icons/hicolor/scalable/apps/org.projecttick.MeshMC.svg</file>
+  <gresource prefix="/org/gnome/gitlab/msduman/MeshMC/icons">
+    <file alias="org.gnome.gitlab.msduman.MeshMC.svg">data/icons/hicolor/scalable/apps/org.gnome.gitlab.msduman.MeshMC.svg</file>
   </gresource>
-  <gresource prefix="/org/projecttick/MeshMC/ui-icons">
+  <gresource prefix="/org/gnome/gitlab/msduman/MeshMC/ui-icons">
     <file alias="atlauncher.svg">data/resources/ui-icons/atlauncher.svg</file>
     <file alias="technic.svg">data/resources/ui-icons/technic.svg</file>
     <file alias="minecraft.png">data/resources/ui-icons/minecraft.png</file>

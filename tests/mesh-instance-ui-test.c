@@ -9,6 +9,8 @@
 #include "mesh-instance-import-task.h"
 #include "mesh-instance-shortcuts.h"
 #include "mesh-java-common.h"
+#include "mesh-java-runtime.h"
+#include "mesh-java-utils.h"
 #include "mesh-launcher-runtime.h"
 #include "mesh-minecraft-instance.h"
 #include "mesh-pack-browser-page.h"
@@ -250,6 +252,154 @@ route_local_request (SoupSession *session, SoupMessage *message, GUri *server)
   g_autoptr (GUri) local = g_uri_build (G_URI_FLAGS_ENCODED, g_uri_get_scheme (server), NULL, g_uri_get_host (server),
                                         g_uri_get_port (server), g_uri_get_path (original), g_uri_get_query (original), NULL);
   soup_message_set_uri (message, local);
+}
+
+static void
+java_dialog_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) query;
+  (void) data;
+  const gchar *body;
+  g_autofree gchar *payload = NULL;
+  if (g_str_has_suffix (path, "/net.adoptium.java/index.json"))
+    body = "{\"name\":\"Adoptium\",\"versions\":[{\"version\":\"java21\",\"recommended\":true}]}";
+  else if (g_str_has_suffix (path, "/net.adoptium.java/java21.json"))
+    {
+      payload = g_strdup_printf ("{\"runtimes\":[{\"name\":\"Skipped\",\"runtimeOS\":\"unknown-test-platform\"},"
+                                 "{\"name\":\"TestRuntime\",\"vendor\":\"fixture\",\"runtimeOS\":\"%s\","
+                                 "\"url\":\"https://example.test/runtime-manifest.json\",\"downloadType\":\"manifest\","
+                                 "\"version\":{\"major\":21,\"build\":4}}]}",
+                                 mesh_java_runtime_os ());
+      body = payload;
+    }
+  else if (g_str_equal (path, "/runtime-manifest.json"))
+    {
+      g_autofree gchar *digest = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "java fixture", -1);
+      payload = g_strdup_printf ("{\"files\":{\"bin/%s\":{\"type\":\"file\",\"executable\":true,"
+                                 "\"downloads\":{\"raw\":{\"url\":\"https://example.test/binary\",\"sha1\":\"%s\",\"size\":12}}}}}",
+                                 mesh_java_binary_name (), digest);
+      body = payload;
+    }
+  else if (g_str_equal (path, "/binary"))
+    body = "java fixture";
+  else
+    g_error ("Unexpected Java download fixture request: %s", path);
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/json", SOUP_MEMORY_COPY, body, strlen (body));
+}
+
+typedef struct
+{
+  gchar *path;
+  GError *error;
+  gboolean done;
+} JavaDialogResult;
+
+static void
+java_dialog_finished (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  JavaDialogResult *download = data;
+  download->path = mesh_java_download_dialog_finish (result, &download->error);
+  download->done = TRUE;
+}
+
+static GtkListBox *
+java_dialog_list (GtkWidget *widget, const gchar *title)
+{
+  if (GTK_IS_FRAME (widget) && g_strcmp0 (gtk_frame_get_label (GTK_FRAME (widget)), title) == 0)
+    return GTK_LIST_BOX (find_widget (widget, GTK_TYPE_LIST_BOX, NULL));
+  for (GtkWidget *child = gtk_widget_get_first_child (widget); child; child = gtk_widget_get_next_sibling (child))
+    {
+      GtkListBox *list = java_dialog_list (child, title);
+      if (list)
+        return list;
+    }
+  return NULL;
+}
+
+static GtkListBoxRow *
+wait_for_java_row (GtkListBox *list)
+{
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  GtkListBoxRow *first;
+  while (!(first = gtk_list_box_get_row_at_index (list, 0)) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_nonnull (first);
+  return first;
+}
+
+static void
+java_download_dialog (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  soup_server_add_handler (server, NULL, java_dialog_response, NULL, NULL);
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_local_request), base);
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-java-dialog-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  mesh_settings_register_key (settings, "JavaDir", g_variant_new_string (root));
+  GtkWindow *parent = GTK_WINDOW (adw_window_new ());
+  gtk_window_present (parent);
+  JavaDialogResult result = { 0 };
+  mesh_java_download_dialog_choose (parent, session, settings, java_dialog_finished, &result);
+  settle_window_layout ();
+  GListModel *windows = gtk_window_get_toplevels ();
+  g_autoptr (GtkWindow) window = NULL;
+  for (guint i = 0; i < g_list_model_get_n_items (windows); ++i)
+    {
+      g_autoptr (GtkWindow) item = g_list_model_get_item (windows, i);
+      if (gtk_window_get_transient_for (item) == parent && g_strcmp0 (gtk_window_get_title (item), "Download Java") == 0)
+        {
+          window = g_steal_pointer (&item);
+          break;
+        }
+    }
+  g_assert_nonnull (window);
+  GtkListBox *versions = java_dialog_list (GTK_WIDGET (window), "Version");
+  GtkListBox *builds = java_dialog_list (GTK_WIDGET (window), "Build");
+  GtkWidget *download = find_button (GTK_WIDGET (window), "Download");
+  g_assert_nonnull (versions);
+  g_assert_nonnull (builds);
+  g_assert_nonnull (download);
+  g_assert_false (gtk_widget_is_sensitive (download));
+  gtk_list_box_select_row (versions, wait_for_java_row (versions));
+  GtkListBoxRow *build = wait_for_java_row (builds);
+  g_assert_true (gtk_list_box_get_selected_row (builds) == build);
+  g_assert_null (gtk_list_box_get_row_at_index (builds, 1));
+  g_assert_true (gtk_widget_is_sensitive (download));
+  g_signal_emit_by_name (download, "clicked");
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (!result.done && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_true (result.done);
+  g_assert_no_error (result.error);
+  g_autofree gchar *path = result.path;
+  g_autofree gchar *expected = g_build_filename (root, "fixture", "TestRuntime-21.0.0+4", "bin", mesh_java_binary_name (), NULL);
+  g_assert_cmpstr (path, ==, expected);
+  g_assert_true (g_file_test (path, G_FILE_TEST_IS_REGULAR));
+  gtk_window_destroy (parent);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
 }
 
 static void
@@ -735,7 +885,7 @@ library_header_and_search (void)
   g_autoptr (GError) error = NULL;
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-library-window-XXXXXX", &error);
   g_assert_no_error (error);
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.Library", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.Library", G_APPLICATION_NON_UNIQUE));
   gboolean registered = g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
   g_assert_true (registered);
@@ -961,7 +1111,7 @@ first_run_setup (void)
 {
   if (!requires_display (TRUE))
     return;
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.Setup", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.Setup", G_APPLICATION_NON_UNIQUE));
   g_autoptr (GError) error = NULL;
   g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
@@ -1398,7 +1548,7 @@ instance_window_width (void)
   g_autoptr (MeshInstanceList) instances = instances_new (root);
   g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "test");
   g_assert_true (MESH_IS_MINECRAFT_INSTANCE (instance));
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.projecttick.MeshMC.Tests.InstanceSize", G_APPLICATION_NON_UNIQUE));
+  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.InstanceSize", G_APPLICATION_NON_UNIQUE));
   gboolean registered = g_application_register (G_APPLICATION (app), NULL, &error);
   g_assert_no_error (error);
   g_assert_true (registered);
@@ -2029,6 +2179,130 @@ wait_for_alert (GtkWindow *window, const gchar *title)
   g_error ("Expected alert: %s", title);
 }
 
+static void
+assert_log_contains (GtkTextBuffer *buffer, const gchar *expected)
+{
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  do
+    {
+      iterate ();
+      GtkTextIter start, end;
+      gtk_text_buffer_get_bounds (buffer, &start, &end);
+      g_autofree gchar *text = gtk_text_buffer_get_text (buffer, &start, &end, FALSE);
+      if (strstr (text, expected))
+        return;
+      g_usleep (10000);
+    }
+  while (g_get_monotonic_time () < deadline);
+  g_error ("Expected text in log: %s", expected);
+}
+
+static void
+select_log_file (GtkDropDown *files, const gchar *name)
+{
+  GListModel *choices = gtk_drop_down_get_model (files);
+  for (guint i = 0; i < g_list_model_get_n_items (choices); i++)
+    {
+      g_autoptr (GtkStringObject) choice = g_list_model_get_item (choices, i);
+      if (g_str_equal (gtk_string_object_get_string (choice), name))
+        {
+          gtk_drop_down_set_selected (files, i);
+          return;
+        }
+    }
+  g_error ("Expected log file: %s", name);
+}
+
+static gboolean
+match_instance_log (const gchar *relative, gpointer data)
+{
+  return mesh_instance_matches_log_path (data, relative);
+}
+
+static void
+other_logs_read_and_delete (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-other-logs-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "latest.log", "first launch output");
+  put (root, "broken.log.gz", "invalid compressed file");
+  g_autoptr (GBytes) contents = g_bytes_new_static ("archived log", strlen ("archived log"));
+  g_autoptr (GBytes) compressed = mesh_gzip_compress (contents, &error);
+  g_assert_no_error (error);
+  g_assert_nonnull (compressed);
+  g_autofree gchar *archive = g_build_filename (root, "archive.log.gz", NULL);
+  g_assert_true (mesh_fs_write (archive, compressed, &error));
+  g_assert_no_error (error);
+
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  put (root, "instances/demo/instance.cfg", "InstanceType=OneSix\nname=Demo\n");
+  put (root, "instances/demo/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "demo");
+  g_assert_nonnull (instance);
+  MeshPageSpec spec = mesh_other_logs_page_new (root, match_instance_log, g_object_ref (instance), g_object_unref, settings, NULL);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 560, 420);
+  adw_window_set_content (ADW_WINDOW (window), spec.content);
+  gtk_window_present (window);
+  spec.opened (spec.content);
+  GtkDropDown *files = GTK_DROP_DOWN (find_widget (spec.content, GTK_TYPE_DROP_DOWN, NULL));
+  GtkWidget *log = find_widget (spec.content, GTK_TYPE_TEXT_VIEW, NULL);
+  g_assert_nonnull (files);
+  g_assert_nonnull (log);
+  GtkTextBuffer *buffer = gtk_text_view_get_buffer (GTK_TEXT_VIEW (log));
+  g_assert_false (gtk_widget_get_sensitive (find_button (spec.content, "Copy")));
+
+  select_log_file (files, "archive.log.gz");
+  assert_log_contains (buffer, "archived log");
+  select_log_file (files, "broken.log.gz");
+  assert_log_contains (buffer, "is not readable");
+  select_log_file (files, "latest.log");
+  assert_log_contains (buffer, "first launch output");
+  put (root, "latest.log", "new launch output");
+  g_assert_true (click_label (spec.content, "Reload"));
+  assert_log_contains (buffer, "new launch output");
+  g_assert_true (gtk_widget_get_sensitive (find_button (spec.content, "Copy")));
+
+  select_log_file (files, "archive.log.gz");
+  g_assert_true (click_label (spec.content, "Delete"));
+  AdwAlertDialog *dialog = wait_for_alert (window, "Delete");
+  g_assert_cmpstr (adw_alert_dialog_get_default_response (dialog), ==, "cancel");
+  g_assert_true (click_label (GTK_WIDGET (dialog), "No"));
+  settle_window_layout ();
+  g_assert_true (g_file_test (archive, G_FILE_TEST_IS_REGULAR));
+  g_assert_true (click_label (spec.content, "Delete"));
+  dialog = wait_for_alert (window, "Delete");
+  g_assert_true (click_label (GTK_WIDGET (dialog), "Yes"));
+  settle_window_layout ();
+  g_assert_false (g_file_test (archive, G_FILE_TEST_EXISTS));
+
+  GListModel *choices = gtk_drop_down_get_model (files);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (g_list_model_get_n_items (choices) != 2 && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      choices = gtk_drop_down_get_model (files);
+      g_usleep (10000);
+    }
+  g_assert_cmpuint (g_list_model_get_n_items (choices), ==, 2);
+  g_assert_true (click_label (spec.content, "Clean"));
+  dialog = wait_for_alert (window, "Clean up");
+  g_assert_true (click_label (GTK_WIDGET (dialog), "OK"));
+  settle_window_layout ();
+  g_autofree gchar *latest = g_build_filename (root, "latest.log", NULL);
+  g_autofree gchar *broken = g_build_filename (root, "broken.log.gz", NULL);
+  g_assert_false (g_file_test (latest, G_FILE_TEST_EXISTS));
+  g_assert_false (g_file_test (broken, G_FILE_TEST_EXISTS));
+  spec.closed (spec.content);
+  gtk_window_destroy (window);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
 typedef struct
 {
   MeshInstance *instance;
@@ -2152,6 +2426,648 @@ find_check (GtkWidget *root, const gchar *label)
         return check;
     }
   return NULL;
+}
+
+#ifdef MESH_MODPLATFORM_HTTP
+static void
+wait_for_catalog_items (GListModel *model, guint count)
+{
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (g_list_model_get_n_items (model) != count && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_cmpuint (g_list_model_get_n_items (model), ==, count);
+}
+
+static GtkSingleSelection *
+catalog_selection (GtkWidget *page)
+{
+  GtkWidget *list = find_widget (page, GTK_TYPE_LIST_VIEW, NULL);
+  g_assert_nonnull (list);
+  GtkSelectionModel *model = gtk_list_view_get_model (GTK_LIST_VIEW (list));
+  g_assert_true (GTK_IS_SINGLE_SELECTION (model));
+  return GTK_SINGLE_SELECTION (model);
+}
+
+static void
+technic_catalog_reply (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) data;
+  const gchar *body;
+  if (g_str_has_suffix (path, "/trending"))
+    body = "{\"modpacks\":[{\"name\":\"Vanilla\",\"slug\":\"vanilla\"},{\"name\":\"Workshop\",\"slug\":\"workshop\"}]}";
+  else if (g_str_has_suffix (path, "/search"))
+    {
+      g_assert_cmpstr (g_hash_table_lookup (query, "q"), ==, "Solder & mods");
+      body = "{\"modpacks\":[{\"name\":\"Workshop\",\"slug\":\"workshop\"}]}";
+    }
+  else if (g_str_has_suffix (path, "/solder/modpack/workshop"))
+    body = "{\"recommended\":\"1.0\",\"latest\":\"2.0\",\"builds\":[\"1.0\",\"2.0\"]}";
+  else if (g_str_has_suffix (path, "/modpack/workshop"))
+    body = "{\"name\":\"workshop\",\"displayName\":\"Workshop\",\"solder\":\"https://example.test/solder/\","
+           "\"minecraft\":\"1.12.2\",\"version\":\"2.0\",\"user\":\"Workshop Author\","
+           "\"description\":\"A test modpack\",\"platformUrl\":\"https://example.test/workshop\"}";
+  else
+    g_error ("Unexpected Technic request: %s", path);
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/json", SOUP_MEMORY_STATIC, body, strlen (body));
+}
+
+static void
+technic_catalog_install_selection (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  soup_server_add_handler (server, NULL, technic_catalog_reply, NULL, NULL);
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_local_request), base);
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-technic-page-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autofree gchar *icons_path = g_build_filename (root, "icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icons_path, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
+  GtkWindow *window = mesh_new_instance_dialog_new (NULL, instances, icons, NULL, NULL);
+  MeshPageSpec page = mesh_technic_page_new (window, session, NULL);
+  mesh_new_instance_dialog_add_page (window, &page);
+  g_autoptr (MeshInstanceTask) task = NULL;
+  mesh_new_instance_dialog_choose (window, page.id, instance_chosen, &task);
+  GtkSingleSelection *selection = catalog_selection (page.content);
+  wait_for_catalog_items (G_LIST_MODEL (selection), 1);
+  GtkWidget *search = find_widget (page.content, GTK_TYPE_SEARCH_ENTRY, NULL);
+  g_assert_nonnull (search);
+  gtk_editable_set_text (GTK_EDITABLE (search), "Solder & mods");
+  g_signal_emit_by_name (search, "activate");
+  wait_for_catalog_items (G_LIST_MODEL (selection), 1);
+  gtk_single_selection_set_selected (selection, 0);
+  GtkDropDown *versions = GTK_DROP_DOWN (find_widget (page.content, GTK_TYPE_DROP_DOWN, NULL));
+  g_assert_nonnull (versions);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while ((!gtk_drop_down_get_model (versions) || g_list_model_get_n_items (gtk_drop_down_get_model (versions)) != 2) &&
+         g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_nonnull (gtk_drop_down_get_model (versions));
+  g_assert_cmpuint (g_list_model_get_n_items (gtk_drop_down_get_model (versions)), ==, 2);
+  GtkStringObject *recommended = gtk_drop_down_get_selected_item (versions);
+  g_assert_nonnull (recommended);
+  g_assert_cmpstr (gtk_string_object_get_string (recommended), ==, "1.0");
+  gtk_drop_down_set_selected (versions, 0);
+  GtkWidget *accept = find_button (GTK_WIDGET (window), "Create");
+  g_assert_nonnull (accept);
+  g_assert_true (gtk_widget_is_sensitive (accept));
+  g_signal_emit_by_name (accept, "clicked");
+  iterate ();
+  g_assert_nonnull (task);
+  g_assert_cmpstr (mesh_instance_task_options (task)->name, ==, "Workshop 2.0");
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static gboolean
+route_ftb_catalog (GSignalInvocationHint *hint, guint count, const GValue *values, gpointer data)
+{
+  (void) hint;
+  g_assert_cmpuint (count, ==, 2);
+  SoupMessage *message = g_value_get_object (&values[1]);
+  g_assert_nonnull (strstr (g_uri_get_path (soup_message_get_uri (message)), "/static/"));
+  route_local_request (NULL, message, data);
+  return TRUE;
+}
+
+static void
+legacy_catalog_reply (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) query;
+  (void) data;
+  const gchar *body;
+  if (g_str_has_suffix (path, "/modpacks.xml"))
+    body = "<modpacks><modpack name=\"Zed Pack\" version=\"1.2\" oldVersions=\"1.0;1.1\" mcVersion=\"1.12.2\" dir=\"zed\" url=\"pack.zip\"/>"
+           "<modpack name=\"Alpha Pack\" version=\"2.0\" mcVersion=\"1.7.10\" dir=\"alpha\" url=\"pack.zip\"/></modpacks>";
+  else if (g_str_has_suffix (path, "/thirdparty.xml"))
+    body = "<modpacks/>";
+  else if (g_str_has_suffix (path, "/testcode.xml"))
+    body = "<modpacks><modpack name=\"Private Pack\" version=\"1.2\" oldVersions=\"1.0\" mcVersion=\"1.7.10\" dir=\"hidden\" url=\"private.zip\"/></modpacks>";
+  else
+    g_error ("Unexpected FTB request: %s", path);
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/xml", SOUP_MEMORY_STATIC, body, strlen (body));
+}
+
+static void
+legacy_catalog_private_codes (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  soup_server_add_handler (server, NULL, legacy_catalog_reply, NULL, NULL);
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  guint signal = g_signal_lookup ("request-queued", G_OBJECT_TYPE (session));
+  g_assert_cmpuint (signal, !=, 0);
+  /* The legacy catalogue downloader creates its own worker sessions. */
+  gulong route = g_signal_add_emission_hook (signal, 0, route_ftb_catalog, base, NULL);
+  g_assert_cmpuint (route, !=, 0);
+
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-ftb-legacy-page-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autofree gchar *icons_path = g_build_filename (root, "icons", NULL);
+  g_autoptr (MeshIconList) icons = mesh_icon_list_new (NULL, icons_path, NULL, NULL, NULL, &error);
+  g_assert_no_error (error);
+  GtkWindow *window = mesh_new_instance_dialog_new (NULL, instances, icons, NULL, NULL);
+  MeshPageSpec page = mesh_ftb_legacy_page_new (window, root, session, NULL);
+  mesh_new_instance_dialog_add_page (window, &page);
+  mesh_new_instance_dialog_choose (window, page.id, NULL, NULL);
+  GtkWidget *switcher = find_widget (page.content, GTK_TYPE_STACK_SWITCHER, NULL);
+  g_assert_nonnull (switcher);
+  GtkStack *tabs = gtk_stack_switcher_get_stack (GTK_STACK_SWITCHER (switcher));
+  GtkSingleSelection *public = catalog_selection (gtk_stack_get_child_by_name (tabs, "public"));
+  wait_for_catalog_items (G_LIST_MODEL (public), 2);
+  GtkDropDown *sort = GTK_DROP_DOWN (find_widget (page.content, GTK_TYPE_DROP_DOWN, NULL));
+  g_assert_nonnull (sort);
+  gtk_drop_down_set_selected (sort, 1);
+  g_autoptr (MeshContentProject) first = g_list_model_get_item (G_LIST_MODEL (public), 0);
+  g_assert_cmpstr (mesh_content_project_info (first)->name, ==, "Alpha Pack");
+
+  gtk_stack_set_visible_child_name (tabs, "private");
+  GtkWidget *private = gtk_stack_get_child_by_name (tabs, "private");
+  GtkSingleSelection *packs = catalog_selection (private);
+  GtkWidget *remove = find_button (private, "Remove selected pack");
+  g_assert_nonnull (remove);
+  g_assert_false (gtk_widget_is_sensitive (remove));
+  g_assert_true (click_label (private, "Add pack"));
+  AdwAlertDialog *alert = wait_for_alert (window, "Add FTB pack");
+  gtk_editable_set_text (GTK_EDITABLE (adw_alert_dialog_get_extra_child (alert)), "  testcode  ");
+  g_assert_true (click_label (GTK_WIDGET (alert), "OK"));
+  wait_for_catalog_items (G_LIST_MODEL (packs), 1);
+  gtk_single_selection_set_selected (packs, 0);
+  g_assert_true (gtk_widget_is_sensitive (remove));
+  GtkDropDown *versions = GTK_DROP_DOWN (find_widget (private, GTK_TYPE_DROP_DOWN, NULL));
+  g_assert_nonnull (versions);
+  g_assert_cmpuint (g_list_model_get_n_items (gtk_drop_down_get_model (versions)), ==, 2);
+  g_autofree gchar *codes = g_build_filename (root, "private_packs.txt", NULL);
+  g_autofree gchar *saved = NULL;
+  g_assert_true (g_file_get_contents (codes, &saved, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (g_strstrip (saved), ==, "testcode");
+  g_signal_emit_by_name (remove, "clicked");
+  alert = wait_for_alert (window, "Remove pack");
+  g_assert_true (click_label (GTK_WIDGET (alert), "No"));
+  settle_window_layout ();
+  g_assert_cmpuint (g_list_model_get_n_items (G_LIST_MODEL (packs)), ==, 1);
+  g_signal_emit_by_name (remove, "clicked");
+  alert = wait_for_alert (window, "Remove pack");
+  g_assert_true (click_label (GTK_WIDGET (alert), "Yes"));
+  wait_for_catalog_items (G_LIST_MODEL (packs), 0);
+  g_assert_false (gtk_widget_is_sensitive (remove));
+  g_clear_pointer (&saved, g_free);
+  g_assert_true (g_file_get_contents (codes, &saved, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (g_strstrip (saved), ==, "");
+  gtk_window_close (window);
+  iterate ();
+  g_signal_remove_emission_hook (signal, route);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+#endif
+
+static void
+managed_pack_local_preflight (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-managed-local-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "instances/demo/instance.cfg", "InstanceType=OneSix\nname=Local pack\nPackProvider=modrinth\n");
+  put (root, "instances/demo/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  put (root, "instances/demo/.minecraft/options.txt", "user data");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "demo");
+  MeshPageSpec page = mesh_managed_pack_page_new (instance, instances, NULL, NULL, NULL, NULL);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 720, 510);
+  adw_window_set_content (ADW_WINDOW (window), page.content);
+  gtk_window_present (window);
+  g_assert_true (page.should_display (page.content));
+  page.opened (page.content);
+  GtkWidget *entry = find_widget (page.content, GTK_TYPE_ENTRY, NULL);
+  GtkWidget *update = find_button (page.content, "Update Pack");
+  g_assert_nonnull (entry);
+  g_assert_nonnull (update);
+  g_assert_true (gtk_widget_is_visible (gtk_widget_get_parent (entry)));
+  const gchar *const urls[] = { "", "file:///pack.mrpack", "  https://example.test/pack.mrpack  ", "https://example.test/pack.mrpack" };
+  const gchar *const expected[] = { "No URL", "Invalid URL", "Instance is running", "Pack file list unavailable" };
+  for (guint i = 0; i < G_N_ELEMENTS (urls); ++i)
+    {
+      mesh_instance_set_running (instance, i == 2);
+      gtk_editable_set_text (GTK_EDITABLE (entry), urls[i]);
+      g_signal_emit_by_name (update, "clicked");
+      AdwAlertDialog *alert = wait_for_alert (window, expected[i]);
+      g_assert_true (click_label (GTK_WIDGET (alert), i == 3 ? "No" : "OK"));
+      settle_window_layout ();
+    }
+  gtk_window_destroy (window);
+  g_autoptr (MeshInstanceList) reloaded = instances_new (root);
+  g_autoptr (MeshInstance) saved = mesh_instance_list_find (reloaded, "demo");
+  g_autofree gchar *saved_url = mesh_instance_pack_field (saved, "PackUpdateUrl");
+  g_assert_cmpstr (saved_url, ==, "https://example.test/pack.mrpack");
+  g_autofree gchar *options = g_build_filename (mesh_instance_path (saved, MESH_INSTANCE_GAME_ROOT), "options.txt", NULL);
+  g_autofree gchar *contents = NULL;
+  g_assert_true (g_file_get_contents (options, &contents, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_cmpstr (contents, ==, "user data");
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+#ifdef MESH_MODPLATFORM_HTTP
+static void
+managed_versions_reply (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) query;
+  guint *calls = data;
+  g_assert_cmpstr (path, ==, "/v2/project/demo/version");
+  const gchar *versions =
+      "[{\"id\":\"next\",\"name\":\"Next release\",\"version_number\":\"2.0\",\"version_type\":\"release\","
+      "\"game_versions\":[\"1.21.1\"],\"changelog\":\"## New release\",\"files\":[{\"url\":\"https://example.test/next.mrpack\",\"filename\":\"next.mrpack\"}]},"
+      "{\"id\":\"installed\",\"name\":\"Current release\",\"version_number\":\"1.0\",\"version_type\":\"release\","
+      "\"files\":[{\"url\":\"https://example.test/installed.mrpack\",\"filename\":\"installed.mrpack\"}]},"
+      "{\"id\":\"unavailable\",\"name\":\"Missing archive\",\"version_number\":\"0.9\"}]";
+  const gchar *body = (*calls)++ == 0 ? "[]" : versions;
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/json", SOUP_MEMORY_STATIC, body, strlen (body));
+}
+
+static void
+managed_pack_catalog_retry (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  guint calls = 0;
+  soup_server_add_handler (server, NULL, managed_versions_reply, &calls, NULL);
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autoptr (SoupSession) session = soup_session_new ();
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_local_request), base);
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-managed-catalog-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "instances/demo/instance.cfg",
+       "InstanceType=OneSix\nname=Pack 1.0\nPackProvider=modrinth\nPackId=demo\nPackVersionId=installed\nPackVersionLabel=1.0\n");
+  put (root, "instances/demo/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "demo");
+  MeshPageSpec page = mesh_managed_pack_page_new (instance, instances, session, NULL, NULL, NULL);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 720, 510);
+  adw_window_set_content (ADW_WINDOW (window), page.content);
+  gtk_window_present (window);
+  g_assert_true (page.should_display (page.content));
+  page.opened (page.content);
+  GtkWidget *reload = find_button (page.content, "Reload page");
+  g_assert_nonnull (reload);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while (!gtk_widget_get_visible (reload) && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_true (gtk_widget_get_visible (reload));
+  g_assert_cmpuint (calls, ==, 1);
+  gint minimum_height = 0;
+  gtk_widget_measure (GTK_WIDGET (window), GTK_ORIENTATION_VERTICAL, -1, &minimum_height, NULL, NULL, NULL);
+  g_assert_cmpint (minimum_height, <=, 313);
+  GtkWidget *update = find_button (page.content, "Cannot update!");
+  g_assert_nonnull (update);
+  g_assert_false (gtk_widget_is_sensitive (update));
+  g_signal_emit_by_name (reload, "clicked");
+  GtkDropDown *versions = GTK_DROP_DOWN (find_widget (page.content, GTK_TYPE_DROP_DOWN, NULL));
+  g_assert_nonnull (versions);
+  deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+  while ((!gtk_drop_down_get_model (versions) || g_list_model_get_n_items (gtk_drop_down_get_model (versions)) != 3) &&
+         g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_cmpuint (calls, ==, 2);
+  g_assert_false (gtk_widget_get_visible (reload));
+  gtk_window_set_default_size (window, 400, 313);
+  settle_window_layout ();
+  gtk_widget_measure (GTK_WIDGET (window), GTK_ORIENTATION_VERTICAL, -1, &minimum_height, NULL, NULL, NULL);
+  g_assert_cmpint (minimum_height, <=, 313);
+  GListModel *model = gtk_drop_down_get_model (versions);
+  g_assert_nonnull (model);
+  g_assert_cmpuint (g_list_model_get_n_items (model), ==, 3);
+  g_autoptr (GtkStringObject) current = g_list_model_get_item (model, 1);
+  g_assert_true (g_str_has_suffix (gtk_string_object_get_string (current), " (Current)"));
+  g_assert_cmpuint (gtk_drop_down_get_selected (versions), ==, 0);
+  g_assert_true (gtk_widget_is_sensitive (update));
+  gtk_drop_down_set_selected (versions, 2);
+  g_assert_false (gtk_widget_is_sensitive (update));
+  gtk_drop_down_set_selected (versions, 0);
+  g_assert_true (gtk_widget_is_sensitive (update));
+  g_signal_emit_by_name (update, "clicked");
+  AdwAlertDialog *confirm = wait_for_alert (window, "Pack file list unavailable");
+  g_assert_true (click_label (GTK_WIDGET (confirm), "No"));
+  settle_window_layout ();
+  g_assert_cmpuint (calls, ==, 2);
+  g_assert_false (mesh_instance_is_applying_pack_update (instance));
+  gtk_window_destroy (window);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+#endif
+
+static void
+pack_export_options (gconstpointer data)
+{
+  if (!requires_display (TRUE))
+    return;
+  gboolean modrinth = GPOINTER_TO_INT (data);
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-pack-dialog-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "instances/demo/instance.cfg", "InstanceType=OneSix\nname=Demo\n");
+  put (root, "instances/demo/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  put (root, "instances/demo/.minecraft/options.txt", "settings");
+  put (root, "instances/demo/.minecraft/logs/latest.log", "private log");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "demo");
+  GtkWindow *window = mesh_export_pack_dialog_new (NULL, MESH_MINECRAFT_INSTANCE (instance), modrinth);
+  gtk_window_present (window);
+  settle_window_layout ();
+  GtkWidget *ok = find_button (GTK_WIDGET (window), "OK");
+  g_assert_nonnull (ok);
+  GtkGrid *fields = GTK_GRID (find_widget (GTK_WIDGET (window), GTK_TYPE_GRID, NULL));
+  g_assert_nonnull (fields);
+  GtkEditable *name = GTK_EDITABLE (gtk_grid_get_child_at (fields, 1, 0));
+  GtkEditable *version = GTK_EDITABLE (gtk_grid_get_child_at (fields, 1, 1));
+  gtk_editable_set_text (name, "Export fixture");
+  gtk_editable_set_text (version, "   ");
+  g_assert_false (gtk_widget_is_sensitive (ok));
+  gtk_editable_set_text (version, "2.0");
+  g_assert_true (gtk_widget_is_sensitive (ok));
+  GtkCheckButton *optional = find_check (GTK_WIDGET (window), "Mark disabled files as optional");
+  g_assert_nonnull (optional);
+  gtk_check_button_set_active (optional, TRUE);
+  GtkCheckButton *options = find_check (GTK_WIDGET (window), "options.txt");
+  g_assert_nonnull (options);
+  g_assert_true (gtk_check_button_get_active (options));
+  gtk_check_button_set_active (options, FALSE);
+  g_assert_null (find_check (GTK_WIDGET (window), "logs"));
+
+  if (modrinth)
+    {
+      GtkWidget *summary = find_widget (gtk_grid_get_child_at (fields, 1, 2), GTK_TYPE_TEXT_VIEW, NULL);
+      g_assert_nonnull (summary);
+      gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (summary)), "An export summary", -1);
+      g_assert_null (find_check (GTK_WIDGET (window), "Recommended Memory:"));
+    }
+  else
+    {
+      GtkEditable *author = GTK_EDITABLE (gtk_grid_get_child_at (fields, 1, 2));
+      gtk_editable_set_text (author, "Pack team");
+      GtkCheckButton *memory = find_check (GTK_WIDGET (window), "Recommended Memory:");
+      GtkWidget *spin = find_widget (GTK_WIDGET (window), GTK_TYPE_SPIN_BUTTON, NULL);
+      g_assert_nonnull (memory);
+      g_assert_nonnull (spin);
+      g_assert_false (gtk_widget_is_sensitive (spin));
+      gtk_check_button_set_active (memory, TRUE);
+      g_assert_true (gtk_widget_is_sensitive (spin));
+      gtk_spin_button_set_value (GTK_SPIN_BUTTON (spin), 4096);
+    }
+  gtk_window_close (window);
+  g_autoptr (MeshInstanceList) reloaded = instances_new (root);
+  g_autoptr (MeshInstance) saved = mesh_instance_list_find (reloaded, "demo");
+  g_autofree gchar *saved_name = mesh_instance_setting_string (saved, "ExportName", NULL);
+  g_autofree gchar *saved_version = mesh_instance_setting_string (saved, "ExportVersion", NULL);
+  g_assert_cmpstr (saved_name, ==, "Export fixture");
+  g_assert_cmpstr (saved_version, ==, "2.0");
+  g_assert_true (mesh_instance_setting_boolean (saved, "ExportOptionalFiles"));
+  if (modrinth)
+    {
+      g_autofree gchar *summary = mesh_instance_setting_string (saved, "ExportSummary", NULL);
+      g_assert_cmpstr (summary, ==, "An export summary");
+    }
+  else
+    {
+      g_autofree gchar *author = mesh_instance_setting_string (saved, "ExportAuthor", NULL);
+      g_assert_cmpstr (author, ==, "Pack team");
+      g_assert_cmpint (mesh_instance_setting_integer (saved, "ExportRecommendedRAM"), ==, 4096);
+    }
+  g_autofree gchar *ignore_path = g_build_filename (mesh_instance_root (saved), ".packignore", NULL);
+  g_autofree gchar *ignored = NULL;
+  g_assert_true (g_file_get_contents (ignore_path, &ignored, NULL, &error));
+  g_assert_no_error (error);
+  g_assert_nonnull (strstr (ignored, "options.txt"));
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
+assert_buffer_text (GtkTextBuffer *buffer, const gchar *expected)
+{
+  GtkTextIter start, end;
+  gtk_text_buffer_get_bounds (buffer, &start, &end);
+  g_autofree gchar *text = gtk_text_buffer_get_text (buffer, &start, &end, FALSE);
+  g_assert_cmpstr (text, ==, expected);
+}
+
+static void
+export_mod_list_preview (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  const MeshContentListItem first = { .name = "Alpha & Beta", .version = "2.0", .mod_id = "alpha", .filename = "alpha.jar" };
+  const MeshContentListItem second = { .name = "Gamma", .mod_id = "gamma" };
+  g_autoptr (GPtrArray) items = g_ptr_array_new ();
+  g_ptr_array_add (items, (gpointer) &first);
+  g_ptr_array_add (items, (gpointer) &second);
+  GtkWindow *window = mesh_export_list_dialog_new (NULL, "Fixture pack", items);
+  g_clear_pointer (&items, g_ptr_array_unref);
+  gtk_window_present (window);
+  settle_window_layout ();
+  GtkWidget *root = GTK_WIDGET (window);
+  GtkDropDown *format = GTK_DROP_DOWN (find_widget (root, GTK_TYPE_DROP_DOWN, NULL));
+  GtkWidget *template = find_widget (root, GTK_TYPE_TEXT_VIEW, NULL);
+  GtkWidget *panes = find_widget (root, GTK_TYPE_PANED, NULL);
+  g_assert_nonnull (format);
+  g_assert_nonnull (template);
+  g_assert_nonnull (panes);
+  GtkWidget *raw = find_widget (gtk_paned_get_start_child (GTK_PANED (panes)), GTK_TYPE_TEXT_VIEW, NULL);
+  g_assert_nonnull (raw);
+  GtkTextBuffer *pattern = gtk_text_view_get_buffer (GTK_TEXT_VIEW (template));
+  GtkTextBuffer *preview = gtk_text_view_get_buffer (GTK_TEXT_VIEW (raw));
+  gtk_drop_down_set_selected (format, MESH_LIST_CSV);
+  GtkCheckButton *version = find_check (root, "Version");
+  g_assert_nonnull (version);
+  gtk_check_button_set_active (version, TRUE);
+  assert_buffer_text (preview, "Alpha & Beta,2.0\nGamma,");
+  gtk_drop_down_set_selected (format, MESH_LIST_TEXT);
+  assert_buffer_text (preview, "Alpha & Beta [2.0]\nGamma");
+  gtk_text_buffer_set_text (pattern, "{mod_id}:{filename}", -1);
+  g_assert_cmpuint (gtk_drop_down_get_selected (format), ==, MESH_LIST_CUSTOM);
+  g_assert_false (gtk_widget_get_visible (GTK_WIDGET (version)));
+  assert_buffer_text (preview, "alpha:alpha.jar\ngamma:");
+  gtk_drop_down_set_selected (format, MESH_LIST_MARKDOWN);
+  assert_buffer_text (preview, "- Alpha & Beta [2\\.0]\n- Gamma");
+  gtk_drop_down_set_selected (format, MESH_LIST_CUSTOM);
+  assert_buffer_text (pattern, "{mod_id}:{filename}");
+  g_assert_true (click_label (root, "Cancel"));
+}
+
+typedef struct
+{
+  GStrv mods;
+  gboolean done;
+} OptionalModResult;
+
+static void
+optional_mods_selected (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  OptionalModResult *selection = data;
+  g_autoptr (GError) error = NULL;
+  selection->mods = mesh_atl_optional_mod_dialog_finish (result, &error);
+  g_assert_no_error (error);
+  selection->done = TRUE;
+}
+
+static void
+optional_mod_selection (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  const gchar json[] =
+      "{\"warnings\":{\"beta\":\"Beta changes the renderer.\"},\"mods\":["
+      "{\"name\":\"Alpha\",\"client\":true,\"optional\":true,\"selected\":true,\"recommended\":true,\"group\":\"render\",\"depends\":[\"Shared\"]},"
+      "{\"name\":\"Beta\",\"client\":true,\"optional\":true,\"group\":\"render\",\"warning\":\"beta\",\"depends\":[\"Beta Library\"]},"
+      "{\"name\":\"Shared\",\"client\":true,\"optional\":true,\"hidden\":true},"
+      "{\"name\":\"Beta Library\",\"client\":true,\"optional\":true,\"library\":true},"
+      "{\"name\":\"Server only\",\"optional\":true}]}";
+  g_autoptr (GBytes) bytes = g_bytes_new_static (json, sizeof json - 1);
+  g_autoptr (GError) error = NULL;
+  g_autoptr (JsonNode) node = mesh_json_parse (bytes, TRUE, &error);
+  g_assert_no_error (error);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 700, 490);
+  adw_window_set_content (ADW_WINDOW (window), gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
+  gtk_window_present (window);
+  OptionalModResult result = { 0 };
+  mesh_atl_optional_mod_dialog_choose (GTK_WIDGET (window), json_node_get_object (node), NULL, optional_mods_selected, &result);
+  AdwAlertDialog *dialog = wait_for_alert (window, "Optional Mods");
+  GtkListBox *rows = GTK_LIST_BOX (find_widget (GTK_WIDGET (dialog), GTK_TYPE_LIST_BOX, NULL));
+  g_assert_nonnull (rows);
+  GtkListBoxRow *first = gtk_list_box_get_row_at_index (rows, 0);
+  GtkListBoxRow *second = gtk_list_box_get_row_at_index (rows, 1);
+  g_assert_cmpstr (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (first)), ==, "Alpha");
+  g_assert_cmpstr (adw_preferences_row_get_title (ADW_PREFERENCES_ROW (second)), ==, "Beta");
+  g_assert_null (gtk_list_box_get_row_at_index (rows, 2));
+  GtkCheckButton *alpha = GTK_CHECK_BUTTON (find_widget (GTK_WIDGET (first), GTK_TYPE_CHECK_BUTTON, NULL));
+  GtkCheckButton *beta = GTK_CHECK_BUTTON (find_widget (GTK_WIDGET (second), GTK_TYPE_CHECK_BUTTON, NULL));
+  g_assert_true (gtk_check_button_get_active (alpha));
+  g_assert_false (gtk_check_button_get_active (beta));
+  g_assert_true (click_label (GTK_WIDGET (dialog), "Clear All"));
+  g_assert_false (gtk_check_button_get_active (alpha));
+  g_assert_true (click_label (GTK_WIDGET (dialog), "Select Recommended"));
+  g_assert_true (gtk_check_button_get_active (alpha));
+
+  gtk_check_button_set_active (beta, TRUE);
+  AdwAlertDialog *warning = wait_for_alert (window, "Warning");
+  g_assert_true (click_label (GTK_WIDGET (warning), "No"));
+  settle_window_layout ();
+  g_assert_true (gtk_check_button_get_active (alpha));
+  g_assert_false (gtk_check_button_get_active (beta));
+  gtk_check_button_set_active (beta, TRUE);
+  warning = wait_for_alert (window, "Warning");
+  g_assert_true (click_label (GTK_WIDGET (warning), "Yes"));
+  settle_window_layout ();
+  g_assert_false (gtk_check_button_get_active (alpha));
+  g_assert_true (gtk_check_button_get_active (beta));
+  g_assert_true (click_label (GTK_WIDGET (dialog), "Install"));
+  settle_window_layout ();
+  g_assert_true (result.done);
+  g_auto (GStrv) mods = result.mods;
+  g_assert_nonnull (mods);
+  g_assert_cmpuint (g_strv_length (mods), ==, 2);
+  g_assert_cmpstr (mods[0], ==, "Beta");
+  g_assert_cmpstr (mods[1], ==, "Beta Library");
+  gtk_window_destroy (window);
+}
+
+static void
+component_identity_selected (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) source;
+  g_autoptr (GError) error = NULL;
+  *(MeshComponentIdentity **) data = mesh_new_component_dialog_finish (result, &error);
+  g_assert_no_error (error);
+}
+
+static void
+new_component_validation (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  adw_window_set_content (ADW_WINDOW (window), gtk_box_new (GTK_ORIENTATION_VERTICAL, 0));
+  gtk_window_present (window);
+  const gchar *const blacklist[] = { "org.gnome.gitlab.msduman.meshmc.custom.alpha", "net.minecraft", NULL };
+  g_autoptr (MeshComponentIdentity) result = NULL;
+  mesh_new_component_dialog_choose (GTK_WIDGET (window), "Alpha", NULL, blacklist, NULL, component_identity_selected, &result);
+  AdwAlertDialog *dialog = wait_for_alert (window, "Add Empty Component");
+  GtkWidget *name = gtk_widget_get_first_child (adw_alert_dialog_get_extra_child (dialog));
+  GtkWidget *uid = gtk_widget_get_next_sibling (name);
+  g_assert_false (adw_alert_dialog_get_response_enabled (dialog, "ok"));
+  gtk_editable_set_text (GTK_EDITABLE (name), "  Pack Test 26  ");
+  g_assert_cmpstr (gtk_entry_get_placeholder_text (GTK_ENTRY (uid)), ==, "org.gnome.gitlab.msduman.meshmc.custom.packtest");
+  g_assert_true (adw_alert_dialog_get_response_enabled (dialog, "ok"));
+  gtk_editable_set_text (GTK_EDITABLE (uid), " net.minecraft ");
+  g_assert_false (adw_alert_dialog_get_response_enabled (dialog, "ok"));
+  gtk_editable_set_text (GTK_EDITABLE (uid), " org.example.fixture ");
+  g_assert_true (adw_alert_dialog_get_response_enabled (dialog, "ok"));
+  g_assert_true (click_label (GTK_WIDGET (dialog), "OK"));
+  settle_window_layout ();
+  g_assert_nonnull (result);
+  g_assert_cmpstr (result->name, ==, "Pack Test 26");
+  g_assert_cmpstr (result->uid, ==, "org.example.fixture");
+  gtk_window_destroy (window);
 }
 
 static void
@@ -2704,6 +3620,7 @@ main (int argc, char **argv)
   g_test_add_data_func ("/instance-ui/microsoft-verification-layout/compact", GINT_TO_POINTER (400), microsoft_verification_layout);
   g_test_add_func ("/instance-ui/profile-account-menu", profile_account_menu);
   g_test_add_func ("/instance-ui/first-run-setup", first_run_setup);
+  g_test_add_func ("/instance-ui/java-download-dialog", java_download_dialog);
   g_test_add_data_func ("/instance-ui/application-lifecycle", NULL, application_lifecycle);
   g_test_add_data_func ("/instance-ui/application-demo-without-account", GINT_TO_POINTER (TRUE), application_lifecycle);
   g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
@@ -2715,6 +3632,9 @@ main (int argc, char **argv)
   g_test_add_func ("/instance-ui/icon-theme-collision", icon_theme_collision);
 #ifdef MESH_MODPLATFORM_HTTP
   g_test_add_func ("/instance-ui/catalog-icons", catalog_icons);
+  g_test_add_func ("/instance-ui/technic-catalog-install-selection", technic_catalog_install_selection);
+  g_test_add_func ("/instance-ui/legacy-catalog-private-codes", legacy_catalog_private_codes);
+  g_test_add_func ("/instance-ui/managed-pack-catalog-retry", managed_pack_catalog_retry);
 #endif
   g_test_add_func ("/instance-ui/new-instance-and-icons", new_instance_and_icons);
   g_test_add_func ("/instance-ui/new-instance-compact-width", new_instance_compact_width);
@@ -2726,8 +3646,15 @@ main (int argc, char **argv)
   g_test_add_func ("/instance-ui/servers-edit-and-reload", servers_edit_and_reload);
   g_test_add_func ("/instance-ui/shortcut-dialog-writes-script", shortcut_dialog_writes_script);
   g_test_add_func ("/instance-ui/export-dialog-saves-exclusions", export_dialog_saves_exclusions);
+  g_test_add_data_func ("/instance-ui/pack-export-options/modrinth", GINT_TO_POINTER (TRUE), pack_export_options);
+  g_test_add_data_func ("/instance-ui/pack-export-options/curseforge", NULL, pack_export_options);
+  g_test_add_func ("/instance-ui/export-mod-list-preview", export_mod_list_preview);
+  g_test_add_func ("/instance-ui/optional-mod-selection", optional_mod_selection);
+  g_test_add_func ("/instance-ui/managed-pack-local-preflight", managed_pack_local_preflight);
+  g_test_add_func ("/instance-ui/new-component-validation", new_component_validation);
   g_test_add_func ("/instance-ui/mods-filter-and-toggle", mods_filter_and_toggle);
   g_test_add_func ("/instance-ui/screenshot-file-actions", screenshot_file_actions);
+  g_test_add_func ("/instance-ui/other-logs-read-and-delete", other_logs_read_and_delete);
   g_test_add_func ("/instance-ui/content-download-discard", content_download_discard);
   g_test_add_func ("/instance-ui/download-summary-ownership", download_summary_ownership);
   g_test_add_func ("/instance-ui/skin-render", skin_render);

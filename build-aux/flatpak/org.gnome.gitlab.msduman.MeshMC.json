@@ -1,5 +1,5 @@
 {
-    "id": "org.projecttick.MeshMC",
+    "id": "org.gnome.gitlab.msduman.MeshMC",
     "runtime": "org.gnome.Platform",
     "runtime-version": "51",
     "sdk": "org.gnome.Sdk",

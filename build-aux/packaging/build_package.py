@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 
 
-APP_ID = "org.projecttick.MeshMC"
+APP_ID = "org.gnome.gitlab.msduman.MeshMC"
 
 
 def output(*command):

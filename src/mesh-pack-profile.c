@@ -635,8 +635,8 @@ mesh_pack_profile_install_jar (MeshPackProfile *profile, const gchar *source, co
 {
   g_autofree gchar *uuid = g_uuid_string_random ();
   g_autofree gchar *filename = replace_main_jar ? g_strdup ("customjar-1.jar") : g_strconcat (uuid, ".jar", NULL);
-  g_autofree gchar *uid = replace_main_jar ? g_strdup ("customjar") : g_strconcat ("org.projecttick.meshmc.jarmod.", uuid, NULL);
-  g_autofree gchar *coordinate = replace_main_jar ? g_strdup ("org.projecttick.meshmc:customjar:1") : g_strconcat ("org.projecttick.meshmc.jarmods:", uuid, ":1", NULL);
+  g_autofree gchar *uid = replace_main_jar ? g_strdup ("customjar") : g_strconcat ("org.gnome.gitlab.msduman.meshmc.jarmod.", uuid, NULL);
+  g_autofree gchar *coordinate = replace_main_jar ? g_strdup ("org.gnome.gitlab.msduman.meshmc:customjar:1") : g_strconcat ("org.gnome.gitlab.msduman.meshmc.jarmods:", uuid, ":1", NULL);
   g_autofree gchar *source_name = g_path_get_basename (source);
   gchar *extension = strrchr (source_name, '.');
   if (extension && extension != source_name)

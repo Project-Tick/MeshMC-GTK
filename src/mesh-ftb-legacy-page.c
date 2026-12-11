@@ -478,21 +478,23 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   view->session = session ? g_object_ref (session) : NULL;
 #endif
   g_object_set_data_full (G_OBJECT (page), "mesh-ftb-legacy-page", view, free_view);
-  GtkWidget *header = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+  AdwWrapBox *header = ADW_WRAP_BOX (adw_wrap_box_new ());
+  adw_wrap_box_set_child_spacing (header, 8);
+  adw_wrap_box_set_line_spacing (header, 8);
   view->tabs = GTK_STACK (gtk_stack_new ());
   GtkWidget *switcher = gtk_stack_switcher_new ();
   gtk_stack_switcher_set_stack (GTK_STACK_SWITCHER (switcher), view->tabs);
   gtk_widget_set_hexpand (switcher, TRUE);
   gtk_widget_set_halign (switcher, GTK_ALIGN_START);
-  gtk_box_append (GTK_BOX (header), switcher);
+  adw_wrap_box_append (header, switcher);
   const gchar *labels[] = {
     C_ ("LegacyFTB::FilterModel|", "Sort by game version"),
     C_ ("LegacyFTB::FilterModel|", "Sort by name"),
     NULL,
   };
   view->order = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
-  gtk_box_append (GTK_BOX (header), GTK_WIDGET (view->order));
-  gtk_box_append (GTK_BOX (page), header);
+  adw_wrap_box_append (header, GTK_WIDGET (view->order));
+  gtk_box_append (GTK_BOX (page), GTK_WIDGET (header));
   gtk_widget_set_vexpand (GTK_WIDGET (view->tabs), TRUE);
   gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
 

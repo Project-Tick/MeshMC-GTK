@@ -665,7 +665,10 @@ button (AdwWrapBox *box, const gchar *title, GCallback callback, GtkWidget *page
 MeshPageSpec
 mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances, SoupSession *session, MeshHttpCache *cache, void (*updated) (GtkWidget *, gpointer), gpointer data)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+  GtkWidget *page = gtk_scrolled_window_new ();
+  GtkWidget *body = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (page), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (page), body);
   ManagedPackPage *view = g_new0 (ManagedPackPage, 1);
   view->instance = g_object_ref (instance);
   view->instances = g_object_ref (instances);
@@ -685,14 +688,14 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   GtkWidget *heading = gtk_label_new (C_ ("ManagedPackPage|", "Pack Information"));
   gtk_widget_add_css_class (heading, "heading");
   gtk_label_set_xalign (GTK_LABEL (heading), 0);
-  gtk_box_append (GTK_BOX (page), heading);
+  gtk_box_append (GTK_BOX (body), heading);
   GtkGrid *info = GTK_GRID (gtk_grid_new ());
   gtk_grid_set_column_spacing (info, 12);
   gtk_grid_set_row_spacing (info, 5);
   info_row (info, 0, NC_ ("ManagedPackPage|", "Pack Name:"), &view->name);
   view->version_row = info_row (info, 1, NC_ ("ManagedPackPage|", "Current version:"), &view->current);
   view->provider_row = info_row (info, 2, NC_ ("ManagedPackPage|", "Provider information:"), &view->origin);
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (info));
+  gtk_box_append (GTK_BOX (body), GTK_WIDGET (info));
 
   AdwWrapBox *controls = ADW_WRAP_BOX (adw_wrap_box_new ());
   adw_wrap_box_set_child_spacing (controls, 6);
@@ -719,21 +722,22 @@ mesh_managed_pack_page_new (MeshInstance *instance, MeshInstanceList *instances,
   gtk_accessible_update_relation (GTK_ACCESSIBLE (view->url), GTK_ACCESSIBLE_RELATION_LABELLED_BY, url_label, NULL, -1);
   view->update = button (controls, NC_ ("ManagedPackPage|", "Fetching versions..."), G_CALLBACK (update), page);
   view->file = button (controls, NC_ ("ManagedPackPage|", "Update From File"), G_CALLBACK (update_from_file), page);
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (controls));
+  gtk_box_append (GTK_BOX (body), GTK_WIDGET (controls));
 
   GtkWidget *changelog_label = gtk_label_new (C_ ("ManagedPackPage|", "Changelog"));
   gtk_widget_add_css_class (changelog_label, "heading");
   gtk_label_set_xalign (GTK_LABEL (changelog_label), 0);
-  gtk_box_append (GTK_BOX (page), changelog_label);
+  gtk_box_append (GTK_BOX (body), changelog_label);
   view->description = mesh_project_description_page_new (session, cache);
   mesh_project_description_page_set_cache_bucket (view->description, "managed-pack");
   mesh_project_description_page_set_link_handler (view->description, project_link, NULL);
+  gtk_scrolled_window_set_min_content_height (GTK_SCROLLED_WINDOW (view->description), 120);
   gtk_widget_set_vexpand (view->description, TRUE);
-  gtk_box_append (GTK_BOX (page), view->description);
+  gtk_box_append (GTK_BOX (body), view->description);
   view->reload = gtk_button_new_with_label (C_ ("ManagedPackPage|", "Reload page"));
   gtk_widget_set_halign (view->reload, GTK_ALIGN_START);
   gtk_widget_set_visible (view->reload, FALSE);
-  gtk_box_append (GTK_BOX (page), view->reload);
+  gtk_box_append (GTK_BOX (body), view->reload);
   g_signal_connect_object (view->reload, "clicked", G_CALLBACK (reload), page, 0);
   g_signal_connect_object (view->versions_box, "notify::selected", G_CALLBACK (version_selected), page, 0);
   g_signal_connect_object (view->url, "changed", G_CALLBACK (url_edited), page, 0);

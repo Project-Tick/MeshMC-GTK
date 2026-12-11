@@ -26,7 +26,7 @@ run_case (gconstpointer data)
   const Case *test = data;
   g_autoptr (GError) error = NULL;
   g_autofree gchar *classpath = g_strdup_printf ("%s%s%s", launcher_jar, G_SEARCHPATH_SEPARATOR_S, game_jar);
-  const gchar *argv[] = { java, "-cp", classpath, "org.projecttick.meshmc.EntryPoint", NULL };
+  const gchar *argv[] = { java, "-cp", classpath, "org.gnome.gitlab.msduman.meshmc.EntryPoint", NULL };
   g_autoptr (GSubprocess) process = g_subprocess_newv (argv,
                                                        G_SUBPROCESS_FLAGS_STDIN_PIPE | G_SUBPROCESS_FLAGS_STDOUT_PIPE |
                                                            G_SUBPROCESS_FLAGS_STDERR_MERGE,
