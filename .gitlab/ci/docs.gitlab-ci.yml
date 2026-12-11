@@ -9,7 +9,7 @@ pages:
   stage: docs
   needs: []
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "YongDo-Hyun"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PROJECT_NAMESPACE == "msduman"
   before_script:
     - pip3 install --user sphinx myst-parser furo
     - export PATH="$HOME/.local/bin:$PATH"

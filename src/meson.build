@@ -5,7 +5,7 @@ cfg.set_quoted('PASTE_EE_KEY', 'ay2miY3lWxUHEEzYucj5e4YShIuo1aaY43MfwsUAe')
 cfg.set_quoted('MSA_CLIENT_ID', '3035382c-8f73-493a-b579-d182905c2864')
 cfg.set_quoted('IMGUR_CLIENT_ID', '5b97b0713fba4a3')
 cfg.set_quoted('CURSEFORGE_API_KEY', get_option('curseforge_api_key'))
-cfg.set_quoted('BUG_TRACKER_URL', 'https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues')
+cfg.set_quoted('BUG_TRACKER_URL', 'https://gitlab.gnome.org/msduman/MeshMC/-/issues')
 
 files_mirrors = get_option('files_mirrors')
 meta_mirrors = get_option('meta_mirrors')
@@ -13,8 +13,9 @@ if files_mirrors.length() == 0 or meta_mirrors.length() == 0
   error('Each MeshMC site needs at least one base URL.')
 endif
 foreach url : files_mirrors + meta_mirrors
-  if not (url.startswith('https://') or url.startswith('http://')) or url.split('/').length() != 4 or url.split('/')[2] == '' or not url.endswith('/') or url.contains('"') or url.contains('\\')
-    error('MeshMC mirror URLs must have the form https://example.org/.')
+  parts = url.split('/')
+  if not (url.startswith('https://') or url.startswith('http://')) or parts.length() < 4 or parts[2] == '' or parts[2].contains('@') or not url.endswith('/') or url.contains('?') or url.contains('#') or url.contains('"') or url.contains('\\')
+    error('MeshMC mirror URLs must be HTTP(S) base URLs with a trailing slash, such as https://example.org/metadata/.')
   endif
 endforeach
 cfg.set('FILES_MIRRORS', '"' + '", "'.join(files_mirrors) + '", ')

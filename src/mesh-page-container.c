@@ -417,6 +417,6 @@ mesh_page_container_help (GtkWidget *container, GError **error)
   if (!page || !page->help || !*page->help)
     return FALSE;
   g_autofree gchar *path = g_uri_escape_string (page->help, "/#-._~", FALSE);
-  g_autofree gchar *uri = g_strconcat ("https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/wikis/", path, NULL);
+  g_autofree gchar *uri = g_strconcat ("https://gitlab.gnome.org/msduman/MeshMC/-/wikis/", path, NULL);
   return mesh_desktop_open_uri (uri, error);
 }

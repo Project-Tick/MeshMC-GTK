@@ -63,7 +63,7 @@ mesh_about_dialog_show (GtkWidget *parent)
       "copyright", "© 2025-2027 The Project Tick and MeshMC Contributors",
       "license-type", GTK_LICENSE_GPL_2_0,
       "website", "https://projecttick.org",
-      "issue-url", "https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items",
+      "issue-url", "https://gitlab.gnome.org/msduman/MeshMC/-/work_items",
       NULL);
   adw_dialog_present (dialog, parent);
 }

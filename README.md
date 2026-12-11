@@ -21,7 +21,7 @@ Licensed under Apache-2.0 and Microsoft Public License
 
 ### GTK
 
-Repository: https://gitlab.gnome.org/YongDo-Hyun/MeshMC
+Repository: https://gitlab.gnome.org/msduman/MeshMC
 
 [![Please do not theme this app](https://stopthemingmy.app/badge.svg)](https://stopthemingmy.app)
 
@@ -31,13 +31,13 @@ Licensed under GNU General Public License version 2 or later
 
 ## Contributing
 
-Contributions are welcome from all. This repository is managed in [GNOME GitLab](https://gitlab.gnome.org/YongDo-Hyun/MeshMC).
+Contributions are welcome from all. This repository is managed in [GNOME GitLab](https://gitlab.gnome.org/msduman/MeshMC).
 
 The [GNOME Code of Conduct](https://conduct.gnome.org/) applies to this project.
 
 * Want to contribute code? Fork this project and send PR.
-* Reporting a bug? Please submit it on the [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items).
-* If you get stuck or need help with anything at all, please use [GNOME GitLab Work Items](https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items) system.
+* Reporting a bug? Please submit it on the [GNOME GitLab Work Items](https://gitlab.gnome.org/msduman/MeshMC/-/work_items).
+* If you get stuck or need help with anything at all, please use [GNOME GitLab Work Items](https://gitlab.gnome.org/msduman/MeshMC/-/work_items) system.
 
 ## Building and installing
 

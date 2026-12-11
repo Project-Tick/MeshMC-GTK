@@ -37,7 +37,7 @@ stages:
   - release
 
 variables:
-  FDO_UPSTREAM_REPO: YongDo-Hyun/MeshMC
+  FDO_UPSTREAM_REPO: msduman/MeshMC
   GIT_SUBMODULE_STRATEGY: none
   MESON_BUILD_DIR: "_build"
 

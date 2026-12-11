@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: meshmc\n"
-"Report-Msgid-Bugs-To: https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/msduman/MeshMC/-/issues\n"
 "POT-Creation-Date: 2026-12-08 13:14+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"

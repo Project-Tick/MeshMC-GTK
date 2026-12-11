@@ -6,14 +6,14 @@
   <name>MeshMC</name>
   <shortname>meshmc</shortname>
   <shortdesc>A launcher for Minecraft: Java Edition</shortdesc>
-  <homepage rdf:resource="https://gitlab.gnome.org/YongDo-Hyun/MeshMC"/>
-  <bug-database rdf:resource="https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/work_items"/>
+  <homepage rdf:resource="https://gitlab.gnome.org/msduman/MeshMC"/>
+  <bug-database rdf:resource="https://gitlab.gnome.org/msduman/MeshMC/-/work_items"/>
   <programming-language>C</programming-language>
   <maintainer>
     <foaf:Person>
       <foaf:name>Mehmet Samet Duman</foaf:name>
       <foaf:mbox rdf:resource="mailto:yongdohyun@projecttick.org"/>
-      <gnome:userid>YongDo-Hyun</gnome:userid>
+      <gnome:userid>msduman</gnome:userid>
     </foaf:Person>
   </maintainer>
 </Project>

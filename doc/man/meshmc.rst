@@ -60,11 +60,11 @@ EXIT STATUS
 
 BUGS
 ----
-<https://gitlab.gnome.org/YongDo-Hyun/MeshMC/issues>
+<https://gitlab.gnome.org/msduman/MeshMC/issues>
 
 RESOURCES
 ---------
-GitHub: <https://gitlab.gnome.org/YongDo-Hyun/MeshMC>
+GitHub: <https://gitlab.gnome.org/msduman/MeshMC>
 
 Main website: <https://projecttick.org/gtk>
 
