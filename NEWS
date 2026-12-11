@@ -1,0 +1,19 @@
+Version 13.0
+~~~~~~~~~~~~
+Released: 2026-12-11
+
+This is a first stable release of GTK port with the following changes:
+
+- It has been rewritten in C, utilizing GTK, GLib, and various other dependencies.
+- The news system and the notifications system have been removed.
+- Updater has been removed.
+- Official Windows support has been removed.
+- Clang Format rules have been followed.
+- GitLab CI has been added.
+- Now licensed under GPL-2+.
+- Added Contributing rules.
+- All translations have been reset.
+- Flatpak packaging has been added.
+- Meson transition has been performed.
+- App ID has been changed.
+- Migration to GNOME GitLab completed (GTK only).
