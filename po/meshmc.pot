@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: meshmc\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/msduman/MeshMC/-/issues\n"
-"POT-Creation-Date: 2026-12-08 13:14+0300\n"
+"POT-Creation-Date: 2026-12-11 21:29+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -269,7 +269,7 @@ msgstr ""
 #: src/mesh-copy-instance-dialog.c:285 src/mesh-create-shortcut-dialog.c:787
 #: src/mesh-download-content-dialog.c:298
 #: src/mesh-download-content-dialog.c:378
-#: src/mesh-download-summary-dialog.c:294 src/mesh-export-instance-dialog.c:359
+#: src/mesh-download-summary-dialog.c:294 src/mesh-export-instance-dialog.c:366
 #: src/mesh-ftb-legacy-page.c:433 src/mesh-icon-picker-dialog.c:350
 #: src/mesh-java-page.c:306 src/mesh-launch-controller.c:123
 #: src/mesh-launch-controller.c:260 src/mesh-launch-controller.c:331
@@ -818,7 +818,7 @@ msgid "Create script instead of shortcut"
 msgstr ""
 
 #: src/mesh-create-shortcut-dialog.c:788 src/mesh-custom-message-box.c:48
-#: src/mesh-export-instance-dialog.c:360 src/mesh-ftb-legacy-page.c:433
+#: src/mesh-export-instance-dialog.c:367 src/mesh-ftb-legacy-page.c:433
 #: src/mesh-gui-util.c:308 src/mesh-icon-picker-dialog.c:350
 #: src/mesh-launch-controller.c:260 src/mesh-main-window.c:394
 #: src/mesh-modrinth-export-dialog.c:277 src/mesh-modrinth-export-dialog.c:363
@@ -995,31 +995,31 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/mesh-export-instance-dialog.c:107
+#: src/mesh-export-instance-dialog.c:114
 msgctxt "ExportInstanceDialog|"
 msgid "Error"
 msgstr ""
 
-#: src/mesh-export-instance-dialog.c:241
+#: src/mesh-export-instance-dialog.c:248
 msgctxt "ExportInstanceDialog|"
 msgid "Unable to export instance"
 msgstr ""
 
-#: src/mesh-export-instance-dialog.c:300
+#: src/mesh-export-instance-dialog.c:307
 msgctxt "ExportInstanceDialog|"
 msgid "Export %1"
 msgstr ""
 
-#: src/mesh-export-instance-dialog.c:330
+#: src/mesh-export-instance-dialog.c:337
 msgctxt "ExportInstanceDialog|"
 msgid "Export Instance"
 msgstr ""
 
-#: src/mesh-export-instance-dialog.c:383 src/mesh-export-pack-dialog.c:332
+#: src/mesh-export-instance-dialog.c:390 src/mesh-export-pack-dialog.c:332
 msgid "Name"
 msgstr ""
 
-#: src/mesh-export-instance-dialog.c:392
+#: src/mesh-export-instance-dialog.c:399
 msgid "Size"
 msgstr ""
 
@@ -1383,47 +1383,47 @@ msgctxt "LegacyFTB::Page|"
 msgid "Enter pack code:"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:489
+#: src/mesh-ftb-legacy-page.c:491
 msgctxt "LegacyFTB::FilterModel|"
 msgid "Sort by game version"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:490
+#: src/mesh-ftb-legacy-page.c:492
 msgctxt "LegacyFTB::FilterModel|"
 msgid "Sort by name"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:502
 msgctxt "LegacyFTB::Page|"
 msgid "Public"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:502
 msgctxt "LegacyFTB::Page|"
 msgid "3rd Party"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:502
 msgctxt "LegacyFTB::Page|"
 msgid "Private"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:514
+#: src/mesh-ftb-legacy-page.c:516
 msgctxt "LegacyFTB::Page|"
 msgid "Add pack"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:515
+#: src/mesh-ftb-legacy-page.c:517
 msgctxt "LegacyFTB::Page|"
 msgid "Remove selected pack"
 msgstr ""
 
-#: src/mesh-ftb-legacy-page.c:523
+#: src/mesh-ftb-legacy-page.c:525
 msgctxt "LegacyFTB::Page|"
 msgid "FTB Legacy"
 msgstr ""
 
-#: src/mesh-ftba-model.c:191
+#: src/mesh-ftba-model.c:192
 msgctxt "FTBApp"
 msgid "Description is missing in the FTB App instance."
 msgstr ""
@@ -3234,7 +3234,7 @@ msgctxt "ManagedPackPage|"
 msgid "Update Pack"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:720
+#: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:723
 msgctxt "ManagedPackPage|"
 msgid "Fetching versions..."
 msgstr ""
@@ -3376,47 +3376,47 @@ msgctxt "ManagedPackPage|"
 msgid "Modrinth pack"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:685
+#: src/mesh-managed-pack-page.c:688
 msgctxt "ManagedPackPage|"
 msgid "Pack Information"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:692
+#: src/mesh-managed-pack-page.c:695
 msgctxt "ManagedPackPage|"
 msgid "Pack Name:"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:693
+#: src/mesh-managed-pack-page.c:696
 msgctxt "ManagedPackPage|"
 msgid "Current version:"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:694
+#: src/mesh-managed-pack-page.c:697
 msgctxt "ManagedPackPage|"
 msgid "Provider information:"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:701
+#: src/mesh-managed-pack-page.c:704
 msgctxt "ManagedPackPage|"
 msgid "Update to version:"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:710
+#: src/mesh-managed-pack-page.c:713
 msgctxt "ManagedPackPage|"
 msgid "URL:"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:721
+#: src/mesh-managed-pack-page.c:724
 msgctxt "ManagedPackPage|"
 msgid "Update From File"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:724
+#: src/mesh-managed-pack-page.c:727
 msgctxt "ManagedPackPage|"
 msgid "Changelog"
 msgstr ""
 
-#: src/mesh-managed-pack-page.c:733
+#: src/mesh-managed-pack-page.c:737
 msgctxt "ManagedPackPage|"
 msgid "Reload page"
 msgstr ""

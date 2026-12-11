@@ -1,3 +1,11 @@
+Version 13.1
+~~~~~~~~~~~~
+Released: 2026-12-11
+
+This is a stable release of GTK port with the following changes:
+
+- Issues in the metadata have been fixed.
+
 Version 13.0
 ~~~~~~~~~~~~
 Released: 2026-12-11

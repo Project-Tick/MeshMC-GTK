@@ -1,4 +1,4 @@
-project('meshmc', 'c', version: '13.0', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
+project('meshmc', 'c', version: '13.1', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
 
 app_id = 'org.gnome.gitlab.msduman.MeshMC'
 gnome = import('gnome')

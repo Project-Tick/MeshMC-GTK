@@ -5,7 +5,7 @@
   <name>MeshMC</name>
   <summary>Manage and play Minecraft instances</summary>
   <developer id="org.projecttick">
-    <name>Project Tick</name>
+    <name>The Project Tick and MeshMC Contributors</name>
   </developer>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
@@ -55,6 +55,34 @@
     <display_length compare="ge">600</display_length>
   </recommends>
   <releases>
+    <release version="13.1" date="2026-12-11">
+      <description>
+        <p><em>This is a stable release of GTK port with the following changes:</em></p>
+        <ul>
+          <li>Issues in the metadata have been fixed.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="13.0" date="2026-12-11">
+      <description>
+        <p><em>This is a first stable release of GTK port with the following changes:</em></p>
+        <ul>
+          <li>It has been rewritten in C, utilizing GTK, GLib, and various other dependencies.</li>
+          <li>The news system and the notifications system have been removed.</li>
+          <li>Updater has been removed.</li>
+          <li>Official Windows support has been removed.</li>
+          <li>Clang Format rules have been followed.</li>
+          <li>GitLab CI has been added.</li>
+          <li>Now licensed under GPL-2+.</li>
+          <li>Added Contributing rules.</li>
+          <li>All translations have been reset.</li>
+          <li>Flatpak packaging has been added.</li>
+          <li>Meson transition has been performed.</li>
+          <li>App ID has been changed.</li>
+          <li>Migration to GNOME GitLab completed (GTK only).</li>
+        </ul>
+      </description>
+    </release>
     <release version="12.0" date="2026-11-23">
       <description>
         <p><em>Highlights</em></p>
