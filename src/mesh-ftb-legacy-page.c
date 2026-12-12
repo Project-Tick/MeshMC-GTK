@@ -465,7 +465,10 @@ closed (GtkWidget *page)
 MeshPageSpec
 mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSession *session, MeshHttpCache *cache)
 {
-  GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  GtkWidget *page = gtk_scrolled_window_new ();
+  GtkWidget *body = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
+  gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (page), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+  gtk_scrolled_window_set_child (GTK_SCROLLED_WINDOW (page), body);
   LegacyFtbPage *view = g_new0 (LegacyFtbPage, 1);
   view->dialog = dialog;
   g_object_add_weak_pointer (G_OBJECT (dialog), (gpointer *) &view->dialog);
@@ -494,9 +497,9 @@ mesh_ftb_legacy_page_new (GtkWindow *dialog, const gchar *data_directory, SoupSe
   };
   view->order = GTK_DROP_DOWN (gtk_drop_down_new_from_strings (labels));
   adw_wrap_box_append (header, GTK_WIDGET (view->order));
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (header));
+  gtk_box_append (GTK_BOX (body), GTK_WIDGET (header));
   gtk_widget_set_vexpand (GTK_WIDGET (view->tabs), TRUE);
-  gtk_box_append (GTK_BOX (page), GTK_WIDGET (view->tabs));
+  gtk_box_append (GTK_BOX (body), GTK_WIDGET (view->tabs));
 
   const gchar *ids[] = { "public", "third-party", "private" };
   const gchar *titles[] = { NC_ ("LegacyFTB::Page|", "Public"), NC_ ("LegacyFTB::Page|", "3rd Party"), NC_ ("LegacyFTB::Page|", "Private") };

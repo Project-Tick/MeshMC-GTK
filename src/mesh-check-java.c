@@ -40,11 +40,11 @@ check_free (gpointer data)
 static const gchar *
 architecture (void)
 {
-#if defined(__aarch64__) || defined(_M_ARM64)
+#if defined(__aarch64__) || defined(__arm64__)
   return "aarch64";
-#elif defined(__x86_64__) || defined(_M_X64)
+#elif defined(__x86_64__)
   return "amd64";
-#elif defined(__i386__) || defined(_M_IX86)
+#elif defined(__i386__)
   return "x86";
 #else
   return NULL;

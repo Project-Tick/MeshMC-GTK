@@ -17,9 +17,7 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#ifndef _WIN32
 #define _XOPEN_SOURCE 700
-#endif
 
 #include "mesh-java-download-task.h"
 
@@ -102,17 +100,6 @@ path_fragment (const gchar *path, gboolean allow_parent)
     {
       if (g_str_equal (*part, "..") && !allow_parent)
         return FALSE;
-#ifdef G_OS_WIN32
-      if (!**part || g_str_equal (*part, ".") || g_str_equal (*part, ".."))
-        continue;
-      gsize len = strlen (*part);
-      if (strpbrk (*part, "<>\"|?*") || (*part)[len - 1] == ' ' || (*part)[len - 1] == '.')
-        return FALSE;
-      g_autofree gchar *base = g_ascii_strup (*part, strcspn (*part, "."));
-      if (g_str_equal (base, "CON") || g_str_equal (base, "PRN") || g_str_equal (base, "AUX") ||
-          g_str_equal (base, "NUL") || (strlen (base) == 4 && g_ascii_isdigit (base[3]) && (g_str_has_prefix (base, "COM") || g_str_has_prefix (base, "LPT"))))
-        return FALSE;
-#endif
     }
   return TRUE;
 }
@@ -165,19 +152,12 @@ valid_hash (const gchar *hash, gsize length)
 static gboolean
 set_executable (const gchar *path, guint bits, GError **error)
 {
-#ifdef G_OS_WIN32
-  (void) path;
-  (void) bits;
-  (void) error;
-  return TRUE;
-#else
   g_autoptr (GFile) file = g_file_new_for_path (path);
   g_autoptr (GFileInfo) info = g_file_query_info (file, G_FILE_ATTRIBUTE_UNIX_MODE, G_FILE_QUERY_INFO_NONE, NULL, error);
   if (!info)
     return FALSE;
   const guint32 mode = g_file_info_get_attribute_uint32 (info, G_FILE_ATTRIBUTE_UNIX_MODE);
   return g_file_set_attribute_uint32 (file, G_FILE_ATTRIBUTE_UNIX_MODE, (mode & 0777) | bits, 0, NULL, error);
-#endif
 }
 
 static gboolean
@@ -223,14 +203,7 @@ extract_archive (Install *install, GCancellable *cancellable, GError **error)
   archive_read_support_format_zip (reader);
   archive_read_support_format_tar (reader);
   archive_read_support_filter_gzip (reader);
-#ifdef G_OS_WIN32
-  g_autofree gunichar2 *wide = g_utf8_to_utf16 (install->archive, -1, NULL, NULL, error);
-  if (!wide)
-    return FALSE;
-  const gint opened = archive_read_open_filename_w (reader, (const wchar_t *) wide, 64 * 1024);
-#else
   const gint opened = archive_read_open_filename (reader, install->archive, 64 * 1024);
-#endif
   if (opened != ARCHIVE_OK)
     return archive_error_for (reader, error);
   struct archive_entry *entry;
@@ -283,7 +256,6 @@ extract_archive (Install *install, GCancellable *cancellable, GError **error)
   return status == ARCHIVE_EOF || archive_error_for (reader, error);
 }
 
-#ifndef G_OS_WIN32
 static gboolean
 resolves_inside (const gchar *root, const gchar *path)
 {
@@ -295,7 +267,6 @@ resolves_inside (const gchar *root, const gchar *path)
   g_autoptr (GFile) child = g_file_new_for_path (resolved_path);
   return g_file_equal (base, child) || g_file_has_prefix (child, base);
 }
-#endif
 
 static gboolean
 install_links (Install *install, GCancellable *cancellable, GError **error)
@@ -306,10 +277,8 @@ install_links (Install *install, GCancellable *cancellable, GError **error)
       RuntimeLink *link = install->links->pdata[i];
       if (!mesh_fs_ensure_parent (link->path, error))
         return FALSE;
-#ifndef G_OS_WIN32
       if (!link->hard)
         continue;
-#endif
       g_ptr_array_add (copies, link);
     }
   while (copies->len)
@@ -332,14 +301,6 @@ install_links (Install *install, GCancellable *cancellable, GError **error)
               if (!g_file_copy (from, to, G_FILE_COPY_NOFOLLOW_SYMLINKS, cancellable, NULL, NULL, error))
                 return FALSE;
             }
-#ifdef G_OS_WIN32
-          else if (!link->hard && type == G_FILE_TYPE_DIRECTORY && !g_file_has_prefix (to, from) &&
-                   !g_file_equal (to, from) && !g_file_query_exists (to, cancellable))
-            {
-              if (!mesh_fs_copy (target, link->path, FALSE, NULL, NULL, error))
-                return FALSE;
-            }
-#endif
           else
             return path_error (error, "Unsupported Java runtime link", link->path);
           g_ptr_array_remove_index_fast (copies, i - 1);
@@ -348,7 +309,6 @@ install_links (Install *install, GCancellable *cancellable, GError **error)
       if (!changed)
         return path_error (error, "Missing Java runtime link target", ((RuntimeLink *) copies->pdata[0])->target);
     }
-#ifndef G_OS_WIN32
   for (guint i = 0; i < install->links->len; ++i)
     {
       RuntimeLink *link = install->links->pdata[i];
@@ -362,7 +322,6 @@ install_links (Install *install, GCancellable *cancellable, GError **error)
       if (!link->hard && !resolves_inside (install->root, link->path))
         return path_error (error, "Java runtime link does not resolve within the installation", link->path);
     }
-#endif
   return TRUE;
 }
 
@@ -384,13 +343,11 @@ activate (Install *install, GCancellable *cancellable, GError **error)
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "The downloaded runtime has no Java executable");
       return NULL;
     }
-#ifndef G_OS_WIN32
   if (!resolves_inside (install->root, binary))
     {
       path_error (error, "Java executable is outside the installation", binary);
       return NULL;
     }
-#endif
   if (!set_executable (binary, 0100, error) || g_cancellable_set_error_if_cancelled (cancellable, error))
     return NULL;
 

@@ -149,9 +149,7 @@ assert_binary (const gchar *path)
   g_assert_true (g_file_get_contents (path, &contents, NULL, &error));
   g_assert_no_error (error);
   g_assert_cmpstr (contents, ==, executable);
-#ifndef G_OS_WIN32
   g_assert_true (g_file_test (path, G_FILE_TEST_IS_EXECUTABLE));
-#endif
 }
 
 static void

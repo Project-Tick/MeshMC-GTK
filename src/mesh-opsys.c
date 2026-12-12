@@ -19,6 +19,7 @@
 
 #include "mesh-opsys.h"
 
+/* Keep metadata platform names even when the launcher does not run on them. */
 static const struct
 {
   const gchar *name;
@@ -113,9 +114,7 @@ mesh_os_for_architecture (MeshOpSys system, MeshArchitecture architecture)
 MeshOpSys
 mesh_os_current (void)
 {
-#if defined(G_OS_WIN32)
-  return MESH_OS_WINDOWS;
-#elif defined(__APPLE__)
+#if defined(__APPLE__)
   return MESH_OS_MACOS;
 #elif defined(__FreeBSD__)
   return MESH_OS_FREEBSD;
@@ -132,13 +131,13 @@ mesh_os_library_system (const gchar *java_architecture)
   MeshOpSys system = mesh_os_current ();
   if (java_architecture && *java_architecture && !g_str_has_prefix (java_architecture, "Unknown("))
     return mesh_os_for_architecture (system, mesh_architecture_from_string (java_architecture));
-#if defined(__aarch64__) || defined(__arm64__) || defined(_M_ARM64)
+#if defined(__aarch64__) || defined(__arm64__)
   return mesh_os_for_architecture (system, MESH_ARCH_ARM64);
 #elif defined(__arm__)
   return mesh_os_for_architecture (system, MESH_ARCH_ARM32);
 #elif defined(__riscv) && __riscv_xlen == 64
   return mesh_os_for_architecture (system, MESH_ARCH_RISCV64);
-#elif defined(__i386__) || defined(_M_IX86)
+#elif defined(__i386__)
   return mesh_os_for_architecture (system, MESH_ARCH_X86);
 #else
   return system;

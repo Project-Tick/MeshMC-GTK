@@ -2602,6 +2602,7 @@ legacy_catalog_private_codes (void)
   GtkWindow *window = mesh_new_instance_dialog_new (NULL, instances, icons, NULL, NULL);
   MeshPageSpec page = mesh_ftb_legacy_page_new (window, root, session, NULL);
   mesh_new_instance_dialog_add_page (window, &page);
+  gtk_window_set_default_size (window, 640, 480);
   mesh_new_instance_dialog_choose (window, page.id, NULL, NULL);
   GtkWidget *switcher = find_widget (page.content, GTK_TYPE_STACK_SWITCHER, NULL);
   g_assert_nonnull (switcher);
@@ -2626,6 +2627,15 @@ legacy_catalog_private_codes (void)
   g_assert_true (click_label (GTK_WIDGET (alert), "OK"));
   wait_for_catalog_items (G_LIST_MODEL (packs), 1);
   gtk_single_selection_set_selected (packs, 0);
+  gtk_window_set_default_size (window, 640, 400);
+  settle_window_layout ();
+  GtkWidget *content = adw_window_get_content (ADW_WINDOW (window));
+  gint available = gtk_widget_get_height (content);
+  gint minimum;
+  gtk_widget_measure (content, GTK_ORIENTATION_VERTICAL, gtk_widget_get_width (content), &minimum, NULL, NULL, NULL);
+  g_test_message ("FTB Legacy minimum height %d px, allocated %d px", minimum, available);
+  g_assert_cmpint (minimum, <=, available);
+  g_assert_cmpint (available, <=, 401);
   g_assert_true (gtk_widget_is_sensitive (remove));
   GtkDropDown *versions = GTK_DROP_DOWN (find_widget (private, GTK_TYPE_DROP_DOWN, NULL));
   g_assert_nonnull (versions);
@@ -3098,11 +3108,7 @@ shortcut_dialog_writes_script (void)
   const gchar *extension = ".command";
 #else
   const gchar *script_label = "Create script instead of shortcut";
-#ifdef G_OS_WIN32
-  const gchar *extension = ".bat";
-#else
   const gchar *extension = ".sh";
-#endif
 #endif
   GtkCheckButton *script = find_check (GTK_WIDGET (window), script_label);
   GtkCheckButton *offline = find_check (GTK_WIDGET (window), "Launch in offline mode");

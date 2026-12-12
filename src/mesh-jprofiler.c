@@ -23,11 +23,7 @@
 #include "mesh-file-system.h"
 #include "mesh-i18n.h"
 
-#ifdef G_OS_WIN32
-#define JPENABLE "jpenable.exe"
-#else
 #define JPENABLE "jpenable"
-#endif
 
 void
 mesh_jprofiler_register_settings (MeshSettings *settings)
@@ -48,10 +44,9 @@ mesh_jprofiler_check (const gchar *path, GError **error)
     return FALSE;
   g_autofree gchar *directory = g_build_filename (path, "bin", NULL);
   g_autofree gchar *launcher = g_build_filename (directory, "jprofiler", NULL);
-  g_autofree gchar *windows_launcher = g_build_filename (directory, "jprofiler.exe", NULL);
   g_autofree gchar *agent = g_build_filename (directory, "agent.jar", NULL);
   g_autofree gchar *enable = g_build_filename (directory, JPENABLE, NULL);
-  if ((g_file_test (launcher, G_FILE_TEST_IS_REGULAR) || g_file_test (windows_launcher, G_FILE_TEST_IS_REGULAR)) &&
+  if (g_file_test (launcher, G_FILE_TEST_IS_REGULAR) &&
       g_file_test (agent, G_FILE_TEST_IS_REGULAR) && g_file_test (enable, G_FILE_TEST_IS_REGULAR) &&
       g_file_test (enable, G_FILE_TEST_IS_EXECUTABLE))
     return TRUE;

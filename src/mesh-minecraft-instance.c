@@ -341,9 +341,6 @@ mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance)
       if (pages > 0)
         g_ptr_array_add (args, g_strdup_printf ("-XX:StackShadowPages=%" G_GINT64_FORMAT, pages));
     }
-#ifdef G_OS_WIN32
-  g_ptr_array_add (args, g_strdup ("-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump"));
-#endif
   gint64 min = mesh_instance_setting_integer (base, "MinMemAlloc");
   gint64 max = mesh_instance_setting_integer (base, "MaxMemAlloc");
   if (min > 0 && max > 0)

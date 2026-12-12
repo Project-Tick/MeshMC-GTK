@@ -89,9 +89,7 @@ copy_profiler_fixture (const gchar *path)
   g_autoptr (GError) error = NULL;
   g_assert_true (g_file_copy (source, target, G_FILE_COPY_NONE, NULL, NULL, NULL, &error));
   g_assert_no_error (error);
-#ifndef G_OS_WIN32
   g_assert_cmpint (g_chmod (path, 0700), ==, 0);
-#endif
 }
 
 static void
@@ -198,11 +196,7 @@ pipeline (LaunchMode mode)
           g_autofree gchar *bin = g_build_filename (root, "bin", NULL);
           g_assert_true (mesh_fs_ensure_directory (bin, &error));
           g_assert_no_error (error);
-#ifdef G_OS_WIN32
-          g_autofree gchar *jpenable = g_build_filename (bin, "jpenable.exe", NULL);
-#else
           g_autofree gchar *jpenable = g_build_filename (bin, "jpenable", NULL);
-#endif
           copy_profiler_fixture (jpenable);
           g_autofree gchar *launcher = g_build_filename (bin, "jprofiler", NULL);
           g_autofree gchar *agent = g_build_filename (bin, "agent.jar", NULL);
@@ -218,11 +212,7 @@ pipeline (LaunchMode mode)
         }
       else
         {
-#ifdef G_OS_WIN32
-          g_autofree gchar *path = g_build_filename (root, "visualvm.exe", NULL);
-#else
           g_autofree gchar *path = g_build_filename (root, "visualvm", NULL);
-#endif
           if (mode == JVISUALVM)
             copy_profiler_fixture (path);
           g_assert_true (mesh_settings_set (settings, "JVisualVMPath", g_variant_new_string (path), &error));
@@ -385,9 +375,6 @@ main (gint argc, gchar **argv)
       return 0;
     }
   test_executable = g_canonicalize_filename (argv[0], NULL);
-#ifdef G_OS_WIN32
-  g_strdelimit (test_executable, "\\", '/');
-#endif
   g_test_init (&argc, &argv, NULL);
   g_test_add_func ("/launch/success", success);
   g_test_add_func ("/launch/aborted", aborted);

@@ -45,9 +45,6 @@ app_path (void)
 {
 #ifdef __APPLE__
   return g_build_filename (g_get_home_dir (), "Library", "Application Support", ".ftba", NULL);
-#elif defined G_OS_WIN32
-  const gchar *local = g_getenv ("LOCALAPPDATA");
-  return local ? g_build_filename (local, ".ftba", NULL) : NULL;
 #else
   return g_build_filename (g_get_home_dir (), ".ftba", NULL);
 #endif

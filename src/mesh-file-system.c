@@ -185,9 +185,6 @@ mesh_fs_copy (const gchar *source, const gchar *destination, gboolean follow_lin
       g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_WOULD_RECURSE, "Cannot copy into the source directory");
       return FALSE;
     }
-#ifdef G_OS_WIN32
-  follow_links = TRUE;
-#endif
   g_autoptr (GHashTable) ancestors = g_hash_table_new (g_str_hash, g_str_equal);
   return copy_entry (src, dst, "", follow_links, exclude, user_data, ancestors, error);
 }
@@ -238,11 +235,6 @@ mesh_fs_combine (const gchar *left, const gchar *right)
   if (!*left || !*right)
     return g_strdup (*left ? left : right);
   g_autofree gchar *joined = g_build_filename (left, right, NULL);
-#ifdef G_OS_WIN32
-  for (gchar *p = joined; *p; ++p)
-    if (*p == '\\')
-      *p = '/';
-#endif
   if (g_path_is_absolute (joined))
     return g_canonicalize_filename (joined, NULL);
 

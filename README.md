@@ -25,7 +25,7 @@ Repository: https://gitlab.gnome.org/msduman/MeshMC
 
 [![Please do not theme this app](https://stopthemingmy.app/badge.svg)](https://stopthemingmy.app)
 
-MeshMC does not guarantee Windows support for this variant, provides no support for it, and does not guarantee that it can be compiled.
+The GTK variant of MeshMC supports Linux and macOS.
 
 Licensed under GNU General Public License version 2 or later
 
@@ -41,7 +41,7 @@ The [GNOME Code of Conduct](https://conduct.gnome.org/) applies to this project.
 
 ## Building and installing
 
-See the [Meson packaging instructions](build-aux/packaging/README.md) for the macOS app bundle, Windows installer, and Linux desktop installation.
+See the [Meson packaging instructions](build-aux/packaging/README.md) for the macOS app bundle and Linux desktop installation.
 
 ```sh
 meson setup build

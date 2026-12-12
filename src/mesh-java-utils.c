@@ -22,9 +22,6 @@
 #include <string.h>
 
 #include "mesh-file-system.h"
-#ifdef G_OS_WIN32
-#include <windows.h>
-#endif
 
 #if defined(__linux__) || defined(__FreeBSD__)
 static gchar *
@@ -110,11 +107,7 @@ mesh_java_clean_environment (const gchar *binary_directory)
 const gchar *
 mesh_java_binary_name (void)
 {
-#ifdef G_OS_WIN32
-  return "javaw.exe";
-#else
   return "java";
-#endif
 }
 
 gchar *
@@ -177,10 +170,8 @@ add_candidate (Candidates *candidates, const gchar *path)
   g_autoptr (GFileInfo) info = g_file_query_info (file, "standard::type,access::can-execute,id::file", G_FILE_QUERY_INFO_NONE, NULL, NULL);
   if (!info || g_file_info_get_file_type (info) != G_FILE_TYPE_REGULAR)
     return;
-#ifndef G_OS_WIN32
   if (!g_file_info_get_attribute_boolean (info, G_FILE_ATTRIBUTE_ACCESS_CAN_EXECUTE))
     return;
-#endif
   const gchar *identity = g_file_info_get_attribute_string (info, G_FILE_ATTRIBUTE_ID_FILE);
   g_autofree gchar *absolute = g_file_get_path (file);
   if (g_hash_table_add (candidates->seen, g_strdup (identity ? identity : absolute)))
@@ -211,11 +202,7 @@ compare_names (gconstpointer a, gconstpointer b)
 static gboolean
 is_java_binary (const gchar *name)
 {
-#ifdef G_OS_WIN32
-  return g_ascii_strcasecmp (name, mesh_java_binary_name ()) == 0;
-#else
   return g_str_equal (name, mesh_java_binary_name ());
-#endif
 }
 
 static void
@@ -306,39 +293,6 @@ scan_homes (Candidates *candidates, const gchar *directory, const gchar *suffix)
     }
 }
 
-#ifdef G_OS_WIN32
-static void
-scan_registry (Candidates *candidates, const gchar *path, const gchar *value, const gchar *suffix, REGSAM view)
-{
-  g_autofree gunichar2 *key_path = g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
-  g_autofree gunichar2 *value_name = g_utf8_to_utf16 (value, -1, NULL, NULL, NULL);
-  HKEY vendor;
-  if (RegOpenKeyExW (HKEY_LOCAL_MACHINE, (LPCWSTR) key_path, 0, KEY_READ | view, &vendor) != ERROR_SUCCESS)
-    return;
-  for (DWORD i = 0;; ++i)
-    {
-      WCHAR version[256];
-      DWORD length = G_N_ELEMENTS (version);
-      if (RegEnumKeyExW (vendor, i, version, &length, NULL, NULL, NULL, NULL) != ERROR_SUCCESS)
-        break;
-      g_autofree gchar *name = g_utf16_to_utf8 ((const gunichar2 *) version, length, NULL, NULL, NULL);
-      g_autofree gchar *subkey = g_strconcat (name, suffix, NULL);
-      g_autofree gunichar2 *wide = g_utf8_to_utf16 (subkey, -1, NULL, NULL, NULL);
-      DWORD size = 0;
-      if (RegGetValueW (vendor, (LPCWSTR) wide, (LPCWSTR) value_name, RRF_RT_REG_SZ, NULL, NULL, &size) == ERROR_SUCCESS)
-        {
-          g_autofree BYTE *buffer = g_malloc0 ((gsize) size + sizeof (WCHAR));
-          if (RegGetValueW (vendor, (LPCWSTR) wide, (LPCWSTR) value_name, RRF_RT_REG_SZ, NULL, buffer, &size) == ERROR_SUCCESS)
-            {
-              g_autofree gchar *home = g_utf16_to_utf8 ((const gunichar2 *) buffer, -1, NULL, NULL, NULL);
-              add_home (candidates, home);
-            }
-        }
-    }
-  RegCloseKey (vendor);
-}
-#endif
-
 gchar **
 mesh_java_find_paths (const gchar *managed_root)
 {
@@ -348,43 +302,7 @@ mesh_java_find_paths (const gchar *managed_root)
   g_autofree gchar *from_path = g_find_program_in_path (mesh_java_binary_name ());
   if (from_path)
     add_candidate (&candidates, from_path);
-#ifdef G_OS_WIN32
-  const struct
-  {
-    const gchar *path;
-    const gchar *value;
-    const gchar *suffix;
-  } keys[] = {
-    { "JavaSoft\\Java Runtime Environment", "JavaHome", "" },
-    { "JavaSoft\\Java Development Kit", "JavaHome", "" },
-    { "JavaSoft\\JRE", "JavaHome", "" },
-    { "JavaSoft\\JDK", "JavaHome", "" },
-    { "AdoptOpenJDK\\JRE", "Path", "\\hotspot\\MSI" },
-    { "AdoptOpenJDK\\JDK", "Path", "\\hotspot\\MSI" },
-    { "Eclipse Foundation\\JDK", "Path", "\\hotspot\\MSI" },
-    { "Eclipse Adoptium\\JRE", "Path", "\\hotspot\\MSI" },
-    { "Eclipse Adoptium\\JDK", "Path", "\\hotspot\\MSI" },
-    { "Microsoft\\JDK", "Path", "\\hotspot\\MSI" },
-    { "Azul Systems\\Zulu", "InstallationPath", "" },
-    { "BellSoft\\Liberica", "InstallationPath", "" },
-  };
-  const REGSAM views[] = { KEY_WOW64_64KEY, KEY_WOW64_32KEY };
-  for (guint i = 0; i < G_N_ELEMENTS (views); ++i)
-    for (guint k = 0; k < G_N_ELEMENTS (keys); ++k)
-      {
-        g_autofree gchar *key = g_strconcat ("SOFTWARE\\", keys[k].path, NULL);
-        scan_registry (&candidates, key, keys[k].value, keys[k].suffix, views[i]);
-      }
-  for (guint i = 0; i < 2; ++i)
-    {
-      const gchar *programs = g_getenv (i == 0 ? "ProgramFiles" : "ProgramFiles(x86)");
-      if (programs)
-        {
-          g_autofree gchar *java = g_build_filename (programs, "Java", NULL);
-          scan_homes (&candidates, java, "");
-        }
-    }
-#elif defined(__APPLE__)
+#if defined(__APPLE__)
   const gchar *locations[] = { "/Library/Java/JavaVirtualMachines", "/System/Library/Java/JavaVirtualMachines" };
   for (guint i = 0; i < G_N_ELEMENTS (locations); ++i)
     scan_homes (&candidates, locations[i], "Contents/Home");

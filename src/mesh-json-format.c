@@ -32,12 +32,6 @@ mesh_meta_valid_segment (const gchar *name)
   for (const gchar *p = name; *p; ++p)
     if ((guchar) *p < 0x20 || *p == 0x7f)
       return FALSE;
-#ifdef G_OS_WIN32
-  g_autofree gchar *base = g_ascii_strup (name, strcspn (name, "."));
-  if (g_str_equal (base, "CON") || g_str_equal (base, "PRN") || g_str_equal (base, "AUX") ||
-      g_str_equal (base, "NUL") || (strlen (base) == 4 && g_ascii_isdigit (base[3]) && (g_str_has_prefix (base, "COM") || g_str_has_prefix (base, "LPT"))))
-    return FALSE;
-#endif
   return TRUE;
 }
 
