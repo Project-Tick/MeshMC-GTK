@@ -174,7 +174,7 @@ match_download (GFile *file, const MeshModOrigin *origin, GCancellable *cancel)
 static gchar *
 filename_key (const gchar *filename)
 {
-#if defined(G_OS_WIN32) || defined(__APPLE__)
+#ifdef __APPLE__
   return g_utf8_casefold (filename, -1);
 #else
   return g_strdup (filename);

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a native package from the current Meson installation plan."""
+"""Build a macOS app bundle from the current Meson installation plan."""
 
 import argparse
 import json
@@ -68,8 +68,8 @@ def runtime_data(share, lib, sdk_share):
     for line in cache.splitlines():
         if line.startswith("#"):
             continue
-        if re.fullmatch(r'"[^"]+\.(?:so|dylib|dll)"', line, flags=re.I):
-            name = line[1:-1].replace("\\", "/").rsplit("/", 1)[-1]
+        if re.fullmatch(r'"[^"]+\.(?:so|dylib)"', line, flags=re.I):
+            name = Path(line[1:-1]).name
             source = module_dir / name
             destination = lib / "pixbuf" / name
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -191,55 +191,8 @@ def macos(source, version, binaries, data, locales, work):
     return app
 
 
-def package_dlls(executable, modules):
-    sdk_bin = pkg_path("gtk4", "prefix") / "bin"
-    system_bin = Path(os.environ["SystemRoot"]) / "System32"
-    scanner = shutil.which("objdump") or shutil.which("llvm-objdump")
-    if not scanner:
-        raise ValueError("Install objdump from the GTK build toolchain")
-    available = {dll.name.lower(): dll for dll in sdk_bin.glob("*.dll")}
-    known = set()
-    to_scan = [executable, *(destination for _, destination in modules)]
-    for binary in to_scan:
-        for name in re.findall(r"DLL Name:\s*(\S+)", output(scanner, "-p", binary)):
-            key = name.lower()
-            if key in known:
-                continue
-            known.add(key)
-            if key in available:
-                target = executable.parent / name
-                shutil.copy2(available[key], target)
-                to_scan.append(target)
-            elif not key.startswith(("api-ms-win-", "ext-ms-win-")) and not (system_bin / name).is_file():
-                raise ValueError(f"Cannot resolve {name} needed by {binary}")
-
-
-def windows(source, version, binaries, data, locales, work):
-    app = work / "payload"
-    executable = app / "bin" / "meshmc.exe"
-    executable.parent.mkdir(parents=True)
-    shutil.copy2(binaries / "meshmc.exe", executable)
-    shutil.copy2(source / "data" / "branding" / "MeshMC.ico", app / "MeshMC.ico")
-    share = app / "share"
-    shutil.copytree(data, share)
-    shutil.copytree(locales, share / "locale", dirs_exist_ok=True)
-    modules = runtime_data(share, app / "lib", pkg_path("gtk4", "prefix") / "share")
-    package_dlls(executable, modules)
-
-    setup = work / "MeshMC-Setup.exe"
-    compiler = shutil.which("makensis") or shutil.which("makensis.exe")
-    if not compiler:
-        raise ValueError("Install NSIS and add makensis to PATH")
-    template = (source / "build-aux" / "packaging" / "windows.nsi").read_text(encoding="utf-8")
-    script = work / "windows.nsi"
-    script.write_text(template.replace("@VERSION@", version), encoding="utf-8")
-    subprocess.run((compiler, script.name), cwd=work, check=True)
-    return setup
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("platform", choices=("macos", "windows"))
     parser.add_argument("version")
     args = parser.parse_args()
     build = Path(os.environ["MESON_BUILD_ROOT"])
@@ -249,8 +202,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix=".package-", dir=packages) as temporary:
         work = Path(temporary)
         binaries, data, locales = install_tree(build, work / "stage")
-        packager = macos if args.platform == "macos" else windows
-        result = packager(source, args.version, binaries, data, locales, work)
+        result = macos(source, args.version, binaries, data, locales, work)
         destination = packages / result.name
         if destination.is_dir():
             shutil.rmtree(destination)

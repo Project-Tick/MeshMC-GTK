@@ -80,11 +80,6 @@ static gboolean
 match_basename (const gchar *path, gpointer data)
 {
   const gchar *slash = strrchr (path, '/');
-#ifdef G_OS_WIN32
-  const gchar *backslash = strrchr (path, '\\');
-  if (backslash && (!slash || backslash > slash))
-    slash = backslash;
-#endif
   return match_regexp (slash ? slash + 1 : path, data);
 }
 

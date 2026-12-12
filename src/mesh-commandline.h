@@ -26,8 +26,7 @@ G_BEGIN_DECLS
 typedef enum
 {
   MESH_FLAGS_GNU,
-  MESH_FLAGS_UNIX,
-  MESH_FLAGS_WINDOWS
+  MESH_FLAGS_UNIX
 } MeshFlagStyle;
 
 typedef enum

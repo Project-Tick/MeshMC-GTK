@@ -23,13 +23,7 @@
 const gchar *
 mesh_java_runtime_os (void)
 {
-#if defined(G_OS_WIN32)
-#if defined(__aarch64__) || defined(_M_ARM64)
-  return "windows-arm64";
-#else
-  return "windows-x64";
-#endif
-#elif defined(__APPLE__)
+#if defined(__APPLE__)
 #if defined(__aarch64__) || defined(__arm64__)
   return "mac-os-arm64";
 #else

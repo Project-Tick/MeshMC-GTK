@@ -47,7 +47,7 @@ class PackageReleaseTest(unittest.TestCase):
             self.assertEqual(link.linkname, "bin/MeshMC")
 
     def test_zip_contains_hidden_files_under_named_root(self):
-        output = self.root / "MeshMC-Windows.zip"
+        output = self.root / "MeshMC.zip"
         create_archive(self.source, output, "zip", "MeshMC")
 
         with zipfile.ZipFile(output) as archive:

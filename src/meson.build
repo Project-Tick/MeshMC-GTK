@@ -46,9 +46,6 @@ elif not cc.links('''
 ''', dependencies: glib, name: 'Gettext through GLib')
   error('MeshMC requires GNU Gettext')
 endif
-if host_machine.system() == 'windows'
-  launcher_dependencies += [cc.find_library('advapi32'), cc.find_library('ole32'), cc.find_library('uuid')]
-endif
 http_sources = []
 http_defines = []
 if libsoup.found()

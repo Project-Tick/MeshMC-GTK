@@ -167,9 +167,7 @@ main (int argc, char **argv)
   g_test_add_func ("/mojang/manifest", parse_manifest);
   g_test_add_func ("/mojang/distribution", parse_distribution);
   g_test_add_data_func ("/mojang/inspect", GINT_TO_POINTER (FALSE), inspect);
-#ifndef G_OS_WIN32
   g_test_add_data_func ("/mojang/inspect-symlinks", GINT_TO_POINTER (TRUE), inspect);
-#endif
   g_test_add_func ("/mojang/directory-order", directory_order);
   g_test_add_func ("/mojang/changed-entries", changed_entries);
   g_test_add_data_func ("/mojang/reject-traversal", "{\"files\":{\"../a\":{\"type\":\"directory\"}}}", reject_invalid);

@@ -27,10 +27,6 @@
 #include <unistd.h>
 #endif
 
-#ifdef G_OS_WIN32
-#include <windows.h>
-#endif
-
 #if !defined(__linux__) && !defined(__FreeBSD__)
 #include <gdk/gdk.h>
 #endif
@@ -66,11 +62,7 @@ mesh_desktop_run (const gchar *const *argv, const gchar *working_directory, gint
 
   if (pid)
     {
-#ifdef G_OS_WIN32
-      *pid = GetProcessId (child);
-#else
       *pid = child;
-#endif
       g_spawn_close_pid (child);
     }
   return TRUE;

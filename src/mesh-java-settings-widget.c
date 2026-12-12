@@ -218,11 +218,7 @@ browse (GtkButton *button, GtkWidget *widget)
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
   gtk_file_filter_set_name (filter, "Java");
-#ifdef G_OS_WIN32
-  gtk_file_filter_add_pattern (filter, "javaw.exe");
-#else
   gtk_file_filter_add_pattern (filter, "java");
-#endif
   g_list_store_append (filters, filter);
   gtk_file_dialog_set_filters (dialog, G_LIST_MODEL (filters));
   GWeakRef *weak = g_new0 (GWeakRef, 1);

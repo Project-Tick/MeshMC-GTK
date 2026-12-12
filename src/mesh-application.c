@@ -27,9 +27,6 @@
 #elif defined(G_OS_UNIX)
 #include <unistd.h>
 #endif
-#ifdef G_OS_WIN32
-#include <windows.h>
-#endif
 
 #include "mesh-base-external-tool.h"
 #include "mesh-commandline.h"
@@ -351,10 +348,6 @@ system_ram (void)
   size_t length = sizeof bytes;
   if (sysctlbyname ("hw.memsize", &bytes, &length, NULL, 0) == 0)
     return MIN (bytes / (1024 * 1024), G_MAXINT);
-#elif defined(G_OS_WIN32)
-  MEMORYSTATUSEX state = { .dwLength = sizeof state };
-  if (GlobalMemoryStatusEx (&state))
-    return MIN (state.ullTotalPhys / (1024 * 1024), G_MAXINT);
 #elif defined(_SC_PHYS_PAGES)
   glong pages = sysconf (_SC_PHYS_PAGES), size = sysconf (_SC_PAGESIZE);
   if (pages > 0 && size > 0)
@@ -677,7 +670,7 @@ mesh_application_kill (MeshApplication *app, MeshInstance *instance)
 static void
 install_menu_entry (MeshApplication *app)
 {
-#if !defined(__APPLE__) && !defined(G_OS_WIN32)
+#ifndef __APPLE__
   g_autoptr (GError) error = NULL;
   if (!mesh_desktop_menu_update (app->root, setting_boolean (app->services.settings, "ApplicationsMenuEntry"), NULL, &error))
     g_message ("Desktop launcher: %s", error->message);
@@ -850,11 +843,6 @@ program_path (const gchar *argv0)
   g_autofree gchar *native = g_malloc (MAX (length, 1));
   if (length && _NSGetExecutablePath (native, &length) == 0)
     return g_canonicalize_filename (native, NULL);
-#elif defined(G_OS_WIN32)
-  WCHAR native[32768];
-  DWORD length = GetModuleFileNameW (NULL, native, G_N_ELEMENTS (native));
-  if (length > 0 && length < G_N_ELEMENTS (native))
-    return g_utf16_to_utf8 ((gunichar2 *) native, length, NULL, NULL, NULL);
 #elif defined(__linux__)
   gchar *native = g_file_read_link ("/proc/self/exe", NULL);
   if (native)
@@ -869,8 +857,6 @@ root_path (const gchar *binary)
 {
 #ifdef __APPLE__
   return g_canonicalize_filename ("../..", binary);
-#elif defined(G_OS_WIN32)
-  return g_strdup (binary);
 #else
   return g_canonicalize_filename ("..", binary);
 #endif
@@ -898,10 +884,6 @@ locale_path (const gchar *binary)
     return g_strdup (MESH_BUILD_LOCALE);
 #ifdef __APPLE__
   g_autofree gchar *path = g_canonicalize_filename ("../Resources/share/locale", binary);
-#elif defined(G_OS_WIN32)
-  g_autofree gchar *path = g_canonicalize_filename ("../share/locale", binary);
-#endif
-#if defined(__APPLE__) || defined(G_OS_WIN32)
   if (g_file_test (path, G_FILE_TEST_IS_DIR))
     return g_steal_pointer (&path);
 #endif
@@ -955,13 +937,8 @@ data_directory (const gchar *argument_dir, const gchar *binary, const gchar *roo
     return g_strdup (binary);
   return g_build_filename (g_get_home_dir (), "Library", "Application Support", mesh_build_config.launcher_name, NULL);
 #else
-#ifdef G_OS_WIN32
-  const gchar *portable_root = binary;
-  (void) root;
-#else
   const gchar *portable_root = root;
   (void) binary;
-#endif
   g_autofree gchar *marker = g_build_filename (portable_root, "portable.txt", NULL);
   return g_file_test (marker, G_FILE_TEST_IS_REGULAR) ? g_strdup (portable_root) : g_build_filename (g_get_user_data_dir (), mesh_build_config.launcher_name, NULL);
 #endif

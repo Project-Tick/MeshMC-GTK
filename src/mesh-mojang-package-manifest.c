@@ -98,15 +98,6 @@ valid_part (const gchar *part)
   for (const gchar *p = part; *p; ++p)
     if ((guchar) *p < 0x20 || *p == 0x7f)
       return FALSE;
-#ifdef G_OS_WIN32
-  const gsize length = strlen (part);
-  if (part[length - 1] == '.' || part[length - 1] == ' ' || strpbrk (part, "<>\"|?*"))
-    return FALSE;
-  g_autofree gchar *name = g_ascii_strup (part, strcspn (part, "."));
-  if (g_str_equal (name, "CON") || g_str_equal (name, "PRN") || g_str_equal (name, "AUX") ||
-      g_str_equal (name, "NUL") || (strlen (name) == 4 && g_ascii_isdigit (name[3]) && (g_str_has_prefix (name, "COM") || g_str_has_prefix (name, "LPT"))))
-    return FALSE;
-#endif
   return TRUE;
 }
 
@@ -248,11 +239,7 @@ read_entries (MeshMojangPackage *package, JsonObject *entries, GError **error)
       if (!relative_parts (name, FALSE, 0, normalized))
         return invalid_path (error, "Invalid Mojang manifest path", name);
       const gchar *path = normalized->str;
-#ifdef G_OS_WIN32
-      g_autofree gchar *key = g_utf8_casefold (path, -1);
-#else
       g_autofree gchar *key = g_strdup (path);
-#endif
       if (g_hash_table_contains (seen, key))
         return invalid_path (error, "Duplicate Mojang manifest path", name);
 
@@ -290,11 +277,7 @@ read_entries (MeshMojangPackage *package, JsonObject *entries, GError **error)
   g_hash_table_iter_init (&directories, package->directories);
   while (g_hash_table_iter_next (&directories, &path, NULL))
     {
-#ifdef G_OS_WIN32
-      g_autofree gchar *key = g_utf8_casefold (path, -1);
-#else
       const gchar *key = path;
-#endif
       if (GPOINTER_TO_INT (g_hash_table_lookup (seen, key)) == 2)
         return invalid_path (error, "Mojang manifest entry also serves as a directory", path);
     }
@@ -346,11 +329,7 @@ inspect_file (GFile *file, GFileInfo *info, GCancellable *cancellable, GError **
   MeshMojangPackageFile *entry = g_new0 (MeshMojangPackageFile, 1);
   entry->sha1 = g_strdup (g_checksum_get_string (hash));
   entry->size = size;
-#ifndef G_OS_WIN32
   entry->executable = (g_file_info_get_attribute_uint32 (info, G_FILE_ATTRIBUTE_UNIX_MODE) & 0111) != 0;
-#else
-  (void) info;
-#endif
   return entry;
 }
 

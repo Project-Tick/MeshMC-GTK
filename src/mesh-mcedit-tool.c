@@ -41,11 +41,7 @@ mesh_mcedit_program_path (const gchar *path, GError **error)
   if (g_file_test (contents, G_FILE_TEST_IS_REGULAR))
     return g_steal_pointer (&root);
 #else
-#ifdef G_OS_WIN32
-  const gchar *candidates[] = { "mcedit.exe", "mcedit2.exe" };
-#else
   const gchar *candidates[] = { "mcedit.sh", "mcedit.py" };
-#endif
   for (guint i = 0; i < G_N_ELEMENTS (candidates); ++i)
     {
       g_autofree gchar *candidate = g_build_filename (root, candidates[i], NULL);

@@ -61,16 +61,12 @@ mesh_command_split (const gchar *text)
   return (gchar **) g_ptr_array_free (g_steal_pointer (&argv), FALSE);
 }
 
-static const gchar *
-short_prefix (const MeshCommand *command)
-{
-  return command->flag_style == MESH_FLAGS_WINDOWS ? "/" : "-";
-}
+static const gchar flag_prefix[] = "-";
 
 static const gchar *
 long_prefix (const MeshCommand *command)
 {
-  return command->flag_style == MESH_FLAGS_GNU ? "--" : short_prefix (command);
+  return command->flag_style == MESH_FLAGS_GNU ? "--" : flag_prefix;
 }
 
 static gchar *
@@ -81,7 +77,7 @@ option_label (const MeshCommand *command, const MeshCommandOption *option, gbool
     return g_strdup (option->metavar ? option->metavar : option->name);
   if (option->flag && (short_label || both))
     {
-      g_string_append (label, short_prefix (command));
+      g_string_append_c (label, '-');
       g_string_append_unichar (label, option->flag);
       if (both)
         g_string_append (label, ", ");
@@ -199,7 +195,6 @@ mesh_command_parse (const MeshCommand *command, const gchar *const *argv, GError
   g_autoptr (GQueue) expected = g_queue_new ();
   guint positional = 0;
   const gchar *option_prefix = long_prefix (command);
-  const gchar *flag_prefix = short_prefix (command);
   for (const gchar *const *p = argv && *argv ? argv + 1 : NULL; p && *p; ++p)
     {
       const gchar *arg = *p;

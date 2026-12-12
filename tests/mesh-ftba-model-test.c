@@ -65,12 +65,10 @@ scan (void)
   put (instances, "nameless/instance.json", "{\"mcVersion\": \"1.20.1\"}");
   put (instances, "badversion/instance.json", "{\"name\": \"Bad Version\", \"mcVersion\": \"not/valid\"}");
   put (instances, "stray.txt", "not a directory");
-#ifndef G_OS_WIN32
   g_autofree gchar *link_path = g_build_filename (instances, "link", NULL);
   g_autoptr (GFile) link = g_file_new_for_path (link_path);
   g_assert_true (g_file_make_symbolic_link (link, "Zebra Pack", NULL, &error));
   g_assert_no_error (error);
-#endif
 
   g_autoptr (GPtrArray) rows = mesh_ftba_model_scan (app);
   g_assert_cmpuint (rows->len, ==, 6);

@@ -41,11 +41,7 @@ gint
 main (gint argc, gchar **argv)
 {
   if (!setlocale (LC_ALL, ""))
-#ifdef G_OS_WIN32
-    g_setenv ("LC_ALL", "en-US.UTF-8", TRUE);
-#else
     g_setenv ("LC_ALL", "C.UTF-8", TRUE);
-#endif
   g_test_init (&argc, &argv, NULL);
   g_assert_cmpint (argc, ==, 2);
   catalog = argv[1];

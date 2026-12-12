@@ -362,14 +362,7 @@ open_reader (const gchar *path, GError **error)
 {
   g_autoptr (ZipReader) reader = archive_read_new ();
   archive_read_support_format_zip (reader);
-#ifdef G_OS_WIN32
-  g_autofree gunichar2 *wide_path = g_utf8_to_utf16 (path, -1, NULL, NULL, error);
-  if (!wide_path)
-    return NULL;
-  const gint result = archive_read_open_filename_w (reader, (const wchar_t *) wide_path, 64 * 1024);
-#else
   const gint result = archive_read_open_filename (reader, path, 64 * 1024);
-#endif
   if (result != ARCHIVE_OK)
     {
       archive_error (reader, error);

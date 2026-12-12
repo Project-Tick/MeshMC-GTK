@@ -25,13 +25,7 @@ void
 mesh_i18n_init (const gchar *locale_dir)
 {
   setlocale (LC_ALL, "");
-#ifdef G_OS_WIN32
-  g_autofree gunichar2 *wide_path = g_utf8_to_utf16 (locale_dir, -1, NULL, NULL, NULL);
-  if (wide_path)
-    wbindtextdomain (GETTEXT_PACKAGE, (const wchar_t *) wide_path);
-#else
   bindtextdomain (GETTEXT_PACKAGE, locale_dir);
-#endif
   bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
   textdomain (GETTEXT_PACKAGE);
 }

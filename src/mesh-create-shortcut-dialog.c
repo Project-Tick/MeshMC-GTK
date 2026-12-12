@@ -25,12 +25,6 @@
 #include "mesh-instance-shortcuts.h"
 #include "mesh-version-filter-data.h"
 
-#ifdef G_OS_WIN32
-#define COBJMACROS
-#include <shobjidl.h>
-#include <windows.h>
-#endif
-
 typedef struct
 {
   MeshInstance *instance;
@@ -82,8 +76,6 @@ extension (ShortcutDialog *view)
   gboolean script = gtk_check_button_get_active (view->script);
 #if defined(__APPLE__)
   return script ? ".command" : ".app";
-#elif defined(G_OS_WIN32)
-  return script ? ".bat" : ".lnk";
 #else
   return script ? ".sh" : ".desktop";
 #endif
@@ -161,7 +153,7 @@ script_toggled (GtkCheckButton *check, GtkWindow *window)
   ShortcutDialog *view = view_of (window);
   gtk_widget_set_sensitive (GTK_WIDGET (view->icon), !checked (check));
   const gchar *path = entry (view->path);
-  const gchar *const suffixes[] = { ".app", ".command", ".desktop", ".sh", ".lnk", ".bat" };
+  const gchar *const suffixes[] = { ".app", ".command", ".desktop", ".sh" };
   for (guint i = 0; i < G_N_ELEMENTS (suffixes); ++i)
     if (suffix_is (path, suffixes[i]))
       {
@@ -244,14 +236,12 @@ write_file (const gchar *path, const void *data, gsize size, gint mode, GError *
 {
   if (!g_file_set_contents_full (path, data, size, G_FILE_SET_CONTENTS_CONSISTENT, mode, error))
     return FALSE;
-#ifndef G_OS_WIN32
   if (mode == 0700 && g_chmod (path, mode) != 0)
     {
       gint code = errno;
       g_set_error (error, G_IO_ERROR, g_io_error_from_errno (code), "%s: %s", path, g_strerror (code));
       return FALSE;
     }
-#endif
   return TRUE;
 }
 
@@ -331,105 +321,6 @@ write_app (const gchar *path, const gchar *name, GPtrArray *command, GdkPaintabl
     }
   return ok;
 }
-#elif defined(G_OS_WIN32)
-static void
-quote_windows (GString *text, const gchar *word)
-{
-  g_string_append_c (text, '"');
-  guint slashes = 0;
-  for (const gchar *p = word; *p; ++p)
-    {
-      if (*p == '\\')
-        {
-          ++slashes;
-          continue;
-        }
-      guint count = *p == '"' ? slashes * 2 + 1 : slashes;
-      for (guint i = 0; i < count; ++i)
-        g_string_append_c (text, '\\');
-      slashes = 0;
-      g_string_append_c (text, *p);
-    }
-  for (guint i = 0; i < slashes * 2; ++i)
-    g_string_append_c (text, '\\');
-  g_string_append_c (text, '"');
-}
-
-static gboolean
-write_bat (const gchar *path, GPtrArray *command, GError **error)
-{
-  g_autoptr (GString) code = g_string_new ("@ECHO OFF\r\nSETLOCAL DisableDelayedExpansion\r\n");
-  for (guint i = 0; i < command->len; ++i)
-    {
-      const gchar *argument = command->pdata[i];
-      if (strpbrk (argument, "\"\r\n"))
-        {
-          g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_INVALID_ARGUMENT,
-                               C_ ("CreateShortcutDialog|", "The command contains characters a batch file cannot represent. Use a Windows shortcut instead."));
-          return FALSE;
-        }
-      g_auto (GStrv) pieces = g_strsplit (argument, "%", -1);
-      g_autofree gchar *word = g_strjoinv ("%%", pieces);
-      if (i)
-        g_string_append_c (code, ' ');
-      quote_windows (code, word);
-    }
-  g_string_append (code, "\r\n");
-  g_autofree gchar *local = g_locale_from_utf8 (code->str, -1, NULL, NULL, error);
-  return local && write_file (path, local, strlen (local), 0600, error);
-}
-
-static gboolean
-write_link (const gchar *path, const gchar *name, GPtrArray *command, const gchar *directory, const gchar *icon, GError **error)
-{
-  g_autoptr (GString) args = g_string_new (NULL);
-  for (guint i = 1; i < command->len; ++i)
-    {
-      if (i > 1)
-        g_string_append_c (args, ' ');
-      quote_windows (args, command->pdata[i]);
-    }
-  g_autofree gunichar2 *exe = g_utf8_to_utf16 (command->pdata[0], -1, NULL, NULL, error);
-  g_autofree gunichar2 *cwd = g_utf8_to_utf16 (directory, -1, NULL, NULL, NULL);
-  g_autofree gunichar2 *line = g_utf8_to_utf16 (args->str, -1, NULL, NULL, NULL);
-  g_autofree gunichar2 *title = g_utf8_to_utf16 (name, -1, NULL, NULL, NULL);
-  g_autofree gunichar2 *icon_file = g_utf8_to_utf16 (icon, -1, NULL, NULL, NULL);
-  g_autofree gchar *parent = g_path_get_dirname (path);
-  g_autofree gchar *stage = g_build_filename (parent, ".meshmc-shortcut-XXXXXX", NULL);
-  if (!exe || !cwd || !line || !title || !icon_file || !g_mkdtemp (stage))
-    return FALSE;
-  g_autofree gchar *temporary = g_build_filename (stage, "shortcut.lnk", NULL);
-  g_autofree gunichar2 *from = g_utf8_to_utf16 (temporary, -1, NULL, NULL, NULL);
-  g_autofree gunichar2 *to = g_utf8_to_utf16 (path, -1, NULL, NULL, NULL);
-  HRESULT initialized = CoInitialize (NULL);
-  IShellLinkW *link = NULL;
-  IPersistFile *persist = NULL;
-  HRESULT result = CoCreateInstance (&CLSID_ShellLink, NULL, CLSCTX_INPROC_SERVER, &IID_IShellLinkW, (void **) &link);
-  if (SUCCEEDED (result))
-    result = IShellLinkW_SetPath (link, (LPCWSTR) exe);
-  if (SUCCEEDED (result))
-    result = IShellLinkW_SetWorkingDirectory (link, (LPCWSTR) cwd);
-  if (SUCCEEDED (result))
-    result = IShellLinkW_SetArguments (link, (LPCWSTR) line);
-  if (SUCCEEDED (result))
-    result = IShellLinkW_SetDescription (link, (LPCWSTR) title);
-  if (SUCCEEDED (result))
-    result = IShellLinkW_SetIconLocation (link, (LPCWSTR) icon_file, 0);
-  if (SUCCEEDED (result))
-    result = IShellLinkW_QueryInterface (link, &IID_IPersistFile, (void **) &persist);
-  if (SUCCEEDED (result))
-    result = IPersistFile_Save (persist, (LPCOLESTR) from, TRUE);
-  if (SUCCEEDED (result) && (!from || !to || !MoveFileExW ((LPCWSTR) from, (LPCWSTR) to, MOVEFILE_REPLACE_EXISTING)))
-    result = HRESULT_FROM_WIN32 (GetLastError ());
-  if (persist)
-    IPersistFile_Release (persist);
-  if (link)
-    IShellLinkW_Release (link);
-  if (SUCCEEDED (initialized))
-    CoUninitialize ();
-  mesh_fs_remove (stage, NULL);
-  return SUCCEEDED (result);
-}
 #else
 static gboolean
 write_desktop (const gchar *path, const gchar *name, GPtrArray *command, const gchar *directory, const gchar *icon, GError **error)
@@ -478,7 +369,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
                            C_ ("CreateShortcutDialog|", "MeshMC is running from a temporary location or disk image. Move it to Applications first."));
       return FALSE;
     }
-#elif !defined(G_OS_WIN32)
+#else
   if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
     {
       const gchar *app_id = g_getenv ("FLATPAK_ID");
@@ -507,11 +398,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
   g_ptr_array_insert (command, 0, g_steal_pointer (&program));
   if (checked (view->script))
     {
-#ifdef G_OS_WIN32
-      return write_bat (path, command, error);
-#else
       return write_script (path, command, error);
-#endif
     }
 
   g_autofree gchar *name = g_path_get_basename (path);
@@ -521,20 +408,12 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
   return write_app (path, name, command, icon, error);
 #else
   g_autofree gchar *uuid = g_uuid_string_random ();
-#if defined(G_OS_WIN32)
-  const gchar *format = "ico";
-#else
   const gchar *format = "png";
-#endif
   g_autofree gchar *filename = g_strdup_printf ("%s.%s", uuid, format);
   g_autofree gchar *saved = g_build_filename (mesh_instance_root (view->instance), "shortcut-icons", filename, NULL);
   if (!mesh_fs_ensure_parent (saved, error) || !mesh_icon_save_square (icon, saved, format, error))
     return FALSE;
-#ifdef G_OS_WIN32
-  gboolean ok = write_link (path, name, command, view->data_directory, saved, error);
-#else
   gboolean ok = write_desktop (path, name, command, view->data_directory, saved, error);
-#endif
   if (!ok)
     g_unlink (saved);
   return ok;
@@ -634,10 +513,8 @@ choose_path (GtkButton *button, GtkWindow *window)
       return;
     }
   const gchar *directory = folder ? folder : mesh_fs_desktop_directory ();
-#ifndef G_OS_WIN32
   if (g_file_test ("/.flatpak-info", G_FILE_TEST_EXISTS))
     directory = NULL;
-#endif
   g_autoptr (GtkFileDialog) chooser = gtk_file_dialog_new ();
   gtk_file_dialog_set_title (chooser, C_ ("CreateShortcutDialog|", "Select shortcut path"));
   g_autoptr (GFile) initial = g_file_new_for_path (directory && *directory ? directory : g_get_home_dir ());

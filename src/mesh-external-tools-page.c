@@ -110,8 +110,6 @@ browse (GtkButton *button, Tool *tool)
     {
 #ifdef __APPLE__
       const gchar *apps = "/Applications";
-#elif defined G_OS_WIN32
-      const gchar *apps = g_getenv ("ProgramFiles");
 #else
       const gchar *apps = "/usr/bin";
 #endif

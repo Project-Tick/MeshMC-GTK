@@ -158,11 +158,6 @@ write_launch_icons (MeshLaunchController *self)
     return;
   g_autofree gchar *png = g_build_filename (game, "icon.png", NULL);
   mesh_icon_save_square (icon, png, "png", NULL);
-#ifdef G_OS_WIN32
-  g_autofree gchar *ico = g_build_filename (game, "icon.ico", NULL);
-  if (g_file_test (ico, G_FILE_TEST_IS_REGULAR))
-    mesh_icon_save_square (icon, ico, "ico", NULL);
-#endif
 }
 
 static void
