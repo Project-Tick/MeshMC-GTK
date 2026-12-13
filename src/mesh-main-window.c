@@ -35,6 +35,7 @@ typedef struct
   const MeshServices *services;
   GtkWindow *window;
   GtkWidget *view, *add_button, *launch, *compact_launch, *edit, *zoom, *empty;
+  AdwToastOverlay *toasts;
   GtkMenuButton *menu_button, *instance_menu, *view_menu;
   GtkSearchBar *search;
   GtkToggleButton *search_button;
@@ -177,6 +178,8 @@ instance_created (GObject *source, GAsyncResult *result, gpointer data)
     }
   mesh_main_window_select (window, id);
   g_autoptr (MeshInstance) instance = mesh_instance_list_find (view->services->instances, id);
+  if (!instance)
+    return;
   GListModel *accounts = mesh_account_list_model (view->services->accounts);
   gboolean valid = FALSE;
   for (guint i = 0; i < g_list_model_get_n_items (accounts); ++i)
@@ -189,15 +192,19 @@ instance_created (GObject *source, GAsyncResult *result, gpointer data)
           break;
         }
     }
-  if (valid && instance)
+  if (valid)
     {
       g_autoptr (MeshTask) task = mesh_instance_create_update_task (instance, TRUE);
       if (task)
         mesh_progress_dialog_run_async (GTK_WIDGET (window), task, C_ ("MainWindow|", "Stop"), view->cancel, instance_loaded, g_object_ref (window));
     }
   else
-    mesh_custom_message_box_show (GTK_WIDGET (window), C_ ("MainWindow|", "Error"),
-                                  C_ ("MainWindow|", "The launcher cannot download Minecraft or update instances unless you have at least one account added.\nPlease add your Mojang or Minecraft account."));
+    {
+      AdwToast *toast = adw_toast_new (C_ ("MainWindow|", "Sign in to download Minecraft"));
+      adw_toast_set_button_label (toast, C_ ("MainWindow|", "Manage Accounts"));
+      adw_toast_set_action_name (toast, "win.accounts");
+      adw_toast_overlay_add_toast (view->toasts, toast);
+    }
 }
 
 static void
@@ -226,7 +233,7 @@ new_selected (GObject *source, GAsyncResult *result, gpointer data)
 }
 
 static void
-add_instance (MainWindow *view, const gchar *uri, const gchar *group)
+add_instance (MainWindow *view, const gchar *uri, const gchar *group, gboolean show_import)
 {
   const MeshServices *s = view->services;
   g_autofree gchar *previous = group ? NULL : setting_string (s->settings, "LastUsedGroupForNewInstance");
@@ -251,13 +258,13 @@ add_instance (MainWindow *view, const gchar *uri, const gchar *group)
     }
   if (uri)
     mesh_import_page_set_url (import->content, uri);
-  mesh_new_instance_dialog_choose (dialog, uri ? import->id : pages[0].id, new_selected, g_object_ref (view->window));
+  mesh_new_instance_dialog_choose (dialog, show_import ? import->id : pages[0].id, new_selected, g_object_ref (view->window));
 }
 
 void
 mesh_main_window_add_instance (GtkWindow *window, const gchar *uri)
 {
-  add_instance (view_for (window), uri, NULL);
+  add_instance (view_for (window), uri, NULL, uri != NULL);
 }
 
 static void
@@ -334,11 +341,13 @@ static void
 delete_instance (MainWindow *view)
 {
   g_autofree gchar *name = mesh_instance_name (view->instance);
-  g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "About to delete: %1\nThis is permanent and will completely delete the instance."), (const gchar *[]){ name, NULL });
+  g_autofree gchar *title = mesh_format (C_ ("MainWindow|", "Delete “%1”?"), (const gchar *[]){ name, NULL });
+  const gchar *message = C_ ("MainWindow|", "This permanently deletes the instance and its saved worlds, mods, screenshots, and settings.");
   guint shortcuts = mesh_instance_shortcuts_count (mesh_instance_root (view->instance));
-  g_autofree gchar *extra = shortcuts ? g_strdup_printf ("\n%u %s", shortcuts, C_ ("MainWindow|", "associated shortcut(s) will also be deleted.")) : NULL;
-  g_autofree gchar *body = g_strconcat (message, extra ? extra : "", "\n\n", C_ ("MainWindow|", "Are you sure?"), NULL);
-  confirm (view, C_ ("MainWindow|", "CAREFUL!"), body, delete_selected, pending_new (view));
+  g_autofree gchar *body = shortcuts ? g_strjoin ("\n\n", message,
+                                                  C_ ("MainWindow|", "Associated shortcuts will also be deleted."), NULL)
+                                     : g_strdup (message);
+  confirm (view, title, body, delete_selected, pending_new (view));
 }
 
 static void
@@ -414,6 +423,22 @@ open_uri (MainWindow *view, const gchar *uri)
     show_error (view, C_ ("MainWindow|", "Error"), error);
 }
 
+static void
+open_help (MainWindow *view)
+{
+  if (mesh_build_config.help_uri)
+    {
+      /* Yelp must see the same help directory as the launcher. */
+      const gchar *argv[] = { "yelp", mesh_build_config.help_uri, NULL };
+      if (mesh_desktop_run (argv, NULL, NULL, NULL))
+        return;
+    }
+  open_uri (view, "https://projecttick.org/wiki");
+}
+
+static void zoom (GtkWidget *widget, gint delta, gpointer data);
+static void reset_zoom (MainWindow *view);
+
 static const struct
 {
   const gchar *action, *setting, *path;
@@ -431,10 +456,16 @@ show_shortcuts (MainWindow *view)
 {
   const MenuEntry entries[] = {
     { "win.add", NC_ ("MainWindow|", "Add Instance") },
+    { "win.import", NC_ ("MainWindow|", "Import Instance…") },
+    { "win.edit", NC_ ("MainWindow|", "Edit Instance") },
     { "win.rename", NC_ ("MainWindow|", "Rename Instance") },
+    { "win.copy", NC_ ("MainWindow|", "Copy Instance") },
     { "win.reload", NC_ ("MainWindow|", "Reload Instances") },
     { NULL, NC_ ("MainWindow|", "Open Instance Context Menu") },
     { "win.search", NC_ ("MainWindow|", "Search Instances") },
+    { "win.zoom-in", NC_ ("MainWindow|", "Increase Icon Size") },
+    { "win.zoom-out", NC_ ("MainWindow|", "Decrease Icon Size") },
+    { "win.zoom-reset", NC_ ("MainWindow|", "Reset Icon Size") },
     { "win.show-menu", NC_ ("MainWindow|", "Main Menu") },
     { "app.preferences", NC_ ("MainWindow|", "Preferences") },
     { "win.help", NC_ ("MainWindow|", "Help") },
@@ -475,7 +506,9 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
   MeshInstance *instance = view->instance;
 #define ACTION(value) g_str_equal (name, value)
   if (ACTION ("add") || ACTION ("add-group"))
-    add_instance (view, NULL, argument);
+    add_instance (view, NULL, argument, FALSE);
+  else if (ACTION ("import"))
+    add_instance (view, NULL, NULL, TRUE);
   else if (ACTION ("delete-group"))
     {
       g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "Are you sure you want to delete the group %1"), (const gchar *[]){ argument, NULL });
@@ -501,10 +534,14 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
     }
   else if (ACTION ("shortcuts"))
     show_shortcuts (view);
+  else if (ACTION ("zoom-in") || ACTION ("zoom-out"))
+    zoom (view->view, ACTION ("zoom-in") ? 1 : -1, view);
+  else if (ACTION ("zoom-reset"))
+    reset_zoom (view);
   else if (ACTION ("close"))
     gtk_window_close (view->window);
   else if (ACTION ("help"))
-    open_uri (view, "https://projecttick.org/wiki");
+    open_help (view);
   else if (ACTION ("accounts"))
     mesh_application_show_accounts (view->app, view->window);
   else if (ACTION ("account"))
@@ -783,8 +820,8 @@ refresh_instance (MainWindow *view)
   enable_action (view, "export-curseforge", !running && exportable && minecraft);
   adw_split_button_set_menu_model (ADW_SPLIT_BUTTON (view->launch), !running && launchable ? G_MENU_MODEL (view->launch_items) : NULL);
   gboolean can_launch = running || launchable;
-  const gchar *launch_hint = running ? C_ ("MainWindow|", "Kill the running instance.")
-                                     : C_ ("MainWindow|", "Launch the selected instance.");
+  const gchar *launch_hint = running ? C_ ("MainWindow|", "Stop the Running Instance")
+                                     : C_ ("MainWindow|", "Launch the Selected Instance");
   const gchar *launch_label = running ? _ ("Stop") : C_ ("MainWindow|", "Launch");
   adw_split_button_set_label (ADW_SPLIT_BUTTON (view->launch), launch_label);
   gtk_button_set_icon_name (GTK_BUTTON (view->compact_launch),
@@ -891,10 +928,21 @@ files_dropped (GtkWidget *widget, GSList *files, gpointer data)
     return;
   GFile *file = files->data;
   g_autofree gchar *value = g_file_is_native (file) ? g_file_get_path (file) : g_file_get_uri (file);
-  add_instance (data, value, NULL);
+  add_instance (data, value, NULL, TRUE);
 }
 
 static const gint sizes[] = { 16, 22, 32, 48, 64, 80, 96, 112, 128, 144, 160, 176, 192, 208, 224, 240, 256 };
+
+static gint
+zoom_step (gint size)
+{
+  size = CLAMP (size, sizes[0], sizes[G_N_ELEMENTS (sizes) - 1]);
+  gint closest = 0;
+  for (guint i = 1; i < G_N_ELEMENTS (sizes); ++i)
+    if (ABS (sizes[i] - size) < ABS (sizes[closest] - size))
+      closest = (gint) i;
+  return closest;
+}
 
 static void
 apply_zoom (MainWindow *view, gint step, gboolean save)
@@ -926,20 +974,12 @@ zoom (GtkWidget *widget, gint delta, gpointer data)
   apply_zoom (view, (gint) gtk_range_get_value (GTK_RANGE (view->zoom)) + delta, TRUE);
 }
 
-static gboolean
-key_pressed (GtkEventControllerKey *controller, guint key, guint hardware, GdkModifierType modifiers, MainWindow *view)
+static void
+reset_zoom (MainWindow *view)
 {
-  (void) controller;
-  (void) hardware;
-  if (modifiers & GDK_CONTROL_MASK)
-    {
-      if (key == GDK_KEY_plus || key == GDK_KEY_equal || key == GDK_KEY_minus || key == GDK_KEY_KP_Add || key == GDK_KEY_KP_Subtract)
-        {
-          zoom (view->view, key == GDK_KEY_minus || key == GDK_KEY_KP_Subtract ? -1 : 1, view);
-          return TRUE;
-        }
-    }
-  return FALSE;
+  g_autoptr (GVariant) size = mesh_settings_default (view->services->settings, "InstanceIconSize");
+  if (size)
+    apply_zoom (view, zoom_step (g_variant_get_int32 (size)), TRUE);
 }
 
 static void
@@ -1036,6 +1076,7 @@ make_menus (MainWindow *view)
   g_menu_remove_all (view->help);
   g_menu_remove_all (view->primary_menu);
   g_autoptr (GMenu) library = g_menu_new ();
+  append_action (library, C_ ("MainWindow|", "Import Instance…"), "import");
   g_menu_append_submenu (library, C_ ("MainWindow|", "Accounts"), G_MENU_MODEL (view->account_items));
   append_action (library, C_ ("MainWindow|", "View Instance Folder"), "instances-folder");
   append_action (library, C_ ("MainWindow|", "View Central Mods Folder"), "central-mods");
@@ -1215,8 +1256,8 @@ theme_applied (MeshThemeManager *themes, GtkWindow *window)
 static void
 add_actions (MainWindow *view)
 {
-  const gchar *actions[] = { "add", "settings", "accounts", "about", "bug",
-                             "show-menu", "shortcuts", "help", "close", "search", "clear-search",
+  const gchar *actions[] = { "add", "import", "settings", "accounts", "about", "bug",
+                             "show-menu", "shortcuts", "help", "close", "search", "clear-search", "zoom-in", "zoom-out", "zoom-reset",
                              "reload", "logs", "instance-settings", "instance-mods-folder", "demo", "export-modrinth", "export-curseforge",
                              "jprofiler-online", "jprofiler-offline", "jvisualvm-online", "jvisualvm-offline" };
   const gchar *targets[] = { "add-group", "delete-group", "launch-as" };
@@ -1304,13 +1345,22 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   gtk_widget_set_name (view->empty, "empty-library");
   adw_status_page_set_icon_name (ADW_STATUS_PAGE (view->empty), "applications-games-symbolic");
   adw_status_page_set_title (ADW_STATUS_PAGE (view->empty), _ ("No Instances"));
-  adw_status_page_set_description (ADW_STATUS_PAGE (view->empty), _ ("Add a Minecraft instance to start playing."));
+  adw_status_page_set_description (ADW_STATUS_PAGE (view->empty), _ ("Create an instance for Minecraft: Java Edition or import an existing modpack."));
+  GtkWidget *empty_actions = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+  gtk_widget_set_halign (empty_actions, GTK_ALIGN_CENTER);
   GtkWidget *add = gtk_button_new_with_label (C_ ("MainWindow|", "Add Instance"));
   gtk_widget_set_halign (add, GTK_ALIGN_CENTER);
   gtk_widget_add_css_class (add, "suggested-action");
   gtk_widget_add_css_class (add, "pill");
   gtk_actionable_set_action_name (GTK_ACTIONABLE (add), "win.add");
-  adw_status_page_set_child (ADW_STATUS_PAGE (view->empty), add);
+  gtk_box_append (GTK_BOX (empty_actions), add);
+  GtkWidget *import = gtk_button_new_with_label (C_ ("MainWindow|", "Import Instance…"));
+  gtk_widget_set_halign (import, GTK_ALIGN_CENTER);
+  gtk_widget_add_css_class (import, "flat");
+  gtk_widget_add_css_class (import, "pill");
+  gtk_actionable_set_action_name (GTK_ACTIONABLE (import), "win.import");
+  gtk_box_append (GTK_BOX (empty_actions), import);
+  adw_status_page_set_child (ADW_STATUS_PAGE (view->empty), empty_actions);
   gtk_overlay_add_overlay (GTK_OVERLAY (view->view), view->empty);
 
   view->search = GTK_SEARCH_BAR (gtk_search_bar_new ());
@@ -1333,15 +1383,13 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
                               G_OBJECT (header), "show-title", FALSE, NULL);
   gtk_widget_set_size_request (GTK_WIDGET (window), 360, 300);
   adw_application_window_add_breakpoint (ADW_APPLICATION_WINDOW (window), narrow);
-  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (layout), view->view);
+  view->toasts = ADW_TOAST_OVERLAY (adw_toast_overlay_new ());
+  adw_toast_overlay_set_child (view->toasts, view->view);
+  adw_toolbar_view_set_content (ADW_TOOLBAR_VIEW (layout), GTK_WIDGET (view->toasts));
   adw_application_window_set_content (ADW_APPLICATION_WINDOW (window), layout);
   theme_applied (services->themes, window);
   gint saved_size = setting_integer (services->settings, "InstanceIconSize");
-  gint size = CLAMP (saved_size, sizes[0], sizes[G_N_ELEMENTS (sizes) - 1]);
-  gint initial = 0;
-  for (guint i = 1; i < G_N_ELEMENTS (sizes); ++i)
-    if (ABS (sizes[i] - size) < ABS (sizes[initial] - size))
-      initial = (gint) i;
+  gint initial = zoom_step (saved_size);
   apply_zoom (view, initial, saved_size != sizes[initial]);
   g_signal_connect (view->zoom, "value-changed", G_CALLBACK (zoom_changed), view);
   g_autofree gchar *id = setting_string (services->settings, "SelectedInstance");
@@ -1359,20 +1407,26 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
     const gchar *action, *accelerator;
   } keys_for_action[] = {
     { "win.add", new_instance },
+    { "win.import", "<Primary>o" },
     { "win.close", close_window },
     { "win.shortcuts", shortcuts },
     { "win.search", "<Primary>f" },
-    { "win.help", "F1" },
     { "win.show-menu", "F10" },
-    { "win.reload", "F5" },
+    { "win.edit", "<Alt>Return" },
     { "win.rename", "F2" },
+    { "win.copy", "<Primary>u" },
+    { "win.help", "F1" },
+    { "win.zoom-reset", "<Primary>0" },
   };
   for (guint i = 0; i < G_N_ELEMENTS (keys_for_action); ++i)
     gtk_application_set_accels_for_action (services->gtk, keys_for_action[i].action,
                                            (const gchar *[]){ keys_for_action[i].accelerator, NULL });
-  GtkEventController *keys = gtk_event_controller_key_new ();
-  g_signal_connect (keys, "key-pressed", G_CALLBACK (key_pressed), view);
-  gtk_widget_add_controller (GTK_WIDGET (window), keys);
+  gtk_application_set_accels_for_action (services->gtk, "win.reload",
+                                         (const gchar *[]){ "<Primary>r", "F5", NULL });
+  gtk_application_set_accels_for_action (services->gtk, "win.zoom-in",
+                                         (const gchar *[]){ "<Primary>plus", "<Primary>equal", "<Primary>KP_Add", NULL });
+  gtk_application_set_accels_for_action (services->gtk, "win.zoom-out",
+                                         (const gchar *[]){ "<Primary>minus", "<Primary>KP_Subtract", NULL });
   g_signal_connect_object (services->themes, "applied", G_CALLBACK (theme_applied), window, 0);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), view);
   g_signal_connect_object (services->settings, "setting-changed", G_CALLBACK (settings_changed), window, 0);

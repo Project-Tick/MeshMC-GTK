@@ -47,6 +47,7 @@ close_requested (GtkWindow *window, Wizard *wizard)
   if (!wizard->closed)
     {
       wizard->closed = TRUE;
+      write_setting (wizard->settings, "LastHostname", g_variant_new_string (g_get_host_name ()), NULL);
       if (wizard->finished)
         wizard->finished (wizard->data);
     }
@@ -111,13 +112,10 @@ mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshJavaInst
   g_autofree gchar *host = setting_string (settings, "LastHostname");
   g_autofree gchar *java_path = setting_string (settings, "JavaPath");
   g_autofree gchar *executable = mesh_fs_resolve_executable (java_path);
-  if (executable && g_strcmp0 (host, g_get_host_name ()) == 0)
+  if (g_strcmp0 (host, g_get_host_name ()) == 0 && (executable || !*java_path))
     return NULL;
-  if (g_strcmp0 (host, g_get_host_name ()) != 0)
-    write_setting (settings, "LastHostname", g_variant_new_string (g_get_host_name ()), NULL);
-
   GtkWindow *window = GTK_WINDOW (adw_application_window_new (app));
-  gtk_window_set_default_size (window, 615, 659);
+  gtk_window_set_default_size (window, 615, 500);
   Wizard *wizard = g_new0 (Wizard, 1);
   wizard->window = window;
   wizard->settings = g_object_ref (settings);
@@ -151,7 +149,7 @@ mesh_setup_wizard_new (GtkApplication *app, MeshSettings *settings, MeshJavaInst
   gtk_widget_add_css_class (heading, "title-1");
   gtk_label_set_xalign (GTK_LABEL (heading), 0);
   gtk_box_append (GTK_BOX (body), heading);
-  GtkWidget *subtitle = gtk_label_new (C_ ("JavaWizardPage|", "Minecraft needs Java to run. Select an installed version or browse for a Java executable."));
+  GtkWidget *subtitle = gtk_label_new (C_ ("JavaWizardPage|", "Choose an installed Java runtime to play Minecraft. You can also download Java later in Preferences."));
   gtk_label_set_wrap (GTK_LABEL (subtitle), TRUE);
   gtk_label_set_xalign (GTK_LABEL (subtitle), 0);
   gtk_box_append (GTK_BOX (body), subtitle);

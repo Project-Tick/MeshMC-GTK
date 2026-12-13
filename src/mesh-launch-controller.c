@@ -572,9 +572,9 @@ mesh_launch_controller_kill (MeshTask *task)
       return;
     }
   self->kill_prompt = TRUE;
-  AdwAlertDialog *dialog = mesh_custom_message_box_new (C_ ("LaunchController|", "Kill Minecraft?"),
-                                                        C_ ("LaunchController|", "This can cause the instance to get corrupted and should only be used if Minecraft is frozen for some reason"), FALSE);
-  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "kill", C_ ("LaunchController|", "Kill"), NULL);
+  AdwAlertDialog *dialog = mesh_custom_message_box_new (C_ ("LaunchController|", "Force Stop Minecraft?"),
+                                                        C_ ("LaunchController|", "Forcing Minecraft to stop can damage the world or lose unsaved progress. If the game responds, save and quit from Minecraft."), FALSE);
+  adw_alert_dialog_add_responses (dialog, "cancel", _ ("Cancel"), "kill", C_ ("LaunchController|", "Force Stop"), NULL);
   adw_alert_dialog_set_response_appearance (dialog, "kill", ADW_RESPONSE_DESTRUCTIVE);
   adw_alert_dialog_set_default_response (dialog, "cancel");
   adw_alert_dialog_set_close_response (dialog, "cancel");

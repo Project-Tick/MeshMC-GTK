@@ -6,6 +6,7 @@ cfg.set_quoted('MSA_CLIENT_ID', '3035382c-8f73-493a-b579-d182905c2864')
 cfg.set_quoted('IMGUR_CLIENT_ID', '5b97b0713fba4a3')
 cfg.set_quoted('CURSEFORGE_API_KEY', get_option('curseforge_api_key'))
 cfg.set_quoted('BUG_TRACKER_URL', 'https://gitlab.gnome.org/msduman/MeshMC/-/issues')
+cfg.set('HELP_URI', help_enabled and desktop_menu_supported ? '"help:' + app_id + '"' : 'NULL')
 
 files_mirrors = get_option('files_mirrors')
 meta_mirrors = get_option('meta_mirrors')
@@ -18,12 +19,12 @@ foreach url : files_mirrors + meta_mirrors
     error('MeshMC mirror URLs must be HTTP(S) base URLs with a trailing slash, such as https://example.org/metadata/.')
   endif
 endforeach
-cfg.set('FILES_MIRRORS', '"' + '", "'.join(files_mirrors) + '", ')
-cfg.set('META_MIRRORS', '"' + '", "'.join(meta_mirrors) + '", ')
+cfg.set('FILES_MIRRORS', '"' + '", "'.join(files_mirrors) + '"')
+cfg.set('META_MIRRORS', '"' + '", "'.join(meta_mirrors) + '"')
 cfg.set_quoted('META_URL', meta_mirrors[0])
 cfg.set_quoted('FMLLIBS_BASE_URL', files_mirrors[0] + 'fmllibs/')
 
-cfg.set_quoted('PROJECT_VERSION', meson.project_version())
+cfg.set_quoted('PACKAGE_VERSION', meson.project_version())
 
 commit = ''
 git = find_program('git', native: true, required: false)
@@ -32,8 +33,8 @@ if git.found()
 endif
 cfg.set_quoted('GIT_COMMIT', commit)
 
-build_config_source = configure_file(input: 'mesh-config.c.in', output: 'mesh-config.c', configuration: cfg)
-build_config_lib = static_library('meshmc-buildconfig', build_config_source, dependencies: glib)
+configure_file(output: 'config.h', configuration: cfg)
+build_config_lib = static_library('meshmc-buildconfig', 'mesh-config.c', dependencies: glib)
 build_config_dep = declare_dependency(link_with: build_config_lib, include_directories: include_directories('.'))
 
 launcher_dependencies = [glib, gio, gtk4, adwaita, epoxy, gdk_pixbuf, webp, json_glib, libarchive, libxml, math, build_config_dep, tomlc99_dep, hoedown_dep]

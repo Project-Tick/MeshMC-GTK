@@ -55,6 +55,7 @@ typedef struct
   const gchar *texture_base;
   const gchar *imgur_base_url;
   const gchar *website_url;
+  const gchar *help_uri;
   const gchar *legacy_ftb_cdn_base_url;
   const gchar *atl_download_server_url;
   const gchar *technic_api_base_url;

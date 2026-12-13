@@ -239,6 +239,8 @@ static gboolean
 close_requested (GtkWindow *window, gpointer data)
 {
   (void) data;
+  if (mesh_gui_close_visible_dialog (window))
+    return TRUE;
   NewInstanceDialog *view = dialog_widgets (window);
   if (view->preparing)
     g_cancellable_cancel (view->preparing);
@@ -286,6 +288,11 @@ mesh_new_instance_dialog_new (GtkWindow *parent, MeshInstanceList *instances, Me
   view->settings = settings ? g_object_ref (settings) : NULL;
   g_object_set_data_full (G_OBJECT (window), "mesh-new-instance", view, free_dialog);
   g_signal_connect (window, "close-request", G_CALLBACK (close_requested), NULL);
+  GtkShortcutController *keys = GTK_SHORTCUT_CONTROLLER (gtk_shortcut_controller_new ());
+  gtk_shortcut_controller_set_scope (keys, GTK_SHORTCUT_SCOPE_GLOBAL);
+  gtk_shortcut_controller_add_shortcut (keys, gtk_shortcut_new (gtk_keyval_trigger_new (GDK_KEY_Escape, 0),
+                                                                gtk_named_action_new ("window.close")));
+  gtk_widget_add_controller (GTK_WIDGET (window), GTK_EVENT_CONTROLLER (keys));
 
   AdwHeaderBar *header;
   view->pages = mesh_page_container_new_navigation (window, gtk_window_get_title (window), &header);

@@ -1,0 +1,56 @@
+<page xmlns="http://projectmallard.org/1.0/"
+      type="guide" id="index">
+
+  <title>MeshMC Help</title>
+  <p>MeshMC manages separate installations of Minecraft: Java Edition. Each
+  instance has its own game version, mods, worlds, and settings.</p>
+
+  <section id="start">
+    <title>Create and play an instance</title>
+    <steps>
+      <item><p>Choose <gui>Add Instance</gui> and select a Minecraft version
+      from the <gui>Vanilla</gui> page. Give the instance a name and select
+      <gui>Create</gui>.</p></item>
+      <item><p>Open the main menu and choose <gui>Accounts</gui>, then
+      <gui>Manage Accounts</gui>. Choose <gui>Add Microsoft Account</gui> and
+      follow the sign-in instructions in your browser.</p></item>
+      <item><p>Select the instance and choose <gui>Launch</gui>. MeshMC
+      downloads the game files. If you need a different Java runtime, open
+      the <gui>Java</gui> page in <gui>Preferences</gui> and choose
+      <gui>Download Java…</gui>.</p></item>
+    </steps>
+    <p>To play the full game, use a Microsoft account that owns Minecraft:
+    Java Edition.</p>
+  </section>
+
+  <section id="import">
+    <title>Import a modpack</title>
+    <p>Choose <gui>Import Instance…</gui> from the main menu. Select
+    <gui>Browse</gui> to choose a local <file>.mrpack</file> or
+    <file>.zip</file> archive, or enter a direct download link. Review the
+    instance name and choose <gui>Create</gui>.</p>
+    <p>To find a new modpack, choose <gui>Add Instance</gui> and select a
+    provider such as Modrinth or CurseForge.</p>
+  </section>
+
+  <section id="manage">
+    <title>Manage and back up an instance</title>
+    <p>Select an instance and choose <gui>Edit Instance</gui> from the
+    instance actions menu. Use its pages to manage the game version,
+    loaders, mods, worlds, resource packs, and screenshots.</p>
+    <p>Close the game before backing up a world. Use
+    <gui>Instance Folder</gui> to find the instance and copy it to another
+    location. Deleting the instance removes its worlds and other files.</p>
+  </section>
+
+  <section id="troubleshoot">
+    <title>Troubleshoot a launch</title>
+    <p>If a game fails to start, read the game log for the first error. Check
+    that you are signed in, that the loader and mods match the game version,
+    and that the instance uses a compatible Java runtime. Java settings are
+    available in <gui>Preferences</gui> and in the settings for an individual
+    instance.</p>
+    <p>Use <gui>Report a Bug</gui> in the main menu to report a MeshMC
+    issue. Review any logs for personal information before sharing them.</p>
+  </section>
+</page>

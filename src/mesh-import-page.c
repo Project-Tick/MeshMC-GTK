@@ -136,9 +136,9 @@ browse (GtkButton *button, GtkWidget *page)
   (void) button;
   ImportPage *view = view_for (page);
   g_autoptr (GtkFileDialog) picker = gtk_file_dialog_new ();
-  gtk_file_dialog_set_title (picker, C_ ("ImportPage|", "Choose modpack"));
+  gtk_file_dialog_set_title (picker, C_ ("ImportPage|", "Choose a Modpack"));
   g_autoptr (GtkFileFilter) filter = gtk_file_filter_new ();
-  gtk_file_filter_set_name (filter, C_ ("ImportPage|", "Zip (*.zip *.mrpack)"));
+  gtk_file_filter_set_name (filter, C_ ("ImportPage|", "Modpack Archives"));
   gtk_file_filter_add_suffix (filter, "zip");
   gtk_file_filter_add_suffix (filter, "mrpack");
   g_autoptr (GListStore) filters = g_list_store_new (GTK_TYPE_FILE_FILTER);
@@ -159,17 +159,18 @@ MeshPageSpec
 mesh_import_page_new (GtkWindow *dialog)
 {
   GtkWidget *page = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
-  GtkWidget *label = gtk_label_new (C_ ("ImportPage|", "Local file or link to a direct download:"));
+  GtkWidget *label = gtk_label_new_with_mnemonic (C_ ("ImportPage|", "_Local file or direct download link"));
   gtk_label_set_xalign (GTK_LABEL (label), 0);
   gtk_box_append (GTK_BOX (page), label);
   GtkWidget *row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 6);
   GtkWidget *field = gtk_entry_new ();
-  gtk_entry_set_placeholder_text (GTK_ENTRY (field), "http://");
+  gtk_entry_set_placeholder_text (GTK_ENTRY (field), "https://");
   gtk_entry_set_activates_default (GTK_ENTRY (field), TRUE);
   gtk_widget_set_hexpand (field, TRUE);
+  gtk_label_set_mnemonic_widget (GTK_LABEL (label), field);
   gtk_accessible_update_relation (GTK_ACCESSIBLE (field), GTK_ACCESSIBLE_RELATION_LABELLED_BY, label, NULL, -1);
   gtk_box_append (GTK_BOX (row), field);
-  GtkWidget *button = gtk_button_new_with_label (C_ ("ImportPage|", "Browse"));
+  GtkWidget *button = gtk_button_new_with_mnemonic (C_ ("ImportPage|", "_Browse…"));
   gtk_box_append (GTK_BOX (row), button);
   gtk_box_append (GTK_BOX (page), row);
   ImportPage *view = g_new0 (ImportPage, 1);
@@ -179,7 +180,7 @@ mesh_import_page_new (GtkWindow *dialog)
   g_object_set_data_full (G_OBJECT (page), "mesh-import-page", view, free_view);
   g_signal_connect (field, "changed", G_CALLBACK (changed), view);
   g_signal_connect_object (button, "clicked", G_CALLBACK (browse), page, 0);
-  return (MeshPageSpec){ .id = "import", .title = C_ ("ImportPage|", "Import from zip"), .help = "Zip-import", .content = page, .opened = opened, .closed = closed };
+  return (MeshPageSpec){ .id = "import", .title = C_ ("ImportPage|", "Import from Archive"), .help = "Zip-import", .content = page, .opened = opened, .closed = closed };
 }
 
 void

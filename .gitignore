@@ -97,3 +97,4 @@ build.ninja
 
 # Misc
 compile_commands.json
+/help/C/*.pot

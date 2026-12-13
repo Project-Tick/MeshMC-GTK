@@ -8,3 +8,12 @@ Meson compiles the catalogs into `.mo` files. MeshMC loads them according to the
 meson compile -C build meshmc-pot
 msgfmt --check --output-file=/dev/null po/tr.po
 ```
+
+The Mallard user guide has separate catalogs in `help/`. Configure the
+build with `-Dhelp=enabled` and run the following command to extract its
+strings. Name translated catalogs `help/LOCALE.po` and list their locales
+in `help/LINGUAS`.
+
+```sh
+meson compile -C build help-org.gnome.gitlab.msduman.MeshMC-pot
+```

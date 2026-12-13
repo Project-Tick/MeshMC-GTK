@@ -598,6 +598,9 @@ mesh_create_shortcut_dialog_new (GtkWindow *parent, MeshInstance *instance, Mesh
   adw_window_set_content (ADW_WINDOW (window), toolbar);
 
   view->icon = GTK_BUTTON (gtk_button_new ());
+  const gchar *icon_label = _ ("Choose Icon");
+  gtk_widget_set_tooltip_text (GTK_WIDGET (view->icon), icon_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (view->icon), GTK_ACCESSIBLE_PROPERTY_LABEL, icon_label, -1);
   gtk_widget_set_halign (GTK_WIDGET (view->icon), GTK_ALIGN_START);
   refresh_icon (window);
   gtk_box_append (box, GTK_WIDGET (view->icon));

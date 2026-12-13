@@ -2,6 +2,8 @@
 
 Thank you for your interest in contributing to our project!
 
+The [GNOME Code of Conduct](https://conduct.gnome.org/) applies to MeshMC.
+
 Commit messages should follow the expected format [detailed here](https://handbook.gnome.org/development/commit-messages.html).
 
 Your commit message should look something like this:
