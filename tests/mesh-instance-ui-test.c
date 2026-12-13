@@ -397,6 +397,8 @@ java_download_dialog (void)
   g_autofree gchar *expected = g_build_filename (root, "fixture", "TestRuntime-21.0.0+4", "bin", mesh_java_binary_name (), NULL);
   g_assert_cmpstr (path, ==, expected);
   g_assert_true (g_file_test (path, G_FILE_TEST_IS_REGULAR));
+  g_assert_false (gtk_widget_get_visible (GTK_WIDGET (window)));
+  g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (parent)));
   gtk_window_destroy (parent);
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
@@ -838,9 +840,14 @@ profile_account_menu (void)
   g_assert_nonnull (panels);
   g_assert_cmpint (gtk_orientable_get_orientation (GTK_ORIENTABLE (panels)), ==, GTK_ORIENTATION_VERTICAL);
   adw_navigation_split_view_set_show_content (split, FALSE);
+  settle_window_layout ();
   GtkListBox *list = GTK_LIST_BOX (find_widget (GTK_WIDGET (window), GTK_TYPE_LIST_BOX, "accounts-list"));
   g_assert_nonnull (list);
-  g_signal_emit_by_name (list, "row-activated", gtk_list_box_get_selected_row (list));
+  g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (list)));
+  GtkListBoxRow *row = gtk_list_box_get_selected_row (list);
+  g_assert_nonnull (row);
+  g_signal_emit_by_name (list, "row-activated", row);
+  settle_window_layout ();
   g_assert_true (adw_navigation_split_view_get_show_content (split));
 
   GtkWidget *menu = find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "account-actions");
@@ -872,7 +879,13 @@ profile_account_menu (void)
   g_assert_cmpuint (g_list_model_get_n_items (mesh_account_list_model (accounts)), ==, 1);
   g_autoptr (MeshMinecraftAccount) remaining = g_list_model_get_item (mesh_account_list_model (accounts), 0);
   g_assert_true (remaining == other);
-  gtk_window_destroy (window);
+  {
+    g_autoptr (GtkWindow) hold = g_object_ref (window);
+    gtk_window_close (window);
+    g_assert_false (gtk_widget_get_mapped (GTK_WIDGET (window)));
+  }
+  /* Process native window teardown before the next test opens its window. */
+  settle_window_layout ();
   g_assert_true (mesh_fs_remove (root, &error));
   g_assert_no_error (error);
 }

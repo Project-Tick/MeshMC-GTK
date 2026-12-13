@@ -6,8 +6,16 @@ author = 'Mehmet Samet Duman'
 
 # Markdown sources through the MyST parser; man/meshmc.rst stays reST
 # because the man builder expects it.
-extensions = ['myst_parser']
+extensions = [
+    'myst_parser',
+    'sphinx_design',
+]
+
 myst_heading_anchors = 3
+
+myst_enable_extensions = [
+    'colon_fence',
+]
 
 html_theme = 'furo'
 

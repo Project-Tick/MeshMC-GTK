@@ -367,8 +367,10 @@ install_finished (GObject *source, GAsyncResult *result, gpointer data)
         {
           g_autoptr (GTask) completion = g_steal_pointer (&view->completion);
           JavaInstallTask *task = (JavaInstallTask *) request->task;
+          cancel_fetch (view);
+          /* The progress dialog can still be animating out and intercept a close request. */
+          gtk_window_destroy (window);
           g_task_return_pointer (completion, g_strdup (task->executable), g_free);
-          gtk_window_close (window);
         }
       else
         {
