@@ -398,14 +398,6 @@ initialize (MeshApplication *app, GError **error)
   s->checker_jar = app->checker_jar;
   s->ram = system_ram ();
   s->session = soup_session_new_with_options ("user-agent", mesh_build_config.user_agent, NULL);
-  g_autofree gchar *certificates = g_build_filename (app->resources, "ca-bundle.pem", NULL);
-  if (g_file_test (certificates, G_FILE_TEST_IS_REGULAR))
-    {
-      g_autoptr (GTlsDatabase) trust = g_tls_file_database_new (certificates, error);
-      if (!trust)
-        return FALSE;
-      g_object_set (s->session, "tls-database", trust, NULL);
-    }
   apply_proxy (s->settings, app);
   s->cache = mesh_http_cache_new_for_data_dir (app->directory);
   add_cache_bases (app);
@@ -862,67 +854,16 @@ root_path (const gchar *binary)
 #endif
 }
 
-static gchar *
+static const gchar *
 resources_path (const gchar *binary)
 {
-  if (g_str_equal (binary, MESH_BUILD_BINARY))
-    return g_strdup (MESH_BUILD_RESOURCES);
-#ifdef __APPLE__
-  const gchar *relative = "../Resources/share/meshmc";
-#else
-  const gchar *relative = "../share/meshmc";
-#endif
-  g_autofree gchar *path = g_canonicalize_filename (relative, binary);
-  g_autofree gchar *runtime = g_build_filename (path, "loaders.cache.in", NULL);
-  return g_file_test (runtime, G_FILE_TEST_IS_REGULAR) ? g_steal_pointer (&path) : g_strdup (MESH_INSTALLED_RESOURCES);
+  return g_str_equal (binary, MESH_BUILD_BINARY) ? MESH_BUILD_RESOURCES : MESH_INSTALLED_RESOURCES;
 }
 
-static gchar *
+static const gchar *
 locale_path (const gchar *binary)
 {
-  if (g_str_equal (binary, MESH_BUILD_BINARY))
-    return g_strdup (MESH_BUILD_LOCALE);
-#ifdef __APPLE__
-  g_autofree gchar *path = g_canonicalize_filename ("../Resources/share/locale", binary);
-  if (g_file_test (path, G_FILE_TEST_IS_DIR))
-    return g_steal_pointer (&path);
-#endif
-  return g_strdup (MESH_INSTALLED_LOCALE);
-}
-
-static void
-set_packaged_runtime (MeshApplication *app)
-{
-  g_autofree gchar *template = g_build_filename (app->resources, "loaders.cache.in", NULL);
-  g_autofree gchar *cache = NULL;
-  if (!g_file_get_contents (template, &cache, NULL, NULL))
-    return;
-#ifdef __APPLE__
-  const gchar *relative_lib = "../Frameworks";
-#else
-  const gchar *relative_lib = "../lib";
-#endif
-  g_autofree gchar *libs = g_canonicalize_filename (relative_lib, app->binary);
-  g_autofree gchar *gio = g_build_filename (libs, "gio", "modules", NULL);
-  g_setenv ("GIO_EXTRA_MODULES", gio, FALSE);
-  g_autofree gchar *share = g_path_get_dirname (app->resources);
-  g_autofree gchar *schemas = g_build_filename (share, "glib-2.0", "schemas", NULL);
-  g_setenv ("GSETTINGS_SCHEMA_DIR", schemas, FALSE);
-  const gchar *system_share = g_getenv ("XDG_DATA_DIRS");
-  g_autofree gchar *data_dirs = system_share && *system_share ? g_strjoin (G_SEARCHPATH_SEPARATOR_S, share, system_share, NULL) : g_strdup (share);
-  g_setenv ("XDG_DATA_DIRS", data_dirs, TRUE);
-  if (g_getenv ("GDK_PIXBUF_MODULE_FILE"))
-    return;
-  g_strdelimit (libs, "\\", '/');
-  g_autofree gchar *escaped = g_strescape (libs, NULL);
-  g_auto (GStrv) parts = g_strsplit (cache, "@MESH_LIB@", -1);
-  g_autofree gchar *modules = g_strjoinv (escaped, parts);
-  g_autofree gchar *hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256, modules, -1);
-  g_autofree gchar *name = g_strconcat ("pixbuf-loaders-", hash, ".cache", NULL);
-  g_autofree gchar *path = g_build_filename (app->directory, "cache", name, NULL);
-  g_autoptr (GBytes) text = g_bytes_new_static (modules, strlen (modules));
-  if (mesh_fs_write (path, text, NULL))
-    g_setenv ("GDK_PIXBUF_MODULE_FILE", path, FALSE);
+  return g_str_equal (binary, MESH_BUILD_BINARY) ? MESH_BUILD_LOCALE : MESH_INSTALLED_LOCALE;
 }
 
 static gchar *
@@ -1003,8 +944,7 @@ mesh_application_run (gint argc, gchar **argv)
   MeshApplication app = { 0 };
   g_autofree gchar *program = program_path (argv[0]);
   g_autofree gchar *binary = g_path_get_dirname (program);
-  g_autofree gchar *locales = locale_path (binary);
-  mesh_i18n_init (locales);
+  mesh_i18n_init (locale_path (binary));
 
   g_autoptr (GError) error = NULL;
   g_autoptr (GHashTable) args = mesh_command_parse (&command, (const gchar *const *) argv, &error);
@@ -1035,8 +975,7 @@ mesh_application_run (gint argc, gchar **argv)
   app.binary = g_steal_pointer (&binary);
   app.root = root_path (app.binary);
   app.directory = data_directory (argument (args, "dir"), app.binary, app.root);
-  app.resources = resources_path (app.binary);
-  set_packaged_runtime (&app);
+  app.resources = g_strdup (resources_path (app.binary));
   set_build_jar ("MESH_JAVA_CHECK_JAR", "JavaCheck.jar", MESH_BUILD_CHECKER, app.binary);
   set_build_jar ("MESH_JAVA_LAUNCH_JAR", "MeshLaunch.jar", MESH_BUILD_LAUNCHER, app.binary);
   app.checker_jar = mesh_java_find_checker_jar (app.binary);

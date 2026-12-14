@@ -17,3 +17,4 @@ macos-arm64:
     - meson setup ${EXTRA_MESON_FLAGS} _build
     - meson compile -C _build
     - meson test -C _build --no-suite display --no-suite translations --print-errorlogs
+    - meson install -C _build --no-rebuild --destdir "$CI_PROJECT_DIR/_install"

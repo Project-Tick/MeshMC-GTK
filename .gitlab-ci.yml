@@ -6,7 +6,6 @@ include:
   - local: '.gitlab/ci/docs.gitlab-ci.yml'
   - local: '.gitlab/ci/linux-analysis.gitlab-ci.yml'
   - local: '.gitlab/ci/gnome-os-test.gitlab-ci.yml'
-  - local: '.gitlab/ci/macos-packaging.gitlab-ci.yml'
   - local: '.gitlab/ci/macos-test.gitlab-ci.yml'
   - local: '.gitlab/ci/release-build.gitlab-ci.yml'
   - local: '.gitlab/ci/release-tarball.gitlab-ci.yml'
@@ -28,7 +27,6 @@ stages:
   - check
   - build
   - analysis
-  - packaging-test
   - docs
   # - android
   - flatpak

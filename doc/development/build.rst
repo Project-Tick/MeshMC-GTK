@@ -136,15 +136,16 @@ There are two separate variants of MeshMC. First, choose which one you wish to c
 
                 .. code-block:: bash
 
-                    brew install meson ninja pkgconf gettext \
+                    brew install meson ninja pkgconf gettext openjdk qrencode \
                       gtk4 libadwaita libepoxy gdk-pixbuf webp \
-                      glib libarchive libxml2 json-glib libsoup
+                      glib libarchive libxml2 json-glib libsoup \
+                      glib-networking librsvg adwaita-icon-theme
 
-                Make sure the gettext tools are available:
+                Add Gettext and the JDK to your path:
 
                 .. code-block:: bash
 
-                    export PATH="$(brew --prefix gettext)/bin:$PATH"
+                    export PATH="$(brew --prefix gettext)/bin:$(brew --prefix openjdk)/bin:$PATH"
 
                 .. rubric:: Building from source
                     :class: sd-fs-5
@@ -156,6 +157,7 @@ There are two separate variants of MeshMC. First, choose which one you wish to c
                     meson setup build --buildtype=release
                     meson compile -C build
                     meson test -C build --print-errorlogs
+                    meson install -C build
 
                 .. note::
 
