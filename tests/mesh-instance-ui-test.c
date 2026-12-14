@@ -2,6 +2,7 @@
 #include <glib/gstdio.h>
 #include <libsoup/soup.h>
 
+#include "mesh-config.h"
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-gzip.h"
@@ -952,6 +953,10 @@ library_header_and_search (void)
   g_assert_cmpstr (gtk_widget_get_tooltip_text (GTK_WIDGET (search_toggle)), ==, "Search Instances");
   const gchar *const shortcuts[][2] = {
     { "<Primary>f", "win.search" },
+    { "<Primary>o", "win.import" },
+    { "<Primary>r", "win.reload" },
+    { "F5", "win.reload" },
+    { "<Primary>0", "win.zoom-reset" },
     { "F1", "win.help" },
     { "F10", "win.show-menu" },
   };
@@ -960,6 +965,10 @@ library_header_and_search (void)
       g_auto (GStrv) actions = gtk_application_get_actions_for_accel (app, shortcuts[i][0]);
       g_assert_true (g_strv_contains ((const gchar *const *) actions, shortcuts[i][1]));
     }
+  g_assert_true (g_action_group_has_action (G_ACTION_GROUP (window), "help"));
+#ifdef __APPLE__
+  g_assert_null (mesh_build_config.help_uri);
+#endif
   g_assert_false (gtk_search_bar_get_search_mode (search));
   g_assert_false (gtk_widget_is_sensitive (GTK_WIDGET (search_toggle)));
   g_assert_false (g_action_group_get_action_enabled (G_ACTION_GROUP (window), "search"));
@@ -969,6 +978,9 @@ library_header_and_search (void)
   g_assert_nonnull (empty);
   g_assert_nonnull (no_results);
   g_assert_true (gtk_widget_get_visible (empty));
+  GtkWidget *empty_actions = adw_status_page_get_child (ADW_STATUS_PAGE (empty));
+  GtkWidget *import = gtk_widget_get_last_child (empty_actions);
+  g_assert_cmpstr (gtk_actionable_get_action_name (GTK_ACTIONABLE (import)), ==, "win.import");
   GtkWidget *instance_menu = find_widget (GTK_WIDGET (window), GTK_TYPE_MENU_BUTTON, "library-instance-menu");
   g_assert_nonnull (instance_menu);
   g_assert_false (gtk_widget_get_visible (instance_menu));
@@ -1141,6 +1153,8 @@ first_run_setup (void)
   guint calls = 0;
   g_autoptr (GtkWindow) window = mesh_setup_wizard_new (app, settings, runtimes, checker, NULL, 8192, setup_finished, &calls);
   g_assert_nonnull (window);
+  g_autoptr (GVariant) hostname_before = mesh_settings_get (settings, "LastHostname");
+  g_assert_cmpstr (g_variant_get_string (hostname_before, NULL), ==, "");
   g_object_ref (window);
   gtk_window_set_default_size (window, 540, 420);
   gtk_window_present (window);
@@ -1162,6 +1176,9 @@ first_run_setup (void)
   g_signal_emit_by_name (later, "clicked");
   settle_window_layout ();
   g_assert_cmpuint (calls, ==, 1);
+  g_autoptr (GVariant) hostname_after = mesh_settings_get (settings, "LastHostname");
+  g_assert_cmpstr (g_variant_get_string (hostname_after, NULL), ==, g_get_host_name ());
+  g_assert_null (mesh_setup_wizard_new (app, settings, runtimes, checker, NULL, 8192, setup_finished, &calls));
   g_assert_false (gtk_widget_get_visible (GTK_WIDGET (window)));
   g_autoptr (GVariant) java = mesh_settings_get (settings, "JavaPath");
   g_assert_cmpstr (g_variant_get_string (java, NULL), ==, "");

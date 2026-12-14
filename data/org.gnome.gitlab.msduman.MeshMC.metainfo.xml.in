@@ -11,6 +11,7 @@
   <project_license>GPL-2.0-or-later</project_license>
   <description>
     <p>MeshMC is a launcher for Minecraft: Java Edition. Create separate instances to play different versions of the game with their own mods, worlds and settings.</p>
+    <p>Playing the full game requires a Microsoft account that owns Minecraft: Java Edition. You can organize instances and import modpacks before signing in.</p>
     <ul>
       <li>Install loaders such as Fabric, Forge, NeoForge and Quilt.</li>
       <li>Browse and install mods and modpacks, or import a local modpack archive.</li>
@@ -20,32 +21,44 @@
   </description>
   <screenshots>
     <screenshot type="default">
-      <caption>The main MeshMC window</caption>
-      <image type="source" width="1030" height="764">https://projecttick.org/img/screenshots/LauncherDark.png</image>
+      <caption>Organize separate Minecraft instances in the library</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/library-light.png</image>
     </screenshot>
     <screenshot>
-      <caption>Modpack installation</caption>
-      <image type="source" width="1126" height="850">https://projecttick.org/img/screenshots/ModpackInstallDark.png</image>
+      <caption>Import an instance from a modpack archive</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/import-light.png</image>
     </screenshot>
     <screenshot>
-      <caption>Modpack updating</caption>
-      <image type="source" width="930" height="677">https://projecttick.org/img/screenshots/ModpackUpdateDark.png</image>
+      <caption>Manage mods for an instance</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/mods-light.png</image>
     </screenshot>
     <screenshot>
-      <caption>Mod installation</caption>
-      <image type="source" width="848" height="558">https://projecttick.org/img/screenshots/ModInstallDark.png</image>
+      <caption>Browse saved worlds for an instance</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/worlds-light.png</image>
     </screenshot>
     <screenshot>
-      <caption>Mod updating</caption>
-      <image type="source" width="860" height="748">https://projecttick.org/img/screenshots/ModUpdateDark.png</image>
+      <caption>Manage Minecraft profiles and browse skins</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/accounts-light.png</image>
     </screenshot>
-    <screenshot>
-      <caption>Instance management</caption>
-      <image type="source" width="960" height="659">https://projecttick.org/img/screenshots/PropertiesDark.png</image>
+    <screenshot environment="gnome:dark">
+      <caption>Organize separate Minecraft instances in the library</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/library-dark.png</image>
     </screenshot>
-    <screenshot>
-      <caption>Customization</caption>
-      <image type="source" width="1040" height="752">https://projecttick.org/img/screenshots/CustomizeDark.png</image>
+    <screenshot environment="gnome:dark">
+      <caption>Import an instance from a modpack archive</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/import-dark.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Manage mods for an instance</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/mods-dark.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Browse saved worlds for an instance</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/worlds-dark.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Manage Minecraft profiles and browse skins</caption>
+      <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/accounts-dark.png</image>
     </screenshot>
   </screenshots>
   <recommends>
@@ -883,7 +896,7 @@
   <url type="faq">https://projecttick.org/wiki/overview/faq/</url>
   <url type="help">https://projecttick.org/wiki</url>
   <url type="bugtracker">https://gitlab.gnome.org/msduman/MeshMC/-/work_items</url>
-  <url type="translate">https://gitlab.gnome.org/msduman/MeshMC/-/blob/develop/po/README.md</url>
+  <url type="translate">https://gitlab.gnome.org/msduman/MeshMC/-/blob/main/po/README.md</url>
   <url type="contact">https://gitlab.gnome.org/msduman/MeshMC/-/work_items</url>
   <url type="vcs-browser">https://gitlab.gnome.org/msduman/MeshMC</url>
   <url type="contribute">https://gitlab.gnome.org/msduman/MeshMC</url>

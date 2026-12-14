@@ -170,8 +170,6 @@ mesh_instance_identity_form_new (MeshInstanceList *instances, MeshIconList *icon
   gtk_widget_set_tooltip_text (GTK_WIDGET (form->icon), icon_label);
   gtk_accessible_update_property (GTK_ACCESSIBLE (form->icon), GTK_ACCESSIBLE_PROPERTY_LABEL, icon_label, -1);
   gtk_widget_set_valign (GTK_WIDGET (form->icon), GTK_ALIGN_CENTER);
-  gtk_accessible_update_property (GTK_ACCESSIBLE (form->icon), GTK_ACCESSIBLE_PROPERTY_LABEL,
-                                  C_ ("IconPickerDialog|", "Pick icon"), -1);
   gtk_grid_attach (grid, GTK_WIDGET (form->icon), 0, 0, 1, 2);
   mesh_instance_identity_set_icon (widget, key);
   g_signal_connect_object (form->icon, "clicked", G_CALLBACK (pick_icon), widget, 0);
@@ -183,7 +181,9 @@ mesh_instance_identity_form_new (MeshInstanceList *instances, MeshIconList *icon
   gtk_editable_set_text (GTK_EDITABLE (form->group), group ? group : "");
 
   GtkWidget *chooser = gtk_menu_button_new ();
-  gtk_accessible_update_property (GTK_ACCESSIBLE (chooser), GTK_ACCESSIBLE_PROPERTY_LABEL, _ ("Group"), -1);
+  const gchar *group_label = C_ ("CopyInstanceDialog|", "Choose an Existing Group");
+  gtk_widget_set_tooltip_text (chooser, group_label);
+  gtk_accessible_update_property (GTK_ACCESSIBLE (chooser), GTK_ACCESSIBLE_PROPERTY_LABEL, group_label, -1);
   GtkWidget *popup = gtk_popover_new ();
   GtkWidget *scroller = gtk_scrolled_window_new ();
   gtk_scrolled_window_set_policy (GTK_SCROLLED_WINDOW (scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);

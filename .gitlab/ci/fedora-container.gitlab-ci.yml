@@ -1,9 +1,10 @@
 .fedora:
   variables:
-    BASE_TAG: '2026-12-11.3'
+    BASE_TAG: '2026-12-11.4'
     FDO_DISTRIBUTION_VERSION: 45
     FDO_DISTRIBUTION_COMPRESSION_FORMAT: zstd:chunked
     FDO_DISTRIBUTION_PACKAGES:
+      appstream
       ccache
       clang
       clang-analyzer
@@ -17,6 +18,7 @@
       desktop-file-utils
       diffutils
       gettext
+      itstool
       gcovr
       git
       glibc-langpack-en
