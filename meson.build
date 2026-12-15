@@ -20,7 +20,7 @@ desktop_menu_supported = host_machine.system() != 'darwin'
 cc = meson.get_compiler('c')
 math = cc.find_library('m', required: false)
 gtk4 = dependency('gtk4', version: '>=4.12')
-adwaita = dependency('libadwaita-1', version: '>=1.5')
+adwaita = dependency('libadwaita-1', version: '>=1.7')
 epoxy = dependency('epoxy')
 gdk_pixbuf = dependency('gdk-pixbuf-2.0')
 webp = dependency('libwebp')

@@ -1,4 +1,3 @@
-
 Vendored libraries and Java helpers
 ===================================
 

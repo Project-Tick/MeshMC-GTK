@@ -867,10 +867,8 @@ locale_path (const gchar *binary)
 }
 
 static gchar *
-data_directory (const gchar *argument_dir, const gchar *binary, const gchar *root)
+default_data_directory (const gchar *binary, const gchar *root)
 {
-  if (argument_dir && *argument_dir)
-    return g_canonicalize_filename (argument_dir, NULL);
 #ifdef __APPLE__
   (void) root;
   g_autofree gchar *marker = g_build_filename (binary, "dontmovemacdata", NULL);
@@ -974,14 +972,21 @@ mesh_application_run (gint argc, gchar **argv)
   app.program = g_steal_pointer (&program);
   app.binary = g_steal_pointer (&binary);
   app.root = root_path (app.binary);
-  app.directory = data_directory (argument (args, "dir"), app.binary, app.root);
+  const gchar *requested_directory = argument (args, "dir");
+  g_autofree gchar *default_directory = default_data_directory (app.binary, app.root);
+  app.directory = requested_directory && *requested_directory ? g_canonicalize_filename (requested_directory, NULL)
+                                                              : g_strdup (default_directory);
   app.resources = g_strdup (resources_path (app.binary));
   set_build_jar ("MESH_JAVA_CHECK_JAR", "JavaCheck.jar", MESH_BUILD_CHECKER, app.binary);
   set_build_jar ("MESH_JAVA_LAUNCH_JAR", "MeshLaunch.jar", MESH_BUILD_LAUNCHER, app.binary);
   app.checker_jar = mesh_java_find_checker_jar (app.binary);
   const gchar *application_id = mesh_desktop_application_id ();
-  g_autofree gchar *data_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256, app.directory, -1);
-  g_autofree gchar *custom_id = argument (args, "dir") ? g_strdup_printf ("%s.data%.16s", application_id, data_hash) : NULL;
+  g_autofree gchar *custom_id = NULL;
+  if (!g_str_equal (app.directory, default_directory))
+    {
+      g_autofree gchar *data_hash = g_compute_checksum_for_string (G_CHECKSUM_SHA256, app.directory, -1);
+      custom_id = g_strdup_printf ("%s.data%.16s", application_id, data_hash);
+    }
   app.services.gtk = GTK_APPLICATION (adw_application_new (custom_id ? custom_id : application_id,
                                                            G_APPLICATION_HANDLES_COMMAND_LINE | G_APPLICATION_HANDLES_OPEN));
   app.windows = g_hash_table_new_full (g_str_hash, g_str_equal, g_free, NULL);

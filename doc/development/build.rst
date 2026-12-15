@@ -38,7 +38,7 @@ There are two separate variants of MeshMC. First, choose which one you wish to c
                 The following libraries are required:
 
                 * GTK 4.12+
-                * libadwaita 1.5+
+                * libadwaita 1.7+
                 * libepoxy
                 * GdkPixbuf
                 * libwebp

@@ -1,5 +1,6 @@
 #include "mesh-java-download-task.h"
 #include "mesh-java-utils.h"
+#include "mesh-json.h"
 #include "mesh-zip.h"
 
 typedef struct
@@ -282,6 +283,35 @@ cancelled_install (Fixture *fixture, gconstpointer data)
   g_assert_cmpuint (fixture->requests, ==, 0);
 }
 
+static void
+mojang_catalog (void)
+{
+  const gchar *sha1 = "0123456789abcdef0123456789abcdef01234567";
+  g_autofree gchar *json = g_strdup_printf (
+      "{\"linux\":{\"jre-legacy\":[{\"version\":{\"name\":\"8u202\"},"
+      "\"manifest\":{\"url\":\"https://example.test/legacy.json\",\"sha1\":\"%s\"}}],"
+      "\"java-runtime-delta\":[{\"version\":{\"name\":\"21.0.13.1-2\"},"
+      "\"manifest\":{\"url\":\"https://example.test/delta.json\",\"sha1\":\"%s\"}}]}}",
+      sha1, sha1);
+  g_autoptr (GBytes) bytes = g_bytes_new_static (json, strlen (json));
+  g_autoptr (GError) error = NULL;
+  g_autoptr (JsonNode) root = mesh_json_parse (bytes, TRUE, &error);
+  g_assert_no_error (error);
+  g_autoptr (GPtrArray) builds = mesh_java_runtime_parse_mojang (root, "linux", &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (builds->len, ==, 2);
+  MeshJavaRuntime *old = builds->pdata[0], *modern = builds->pdata[1];
+  g_assert_cmpint (old->version.major, ==, 8);
+  g_assert_cmpint (old->version.security, ==, 202);
+  g_assert_cmpstr (modern->checksum_type, ==, "sha1");
+  g_assert_cmpstr (modern->checksum_hash, ==, sha1);
+  g_autofree gchar *version = mesh_java_runtime_format_version (&modern->version);
+  g_assert_cmpstr (version, ==, "21.0.13.1+2");
+  g_autoptr (GArray) majors = mesh_java_runtime_index_from_builds (builds);
+  g_assert_cmpuint (majors->len, ==, 2);
+  g_assert_cmpint (g_array_index (majors, gint, 0), ==, 21);
+}
+
 gint
 main (gint argc, gchar **argv)
 {
@@ -301,5 +331,6 @@ main (gint argc, gchar **argv)
   g_test_add ("/java-download/missing-checksum", Fixture, &no_checksum, fixture_setup, invalid_download, fixture_teardown);
   g_test_add ("/java-download/invalid-checksum", Fixture, &bad_checksum, fixture_setup, invalid_download, fixture_teardown);
   g_test_add ("/java-download/cancelled", Fixture, NULL, fixture_setup, cancelled_install, fixture_teardown);
+  g_test_add_func ("/java-download/mojang-catalog", mojang_catalog);
   return g_test_run ();
 }

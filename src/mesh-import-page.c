@@ -68,7 +68,9 @@ suggest (ImportPage *view)
     {
       file = !g_path_is_absolute (source) && scheme ? g_file_new_for_uri (source) : g_file_new_for_path (source);
       local = g_file_get_path (file);
-      if (local && g_file_test (local, G_FILE_TEST_IS_REGULAR) && (g_str_has_suffix (local, ".zip") || g_str_has_suffix (local, ".mrpack")))
+      const gchar *extension = local ? strrchr (local, '.') : NULL;
+      if (extension && (g_ascii_strcasecmp (extension, ".zip") == 0 || g_ascii_strcasecmp (extension, ".mrpack") == 0) &&
+          g_file_test (local, G_FILE_TEST_IS_REGULAR))
         {
           name = source_name (local);
           input = local;

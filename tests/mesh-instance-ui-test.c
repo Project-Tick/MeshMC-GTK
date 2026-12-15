@@ -3,6 +3,7 @@
 #include <libsoup/soup.h>
 
 #include "mesh-config.h"
+#include "mesh-desktop-integration.h"
 #include "mesh-dialogs.h"
 #include "mesh-file-system.h"
 #include "mesh-gzip.h"
@@ -255,33 +256,109 @@ route_local_request (SoupSession *session, SoupMessage *message, GUri *server)
   soup_message_set_uri (message, local);
 }
 
+typedef enum
+{
+  JAVA_FIXTURE_UNAVAILABLE,
+  JAVA_FIXTURE_ADOPTIUM,
+  JAVA_FIXTURE_ZULU,
+  JAVA_FIXTURE_SEMERU,
+  JAVA_FIXTURE_MOJANG,
+  JAVA_FIXTURE_MOJANG_EMPTY,
+} JavaFixtureProvider;
+
+typedef struct
+{
+  GBytes *archive;
+  gchar *checksum;
+  guint pages;
+  JavaFixtureProvider provider;
+  gchar *manifest;
+} JavaDialogFixture;
+
 static void
 java_dialog_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
 {
   (void) server;
-  (void) query;
-  (void) data;
+  JavaDialogFixture *fixture = data;
   const gchar *body;
   g_autofree gchar *payload = NULL;
-  if (g_str_has_suffix (path, "/net.adoptium.java/index.json"))
-    body = "{\"name\":\"Adoptium\",\"versions\":[{\"version\":\"java21\",\"recommended\":true}]}";
-  else if (g_str_has_suffix (path, "/net.adoptium.java/java21.json"))
+  if (g_str_equal (path, "/v3/info/available_releases"))
     {
-      payload = g_strdup_printf ("{\"runtimes\":[{\"name\":\"Skipped\",\"runtimeOS\":\"unknown-test-platform\"},"
-                                 "{\"name\":\"TestRuntime\",\"vendor\":\"fixture\",\"runtimeOS\":\"%s\","
-                                 "\"url\":\"https://example.test/runtime-manifest.json\",\"downloadType\":\"manifest\","
-                                 "\"version\":{\"major\":21,\"build\":4}}]}",
-                                 mesh_java_runtime_os ());
+      if (fixture->provider == JAVA_FIXTURE_UNAVAILABLE)
+        {
+          soup_server_message_set_status (message, SOUP_STATUS_SERVICE_UNAVAILABLE, NULL);
+          return;
+        }
+      body = "{\"available_releases\":[21]}";
+    }
+  else if ((fixture->provider != JAVA_FIXTURE_UNAVAILABLE) && g_str_equal (path, "/v3/assets/feature_releases/21/ga"))
+    {
+      const gchar *platform = mesh_java_runtime_os ();
+      const gchar *os = g_str_has_prefix (platform, "mac-os") ? "mac" : "linux";
+      const gchar *arch = g_str_has_suffix (platform, "arm64") ? "aarch64" : g_str_has_suffix (platform, "riscv64") ? "riscv64"
+                                                                                                                    : "x64";
+      g_assert_cmpstr (g_hash_table_lookup (query, "architecture"), ==, arch);
+      g_assert_cmpstr (g_hash_table_lookup (query, "os"), ==, os);
+      g_assert_cmpstr (g_hash_table_lookup (query, "image_type"), ==, "jre");
+      const gboolean openj9 = fixture->provider == JAVA_FIXTURE_SEMERU;
+      g_assert_cmpstr (g_hash_table_lookup (query, "vendor"), ==, openj9 ? "ibm" : "eclipse");
+      g_assert_cmpstr (g_hash_table_lookup (query, "jvm_impl"), ==, openj9 ? "openj9" : "hotspot");
+      g_autofree gchar *page = g_strdup_printf ("%u", fixture->pages);
+      g_assert_cmpstr (g_hash_table_lookup (query, "page"), ==, page);
+      gboolean first = fixture->pages++ == 0;
+      g_autoptr (GString) releases = g_string_new ("[");
+      g_string_append_printf (releases, "{\"version_data\":{\"major\":21,\"security\":%d,\"patch\":1,\"build\":2},"
+                                        "\"binaries\":[{\"os\":\"%s\",\"architecture\":\"%s\",\"image_type\":\"jre\","
+                                        "\"package\":{\"link\":\"https://example.test/runtime.zip\",\"checksum\":\"%s\"}}]}",
+                              first ? 14 : 13, os, arch, fixture->checksum);
+      if (first)
+        for (guint i = 1; i < 20; ++i)
+          g_string_append (releases, ",{}");
+      g_string_append_c (releases, ']');
+      payload = g_string_free_and_steal (g_steal_pointer (&releases));
       body = payload;
+    }
+  else if (fixture->provider == JAVA_FIXTURE_ZULU && g_str_equal (path, "/metadata/v1/zulu/packages/"))
+    {
+      const gchar *platform = mesh_java_runtime_os ();
+      const gchar *suffix = g_str_equal (platform, "linux-arm64")    ? "-linux_aarch64.tar.gz"
+                            : g_str_equal (platform, "mac-os-arm64") ? "-macosx_aarch64.zip"
+                            : g_str_equal (platform, "mac-os-x64")   ? "-macosx_x64.zip"
+                                                                     : "-linux_x64.zip";
+      g_assert_cmpstr (g_hash_table_lookup (query, "include_fields"), ==, "sha256_hash");
+      payload = g_strdup_printf ("[{\"java_version\":[21,0,13,2],\"download_url\":\"https://example.test/runtime%s\","
+                                 "\"sha256_hash\":\"%s\"}]",
+                                 suffix, fixture->checksum);
+      body = payload;
+    }
+  else if ((fixture->provider == JAVA_FIXTURE_MOJANG || fixture->provider == JAVA_FIXTURE_MOJANG_EMPTY) && g_str_has_suffix (path, "/all.json"))
+    {
+      const gchar *platform = mesh_java_runtime_os ();
+      const gchar *os = g_str_equal (platform, "mac-os-arm64") ? "mac-os-arm64" : g_str_equal (platform, "mac-os-x64") ? "mac-os"
+                                                                                                                       : "linux";
+      if (fixture->provider == JAVA_FIXTURE_MOJANG_EMPTY)
+        {
+          payload = g_strdup_printf ("{\"%s\":{}}", os);
+          soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+          soup_server_message_set_response (message, "application/json", SOUP_MEMORY_COPY, payload, strlen (payload));
+          return;
+        }
+      g_autofree gchar *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, fixture->manifest, -1);
+      payload = g_strdup_printf ("{\"%s\":{\"java-runtime-delta\":[{\"version\":{\"name\":\"21.0.13.1-2\"},"
+                                 "\"manifest\":{\"url\":\"https://example.test/runtime-manifest.json\",\"sha1\":\"%s\"}}]}}",
+                                 os, sha1);
+      body = payload;
+    }
+  else if (fixture->archive && (g_str_has_suffix (path, ".zip") || g_str_has_suffix (path, ".tar.gz")))
+    {
+      gsize size;
+      const gchar *bytes = g_bytes_get_data (fixture->archive, &size);
+      soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+      soup_server_message_set_response (message, "application/zip", SOUP_MEMORY_COPY, bytes, size);
+      return;
     }
   else if (g_str_equal (path, "/runtime-manifest.json"))
-    {
-      g_autofree gchar *digest = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "java fixture", -1);
-      payload = g_strdup_printf ("{\"files\":{\"bin/%s\":{\"type\":\"file\",\"executable\":true,"
-                                 "\"downloads\":{\"raw\":{\"url\":\"https://example.test/binary\",\"sha1\":\"%s\",\"size\":12}}}}}",
-                                 mesh_java_binary_name (), digest);
-      body = payload;
-    }
+    body = fixture->manifest;
   else if (g_str_equal (path, "/binary"))
     body = "java fixture";
   else
@@ -335,10 +412,19 @@ wait_for_java_row (GtkListBox *list)
 }
 
 static void
-java_download_dialog (void)
+java_download_dialog (gconstpointer data)
 {
   if (!requires_display (TRUE))
     return;
+  JavaDialogFixture fixture = { .provider = GPOINTER_TO_INT (data) };
+  const gchar *platform = mesh_java_runtime_os ();
+  if ((fixture.provider == JAVA_FIXTURE_MOJANG && g_str_equal (platform, "linux-arm64")) ||
+      ((fixture.provider == JAVA_FIXTURE_MOJANG || fixture.provider == JAVA_FIXTURE_ZULU) && g_str_equal (platform, "linux-riscv64")))
+    {
+      g_test_skip ("Provider has no direct catalog for this platform");
+      return;
+    }
+
   g_autoptr (GError) error = NULL;
   g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
   if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
@@ -346,7 +432,12 @@ java_download_dialog (void)
       g_test_skip (error->message);
       return;
     }
-  soup_server_add_handler (server, NULL, java_dialog_response, NULL, NULL);
+  g_autofree gchar *digest = g_compute_checksum_for_string (G_CHECKSUM_SHA1, "java fixture", -1);
+  g_autofree gchar *manifest = g_strdup_printf ("{\"files\":{\"bin/%s\":{\"type\":\"file\",\"executable\":true,"
+                                                "\"downloads\":{\"raw\":{\"url\":\"https://example.test/binary\",\"sha1\":\"%s\",\"size\":12}}}}}",
+                                                mesh_java_binary_name (), digest);
+  fixture.manifest = manifest;
+  soup_server_add_handler (server, NULL, java_dialog_response, &fixture, NULL);
   GSList *uris = soup_server_get_uris (server);
   g_autoptr (GUri) base = g_uri_ref (uris->data);
   g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
@@ -354,6 +445,23 @@ java_download_dialog (void)
   g_signal_connect (session, "request-queued", G_CALLBACK (route_local_request), base);
   g_autofree gchar *root = g_dir_make_tmp ("meshmc-java-dialog-XXXXXX", &error);
   g_assert_no_error (error);
+  g_autoptr (GBytes) archive = NULL;
+  g_autofree gchar *checksum = NULL;
+  if (fixture.provider >= JAVA_FIXTURE_ADOPTIUM && fixture.provider <= JAVA_FIXTURE_SEMERU)
+    {
+      g_autofree gchar *zip = g_build_filename (root, "fixture.zip", NULL);
+      g_autofree gchar *binary_name = g_build_filename ("bin", mesh_java_binary_name (), NULL);
+      g_autoptr (GBytes) binary = g_bytes_new_static ("java fixture", 12);
+      const MeshZipEntry entry = { .name = binary_name, .contents = binary };
+      g_assert_true (mesh_zip_write (zip, &entry, 1, NULL, NULL, NULL, &error));
+      g_assert_no_error (error);
+      g_autoptr (GFile) file = g_file_new_for_path (zip);
+      archive = g_file_load_bytes (file, NULL, NULL, &error);
+      g_assert_no_error (error);
+      checksum = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, archive);
+      fixture.archive = archive;
+      fixture.checksum = checksum;
+    }
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
   mesh_settings_register_key (settings, "JavaDir", g_variant_new_string (root));
   GtkWindow *parent = GTK_WINDOW (adw_window_new ());
@@ -373,6 +481,23 @@ java_download_dialog (void)
         }
     }
   g_assert_nonnull (window);
+  GtkListBox *providers = java_dialog_list (GTK_WIDGET (window), "Provider");
+  const gchar *const icons[] = { "adoptium.svg", "azul.svg", "openj9_hex_custom.svg", "mojang.svg" };
+  for (guint i = 0; i < G_N_ELEMENTS (icons); ++i)
+    {
+      GtkListBoxRow *row = gtk_list_box_get_row_at_index (providers, i);
+      g_assert_nonnull (row);
+      GtkWidget *image = find_widget (GTK_WIDGET (row), GTK_TYPE_IMAGE, NULL);
+      g_assert_nonnull (image);
+      GIcon *icon = gtk_image_get_gicon (GTK_IMAGE (image));
+      g_assert_true (G_IS_FILE_ICON (icon));
+      GFile *file = g_file_icon_get_file (G_FILE_ICON (icon));
+      g_autofree gchar *basename = g_file_get_basename (file);
+      g_assert_cmpstr (basename, ==, icons[i]);
+      g_assert_true (g_file_query_exists (file, NULL));
+    }
+  if (fixture.provider >= JAVA_FIXTURE_ZULU)
+    gtk_list_box_select_row (providers, gtk_list_box_get_row_at_index (providers, MIN (fixture.provider, JAVA_FIXTURE_MOJANG) - JAVA_FIXTURE_ADOPTIUM));
   GtkListBox *versions = java_dialog_list (GTK_WIDGET (window), "Version");
   GtkListBox *builds = java_dialog_list (GTK_WIDGET (window), "Build");
   GtkWidget *download = find_button (GTK_WIDGET (window), "Download");
@@ -380,10 +505,41 @@ java_download_dialog (void)
   g_assert_nonnull (builds);
   g_assert_nonnull (download);
   g_assert_false (gtk_widget_is_sensitive (download));
+  if (fixture.provider == JAVA_FIXTURE_UNAVAILABLE || fixture.provider == JAVA_FIXTURE_MOJANG_EMPTY)
+    {
+      GtkLabel *status = GTK_LABEL (find_widget (GTK_WIDGET (window), GTK_TYPE_LABEL, "java-download-status"));
+      g_assert_nonnull (status);
+      const gchar *prefix = fixture.provider == JAVA_FIXTURE_UNAVAILABLE ? "Failed to load versions" : g_str_has_prefix (platform, "linux-") && !g_str_equal (platform, "linux-x64") ? "No builds available"
+                                                                                                                                                                                     : "No versions available";
+      gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
+      while (!g_str_has_prefix (gtk_label_get_text (status), prefix) && g_get_monotonic_time () < deadline)
+        {
+          iterate ();
+          g_usleep (10000);
+        }
+      g_assert_true (g_str_has_prefix (gtk_label_get_text (status), prefix));
+      g_assert_null (gtk_list_box_get_row_at_index (versions, 0));
+      g_assert_null (gtk_list_box_get_row_at_index (builds, 0));
+      g_assert_false (gtk_widget_is_sensitive (download));
+      gtk_window_close (window);
+      gtk_window_destroy (parent);
+      iterate ();
+      g_assert_true (result.done);
+      g_assert_true (mesh_fs_remove (root, &error));
+      g_assert_no_error (error);
+      return;
+    }
   gtk_list_box_select_row (versions, wait_for_java_row (versions));
   GtkListBoxRow *build = wait_for_java_row (builds);
   g_assert_true (gtk_list_box_get_selected_row (builds) == build);
-  g_assert_null (gtk_list_box_get_row_at_index (builds, 1));
+  gboolean paged = fixture.provider == JAVA_FIXTURE_ADOPTIUM || fixture.provider == JAVA_FIXTURE_SEMERU;
+  if (paged)
+    {
+      GtkListBoxRow *second = gtk_list_box_get_row_at_index (builds, 1);
+      g_assert_nonnull (second);
+      gtk_list_box_select_row (builds, second);
+    }
+  g_assert_null (gtk_list_box_get_row_at_index (builds, paged ? 2 : 1));
   g_assert_true (gtk_widget_is_sensitive (download));
   g_signal_emit_by_name (download, "clicked");
   gint64 deadline = g_get_monotonic_time () + 5 * G_TIME_SPAN_SECOND;
@@ -395,8 +551,22 @@ java_download_dialog (void)
   g_assert_true (result.done);
   g_assert_no_error (result.error);
   g_autofree gchar *path = result.path;
-  g_autofree gchar *expected = g_build_filename (root, "fixture", "TestRuntime-21.0.0+4", "bin", mesh_java_binary_name (), NULL);
+  static const struct
+  {
+    const gchar *vendor, *runtime;
+  } destinations[] = {
+    { NULL, NULL },
+    { "eclipse", "eclipse_temurin_jre21.0.13.1+2-21.0.13.1+2" },
+    { "azul", "azul_zulu_jre21.0.13+2-21.0.13+2" },
+    { "ibm", "ibm_semeru-open_jre21.0.13.1+2-21.0.13.1+2" },
+    { "mojang", "java-runtime-delta-21.0.13.1+2" },
+  };
+  const gchar *vendor = destinations[fixture.provider].vendor;
+  const gchar *runtime = destinations[fixture.provider].runtime;
+  g_autofree gchar *expected = g_build_filename (root, vendor, runtime, "bin", mesh_java_binary_name (), NULL);
   g_assert_cmpstr (path, ==, expected);
+  if (paged)
+    g_assert_cmpuint (fixture.pages, ==, 2);
   g_assert_true (g_file_test (path, G_FILE_TEST_IS_REGULAR));
   g_assert_false (gtk_widget_get_visible (GTK_WIDGET (window)));
   g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (parent)));
@@ -1193,20 +1363,32 @@ application_test_window (GApplication *app, const gchar *name)
   return NULL;
 }
 
+typedef struct
+{
+  gboolean preferences;
+  gboolean default_directory;
+} LifecycleScenario;
+
 static gboolean
 application_lifecycle_step (gpointer data)
 {
-  gboolean *preferences = data;
+  LifecycleScenario *scenario = data;
   GApplication *app = g_application_get_default ();
   if (!app || !g_application_get_is_registered (app))
     return G_SOURCE_CONTINUE;
   GtkWindow *main = application_test_window (app, "MainWindow");
   if (!main)
     return G_SOURCE_CONTINUE;
-  if (!*preferences)
+  if (!scenario->preferences)
     {
+      const gchar *id = mesh_desktop_application_id ();
+      g_autofree gchar *custom_prefix = g_strconcat (id, ".data", NULL);
+      if (scenario->default_directory)
+        g_assert_cmpstr (g_application_get_application_id (app), ==, id);
+      else
+        g_assert_true (g_str_has_prefix (g_application_get_application_id (app), custom_prefix));
       g_action_group_activate_action (G_ACTION_GROUP (app), "preferences", NULL);
-      *preferences = TRUE;
+      scenario->preferences = TRUE;
       return G_SOURCE_CONTINUE;
     }
   for (GList *it = gtk_application_get_windows (GTK_APPLICATION (app)); it; it = it->next)
@@ -1286,30 +1468,33 @@ application_lifecycle (gconstpointer data)
 {
   if (!requires_display (TRUE))
     return;
-  gboolean demo = GPOINTER_TO_INT (data);
+  gboolean demo = GPOINTER_TO_INT (data) == 1;
+  gboolean default_directory = GPOINTER_TO_INT (data) == 2;
   if (g_test_subprocess ())
     {
       const gchar *root = g_getenv ("MESH_TEST_APPLICATION_DATA");
       g_assert_nonnull (root);
-      gboolean preferences = FALSE;
+      LifecycleScenario lifecycle = { .default_directory = default_directory };
       DemoScenario scenario = { 0 };
       if (demo)
         g_timeout_add (50, application_demo_step, &scenario);
       else
-        g_timeout_add (50, application_lifecycle_step, &preferences);
+        g_timeout_add (50, application_lifecycle_step, &lifecycle);
       gchar *arguments[] = { "meshmc", "--dir", (gchar *) root, demo ? "--launch=fixture" : NULL, NULL };
       g_assert_cmpint (mesh_application_run (g_strv_length (arguments), arguments), ==, 0);
       if (demo)
         g_assert_cmpuint (scenario.step, ==, 3);
       else
-        g_assert_true (preferences);
+        g_assert_true (lifecycle.preferences);
       g_clear_object (&scenario.previous);
       return;
     }
 
   g_autoptr (GError) error = NULL;
-  g_autofree gchar *root = g_dir_make_tmp ("meshmc-application-lifecycle-XXXXXX", &error);
+  g_autofree gchar *sandbox = g_dir_make_tmp ("meshmc-application-lifecycle-XXXXXX", &error);
   g_assert_no_error (error);
+  g_autofree gchar *root = default_directory ? g_build_filename (sandbox, mesh_build_config.launcher_name, NULL)
+                                             : g_strdup (sandbox);
   g_autofree gchar *java = g_find_program_in_path ("java");
   g_assert_nonnull (java);
   g_autofree gchar *config = g_strdup_printf ("LastHostname=%s\nJavaPath=%s\nApplicationsMenuEntry=false\nProxyType=None\n",
@@ -1321,7 +1506,7 @@ application_lifecycle (gconstpointer data)
        "{\"formatVersion\":1,\"components\":[{\"uid\":\"net.minecraft\",\"version\":\"1.20.1\",\"important\":true}]}");
   g_auto (GStrv) env = g_get_environ ();
   env = g_environ_setenv (env, "MESH_TEST_APPLICATION_DATA", root, TRUE);
-  env = g_environ_setenv (env, "XDG_DATA_HOME", root, TRUE);
+  env = g_environ_setenv (env, "XDG_DATA_HOME", sandbox, TRUE);
   env = g_environ_setenv (env, "GSETTINGS_BACKEND", "memory", TRUE);
   g_test_trap_subprocess_with_envp (NULL, (const gchar *const *) env, 10 * G_TIME_SPAN_SECOND, 0);
   g_test_trap_assert_passed ();
@@ -1332,7 +1517,7 @@ application_lifecycle (gconstpointer data)
   g_assert_cmpstr (contents, ==, "previous log");
   g_autofree gchar *groups = g_build_filename (root, "instances", "instgroups.json", NULL);
   g_assert_true (g_file_test (groups, G_FILE_TEST_IS_REGULAR));
-  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_true (mesh_fs_remove (sandbox, &error));
   g_assert_no_error (error);
 }
 
@@ -1966,7 +2151,7 @@ new_instance_and_icons (void)
   g_assert_false (gtk_widget_get_mapped (GTK_WIDGET (dialog)));
   g_assert_cmpstr (chosen.icon, ==, "fixture");
   g_free (chosen.icon);
-  g_autofree gchar *archive = g_build_filename (root, "Local fixture.zip", NULL);
+  g_autofree gchar *archive = g_build_filename (root, "Local fixture.ZIP", NULL);
   g_autoptr (GBytes) config = g_bytes_new_static ("InstanceType=OneSix\n", sizeof ("InstanceType=OneSix\n") - 1);
   const MeshZipEntry entry = { .name = "instance.cfg", .contents = config };
   g_assert_true (mesh_zip_write (archive, &entry, 1, NULL, NULL, NULL, &error));
@@ -3656,9 +3841,17 @@ main (int argc, char **argv)
   g_test_add_data_func ("/instance-ui/microsoft-verification-layout/compact", GINT_TO_POINTER (400), microsoft_verification_layout);
   g_test_add_func ("/instance-ui/profile-account-menu", profile_account_menu);
   g_test_add_func ("/instance-ui/first-run-setup", first_run_setup);
-  g_test_add_func ("/instance-ui/java-download-dialog", java_download_dialog);
+  g_test_add_data_func ("/instance-ui/java-download-dialog/provider-unavailable", NULL, java_download_dialog);
+  g_test_add_data_func ("/instance-ui/java-download-dialog/adoptium", GINT_TO_POINTER (JAVA_FIXTURE_ADOPTIUM), java_download_dialog);
+  g_test_add_data_func ("/instance-ui/java-download-dialog/zulu", GINT_TO_POINTER (JAVA_FIXTURE_ZULU), java_download_dialog);
+  g_test_add_data_func ("/instance-ui/java-download-dialog/semeru", GINT_TO_POINTER (JAVA_FIXTURE_SEMERU), java_download_dialog);
+  g_test_add_data_func ("/instance-ui/java-download-dialog/mojang", GINT_TO_POINTER (JAVA_FIXTURE_MOJANG), java_download_dialog);
+  g_test_add_data_func ("/instance-ui/java-download-dialog/mojang-empty", GINT_TO_POINTER (JAVA_FIXTURE_MOJANG_EMPTY), java_download_dialog);
   g_test_add_data_func ("/instance-ui/application-lifecycle", NULL, application_lifecycle);
   g_test_add_data_func ("/instance-ui/application-demo-without-account", GINT_TO_POINTER (TRUE), application_lifecycle);
+#ifndef __APPLE__
+  g_test_add_data_func ("/instance-ui/application-explicit-default-directory", GINT_TO_POINTER (2), application_lifecycle);
+#endif
   g_test_add_func ("/instance-ui/adaptive-page-navigation", adaptive_page_navigation);
   g_test_add_func ("/instance-ui/adaptive-catalog-panes", adaptive_catalog_panes);
   g_test_add_func ("/instance-ui/preferences-compact-width", preferences_compact_width);

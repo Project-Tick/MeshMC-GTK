@@ -132,8 +132,11 @@ final class OnesixLauncher
         {
             if (quickPlay)
             {
+                String host = serverAddress;
+                if (host.indexOf(':') >= 0 && !host.startsWith("["))
+                    host = "[" + host + "]";
                 arguments.add("--quickPlayMultiplayer");
-                arguments.add(serverAddress + ":" + serverPort);
+                arguments.add(host + ":" + serverPort);
             }
             else
             {
