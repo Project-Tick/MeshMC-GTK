@@ -1,4 +1,4 @@
-project('meshmc', 'c', version: '13.1', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
+project('meshmc', 'c', version: '14.0', meson_version: '>=1.1', default_options: ['c_std=c11', 'warning_level=3'])
 
 if host_machine.system() == 'windows'
   error('MeshMC GTK does not support Windows. Please use Qt variant of MeshMC. https://github.com/Project-Tick/MeshMC')
@@ -40,7 +40,6 @@ subdir('doc')
 subdir('help')
 subdir('src')
 subdir('tests')
-subdir('build-aux')
 
 if desktop_menu_supported
   gnome.post_install(gtk_update_icon_cache: true, update_desktop_database: true)

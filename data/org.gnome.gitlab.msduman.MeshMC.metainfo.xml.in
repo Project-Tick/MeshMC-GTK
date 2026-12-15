@@ -896,7 +896,7 @@
   <url type="faq">https://projecttick.org/wiki/overview/faq/</url>
   <url type="help">https://projecttick.org/wiki</url>
   <url type="bugtracker">https://gitlab.gnome.org/msduman/MeshMC/-/work_items</url>
-  <url type="translate">https://gitlab.gnome.org/msduman/MeshMC/-/blob/main/po/README.md</url>
+  <url type="translate">https://gitlab.gnome.org/msduman/MeshMC/-/blob/main/po/README.rst</url>
   <url type="contact">https://gitlab.gnome.org/msduman/MeshMC/-/work_items</url>
   <url type="vcs-browser">https://gitlab.gnome.org/msduman/MeshMC</url>
   <url type="contribute">https://gitlab.gnome.org/msduman/MeshMC</url>

@@ -382,5 +382,4 @@ launcher = executable('meshmc', 'mesh-main.c',
   link_with: launcher_runtime,
   dependencies: launcher_support_dep,
   install: true,
-  link_args: host_machine.system() == 'darwin' ? ['-Wl,-headerpad_max_install_names'] : [],
 )
