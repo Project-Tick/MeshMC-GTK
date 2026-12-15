@@ -17,11 +17,11 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#include "mesh-config.h"
 #include "mesh-dialogs.h"
 #include "mesh-download.h"
 #include "mesh-java-download-task.h"
 #include "mesh-java-utils.h"
+#include "mesh-theme.h"
 
 typedef struct _JavaInstallTask
 {
@@ -100,6 +100,33 @@ java_install_task_init (JavaInstallTask *task)
   (void) task;
 }
 
+typedef enum
+{
+  ADOPTIUM,
+  SEMERU,
+  ZULU,
+  MOJANG,
+} JavaSource;
+
+typedef struct
+{
+  JavaSource source;
+  const gchar *name, *icon;
+} JavaProvider;
+
+typedef struct
+{
+  const gchar *runtime, *os, *arch, *zulu_suffix, *mojang;
+} JavaPlatform;
+
+static const JavaPlatform platforms[] = {
+  { "linux-x64", "linux", "x64", "-linux_x64.zip", "linux" },
+  { "linux-arm64", "linux", "aarch64", "-linux_aarch64.tar.gz", NULL },
+  { "linux-riscv64", "linux", "riscv64", NULL, NULL },
+  { "mac-os-x64", "mac", "x64", "-macosx_x64.zip", "mac-os" },
+  { "mac-os-arm64", "mac", "aarch64", "-macosx_aarch64.zip", "mac-os-arm64" },
+};
+
 typedef struct
 {
   SoupSession *session;
@@ -110,18 +137,23 @@ typedef struct
   GtkLabel *info;
   GtkWidget *download;
   GCancellable *request;
-  GPtrArray *version_list;
   GPtrArray *runtime_list;
   GTask *completion;
   gboolean installing;
+  JavaSource source;
+  const JavaPlatform *platform;
+  GPtrArray *catalog;
 } JavaDownloadDialog;
 
 typedef struct
 {
   GWeakRef window;
   GCancellable *cancel;
-  gchar *uid;
-  gboolean runtimes;
+  JavaSource source;
+  const JavaPlatform *platform;
+  gint major;
+  guint page;
+  GPtrArray *builds;
 } DetailsRequest;
 
 typedef struct
@@ -154,8 +186,8 @@ view_free (gpointer data)
       g_task_return_pointer (view->completion, NULL, NULL);
       g_object_unref (view->completion);
     }
-  g_clear_pointer (&view->version_list, g_ptr_array_unref);
   g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
+  g_clear_pointer (&view->catalog, g_ptr_array_unref);
   g_object_unref (view->session);
   g_free (view->directory);
   g_free (view);
@@ -175,7 +207,12 @@ append_row (GtkListBox *list, const gchar *name, const gchar *icon, gpointer ite
   GtkWidget *row = gtk_list_box_row_new ();
   GtkWidget *box = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
   if (icon)
-    gtk_box_append (GTK_BOX (box), gtk_image_new_from_icon_name (icon));
+    {
+      g_autoptr (GIcon) asset = mesh_theme_manager_icon (NULL, icon);
+      GtkWidget *image = asset ? gtk_image_new_from_gicon (asset) : gtk_image_new_from_icon_name ("application-x-executable-symbolic");
+      gtk_image_set_pixel_size (GTK_IMAGE (image), 24);
+      gtk_box_append (GTK_BOX (box), image);
+    }
   GtkWidget *label = gtk_label_new (name);
   gtk_label_set_xalign (GTK_LABEL (label), 0.0f);
   gtk_label_set_wrap (GTK_LABEL (label), TRUE);
@@ -212,103 +249,170 @@ build_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
     }
 }
 
+enum
+{
+  JAVA_RELEASE_PAGE_SIZE = 20,
+  JAVA_RELEASE_MAX_PAGES = 10
+};
+
+static void start_details (JavaDownloadDialog *view, DetailsRequest *request);
+
+static void
+details_request_free (DetailsRequest *request)
+{
+  g_weak_ref_clear (&request->window);
+  g_object_unref (request->cancel);
+  g_clear_pointer (&request->builds, g_ptr_array_unref);
+  g_free (request);
+}
+
+G_DEFINE_AUTOPTR_CLEANUP_FUNC (DetailsRequest, details_request_free)
+
+static void
+show_builds (JavaDownloadDialog *view, GPtrArray *items)
+{
+  view->runtime_list = items;
+  const gchar *platform = mesh_java_runtime_os ();
+  for (guint i = 0; i < items->len; ++i)
+    {
+      MeshJavaRuntime *runtime = items->pdata[i];
+      if (g_strcmp0 (runtime->runtime_os, platform) == 0)
+        {
+          g_autofree gchar *text = mesh_java_runtime_format_version (&runtime->version);
+          append_row (view->builds, text, NULL, runtime);
+        }
+    }
+  GtkListBoxRow *first = gtk_list_box_get_row_at_index (view->builds, 0);
+  if (first)
+    gtk_list_box_select_row (view->builds, first);
+  else
+    info (view, NC_ ("JavaDownloadDialog|", "No builds available for your platform (%1)."), platform);
+}
+
+static void
+show_versions (JavaDownloadDialog *view, const GArray *versions)
+{
+  for (guint i = 0; i < versions->len; ++i)
+    {
+      gint major = g_array_index (versions, gint, i);
+      g_autofree gchar *name = g_strdup_printf ("Java %d", major);
+      append_row (view->versions, name, NULL, GINT_TO_POINTER (major));
+    }
+  gtk_label_set_text (view->info, versions->len ? C_ ("JavaDownloadDialog|", "Select a version.") : C_ ("JavaDownloadDialog|", "No versions available for this provider."));
+}
+
 static void
 details_finished (GObject *source, GAsyncResult *result, gpointer data)
 {
-  DetailsRequest *request = data;
+  g_autoptr (DetailsRequest) request = data;
   g_autoptr (GtkWindow) window = g_weak_ref_get (&request->window);
   g_autoptr (GError) error = NULL;
   g_autoptr (MeshNetResponse) response = mesh_net_action_run_finish (MESH_NET_ACTION (source), result, &error);
   JavaDownloadDialog *view = window ? view_of (window) : NULL;
-  if (view && view->request == request->cancel)
+  if (!view || view->request != request->cancel || g_cancellable_is_cancelled (request->cancel))
+    return;
+
+  g_autoptr (JsonNode) root = response ? mesh_json_parse (response->body, TRUE, &error) : NULL;
+  if (request->major)
     {
-      g_clear_object (&view->request);
-      if (!response)
-        info (view, request->runtimes ? NC_ ("JavaDownloadDialog|", "Failed to load runtime details: %1") : NC_ ("JavaDownloadDialog|", "Failed to load versions: %1"), error->message);
-      else
+      JsonArray *releases = root ? mesh_json_require_array (root, "Java releases", &error) : NULL;
+      if (releases)
         {
-          g_autoptr (JsonNode) root = mesh_json_parse (response->body, TRUE, &error);
-          JsonObject *object = root && JSON_NODE_HOLDS_OBJECT (root) ? json_node_get_object (root) : NULL;
-          GPtrArray *items = object ? (request->runtimes ? mesh_java_runtime_parse (object, &error)
-                                                         : mesh_java_runtime_parse_index (object, request->uid, &error))
-                                    : NULL;
-          if (!items)
-            {
-              const gchar *message = request->runtimes ? NC_ ("JavaDownloadDialog|", "Failed to parse runtime details.") : NC_ ("JavaDownloadDialog|", "Failed to parse version list.");
-              if (error)
-                info (view, request->runtimes ? NC_ ("JavaDownloadDialog|", "Failed to parse runtime details: %1") : NC_ ("JavaDownloadDialog|", "Failed to parse version list: %1"), error->message);
-              else
-                gtk_label_set_text (view->info, g_dpgettext2 (GETTEXT_PACKAGE, "JavaDownloadDialog|", message));
-            }
-          else if (request->runtimes)
-            {
-              view->runtime_list = items;
-              const gchar *platform = mesh_java_runtime_os ();
-              for (guint i = 0; i < items->len; ++i)
-                {
-                  MeshJavaRuntime *runtime = items->pdata[i];
-                  if (g_strcmp0 (runtime->runtime_os, platform) == 0)
-                    {
-                      g_autofree gchar *text = mesh_java_runtime_format_version (&runtime->version);
-                      append_row (view->builds, text, NULL, runtime);
-                    }
-                }
-              GtkListBoxRow *first = gtk_list_box_get_row_at_index (view->builds, 0);
-              if (first)
-                gtk_list_box_select_row (view->builds, first);
-              else
-                info (view, NC_ ("JavaDownloadDialog|", "No builds available for your platform (%1)."), platform);
-            }
+          GPtrArray *page = mesh_java_runtime_parse_release_builds (releases, request->major, request->platform->os,
+                                                                    request->platform->arch, request->source == SEMERU);
+          if (request->builds)
+            g_ptr_array_extend_and_steal (request->builds, page);
           else
+            request->builds = page;
+          if (json_array_get_length (releases) == JAVA_RELEASE_PAGE_SIZE && ++request->page < JAVA_RELEASE_MAX_PAGES)
             {
-              view->version_list = items;
-              for (guint i = 0; i < items->len; ++i)
-                {
-                  MeshJavaRuntimeIndexEntry *entry = items->pdata[i];
-                  g_autofree gchar *name = g_str_has_prefix (entry->version_id, "java")
-                                               ? g_strconcat ("Java ", entry->version_id + 4, NULL)
-                                               : NULL;
-                  append_row (view->versions, name ? name : entry->version_id, NULL, entry);
-                }
-              gtk_label_set_text (view->info, (items->len ? C_ ("JavaDownloadDialog|", "Select a version.") : C_ ("JavaDownloadDialog|", "No versions available for this provider.")));
+              start_details (view, g_steal_pointer (&request));
+              return;
             }
         }
+      g_clear_object (&view->request);
+      if (releases || g_error_matches (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND))
+        {
+          if (request->builds)
+            show_builds (view, g_steal_pointer (&request->builds));
+          else
+            info (view, NC_ ("JavaDownloadDialog|", "No builds available for your platform (%1)."), request->platform->runtime);
+        }
+      else
+        info (view, NC_ ("JavaDownloadDialog|", "Failed to load runtime details: %1"), error->message);
+      return;
     }
-  g_weak_ref_clear (&request->window);
-  g_object_unref (request->cancel);
-  g_free (request->uid);
-  g_free (request);
+
+  g_clear_object (&view->request);
+  g_autoptr (GArray) versions = NULL;
+  if (root && request->source == MOJANG)
+    view->catalog = mesh_java_runtime_parse_mojang (root, request->platform->mojang, &error);
+  else if (root && request->source == ZULU)
+    view->catalog = mesh_java_runtime_parse_zulu (root, request->platform->zulu_suffix, &error);
+  else if (root)
+    versions = mesh_java_runtime_parse_release_index (root, &error);
+  if (view->catalog)
+    versions = mesh_java_runtime_index_from_builds (view->catalog);
+  if (versions)
+    show_versions (view, versions);
+  else
+    info (view, NC_ ("JavaDownloadDialog|", "Failed to load versions: %1"), error->message);
 }
 
 static void
-fetch (GtkWindow *window, const gchar *uid, const gchar *version, const gchar *digest)
+start_details (JavaDownloadDialog *view, DetailsRequest *request)
+{
+  g_autofree gchar *uri = NULL;
+  switch (request->source)
+    {
+    case MOJANG:
+      uri = g_strdup ("https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json");
+      break;
+    case ZULU:
+      uri = g_strdup_printf ("https://api.azul.com/metadata/v1/zulu/packages/?os=%s&arch=%s&archive_type=%s"
+                             "&java_package_type=jre&availability_types=CA&release_status=ga&javafx_bundled=false"
+                             "&crac_supported=false&latest=true&page=1&page_size=100&include_fields=sha256_hash",
+                             g_str_equal (request->platform->os, "mac") ? "macos" : "linux-glibc",
+                             request->platform->arch, g_str_has_suffix (request->platform->zulu_suffix, ".zip") ? "zip" : "tar.gz");
+      break;
+    case ADOPTIUM:
+    case SEMERU:
+      {
+        const gboolean openj9 = request->source == SEMERU;
+        const gchar *base = openj9 ? "https://api.adoptopenjdk.net" : "https://api.adoptium.net";
+        if (!request->major)
+          uri = g_strconcat (base, "/v3/info/available_releases", NULL);
+        else
+          uri = g_strdup_printf ("%s/v3/assets/feature_releases/%d/ga?os=%s&architecture=%s"
+                                 "&image_type=jre&jvm_impl=%s&heap_size=normal&vendor=%s&page_size=%d&page=%u&sort_order=DESC",
+                                 base, request->major, request->platform->os, request->platform->arch,
+                                 openj9 ? "openj9" : "hotspot", openj9 ? "ibm" : "eclipse", JAVA_RELEASE_PAGE_SIZE, request->page);
+        break;
+      }
+    }
+
+  const MeshDownloadOptions options = {
+    .uri = uri,
+    .validation = { .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 },
+    .stall_timeout_ms = 15000,
+  };
+  g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
+  mesh_net_action_run_async (action, request->cancel, NULL, NULL, details_finished, request);
+}
+
+static void
+fetch (GtkWindow *window, gint major)
 {
   JavaDownloadDialog *view = view_of (window);
   cancel_fetch (view);
-  if (version && (!g_regex_match_simple ("^[A-Za-z0-9._+-]+$", version, 0, 0) || g_str_equal (version, ".") || g_str_equal (version, "..")))
-    {
-      gtk_label_set_text (view->info, C_ ("JavaDownloadDialog|", "Invalid version in Java metadata."));
-      return;
-    }
-  if (digest && *digest && !g_regex_match_simple ("^[A-Fa-f0-9]{64}$", digest, 0, 0))
-    {
-      gtk_label_set_text (view->info, C_ ("JavaDownloadDialog|", "Invalid checksum in Java metadata."));
-      return;
-    }
-
-  g_autofree gchar *uri = g_strconcat (mesh_build_config.meta_url, uid, "/", version ? version : "index", ".json", NULL);
-  const MeshDownloadOptions options = {
-    .uri = uri,
-    .validation = { .algorithm = G_CHECKSUM_SHA256, .expected_digest = digest && *digest ? digest : NULL, .has_maximum_size = TRUE, .maximum_size = 8 * 1024 * 1024 },
-  };
-  g_autoptr (MeshNetAction) action = mesh_download_new (view->session, &options);
   view->request = g_cancellable_new ();
   DetailsRequest *request = g_new0 (DetailsRequest, 1);
   g_weak_ref_init (&request->window, window);
   request->cancel = g_object_ref (view->request);
-  request->uid = g_strdup (uid);
-  request->runtimes = version != NULL;
-  mesh_net_action_run_async (action, view->request, NULL, NULL, details_finished, request);
+  request->source = view->source;
+  request->platform = view->platform;
+  request->major = major;
+  start_details (view, request);
 }
 
 static void
@@ -318,12 +422,25 @@ version_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
   if (!row)
     return;
   JavaDownloadDialog *view = view_of (window);
-  MeshJavaRuntimeIndexEntry *entry = g_object_get_data (G_OBJECT (row), "mesh-java-runtime");
+  gint major = GPOINTER_TO_INT (g_object_get_data (G_OBJECT (row), "mesh-java-runtime"));
   clear_rows (view->builds);
   g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
   gtk_widget_set_sensitive (view->download, FALSE);
-  info (view, NC_ ("JavaDownloadDialog|", "Loading builds for %1..."), entry->version_id);
-  fetch (window, entry->uid, entry->version_id, entry->sha256);
+  if (view->catalog)
+    {
+      GPtrArray *builds = g_ptr_array_new_with_free_func ((GDestroyNotify) mesh_java_runtime_free);
+      for (guint i = 0; i < view->catalog->len; ++i)
+        {
+          MeshJavaRuntime *runtime = view->catalog->pdata[i];
+          if (runtime->version.major == major)
+            g_ptr_array_add (builds, mesh_java_runtime_copy (runtime));
+        }
+      show_builds (view, builds);
+      return;
+    }
+  g_autofree gchar *name = g_strdup_printf ("Java %d", major);
+  info (view, NC_ ("JavaDownloadDialog|", "Loading builds for %1..."), name);
+  fetch (window, major);
 }
 
 static void
@@ -333,14 +450,23 @@ provider_selected (GtkListBox *list, GtkListBoxRow *row, GtkWindow *window)
   if (!row)
     return;
   JavaDownloadDialog *view = view_of (window);
-  const MeshJavaProvider *provider = g_object_get_data (G_OBJECT (row), "mesh-java-runtime");
+  cancel_fetch (view);
+  const JavaProvider *provider = g_object_get_data (G_OBJECT (row), "mesh-java-runtime");
   clear_rows (view->versions);
   clear_rows (view->builds);
-  g_clear_pointer (&view->version_list, g_ptr_array_unref);
   g_clear_pointer (&view->runtime_list, g_ptr_array_unref);
+  g_clear_pointer (&view->catalog, g_ptr_array_unref);
   gtk_widget_set_sensitive (view->download, FALSE);
+  view->source = provider->source;
+  if (!view->platform ||
+      (view->source == ZULU && !view->platform->zulu_suffix) ||
+      (view->source == MOJANG && !view->platform->mojang))
+    {
+      info (view, NC_ ("JavaDownloadDialog|", "No builds available for your platform (%1)."), mesh_java_runtime_os ());
+      return;
+    }
   info (view, NC_ ("JavaDownloadDialog|", "Loading versions for %1..."), provider->name);
-  fetch (window, provider->uid, NULL, NULL);
+  fetch (window, 0);
 }
 
 static void
@@ -503,6 +629,7 @@ mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, MeshS
   gtk_box_append (box, GTK_WIDGET (columns));
 
   view->info = GTK_LABEL (gtk_label_new (C_ ("JavaDownloadDialog|", "Select a Java provider, version, and build to download.")));
+  gtk_widget_set_name (GTK_WIDGET (view->info), "java-download-status");
   gtk_label_set_xalign (view->info, 0.0f);
   gtk_label_set_wrap (view->info, TRUE);
   gtk_box_append (box, GTK_WIDGET (view->info));
@@ -522,10 +649,21 @@ mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, MeshS
   g_signal_connect_object (view->providers, "row-selected", G_CALLBACK (provider_selected), window, 0);
   g_signal_connect_object (view->versions, "row-selected", G_CALLBACK (version_selected), window, 0);
   g_signal_connect_object (view->builds, "row-selected", G_CALLBACK (build_selected), window, 0);
-  guint count = 0;
-  const MeshJavaProvider *providers = mesh_java_runtime_providers (&count);
-  for (guint i = 0; i < count; ++i)
-    append_row (view->providers, providers[i].name, providers[i].icon_name, (gpointer) &providers[i]);
+  const gchar *platform = mesh_java_runtime_os ();
+  for (guint i = 0; i < G_N_ELEMENTS (platforms); ++i)
+    if (g_str_equal (platform, platforms[i].runtime))
+      {
+        view->platform = &platforms[i];
+        break;
+      }
+  static const JavaProvider providers[] = {
+    { ADOPTIUM, "Eclipse Adoptium", "adoptium" },
+    { ZULU, "Azul Zulu", "azul" },
+    { SEMERU, "IBM Semeru (OpenJ9)", "openj9_hex_custom" },
+    { MOJANG, "Mojang", "mojang" },
+  };
+  for (guint i = 0; i < G_N_ELEMENTS (providers); ++i)
+    append_row (view->providers, providers[i].name, providers[i].icon, (gpointer) &providers[i]);
   gtk_list_box_select_row (view->providers, gtk_list_box_get_row_at_index (view->providers, 0));
   gtk_window_present (window);
 }

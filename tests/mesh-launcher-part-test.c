@@ -3,13 +3,9 @@
 #include <gio/gio.h>
 #include <glib.h>
 
-/* Drives the launcher part JAR end to end: the launch script feeds JavaCheck
- * through the wrapper as if it were the game, using the same JVM and class
- * resolution the game launch uses. */
-
 static gchar *java;
 static gchar *launcher_jar;
-static gchar *game_jar;
+static const gchar *game_jar;
 
 typedef struct
 {
@@ -46,9 +42,10 @@ int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+  g_assert_cmpint (argc, ==, 2);
+  game_jar = argv[1];
   java = g_find_program_in_path ("java");
   launcher_jar = g_strdup (g_getenv ("MESH_JAVA_LAUNCH_JAR"));
-  game_jar = g_strdup (g_getenv ("MESH_TEST_JAVA_JAR"));
   if (!java || !launcher_jar || !g_file_test (launcher_jar, G_FILE_TEST_IS_REGULAR) ||
       !game_jar || !g_file_test (game_jar, G_FILE_TEST_IS_REGULAR))
     {
@@ -57,10 +54,15 @@ main (int argc, char **argv)
     }
   Case cases[] = {
     { "launch",
-      g_strdup_printf ("mainClass JavaCheck\ncp %s\nnatives .\nuserName Tester\nsessionId 0:0:0\n"
+      g_strdup_printf ("mainClass LaunchTestGame\ncp %s\nnatives .\nuserName Tester\nsessionId 0:0:0\n"
                        "windowParams 854x480\nlauncher onesix\nlaunch\n",
                        game_jar),
-      TRUE, "java.version=", "Using onesix launcher." },
+      TRUE, "Game started", "Using onesix launcher." },
+    { "quick-play-ipv6",
+      g_strdup_printf ("mainClass LaunchTestGame\ncp %s\nnatives .\nuserName Tester\nsessionId 0:0:0\n"
+                       "serverAddress 2001:db8::1\nserverPort 25566\nuseQuickPlay 1\nlauncher onesix\nlaunch\n",
+                       game_jar),
+      TRUE, "--quickPlayMultiplayer\n[2001:db8::1]:25566\n", NULL },
     { "abort", g_strdup ("launcher onesix\nabort\n"), FALSE, "Launch aborted by the launcher.", NULL },
     { "invalid-type", g_strdup ("launcher bogus\nlaunch\n"), FALSE, "Invalid launcher type: bogus", NULL },
     { "missing-arguments", g_strdup ("launcher onesix\nlaunch\n"), FALSE, "Not enough arguments.", NULL },

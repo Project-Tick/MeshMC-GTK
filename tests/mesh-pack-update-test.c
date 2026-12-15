@@ -8,6 +8,7 @@ typedef struct
   gchar *root, *instance, *game;
   MeshInstanceList *list;
   MeshInstance *loaded;
+  GMainContext *context;
 } Fixture;
 
 static void
@@ -62,6 +63,9 @@ assert_paths (const gchar *root, const gchar *const *expected)
 static void
 setup_game (Fixture *f, const gchar *game)
 {
+  /* Keep file monitors and task callbacks local to this fixture. */
+  f->context = g_main_context_new ();
+  g_main_context_push_thread_default (f->context);
   g_autoptr (GError) error = NULL;
   f->root = g_dir_make_tmp ("meshmc-managed-update-XXXXXX", &error);
   g_assert_no_error (error);
@@ -113,6 +117,8 @@ teardown (Fixture *f, gconstpointer data)
   g_free (f->game);
   g_free (f->instance);
   g_free (f->root);
+  g_main_context_pop_thread_default (f->context);
+  g_main_context_unref (f->context);
 }
 
 typedef struct
@@ -139,7 +145,7 @@ run_update (Fixture *f, MeshInstanceTask *task, GCancellable *cancel, GError **e
                                           .group = "Other",
                                           .override_instance = "example",
                                       });
-  g_autoptr (GMainLoop) loop = g_main_loop_new (NULL, FALSE);
+  g_autoptr (GMainLoop) loop = g_main_loop_new (f->context, FALSE);
   Update update = { .loop = loop };
   mesh_instance_list_run_async (f->list, task, cancel, completed, &update);
   g_main_loop_run (loop);
@@ -406,8 +412,8 @@ roots_change_during_staging (Fixture *f, gconstpointer data)
   assert_file (f->game, "config/managed.txt", "old");
 }
 
-int
-main (int argc, char **argv)
+gint
+main (gint argc, gchar **argv)
 {
   g_test_init (&argc, &argv, NULL);
   g_test_add ("/pack-update/settings-and-profile", Fixture, NULL, setup, preserves_settings, teardown);

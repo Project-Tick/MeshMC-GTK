@@ -35,7 +35,8 @@ launch_method_test = executable('launch-method-test', 'mesh-launch-method-test.c
 test('launch-method', launch_method_test)
 
 launcher_part_test = executable('launcher-part-test', 'mesh-launcher-part-test.c', dependencies: launcher_support_dep)
-test('launcher-part', launcher_part_test, env: java_test_env, depends: java_targets)
+launcher_part_game = jar('LaunchTestGame', 'fixtures/LaunchTestGame.java', java_args: java_args)
+test('launcher-part', launcher_part_test, env: java_test_env, args: [launcher_part_game], depends: java_targets)
 
 translation_fixture = custom_target('i18n-test-catalog',
   input: 'fixtures/i18n-tr.po',

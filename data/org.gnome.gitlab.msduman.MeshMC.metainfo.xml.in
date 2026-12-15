@@ -61,11 +61,13 @@
       <image type="source" width="960" height="540">https://gitlab.gnome.org/msduman/MeshMC/-/raw/main/data/screenshots/accounts-dark.png</image>
     </screenshot>
   </screenshots>
-  <recommends>
-    <memory>2048</memory>
+  <requires>
     <control>keyboard</control>
     <control>pointing</control>
-    <display_length compare="ge">600</display_length>
+    <display_length side="shortest" compare="ge">600</display_length>
+  </requires>
+  <recommends>
+    <memory>2048</memory>
   </recommends>
   <releases>
     <release version="13.1" date="2026-12-11">
