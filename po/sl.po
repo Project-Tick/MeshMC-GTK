@@ -1,10 +1,10 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: MeshMC\n"
-"Report-Msgid-Bugs-To: https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues\n"
-"POT-Creation-Date: 2026-12-06 17:43+0300\n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/msduman/MeshMC/-/work_items\n"
+"POT-Creation-Date: 2026-12-15 18:02+0000\n"
 "PO-Revision-Date: \n"
-"Last-Translator: \n"
+"Last-Translator: Martin Srebotnjak <miles@filmsi.net>\n"
 "Language-Team: \n"
 "Language: sl\n"
 "MIME-Version: 1.0\n"
@@ -12,303 +12,363 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
+"X-Generator: Poedit 3.8\n"
 
 #: src/mesh-about-dialog.c:59
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:8
+#, fuzzy
 msgid "The Project Tick and MeshMC Contributors"
-msgstr ""
+msgstr "Sodelavci:"
 
 #: src/mesh-about-dialog.c:61
+#, fuzzy
 msgid "translator-credits"
-msgstr ""
+msgstr "Martin Srebotnjak <miles@filmsi.net>"
 
-#: src/mesh-accounts-dialog.c:207
+#: src/mesh-accounts-dialog.c:210 src/mesh-accounts-dialog.c:838
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Add Microsoft Account"
-msgstr ""
+msgstr "Dodaj _koledar k računu"
 
-#: src/mesh-accounts-dialog.c:335
+#: src/mesh-accounts-dialog.c:351
 msgctxt "AccountsDialog|"
 msgid ""
-"Scan the QR code or open the link, then enter this code on Microsoft's page: "
-"%1"
+"Open the verification page or scan the QR code, then enter the code below."
 msgstr ""
 
-#: src/mesh-accounts-dialog.c:531 src/mesh-accounts-dialog.c:544
-#: src/mesh-accounts-dialog.c:593 src/mesh-accounts-dialog.c:609
-#: src/mesh-application.c:601 src/mesh-application.c:631
-#: src/mesh-application.c:640 src/mesh-application.c:711
-#: src/mesh-blocked-mods-dialog.c:115 src/mesh-download-content-dialog.c:309
-#: src/mesh-ftb-legacy-page.c:290 src/mesh-instance-window.c:49
-#: src/mesh-instance-window.c:119 src/mesh-mod-folder-page.c:228
+#: src/mesh-accounts-dialog.c:352
+msgctxt "AccountsDialog|"
+msgid "Open the verification page, then enter the code below."
+msgstr ""
+
+#: src/mesh-accounts-dialog.c:547 src/mesh-accounts-dialog.c:560
+#: src/mesh-accounts-dialog.c:612 src/mesh-accounts-dialog.c:628
+#: src/mesh-application.c:586 src/mesh-application.c:616
+#: src/mesh-application.c:625 src/mesh-application.c:696
+#: src/mesh-blocked-mods-dialog.c:115 src/mesh-download-content-dialog.c:317
+#: src/mesh-ftb-legacy-page.c:290 src/mesh-instance-window.c:52
+#: src/mesh-instance-window.c:138 src/mesh-mod-folder-page.c:228
 #: src/mesh-new-instance-dialog.c:184 src/mesh-new-instance-dialog.c:199
 #: src/mesh-new-instance-dialog.c:235 src/mesh-page-dialog.c:46
-#: src/mesh-servers-page.c:364 src/mesh-setup-wizard.c:80
+#: src/mesh-servers-page.c:364 src/mesh-setup-wizard.c:81
 #: src/mesh-world-list-page.c:98
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
-#: src/mesh-accounts-dialog.c:665 src/mesh-accounts-dialog.c:705
+#: src/mesh-accounts-dialog.c:662
+msgctxt "AccountsDialog|"
+msgid "Set as Default"
+msgstr "Nastavi kot privzeto"
+
+#: src/mesh-accounts-dialog.c:663
+msgctxt "AccountsDialog|"
+msgid "Refresh Account"
+msgstr "Osveži račun"
+
+#: src/mesh-accounts-dialog.c:668
+msgctxt "AccountsDialog|"
+msgid "Sign Out"
+msgstr "Odjavi"
+
+#: src/mesh-accounts-dialog.c:675
+msgctxt "AccountsDialog|"
+msgid "Account Actions"
+msgstr "Dejanja računa"
+
+#: src/mesh-accounts-dialog.c:726 src/mesh-accounts-dialog.c:766
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Failed to check name availability."
-msgstr ""
+msgstr "Dostopnost"
 
-#: src/mesh-accounts-dialog.c:731
+#: src/mesh-accounts-dialog.c:792
 msgctxt "AccountsDialog|"
 msgid "Name is too short - must be between 3 and 16 characters long."
 msgstr ""
 
-#: src/mesh-accounts-dialog.c:880
+#: src/mesh-accounts-dialog.c:838
+msgctxt "AccountsDialog|"
+msgid "Account Profile"
+msgstr "Profil računa"
+
+#: src/mesh-accounts-dialog.c:947
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Skins"
-msgstr ""
+msgstr "Pokaži sidrišče folij"
 
-#: src/mesh-accounts-dialog.c:882
+#: src/mesh-accounts-dialog.c:949
 msgctxt "AccountsDialog|"
 msgid "Capes"
 msgstr ""
 
-#: src/mesh-accounts-dialog.c:889
+#: src/mesh-accounts-dialog.c:956
 msgctxt "AccountsDialog|"
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
-#: src/mesh-accounts-dialog.c:890
+#: src/mesh-accounts-dialog.c:957
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Classic"
-msgstr ""
+msgstr "Klasično"
 
-#: src/mesh-accounts-dialog.c:891
+#: src/mesh-accounts-dialog.c:958
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Slim"
-msgstr ""
+msgstr "Hebrejska, klasična, ozka"
 
-#: src/mesh-accounts-dialog.c:898
+#: src/mesh-accounts-dialog.c:967
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Open Skins Folder"
-msgstr ""
+msgstr "_Odpri mapo"
 
-#: src/mesh-accounts-dialog.c:899
+#: src/mesh-accounts-dialog.c:968
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Save Skin To File"
-msgstr ""
+msgstr "Shrani sliko"
 
-#: src/mesh-accounts-dialog.c:900
+#: src/mesh-accounts-dialog.c:969
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Reset Changes"
 msgstr ""
+"Sliši se - in v bistvu tudi je - precej preprosto in enostavno. Težavno je "
+"pravilno oceniti odtenek slike. Če tega niste pravilno ocenili, lahko svoje "
+"spremembe ponastavite posamično z uporabo :kbd:`RMB` ali :kbd:`MW` v "
+"ustreznem barvnem krogu ali drsniku ali pa ponastavite celoten učinek s "
+"klikom na |adjustlevels|\\\\ :guilabel:`Prednastavitve` in izbiro |view-"
+"refresh|\\ :guilabel:`Ponastavi učinnek`. Rezultate sprememb lahko preverite "
+"in primerjate slike pred in po na dva načina:"
 
-#: src/mesh-accounts-dialog.c:901
+#: src/mesh-accounts-dialog.c:970
 msgctxt "AccountsDialog|"
 msgid "Apply Changes"
-msgstr ""
+msgstr "Uveljavi spremembe"
 
-#: src/mesh-accounts-dialog.c:932
+#: src/mesh-accounts-dialog.c:1005
+#, fuzzy
+msgctxt "AccountsDialog|"
+msgid "Open Verification Page"
+msgstr "Overitev"
+
+#: src/mesh-accounts-dialog.c:1011
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Get Fresh Code"
-msgstr ""
+msgstr "Prenesite izvorno kodo iz **MGXlib** iz |sourceforge|."
 
-#: src/mesh-accounts-dialog.c:934
+#: src/mesh-accounts-dialog.c:1013
 msgctxt "AccountsDialog|"
 msgid "Copy Code"
-msgstr ""
+msgstr "Kopiraj kodo"
 
-#: src/mesh-accounts-dialog.c:935
+#: src/mesh-accounts-dialog.c:1014
 msgctxt "AccountsDialog|"
 msgid "Copy Link"
-msgstr ""
+msgstr "Kopiraj povezavo"
 
-#: src/mesh-accounts-dialog.c:964
+#: src/mesh-accounts-dialog.c:1048
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Minecraft Accounts"
-msgstr ""
+msgstr "Računi"
 
-#: src/mesh-accounts-dialog.c:1017
-msgctxt "AccountsDialog|"
-msgid "Set as Default"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:1018
-msgctxt "AccountsDialog|"
-msgid "Refresh Account"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:1019
-msgctxt "AccountsDialog|"
-msgid "Sign Out"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:1030
+#: src/mesh-accounts-dialog.c:1132
 msgctxt "AccountsDialog|"
 msgid ""
 "You just need to take one more step to be able to play Minecraft on this "
 "account."
 msgstr ""
 
-#: src/mesh-accounts-dialog.c:1036
+#: src/mesh-accounts-dialog.c:1138
 msgctxt "AccountsDialog|"
 msgid "Create Profile"
-msgstr ""
+msgstr "Ustvari profil"
 
-#: src/mesh-accounts-dialog.c:1042
+#: src/mesh-accounts-dialog.c:1144
 msgctxt "AccountsDialog|"
 msgid ""
 "This account's authentication tokens have expired and it needs to be signed "
 "in into again."
 msgstr ""
 
-#: src/mesh-accounts-dialog.c:1043
+#: src/mesh-accounts-dialog.c:1145
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Remove and Sign In Again"
-msgstr ""
+msgstr "Podpiši"
 
-#: src/mesh-accounts-dialog.c:1046
+#: src/mesh-accounts-dialog.c:1148
 msgctxt "AccountsDialog|"
 msgid ""
 "This account doesn't own Minecraft yet. Without purchasing the game, you can "
 "only play the demo."
 msgstr ""
 
-#: src/mesh-accounts-dialog.c:1047
+#: src/mesh-accounts-dialog.c:1149
+#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Get Minecraft"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-action-bar.c:34
+#, fuzzy
 msgid "Page Actions"
-msgstr ""
+msgstr "Dejanja"
 
 #: src/mesh-action-bar.c:41 src/mesh-action-bar.c:42
 msgid "More Actions"
-msgstr ""
+msgstr "Več dejanj"
 
-#: src/mesh-application.c:537 src/mesh-main-window.c:439
-#: src/mesh-main-window.c:1065
+#: src/mesh-application.c:522 src/mesh-main-window.c:470
+#: src/mesh-main-window.c:1086
 msgctxt "MainWindow|"
 msgid "Preferences"
-msgstr ""
+msgstr "Nastavitve"
 
-#: src/mesh-application.c:639
+#: src/mesh-application.c:624
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Account '%1' could not be found."
-msgstr ""
+msgstr "ffmpeg ni mogoče najti v %1"
 
-#: src/mesh-application.c:710
+#: src/mesh-application.c:695
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Instance '%1' could not be found."
-msgstr ""
+msgstr "ffmpeg ni mogoče najti v %1"
 
 #: src/mesh-atl-optional-mod-dialog.c:160
+#, fuzzy
 msgctxt "AtlOptionalModListModel|"
 msgid "Are you sure that you want to enable this mod?"
-msgstr ""
+msgstr "Ali ste prepričani, da želite prepisati datoteko:"
 
 #: src/mesh-atl-optional-mod-dialog.c:161
 msgid "Warning"
-msgstr ""
+msgstr "Opozorilo"
 
-#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:602
-#: src/mesh-download-content-dialog.c:290 src/mesh-export-pack-dialog.c:213
-#: src/mesh-ftb-legacy-page.c:331 src/mesh-java-download-dialog.c:435
-#: src/mesh-java-settings-widget.c:383 src/mesh-launcher-page.c:220
-#: src/mesh-log-page.c:233 src/mesh-log-pages.h:96
+#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:481
+#: src/mesh-export-pack-dialog.c:213 src/mesh-ftb-legacy-page.c:331
+#: src/mesh-java-download-dialog.c:563 src/mesh-java-settings-widget.c:381
+#: src/mesh-launcher-page.c:220 src/mesh-log-page.c:233 src/mesh-log-pages.h:95
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
-#: src/mesh-mod-folder-page.c:446 src/mesh-other-logs-page.c:326
-#: src/mesh-screenshots-page.c:202 src/mesh-screenshots-page.c:450
-#: src/mesh-world-list-page.c:427 src/mesh-world-list-page.c:437
+#: src/mesh-other-logs-page.c:326 src/mesh-screenshots-page.c:202
+#: src/mesh-screenshots-page.c:450
 msgid "No"
-msgstr ""
+msgstr "Ne"
 
-#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:602
-#: src/mesh-download-content-dialog.c:290 src/mesh-export-pack-dialog.c:213
-#: src/mesh-ftb-legacy-page.c:331 src/mesh-java-download-dialog.c:435
-#: src/mesh-java-settings-widget.c:383 src/mesh-launcher-page.c:220
-#: src/mesh-log-page.c:233 src/mesh-log-pages.h:96
+#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:481
+#: src/mesh-export-pack-dialog.c:213 src/mesh-ftb-legacy-page.c:331
+#: src/mesh-java-download-dialog.c:563 src/mesh-java-settings-widget.c:381
+#: src/mesh-launcher-page.c:220 src/mesh-log-page.c:233 src/mesh-log-pages.h:95
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
-#: src/mesh-mod-folder-page.c:446 src/mesh-other-logs-page.c:326
-#: src/mesh-screenshots-page.c:202 src/mesh-screenshots-page.c:450
-#: src/mesh-world-list-page.c:427 src/mesh-world-list-page.c:437
+#: src/mesh-other-logs-page.c:326 src/mesh-screenshots-page.c:202
+#: src/mesh-screenshots-page.c:450
 msgid "Yes"
-msgstr ""
+msgstr "Da"
 
 #: src/mesh-atl-optional-mod-dialog.c:268
+#, fuzzy
 msgctxt "AtlOptionalModDialog|"
 msgid "Optional Mods"
-msgstr ""
+msgstr "neobvezno"
 
-#: src/mesh-atl-optional-mod-dialog.c:298
+#: src/mesh-atl-optional-mod-dialog.c:299
+#, fuzzy
 msgctxt "AtlOptionalModDialog|"
 msgid "Select Recommended"
-msgstr ""
+msgstr "Ni priporočeno"
 
-#: src/mesh-atl-optional-mod-dialog.c:300
+#: src/mesh-atl-optional-mod-dialog.c:301
 msgctxt "AtlOptionalModDialog|"
 msgid "Clear All"
-msgstr ""
+msgstr "Počisti vse"
 
-#: src/mesh-atl-optional-mod-dialog.c:313 src/mesh-blocked-mods-dialog.c:199
-#: src/mesh-copy-instance-dialog.c:282 src/mesh-create-shortcut-dialog.c:787
-#: src/mesh-download-content-dialog.c:363 src/mesh-export-instance-dialog.c:359
+#: src/mesh-atl-optional-mod-dialog.c:314 src/mesh-blocked-mods-dialog.c:200
+#: src/mesh-copy-instance-dialog.c:285 src/mesh-create-shortcut-dialog.c:667
+#: src/mesh-download-content-dialog.c:298
+#: src/mesh-download-content-dialog.c:378
+#: src/mesh-download-summary-dialog.c:294 src/mesh-export-instance-dialog.c:366
 #: src/mesh-ftb-legacy-page.c:433 src/mesh-icon-picker-dialog.c:350
 #: src/mesh-java-page.c:306 src/mesh-launch-controller.c:123
-#: src/mesh-launch-controller.c:260 src/mesh-launch-controller.c:331
-#: src/mesh-launch-controller.c:582 src/mesh-main-window.c:304
-#: src/mesh-main-window.c:394 src/mesh-mod-folder-page.c:878
-#: src/mesh-mod-update-dialog.c:142 src/mesh-modrinth-export-dialog.c:363
-#: src/mesh-new-component-dialog.c:126 src/mesh-new-instance-dialog.c:310
-#: src/mesh-offline-name-dialog.c:62 src/mesh-other-logs-page.c:326
-#: src/mesh-profile-select-dialog.c:133 src/mesh-screenshots-page.c:247
-#: src/mesh-untrusted-mods-dialog.c:96 src/mesh-version-select-dialog.c:74
-#: src/mesh-world-list-page.c:332
+#: src/mesh-launch-controller.c:255 src/mesh-launch-controller.c:326
+#: src/mesh-launch-controller.c:577 src/mesh-main-window.c:311
+#: src/mesh-main-window.c:403 src/mesh-mod-folder-page.c:446
+#: src/mesh-mod-folder-page.c:880 src/mesh-mod-update-dialog.c:143
+#: src/mesh-modrinth-export-dialog.c:363 src/mesh-new-component-dialog.c:126
+#: src/mesh-new-instance-dialog.c:343 src/mesh-offline-name-dialog.c:62
+#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
+#: src/mesh-screenshots-page.c:247 src/mesh-untrusted-mods-dialog.c:82
+#: src/mesh-version-select-dialog.c:74 src/mesh-world-list-page.c:336
+#: src/mesh-world-list-page.c:431 src/mesh-world-list-page.c:441
 msgid "Cancel"
-msgstr ""
+msgstr "Prekliči"
 
-#: src/mesh-atl-optional-mod-dialog.c:313
+#: src/mesh-atl-optional-mod-dialog.c:314
 msgctxt "AtlOptionalModDialog|"
 msgid "Install"
-msgstr ""
+msgstr "Namesti"
 
 #: src/mesh-atl-page.c:240
+#, fuzzy
 msgctxt "AtlPage|"
 msgid "No versions are currently available"
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-atl-page.c:240
+#, fuzzy
 msgctxt "AtlPage|"
 msgid "No versions are currently available for Minecraft %1"
-msgstr ""
+msgstr "Prejšnje različice niso na voljo"
 
 #: src/mesh-atl-page.c:241
 msgid "Choose Version"
-msgstr ""
+msgstr "Izberite različico"
 
 #: src/mesh-atl-page.c:241
+#, fuzzy
 msgctxt "AtlPage|"
 msgid "Couldn't load or download the version lists!"
-msgstr ""
+msgstr "Shranjevanje postopne različice ni bilo mogoče"
 
 #: src/mesh-atl-page.c:474
+#, fuzzy
 msgctxt "Atl::FilterModel|"
 msgid "Sort by popularity"
-msgstr ""
+msgstr "priljubljenosti"
 
 #: src/mesh-atl-page.c:475
+#, fuzzy
 msgctxt "Atl::FilterModel|"
 msgid "Sort by name"
-msgstr ""
+msgstr "Ime države"
 
 #: src/mesh-atl-page.c:476
+#, fuzzy
 msgctxt "Atl::FilterModel|"
 msgid "Sort by game version"
-msgstr ""
+msgstr "Razvrsti"
 
-#: src/mesh-atl-page.c:481
+#: src/mesh-atl-page.c:480 src/mesh-content-provider-page.c:610
+#: src/mesh-pack-browser-page.c:363
+#, fuzzy
+msgid "Sort By"
+msgstr "Uredi po"
+
+#: src/mesh-atl-page.c:482
 msgctxt "AtlPage|"
 msgid ""
 "Warning: This is still a work in progress. If you run into issues with the "
 "imported modpack, it may be a bug."
 msgstr ""
 
-#: src/mesh-atl-page.c:490
+#: src/mesh-atl-page.c:491
 msgctxt "AtlPage|"
 msgid "ATLauncher"
 msgstr ""
@@ -316,150 +376,169 @@ msgstr ""
 #: src/mesh-base-external-tool.c:47
 msgctxt "ExternalTool"
 msgid "Path is empty"
-msgstr ""
+msgstr "Pot ni navedena"
 
 #: src/mesh-base-external-tool.c:52
 msgctxt "ExternalTool"
 msgid "Path does not exist"
-msgstr ""
+msgstr "Pot ne obstaja"
 
 #: src/mesh-base-instance.c:611
+#, fuzzy
 msgid "Unknown instance type"
-msgstr ""
+msgstr "Neznana vrsta"
 
 #: src/mesh-base-profiler.c:98 src/mesh-base-profiler.c:176
+#, fuzzy
 msgctxt "BaseProfiler|"
 msgid "Profiler aborted"
-msgstr ""
+msgstr "Prekinjeno"
 
 #: src/mesh-base-profiler.c:111
+#, fuzzy
 msgid "The game process is not running"
-msgstr ""
+msgstr "Izvajanje igre"
 
 #: src/mesh-base-profiler.c:132 src/mesh-logged-process.c:251
+#, fuzzy
 msgid "The process failed to start."
-msgstr ""
+msgstr "Postopek osveževanja je spodletel."
 
 #: src/mesh-blocked-mods-dialog.c:81
 msgctxt "BlockedModsDialog|"
 msgid "Found"
-msgstr ""
+msgstr "Najdeno"
 
 #: src/mesh-blocked-mods-dialog.c:82 src/mesh-blocked-mods-dialog.c:138
-#: src/mesh-blocked-mods-dialog.c:190
+#: src/mesh-blocked-mods-dialog.c:191
+#, fuzzy
 msgctxt "BlockedModsDialog|"
 msgid "Missing"
-msgstr ""
-
-#: src/mesh-blocked-mods-dialog.c:177
-msgctxt "BlockedModsDialog|"
-msgid "<b>Mod</b>"
-msgstr ""
+msgstr "Manjka"
 
 #: src/mesh-blocked-mods-dialog.c:178
+#, fuzzy
+msgctxt "BlockedModsDialog|"
+msgid "<b>Mod</b>"
+msgstr "B"
+
+#: src/mesh-blocked-mods-dialog.c:179
+#, fuzzy
 msgctxt "BlockedModsDialog|"
 msgid "<b>Status</b>"
-msgstr ""
+msgstr "B"
 
-#: src/mesh-blocked-mods-dialog.c:191
+#: src/mesh-blocked-mods-dialog.c:192
+#, fuzzy
 msgctxt "BlockedModsDialog|"
 msgid "Download"
-msgstr ""
+msgstr "Prenosi"
 
-#: src/mesh-blocked-mods-dialog.c:199
+#: src/mesh-blocked-mods-dialog.c:200
 msgctxt "BlockedModsDialog|"
 msgid "Continue"
-msgstr ""
+msgstr "Nadaljuj"
 
 #: src/mesh-capes-model.c:64
+#, fuzzy
 msgctxt "CapesModel|"
 msgid "Nothing"
-msgstr ""
+msgstr "Ničesar"
 
 #: src/mesh-content-download-task.c:556
+#, fuzzy
 msgctxt "ContentDownloadTask|"
 msgid "Downloading %1 file(s)..."
-msgstr ""
+msgstr "Prenašanje slike iz %1 ..."
 
 #: src/mesh-content-filter-widget.c:226 src/mesh-content-filter-widget.c:317
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "All Versions"
 msgstr ""
+"V naslednjih odstavkih je *pip* generični izraz za vse različice pip, "
+"vključno s pip3. Uporabite pravilen ukaz ``pip`` za vaš OS."
 
 #: src/mesh-content-filter-widget.c:277
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Loaders"
 msgstr ""
+"Nalagalniki slik niso na voljo. Morda paket »glicin-loaders« z različico "
+"združljivosti »{}« ni nameščen."
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "NeoForge"
-msgstr ""
+msgstr "NeoForge"
 
 #: src/mesh-content-filter-widget.c:281
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Forge"
-msgstr ""
+msgstr "Forge/kovačnica"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Fabric"
-msgstr ""
+msgstr "Tkanina"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Quilt"
-msgstr ""
+msgstr "Quilt"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "LiteLoader"
-msgstr ""
+msgstr "LiteLoader"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Babric"
-msgstr ""
+msgstr "Babric"
 
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "BTA (Babric)"
-msgstr ""
+msgstr "BTA (Babric)"
 
 #: src/mesh-content-filter-widget.c:282
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Legacy Fabric"
-msgstr ""
+msgstr "Tkanina"
 
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "Ornithe"
-msgstr ""
+msgstr "Ornithe"
 
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "Rift"
-msgstr ""
+msgstr "Rift"
 
 #: src/mesh-content-filter-widget.c:286
 msgctxt "ContentFilterWidget|"
 msgid "Show More"
-msgstr ""
+msgstr "Pokaži več"
 
 #: src/mesh-content-filter-widget.c:304
 msgctxt "ContentFilterWidget|"
 msgid "Categories"
-msgstr ""
+msgstr "Kategorije"
 
 #: src/mesh-content-filter-widget.c:311
 msgctxt "ContentFilterWidget|"
 msgid "Versions"
-msgstr ""
+msgstr "Različice"
 
 #: src/mesh-content-filter-widget.c:312
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Show all versions"
-msgstr ""
+msgstr "Pokaži različici odjemalca in prikritega procesa"
 
 #: src/mesh-content-filter-widget.c:314
 msgctxt "ContentFilterWidget|"
@@ -481,34 +560,38 @@ msgid ""
 msgstr ""
 
 #: src/mesh-content-filter-widget.c:332
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Environments"
-msgstr ""
+msgstr "_Okolja"
 
 #: src/mesh-content-filter-widget.c:333
 msgctxt "ContentFilterWidget|"
 msgid "Client"
-msgstr ""
+msgstr "Odjemalec"
 
 #: src/mesh-content-filter-widget.c:334
 msgctxt "ContentFilterWidget|"
 msgid "Server"
-msgstr ""
+msgstr "Strežnik"
 
 #: src/mesh-content-filter-widget.c:336
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Hide installed items"
-msgstr ""
+msgstr "Skrij neizbrane elemente"
 
 #: src/mesh-content-filter-widget.c:337
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Leave out results that are already in this instance."
-msgstr ""
+msgstr "GIMP je že zagnan."
 
 #: src/mesh-content-filter-widget.c:340
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Open source only"
-msgstr ""
+msgstr "Vira ni možno odpreti."
 
 #: src/mesh-content-filter-widget.c:341
 msgctxt "ContentFilterWidget|"
@@ -518,274 +601,338 @@ msgid ""
 msgstr ""
 
 #: src/mesh-content-filter-widget.c:343
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Release type"
-msgstr ""
+msgstr "Vrednost, nastavljena kot vrsta izdaje, ni veljavna."
 
 #: src/mesh-content-filter-widget.c:344
+#, fuzzy
 msgctxt "ContentFilterWidget|"
 msgid "Release"
-msgstr ""
+msgstr "Iznihavanje"
 
 #: src/mesh-content-filter-widget.c:345
 msgctxt "ContentFilterWidget|"
 msgid "Beta"
-msgstr ""
+msgstr "Beta"
 
 #: src/mesh-content-filter-widget.c:346
 msgctxt "ContentFilterWidget|"
 msgid "Alpha"
-msgstr ""
+msgstr "Alfa"
 
 #: src/mesh-content-filter-widget.c:347
 msgctxt "ContentFilterWidget|"
 msgid "Unknown"
-msgstr ""
+msgstr "Neznano"
 
-#: src/mesh-content-provider-page.c:99
+#: src/mesh-content-provider-page.c:101
 msgctxt "ContentProviderPage|"
 msgid "Reinstall"
-msgstr ""
-
-#: src/mesh-content-provider-page.c:103
-msgctxt "ContentProviderPage|"
-msgid "Loading versions..."
-msgstr ""
+msgstr "Ponovno namesti"
 
 #: src/mesh-content-provider-page.c:105
 msgctxt "ContentProviderPage|"
-msgid "Cannot select invalid version :("
-msgstr ""
+msgid "Loading versions..."
+msgstr "Nalaganje različice …"
 
-#: src/mesh-content-provider-page.c:108
+#: src/mesh-content-provider-page.c:107
+#, fuzzy
+msgctxt "ContentProviderPage|"
+msgid "No Compatible Version"
+msgstr ""
+"Združljive različice Pythona ni mogoče najti:\n"
+"%1\n"
+"Namestite ga v svoj sistem.\n"
+
+#: src/mesh-content-provider-page.c:110
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "Deselect %1 for download"
-msgstr ""
+msgstr "Svežnja ni mogoče prenesti: %1"
 
-#: src/mesh-content-provider-page.c:108
+#: src/mesh-content-provider-page.c:110
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "Select %1 for download"
-msgstr ""
+msgstr "Izbor mape za prejem"
 
-#: src/mesh-content-provider-page.c:134
+#: src/mesh-content-provider-page.c:136
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "by %1"
-msgstr ""
+msgstr "1"
 
-#: src/mesh-content-provider-page.c:167
+#: src/mesh-content-provider-page.c:169
 msgctxt "ContentProviderPage|"
 msgid " [installed]"
-msgstr ""
+msgstr " [nameščeno]"
 
-#: src/mesh-content-provider-page.c:176
+#: src/mesh-content-provider-page.c:178
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "No valid version found."
-msgstr ""
+msgstr "Ni veljavnega sistema za nadzor različic v tej mapi"
 
-#: src/mesh-content-provider-page.c:224
+#: src/mesh-content-provider-page.c:226
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "No versions available"
-msgstr ""
+msgstr "Prejšnje različice niso na voljo"
 
-#: src/mesh-content-provider-page.c:295
+#: src/mesh-content-provider-page.c:297
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "The resource was not found"
-msgstr ""
+msgstr "Vira %s ni možno najti"
 
-#: src/mesh-content-provider-page.c:551
+#: src/mesh-content-provider-page.c:598
+#, fuzzy
 msgctxt "ContentProviderPage|"
-msgid "Search for %1..."
-msgstr ""
+msgid "Search for %1"
+msgstr "Iskanje ni uspelo! %1"
 
-#: src/mesh-content-provider-page.c:606
+#: src/mesh-content-provider-page.c:612
+#, fuzzy
 msgctxt "ContentProviderPage|"
 msgid "Filter options"
 msgstr ""
+"Kodirnik bo pred kodiranjem porabil nekaj časa za nastavljanje in izbiro "
+"najboljših možnosti filtra."
 
-#: src/mesh-content-provider-page.c:649
+#: src/mesh-content-provider-page.c:650 src/mesh-pack-browser-page.c:378
+#, fuzzy
+msgid "Search Results"
+msgstr "Ni najdenih zadetkov"
+
+#: src/mesh-content-provider-page.c:656 src/mesh-instance-view.c:463
+msgid "No Results"
+msgstr "Ni najdenih zadetkov"
+
+#: src/mesh-content-provider-page.c:657 src/mesh-instance-view.c:464
+msgid "Try a different search."
+msgstr "Poskusite z drugačnim iskalnim nizom."
+
+#: src/mesh-content-provider-page.c:669
 msgctxt "ContentProviderPage|"
 msgid "Version selected:"
-msgstr ""
+msgstr "Izbrana različica:"
 
-#: src/mesh-content-provider-page.c:655
+#: src/mesh-content-provider-page.c:675
 msgctxt "ContentProviderPage|"
 msgid "Cancel"
-msgstr ""
+msgstr "Prekliči"
 
-#: src/mesh-copy-instance-dialog.c:150 src/mesh-copy-instance-dialog.c:178
+#: src/mesh-copy-instance-dialog.c:150 src/mesh-copy-instance-dialog.c:179
+#, fuzzy
 msgctxt "CopyInstanceDialog|"
 msgid "No group"
-msgstr ""
+msgstr "Skupina"
 
-#: src/mesh-copy-instance-dialog.c:171 src/mesh-icon-picker-dialog.c:312
-msgctxt "IconPickerDialog|"
-msgid "Pick icon"
-msgstr ""
+#: src/mesh-copy-instance-dialog.c:169 src/mesh-create-shortcut-dialog.c:601
+msgid "Choose Icon"
+msgstr "Izbor ikone"
 
-#: src/mesh-copy-instance-dialog.c:176
+#: src/mesh-copy-instance-dialog.c:177
 msgctxt "CopyInstanceDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Ime"
 
-#: src/mesh-copy-instance-dialog.c:177 src/mesh-copy-instance-dialog.c:183
+#: src/mesh-copy-instance-dialog.c:178
+#, fuzzy
 msgid "Group"
-msgstr ""
+msgstr "Združi"
 
-#: src/mesh-copy-instance-dialog.c:265
+#: src/mesh-copy-instance-dialog.c:184
+#, fuzzy
+msgctxt "CopyInstanceDialog|"
+msgid "Choose an Existing Group"
+msgstr "Prosimo, izberite obstoječo datoteko."
+
+#: src/mesh-copy-instance-dialog.c:268
+#, fuzzy
 msgctxt "CopyInstanceDialog|"
 msgid "Copy Instance"
-msgstr ""
+msgstr "je ponovitev"
 
-#: src/mesh-copy-instance-dialog.c:272
+#: src/mesh-copy-instance-dialog.c:275
+#, fuzzy
 msgctxt "CopyInstanceDialog|"
 msgid "Copy saves"
-msgstr ""
+msgstr "Shrani trenutno stanje projekta"
 
-#: src/mesh-copy-instance-dialog.c:273
+#: src/mesh-copy-instance-dialog.c:276
+#, fuzzy
 msgctxt "CopyInstanceDialog|"
 msgid "Keep play time"
-msgstr ""
+msgstr "Igranje"
 
-#: src/mesh-copy-instance-dialog.c:282 src/mesh-create-shortcut-dialog.c:788
-#: src/mesh-custom-message-box.c:48 src/mesh-export-instance-dialog.c:360
-#: src/mesh-ftb-legacy-page.c:433 src/mesh-gui-util.c:272
-#: src/mesh-icon-picker-dialog.c:350 src/mesh-launch-controller.c:260
-#: src/mesh-main-window.c:394 src/mesh-mod-folder-page.c:878
-#: src/mesh-modrinth-export-dialog.c:277 src/mesh-modrinth-export-dialog.c:363
-#: src/mesh-new-component-dialog.c:126 src/mesh-offline-name-dialog.c:62
-#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
-#: src/mesh-screenshots-page.c:406 src/mesh-version-select-dialog.c:74
-#: src/mesh-version-select-widget.c:107 src/mesh-world-list-page.c:332
-msgid "OK"
-msgstr ""
+#: src/mesh-copy-instance-dialog.c:285 src/mesh-world-list-page.c:336
+msgid "Copy"
+msgstr "Kopiraj"
 
-#: src/mesh-create-shortcut-dialog.c:184
+#: src/mesh-create-shortcut-dialog.c:176
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Choose Shortcut Icon…"
-msgstr ""
+msgstr "Izberite spremenilnike bližnjic"
 
-#: src/mesh-create-shortcut-dialog.c:368
-msgctxt "CreateShortcutDialog|"
-msgid ""
-"The command contains characters a batch file cannot represent. Use a Windows "
-"shortcut instead."
-msgstr ""
-
-#: src/mesh-create-shortcut-dialog.c:478
+#: src/mesh-create-shortcut-dialog.c:369
 msgctxt "CreateShortcutDialog|"
 msgid ""
 "MeshMC is running from a temporary location or disk image. Move it to "
 "Applications first."
 msgstr ""
 
-#: src/mesh-create-shortcut-dialog.c:494
+#: src/mesh-create-shortcut-dialog.c:385
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Could not locate the original AppImage."
-msgstr ""
+msgstr "Mape dohodne pošte ni možno najti"
 
-#: src/mesh-create-shortcut-dialog.c:551
+#: src/mesh-create-shortcut-dialog.c:430
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Could not write the shortcut to %1."
-msgstr ""
+msgstr "V datoteko ni mogoče zapisati metapodatkov %1."
 
-#: src/mesh-create-shortcut-dialog.c:552 src/mesh-create-shortcut-dialog.c:558
-#: src/mesh-create-shortcut-dialog.c:596 src/mesh-create-shortcut-dialog.c:633
-#: src/mesh-create-shortcut-dialog.c:701
+#: src/mesh-create-shortcut-dialog.c:431 src/mesh-create-shortcut-dialog.c:437
+#: src/mesh-create-shortcut-dialog.c:475 src/mesh-create-shortcut-dialog.c:512
+#: src/mesh-create-shortcut-dialog.c:578
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Create Shortcut"
 msgstr ""
+"Za zagon Kdenlive se pomaknite do mape :file:`bin` in "
+"dvokliknite :file:`kdenlive.exe`. Ustvarite lahko tudi bližnjico do namizja "
+"za lažji dostop. Z desno miškino tipko kliknite :file:`kdenlive.exe` in "
+"izberite :guilabel:`Pošlji na ...` in nato :guilabel:`Namizje (ustvari "
+"bližnjico)`."
 
-#: src/mesh-create-shortcut-dialog.c:559
+#: src/mesh-create-shortcut-dialog.c:438
 msgctxt "CreateShortcutDialog|"
 msgid ""
 "The shortcut was created, but it could not be registered for automatic "
 "removal."
 msgstr ""
 
-#: src/mesh-create-shortcut-dialog.c:595
+#: src/mesh-create-shortcut-dialog.c:474
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "A folder or symbolic link already exists at %1."
-msgstr ""
+msgstr "Mapa %1 že obstaja"
 
-#: src/mesh-create-shortcut-dialog.c:600
+#: src/mesh-create-shortcut-dialog.c:479
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Replace the existing file at %1?"
-msgstr ""
+msgstr "Posnetka ni možno nadomestiti z neveljavno datoteko %1"
 
-#: src/mesh-create-shortcut-dialog.c:601
+#: src/mesh-create-shortcut-dialog.c:480
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Replace Shortcut"
 msgstr ""
+"Vnesite tipkovno bližnjico, da zamenjate »{shortcut}« za dejanje »{action}«."
 
-#: src/mesh-create-shortcut-dialog.c:632
+#: src/mesh-create-shortcut-dialog.c:511
 msgctxt "CreateShortcutDialog|"
 msgid "Could not open %1."
-msgstr ""
+msgstr "Ni mogoče odpreti %1."
 
-#: src/mesh-create-shortcut-dialog.c:642
+#: src/mesh-create-shortcut-dialog.c:519
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Select shortcut path"
-msgstr ""
+msgstr "Izberite pot, ki bo uporabljena za obrezovanje"
 
-#: src/mesh-create-shortcut-dialog.c:729
+#: src/mesh-create-shortcut-dialog.c:609
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Shortcut path:"
-msgstr ""
+msgstr "Bližnjica"
 
-#: src/mesh-create-shortcut-dialog.c:730
+#: src/mesh-create-shortcut-dialog.c:610
 msgctxt "CreateShortcutDialog|"
 msgid "Browse"
-msgstr ""
+msgstr "Prebrskaj"
 
-#: src/mesh-create-shortcut-dialog.c:736
+#: src/mesh-create-shortcut-dialog.c:616
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Applications folder…"
 msgstr ""
+"Ko se dmg datoteka prenese, se odpre *DiskImageMounter*. Povlecite logotip "
+"*Kdenlive* v mapo *Applications*."
 
-#: src/mesh-create-shortcut-dialog.c:742
+#: src/mesh-create-shortcut-dialog.c:622
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Use specific profile:"
-msgstr ""
+msgstr "Uporabi določeno ime operacijskega sistema"
 
-#: src/mesh-create-shortcut-dialog.c:759
+#: src/mesh-create-shortcut-dialog.c:639
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Launch in offline mode"
-msgstr ""
+msgstr "Začni v načinu brez povezave"
 
-#: src/mesh-create-shortcut-dialog.c:761
+#: src/mesh-create-shortcut-dialog.c:641
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Set offline mode username:"
-msgstr ""
+msgstr "Nadaljuje v načinu brez povezave"
 
-#: src/mesh-create-shortcut-dialog.c:765
+#: src/mesh-create-shortcut-dialog.c:645
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Join world on launch:"
-msgstr ""
+msgstr "Zaženi"
 
-#: src/mesh-create-shortcut-dialog.c:767
+#: src/mesh-create-shortcut-dialog.c:647
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Server address:"
-msgstr ""
+msgstr "Naslov strežnika"
 
-#: src/mesh-create-shortcut-dialog.c:770
+#: src/mesh-create-shortcut-dialog.c:650
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Singleplayer world:"
-msgstr ""
+msgstr "Cel svet"
 
-#: src/mesh-create-shortcut-dialog.c:779
+#: src/mesh-create-shortcut-dialog.c:659
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Create a .command script instead of an app"
-msgstr ""
+msgstr "Argumenti za skript ukazne vrstice"
 
-#: src/mesh-create-shortcut-dialog.c:781
+#: src/mesh-create-shortcut-dialog.c:661
+#, fuzzy
 msgctxt "CreateShortcutDialog|"
 msgid "Create script instead of shortcut"
-msgstr ""
+msgstr "Ustvari skript"
+
+#: src/mesh-create-shortcut-dialog.c:668 src/mesh-custom-message-box.c:48
+#: src/mesh-export-instance-dialog.c:367 src/mesh-ftb-legacy-page.c:433
+#: src/mesh-gui-util.c:308 src/mesh-icon-picker-dialog.c:350
+#: src/mesh-launch-controller.c:255 src/mesh-main-window.c:403
+#: src/mesh-modrinth-export-dialog.c:277 src/mesh-modrinth-export-dialog.c:363
+#: src/mesh-new-component-dialog.c:126 src/mesh-offline-name-dialog.c:62
+#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
+#: src/mesh-screenshots-page.c:406 src/mesh-version-select-dialog.c:74
+#: src/mesh-version-select-widget.c:107
+msgid "OK"
+msgstr "V redu"
 
 #: src/mesh-custom-commands-page.c:39
+#, fuzzy
 msgctxt "CustomCommandsPage|"
 msgid "Custom Commands"
 msgstr ""
+"Namesti program pred zagonom. To je potrebno za večino projektov, razen če "
+"so uporabljeni ukazi za zagon po meri."
 
 #. Keep the catalog key and convert the Qt rich-text paragraph into selectable GTK text.
 #: src/mesh-custom-commands.c:48
@@ -804,64 +951,75 @@ msgid ""
 msgstr ""
 
 #: src/mesh-custom-commands.c:77
+#, fuzzy
 msgctxt "CustomCommands|"
 msgid "Cus&tom Commands"
-msgstr ""
+msgstr "Ukazi"
 
 #: src/mesh-data-pack-page.c:41
+#, fuzzy
 msgctxt "DataPackPage|"
 msgid "Data packs"
-msgstr ""
+msgstr "Jezikovni paketi"
 
 #: src/mesh-desktop-integration-linux.c:99
+#, fuzzy
 msgid "This copy of MeshMC is in a temporary folder."
-msgstr ""
+msgstr "Izberite mapo za delovne datoteke"
 
 #: src/mesh-desktop-integration-linux.c:103
+#, fuzzy
 msgctxt "DesktopIntegration"
 msgid "This copy of MeshMC has no start script (%1)."
-msgstr ""
+msgstr "Kopiraj %1 v %2 (začetek pri %3)"
 
 #: src/mesh-download-content-dialog.c:191
+#, fuzzy
 msgctxt "DownloadContentDialog|"
 msgid "Change %1 version"
-msgstr ""
+msgstr "Spremeni %1"
 
-#: src/mesh-download-content-dialog.c:288
-msgctxt "DownloadContentDialog|"
-msgid ""
-"You have %1 selected %2.\n"
-"Are you sure you want to close this dialog?"
-msgstr ""
+#: src/mesh-download-content-dialog.c:294
+#, c-format
+msgid "%u selected item will be removed from the download queue."
+msgid_plural "%u selected items will be removed from the download queue."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
 
-#: src/mesh-download-content-dialog.c:289
-msgctxt "DownloadContentDialog|"
-msgid "Confirmation Needed"
-msgstr ""
+#: src/mesh-download-content-dialog.c:297
+#, fuzzy
+msgid "Discard Download Selection?"
+msgstr "Zavrzi izbor"
 
-#: src/mesh-download-content-dialog.c:334
+#: src/mesh-download-content-dialog.c:298
+msgid "Discard"
+msgstr "Zavrzi"
+
+#: src/mesh-download-content-dialog.c:350
+#, fuzzy
 msgctxt "DownloadContentDialog|"
 msgid "Download %1"
-msgstr ""
+msgstr "Neuspel prenos posodobitev %1 sporočilc"
 
-#: src/mesh-download-content-dialog.c:360 src/mesh-instance-window.c:287
-#: src/mesh-instance-window.c:288 src/mesh-new-instance-dialog.c:313
-#: src/mesh-new-instance-dialog.c:314 src/mesh-page-dialog.c:136
-#: src/mesh-page-dialog.c:137
+#: src/mesh-download-content-dialog.c:379
+#, fuzzy
+msgid "Review Downloads"
+msgstr "Prejemi"
+
+#: src/mesh-download-content-dialog.c:381
+#: src/mesh-download-content-dialog.c:382 src/mesh-instance-window.c:323
+#: src/mesh-instance-window.c:324 src/mesh-new-instance-dialog.c:346
+#: src/mesh-new-instance-dialog.c:347 src/mesh-page-dialog.c:138
+#: src/mesh-page-dialog.c:139
 msgid "Help"
-msgstr ""
+msgstr "Pomoč"
 
-#: src/mesh-download-content-dialog.c:364
-msgctxt "DownloadContentDialog|"
-msgid "Review and confirm"
-msgstr ""
-
-#: src/mesh-download-content-dialog.c:367
-msgctxt "DownloadContentDialog|"
-msgid ""
-"Close this window and review the %1 you picked before anything is "
-"downloaded. Shortcut: Ctrl+Return"
-msgstr ""
+#: src/mesh-download-content-dialog.c:385
+#, fuzzy
+msgid "Review the selection before downloading"
+msgstr "Odstrani priloge pred pošiljanjem."
 
 #: src/mesh-download-summary-dialog.c:163
 msgctxt "DownloadSummaryDialog|"
@@ -873,27 +1031,30 @@ msgstr ""
 #: src/mesh-download-summary-dialog.c:172
 msgctxt "DownloadSummaryDialog|"
 msgid "Filename: %1"
-msgstr ""
+msgstr "Ime datoteke: %1"
 
 #: src/mesh-download-summary-dialog.c:176
 msgctxt "DownloadSummaryDialog|"
 msgid "Provider: %1"
-msgstr ""
+msgstr "Ponudnik: %1"
 
 #: src/mesh-download-summary-dialog.c:178
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "Required by: %1"
-msgstr ""
+msgstr "Ustvari vse zahtevane steze (%1)"
 
 #: src/mesh-download-summary-dialog.c:181
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "Required by:"
-msgstr ""
+msgstr "zahtevano"
 
 #: src/mesh-download-summary-dialog.c:186
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "Version type: %1"
-msgstr ""
+msgstr "Različica %1"
 
 #: src/mesh-download-summary-dialog.c:189
 msgctxt "DownloadSummaryDialog|"
@@ -903,41 +1064,46 @@ msgid ""
 msgstr ""
 
 #: src/mesh-download-summary-dialog.c:259
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "Confirm %1 selection"
-msgstr ""
+msgstr "Kliknite za potrditev izbire pisave."
 
 #: src/mesh-download-summary-dialog.c:260
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "You're about to download the following %1:"
-msgstr ""
+msgstr "Svežnja ni mogoče prenesti: %1"
 
-#: src/mesh-download-summary-dialog.c:284
+#: src/mesh-download-summary-dialog.c:271
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
-msgid "Toggle Dependencies"
-msgstr ""
+msgid "Toggle Download Details"
+msgstr "Prenosi"
 
 #: src/mesh-download-summary-dialog.c:287
+#, fuzzy
+msgctxt "DownloadSummaryDialog|"
+msgid "Toggle Dependencies"
+msgstr "Odvisnosti"
+
+#: src/mesh-download-summary-dialog.c:290
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "Only %1 with a check will be downloaded!"
-msgstr ""
+msgstr "17.08.2 je bila prenesena enkrat!"
 
-#: src/mesh-download-summary-dialog.c:291
-msgctxt "DownloadSummaryDialog|"
-msgid "Cancel"
-msgstr ""
+#: src/mesh-download-summary-dialog.c:294
+msgid "Download"
+msgstr "Prejmi"
 
-#: src/mesh-download-summary-dialog.c:291
-msgctxt "DownloadSummaryDialog|"
-msgid "OK"
-msgstr ""
-
-#: src/mesh-download-summary-dialog.c:310
+#: src/mesh-download-summary-dialog.c:313
+#, fuzzy
 msgctxt "DownloadSummaryDialog|"
 msgid "not found"
-msgstr ""
+msgstr "Najdeno"
 
-#: src/mesh-download-summary-dialog.c:311
+#: src/mesh-download-summary-dialog.c:314
 msgctxt "DownloadSummaryDialog|"
 msgid ""
 "No compatible version of this dependency could be found on either provider. "
@@ -945,94 +1111,102 @@ msgid ""
 msgstr ""
 
 #: src/mesh-error-frame.c:55 src/mesh-java-common.c:62
-#: src/mesh-java-settings-widget.c:248 src/mesh-page-dialog.c:47
+#: src/mesh-java-settings-widget.c:244 src/mesh-page-dialog.c:47
 msgid "Close"
-msgstr ""
+msgstr "Zapri"
 
-#: src/mesh-export-instance-dialog.c:107
+#: src/mesh-export-instance-dialog.c:114
 msgctxt "ExportInstanceDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
-#: src/mesh-export-instance-dialog.c:241
+#: src/mesh-export-instance-dialog.c:248
+#, fuzzy
 msgctxt "ExportInstanceDialog|"
 msgid "Unable to export instance"
-msgstr ""
+msgstr "ID-ja primerka ni mogoče dodeliti"
 
-#: src/mesh-export-instance-dialog.c:300
+#: src/mesh-export-instance-dialog.c:307
+#, fuzzy
 msgctxt "ExportInstanceDialog|"
 msgid "Export %1"
-msgstr ""
+msgstr "Izvoz »%1«"
 
-#: src/mesh-export-instance-dialog.c:330
+#: src/mesh-export-instance-dialog.c:337
+#, fuzzy
 msgctxt "ExportInstanceDialog|"
 msgid "Export Instance"
-msgstr ""
+msgstr "je ponovitev"
 
-#: src/mesh-export-instance-dialog.c:383 src/mesh-export-pack-dialog.c:332
+#: src/mesh-export-instance-dialog.c:390 src/mesh-export-pack-dialog.c:332
 msgid "Name"
-msgstr ""
+msgstr "Ime"
 
-#: src/mesh-export-instance-dialog.c:392
+#: src/mesh-export-instance-dialog.c:399
 msgid "Size"
-msgstr ""
+msgstr "Velikost"
 
-#: src/mesh-export-list-dialog.c:190
+#: src/mesh-export-list-dialog.c:191
+#, fuzzy
 msgctxt "ExportListDialog|"
 msgid "Could not save the exported list"
-msgstr ""
+msgstr "[IDAPL] - Izpiši seznam izvoženih datotek"
 
-#: src/mesh-export-list-dialog.c:205
+#: src/mesh-export-list-dialog.c:206
 msgctxt "ExportListDialog|"
 msgid "Export %1"
-msgstr ""
+msgstr "Izvozi %1"
 
-#: src/mesh-export-list-dialog.c:215
+#: src/mesh-export-list-dialog.c:216
 msgctxt "ExportListDialog|"
 msgid "File"
-msgstr ""
+msgstr "Datoteka"
 
-#: src/mesh-export-list-dialog.c:251
+#: src/mesh-export-list-dialog.c:252
+#, fuzzy
 msgctxt "ExportListDialog|"
 msgid "Export Pack to ModList"
-msgstr ""
+msgstr "Zloži bite"
 
-#: src/mesh-export-list-dialog.c:279
+#: src/mesh-export-list-dialog.c:280
+#, fuzzy
 msgctxt "ExportListDialog|"
 msgid "Format"
-msgstr ""
+msgstr "Oblika"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "HTML"
-msgstr ""
+msgstr "HTML"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "Markdown"
-msgstr ""
+msgstr "Markdown"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
+#, fuzzy
 msgctxt "ExportListDialog|"
 msgid "Plaintext"
 msgstr ""
+"Ta možnost bo vzpostavila povezavo s strežnikom IMAP z nešifriranim geslom."
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "JSON"
-msgstr ""
+msgstr "JSON"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "Custom"
-msgstr ""
+msgstr "Po meri"
 
-#: src/mesh-export-list-dialog.c:289
+#: src/mesh-export-list-dialog.c:290
 msgctxt "ExportListDialog|"
 msgid ""
 "This text supports the following placeholders:\n"
@@ -1043,277 +1217,313 @@ msgid ""
 "{authors}  - Mod authors"
 msgstr ""
 
-#: src/mesh-export-list-dialog.c:291
+#: src/mesh-export-list-dialog.c:292
 msgctxt "ExportListDialog|"
 msgid "Template"
-msgstr ""
+msgstr "Predloga"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Različica"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "Authors"
-msgstr ""
+msgstr "Avtorji"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "Filename"
-msgstr ""
+msgstr "Ime datoteke"
 
-#: src/mesh-export-list-dialog.c:308
+#: src/mesh-export-list-dialog.c:309
+#, fuzzy
 msgctxt "ExportListDialog|"
 msgid "Optional Info"
-msgstr ""
+msgstr "neobvezno"
 
-#: src/mesh-export-list-dialog.c:321
+#: src/mesh-export-list-dialog.c:323
 msgctxt "ExportListDialog|"
 msgid "Result"
-msgstr ""
+msgstr "Rezultat"
 
-#: src/mesh-export-list-dialog.c:326
+#: src/mesh-export-list-dialog.c:328
 msgctxt "ExportListDialog|"
 msgid ""
 "This depends on the mods' metadata. To ensure it is available, run an update "
 "on the instance. Installing the updates isn't necessary."
 msgstr ""
 
-#: src/mesh-export-list-dialog.c:332
+#: src/mesh-export-list-dialog.c:334
 msgctxt "ExportListDialog|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiraj"
 
-#: src/mesh-export-list-dialog.c:335
+#: src/mesh-export-list-dialog.c:337
 msgctxt "ExportListDialog|"
 msgid "Cancel"
-msgstr ""
+msgstr "Prekliči"
 
-#: src/mesh-export-list-dialog.c:336
+#: src/mesh-export-list-dialog.c:338
 msgctxt "ExportListDialog|"
 msgid "Save"
-msgstr ""
+msgstr "Shrani"
 
 #: src/mesh-export-pack-dialog.c:131
 msgctxt "ExportPackDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-export-pack-dialog.c:165
+#, fuzzy
 msgctxt "ExportPackDialog|"
 msgid "Abort"
-msgstr ""
+msgstr "Prekini"
 
 #: src/mesh-export-pack-dialog.c:211
+#, fuzzy
 msgid "Overwrite?"
-msgstr ""
+msgstr "Prepiši"
 
 #: src/mesh-export-pack-dialog.c:212
+#, fuzzy
 msgid "This file already exists. Do you want to overwrite it?"
-msgstr ""
+msgstr "Izhodna datoteka že obstaja. Ali jo želite prepisati?"
 
 #: src/mesh-export-pack-dialog.c:234
+#, fuzzy
 msgctxt "ExportPackDialog|"
 msgid "Export %1"
-msgstr ""
+msgstr "Izvoz »%1«"
 
 #: src/mesh-export-pack-dialog.c:243
+#, fuzzy
 msgctxt "ExportPackDialog|"
 msgid "Modrinth pack"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
 #: src/mesh-export-pack-dialog.c:243
+#, fuzzy
 msgctxt "ExportPackDialog|"
 msgid "CurseForge pack"
-msgstr ""
+msgstr "Pakiraj"
 
 #: src/mesh-export-pack-dialog.c:302
+#, fuzzy
 msgctxt "ExportPackDialog|"
 msgid "Export Modrinth Pack"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
 #: src/mesh-export-pack-dialog.c:302
+#, fuzzy
 msgctxt "ExportPackDialog|"
 msgid "Export CurseForge Pack"
-msgstr ""
+msgstr "Zloži bite"
 
 #: src/mesh-export-pack-dialog.c:335 src/mesh-version-proxy-model.c:274
 msgid "Version"
-msgstr ""
+msgstr "Različica"
 
 #: src/mesh-export-pack-dialog.c:341
 msgid "Summary"
-msgstr ""
+msgstr "Povzetek"
 
 #: src/mesh-export-pack-dialog.c:354
 msgid "Author"
-msgstr ""
+msgstr "Avtor"
 
 #: src/mesh-export-pack-dialog.c:360
+#, fuzzy
 msgid "Recommended Memory:"
-msgstr ""
+msgstr "Pomnilnik"
 
 #: src/mesh-export-pack-dialog.c:376
+#, fuzzy
 msgid "Mark disabled files as optional"
-msgstr ""
+msgstr "Neobvezna barva po meri za oznako"
 
 #: src/mesh-export-pack-dialog.c:382
 msgctxt "ExportPackDialog|"
 msgid "Cancel"
-msgstr ""
+msgstr "Prekliči"
 
 #: src/mesh-export-pack-dialog.c:383
 msgctxt "ExportPackDialog|"
 msgid "OK"
-msgstr ""
+msgstr "V redu"
 
 #: src/mesh-external-tools-page.c:35
 msgctxt "ExternalToolsPage|"
 msgid "JProfiler"
-msgstr ""
+msgstr "JProfiler"
 
 #: src/mesh-external-tools-page.c:35
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "JProfiler Folder"
-msgstr ""
+msgstr "Mapa"
 
 #: src/mesh-external-tools-page.c:36
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid ""
 "Error while checking JProfiler install:\n"
 "%1"
-msgstr ""
+msgstr "Napaka pri preverjanju različice modula %1"
 
 #: src/mesh-external-tools-page.c:36
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "JProfiler setup seems to be OK"
-msgstr ""
+msgstr "V redu"
 
 #: src/mesh-external-tools-page.c:37
 msgctxt "ExternalToolsPage|"
 msgid "JVisualVM"
-msgstr ""
+msgstr "JVisualVM"
 
 #: src/mesh-external-tools-page.c:37
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "JVisualVM Executable"
-msgstr ""
+msgstr "Izvršljiva datoteka"
 
 #: src/mesh-external-tools-page.c:38
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid ""
 "Error while checking JVisualVM install:\n"
 "%1"
-msgstr ""
+msgstr "Napaka pri preverjanju različice modula %1"
 
 #: src/mesh-external-tools-page.c:38
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "JVisualVM setup seems to be OK"
-msgstr ""
+msgstr "V redu"
 
 #: src/mesh-external-tools-page.c:39
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit"
-msgstr ""
+msgstr "MCEdit"
 
 #: src/mesh-external-tools-page.c:41
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit Application"
-msgstr ""
+msgstr "Program:"
 
 #: src/mesh-external-tools-page.c:41 src/mesh-external-tools-page.c:43
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid ""
 "Error while checking MCEdit install:\n"
 "%1"
-msgstr ""
+msgstr "Napaka pri preverjanju različice modula %1"
 
 #: src/mesh-external-tools-page.c:41 src/mesh-external-tools-page.c:43
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit setup seems to be OK"
-msgstr ""
+msgstr "V redu"
 
 #: src/mesh-external-tools-page.c:43
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit Folder"
-msgstr ""
+msgstr "Mapa"
 
 #: src/mesh-external-tools-page.c:46
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "External Editors (leave empty for system default)"
 msgstr ""
+"Izberite zunanji urejevalnik besedila, ki se razlikuje od sistemsko "
+"privzetega"
 
 #: src/mesh-external-tools-page.c:46
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "JSON Editor"
 msgstr ""
+"Žal je prišlo do napake pri razčlenjeanju podatkov vašega projekta:\n"
+"»%(error)s«.\n"
+"\n"
+"Shranite svoj projekt in ga preučite v urejevalniku JSON, da ga popravite."
 
 #: src/mesh-external-tools-page.c:47
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "The file chosen does not seem to be an executable"
-msgstr ""
+msgstr "Izbrana končnica datoteke se ne ujema z izbrano vrsto datoteke."
 
 #: src/mesh-external-tools-page.c:67
 msgctxt "ExternalToolsPage|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-external-tools-page.c:67
 msgctxt "ExternalToolsPage|"
 msgid "Invalid"
-msgstr ""
+msgstr "Neveljavno"
 
 #: src/mesh-external-tools-page.c:70
 msgctxt "ExternalToolsPage|"
 msgid "OK"
-msgstr ""
+msgstr "V redu"
 
-#: src/mesh-external-tools-page.c:157
+#: src/mesh-external-tools-page.c:155
 msgctxt "ExternalToolsPage|"
 msgid "Text Editor:"
-msgstr ""
+msgstr "Urejevalnik besedil:"
 
 #: src/mesh-external-tools-page.c:167
 msgctxt "ExternalToolsPage|"
 msgid "Check"
-msgstr ""
+msgstr "Preveri"
 
 #: src/mesh-external-tools-page.c:178
+#, fuzzy
 msgctxt "ExternalToolsPage|"
 msgid "External Tools"
-msgstr ""
+msgstr "Zunanja orodja, uporabljena tukaj"
 
 #: src/mesh-flame-pack-manifest.c:205 src/mesh-instance-import-task.c:138
 #: src/mesh-modrinth-pack-manifest.c:236
+#, fuzzy
 msgctxt "InstanceImportTask|"
 msgid "Extracting modpack"
-msgstr ""
+msgstr "Razširjanje…"
 
 #: src/mesh-flame-pack-manifest.c:226
+#, fuzzy
 msgctxt "Flame::FileResolvingTask|"
 msgid "Resolving mod IDs..."
-msgstr ""
+msgstr "©mod"
 
-#: src/mesh-flame-pack-manifest.c:280
+#: src/mesh-flame-pack-manifest.c:282
+#, fuzzy
 msgctxt "InstanceImportTask|"
 msgid "Downloading CurseForge files"
-msgstr ""
+msgstr "Prejemanje datotek: %d/%d %s"
 
 #: src/mesh-ftb-legacy-page.c:349
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "Are you sure you want to remove pack %1?"
-msgstr ""
+msgstr "Ali res želite odstraniti shrambo %s?"
 
 #: src/mesh-ftb-legacy-page.c:350
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "Remove pack"
-msgstr ""
+msgstr "Pakiraj"
 
 #: src/mesh-ftb-legacy-page.c:377
 msgctxt "LegacyFTB::Page|"
@@ -1323,113 +1533,131 @@ msgid ""
 msgstr ""
 
 #: src/mesh-ftb-legacy-page.c:378
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "FTB private packs"
-msgstr ""
+msgstr "Zasebno"
 
 #: src/mesh-ftb-legacy-page.c:429
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "Add FTB pack"
-msgstr ""
+msgstr "Pakiraj"
 
 #: src/mesh-ftb-legacy-page.c:429
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "Enter pack code:"
-msgstr ""
+msgstr "Znova vnesite novo kodo PIN:"
 
-#: src/mesh-ftb-legacy-page.c:489
+#: src/mesh-ftb-legacy-page.c:494
+#, fuzzy
 msgctxt "LegacyFTB::FilterModel|"
 msgid "Sort by game version"
-msgstr ""
+msgstr "Razvrsti"
 
-#: src/mesh-ftb-legacy-page.c:490
+#: src/mesh-ftb-legacy-page.c:495
+#, fuzzy
 msgctxt "LegacyFTB::FilterModel|"
 msgid "Sort by name"
-msgstr ""
+msgstr "Ime države"
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:505
 msgctxt "LegacyFTB::Page|"
 msgid "Public"
-msgstr ""
+msgstr "Javno"
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:505
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "3rd Party"
 msgstr ""
+"Prikriti proces je naložil kodo tretje strani in razvijalci novih različic "
+"je ne podpirajo več!"
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:505
 msgctxt "LegacyFTB::Page|"
 msgid "Private"
-msgstr ""
+msgstr "Zasebno"
 
-#: src/mesh-ftb-legacy-page.c:514
+#: src/mesh-ftb-legacy-page.c:519
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "Add pack"
-msgstr ""
+msgstr "Pakiraj"
 
-#: src/mesh-ftb-legacy-page.c:515
+#: src/mesh-ftb-legacy-page.c:520
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "Remove selected pack"
-msgstr ""
+msgstr "Odstrani izbrano"
 
-#: src/mesh-ftb-legacy-page.c:523
+#: src/mesh-ftb-legacy-page.c:528
+#, fuzzy
 msgctxt "LegacyFTB::Page|"
 msgid "FTB Legacy"
-msgstr ""
+msgstr "Opuščena"
 
-#: src/mesh-ftba-model.c:191
+#: src/mesh-ftba-model.c:189
+#, fuzzy
 msgctxt "FTBApp"
 msgid "Description is missing in the FTB App instance."
-msgstr ""
+msgstr "Manjka nadomestno ali opisno besedilo"
 
 #: src/mesh-ftba-page.c:134
+#, fuzzy
 msgctxt "ImportFTB::FTBAPage|"
 msgid "FTB App Import"
-msgstr ""
+msgstr "Uvozi"
 
 #: src/mesh-game-options-page.c:69
 msgctxt "GameOptionsModel|"
 msgid "Key"
-msgstr ""
+msgstr "Ključ"
 
 #: src/mesh-game-options-page.c:70
 msgctxt "GameOptionsModel|"
 msgid "Value"
-msgstr ""
+msgstr "Vrednost"
 
 #: src/mesh-game-options-page.c:73
+#, fuzzy
 msgctxt "GameOptionsPage|"
 msgid "Game Options"
-msgstr ""
+msgstr "Igra"
 
-#: src/mesh-gui-util.c:208
+#: src/mesh-gui-util.c:244
+#, fuzzy
 msgid "Uploading log..."
-msgstr ""
+msgstr "Pošiljanje"
 
-#: src/mesh-gui-util.c:262 src/mesh-gui-util.c:291
+#: src/mesh-gui-util.c:298 src/mesh-gui-util.c:327
+#, fuzzy
 msgid "Upload failed"
-msgstr ""
+msgstr "Nalaganje ni uspelo. Poskusite znova."
 
-#: src/mesh-gui-util.c:270
+#: src/mesh-gui-util.c:306
 msgid ""
 "The <a href=\"%1\">link to the uploaded log</a> has been placed in your "
 "clipboard."
 msgstr ""
 
-#: src/mesh-gui-util.c:271
+#: src/mesh-gui-util.c:307
+#, fuzzy
 msgid "Upload finished"
-msgstr ""
+msgstr "Naloži"
 
-#: src/mesh-gui-util.c:290
+#: src/mesh-gui-util.c:326
 msgid "The log file is too big. You'll have to upload it manually."
 msgstr ""
 
-#: src/mesh-gui-util.c:419
+#: src/mesh-gui-util.c:455
+#, fuzzy
 msgctxt "InstanceImportTask|"
 msgid "Restricted Mods"
-msgstr ""
+msgstr "Omejeno"
 
-#: src/mesh-gui-util.c:420
+#: src/mesh-gui-util.c:456
 msgctxt "InstanceImportTask|"
 msgid ""
 "Download the restricted files in your browser, then click Continue to import "
@@ -1438,34 +1666,44 @@ msgstr ""
 
 #: src/mesh-icon-picker-dialog.c:140 src/mesh-icon-picker-dialog.c:341
 #: src/mesh-new-instance-dialog.c:117
+#, fuzzy
 msgctxt "IconPickerDialog|"
 msgid "Add Icon"
-msgstr ""
+msgstr "Ali želite dodati ikono v predogled metapodatkov?"
 
 #: src/mesh-icon-picker-dialog.c:172
+#, fuzzy
 msgctxt "IconPickerDialog|"
 msgid "Select Icons"
-msgstr ""
+msgstr "Brez ikon"
 
 #: src/mesh-icon-picker-dialog.c:209 src/mesh-icon-picker-dialog.c:342
+#, fuzzy
 msgctxt "IconPickerDialog|"
 msgid "Remove Icon"
-msgstr ""
+msgstr "Odstrani ikono po meri"
 
 #: src/mesh-icon-picker-dialog.c:236 src/mesh-icon-picker-dialog.c:344
 msgctxt "IconPickerDialog|"
 msgid "Set as Default"
-msgstr ""
+msgstr "Nastavi kot privzeto"
 
 #: src/mesh-icon-picker-dialog.c:249 src/mesh-icon-picker-dialog.c:346
 msgctxt "IconPickerDialog|"
 msgid "Open Folder"
-msgstr ""
+msgstr "Odpri mapo"
+
+#: src/mesh-icon-picker-dialog.c:312
+#, fuzzy
+msgctxt "IconPickerDialog|"
+msgid "Pick icon"
+msgstr "_Naberi ..."
 
 #: src/mesh-icon-picker-dialog.c:343
+#, fuzzy
 msgctxt "IconPickerDialog|"
 msgid "Rename Icon"
-msgstr ""
+msgstr "_Preimenuj"
 
 #: src/mesh-icon-picker-dialog.c:345
 msgctxt "IconPickerDialog|"
@@ -1475,239 +1713,309 @@ msgid ""
 msgstr ""
 
 #: src/mesh-icon-picker-model.c:104
+#, fuzzy
 msgctxt "IconPickerDialog|"
 msgid "Can't rename the icon"
-msgstr ""
-
-#: src/mesh-import-page.c:139
-msgctxt "ImportPage|"
-msgid "Choose modpack"
-msgstr ""
+msgstr "Ni mogoče preimenovati značke"
 
 #: src/mesh-import-page.c:141
+#, fuzzy
 msgctxt "ImportPage|"
-msgid "Zip (*.zip *.mrpack)"
-msgstr ""
+msgid "Choose a Modpack"
+msgstr "Paket modifikacij Modrinth"
 
-#: src/mesh-import-page.c:162
+#: src/mesh-import-page.c:143
+#, fuzzy
 msgctxt "ImportPage|"
-msgid "Local file or link to a direct download:"
-msgstr ""
+msgid "Modpack Archives"
+msgstr "Paket modifikacij Modrinth"
 
-#: src/mesh-import-page.c:172
+#: src/mesh-import-page.c:164
+#, fuzzy
 msgctxt "ImportPage|"
-msgid "Browse"
-msgstr ""
+msgid "_Local file or direct download link"
+msgstr "Datoteka »{}« prek neposrednega prenosa krajevnega omrežja"
 
-#: src/mesh-import-page.c:182
+#: src/mesh-import-page.c:175
 msgctxt "ImportPage|"
-msgid "Import from zip"
-msgstr ""
+msgid "_Browse…"
+msgstr "_Prebrskaj …"
+
+#: src/mesh-import-page.c:185
+#, fuzzy
+msgctxt "ImportPage|"
+msgid "Import from Archive"
+msgstr "Uvozi šifrirne ključe iz ..."
 
 #: src/mesh-instance-delegate.c:116
+#, fuzzy
 msgid "Running"
-msgstr ""
+msgstr "Ne teče"
 
 #: src/mesh-instance-delegate.c:116
 msgid "Broken"
-msgstr ""
+msgstr "Okvarjeno"
 
-#: src/mesh-instance-delegate.c:117 src/mesh-mod-install-conflict-analyzer.c:63
+#: src/mesh-instance-delegate.c:117 src/mesh-mod-install-conflict-analyzer.c:65
+#, fuzzy
 msgid "Update available"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:75
-msgctxt "InstanceSettingsPage|"
-msgid "Java path:"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:76 src/mesh-instance-settings-page.c:106
-msgctxt "InstanceSettingsPage|"
-msgid "Java arguments"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:77
-msgctxt "InstanceSettingsPage|"
-msgid "Minimum memory allocation:"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:78
-msgctxt "InstanceSettingsPage|"
-msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "Na voljo je posodobitev"
 
 #: src/mesh-instance-settings-page.c:79
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Java path:"
+msgstr "_Java"
+
+#: src/mesh-instance-settings-page.c:80 src/mesh-instance-settings-page.c:112
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Java arguments"
+msgstr "_Java"
+
+#: src/mesh-instance-settings-page.c:81
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Minimum memory allocation:"
+msgstr "alokacija spomina ni uspela."
+
+#: src/mesh-instance-settings-page.c:82
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Maximum memory allocation:"
+msgstr "alokacija spomina ni uspela."
+
+#: src/mesh-instance-settings-page.c:83
 msgctxt "InstanceSettingsPage|"
 msgid "PermGen:"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:80
+#: src/mesh-instance-settings-page.c:84
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Start Minecraft maximized?"
-msgstr ""
+msgstr "Razpeto"
 
-#: src/mesh-instance-settings-page.c:81
+#: src/mesh-instance-settings-page.c:85
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Window width:"
-msgstr ""
+msgstr "Širina okna"
 
-#: src/mesh-instance-settings-page.c:82
+#: src/mesh-instance-settings-page.c:86
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Window height:"
-msgstr ""
+msgstr "Višina okna"
 
-#: src/mesh-instance-settings-page.c:83
+#: src/mesh-instance-settings-page.c:87
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Show console while the game is running?"
-msgstr ""
+msgstr "Naredi posnetek vsakih 5 minut, medtem ko igra poteka."
 
-#: src/mesh-instance-settings-page.c:84
+#: src/mesh-instance-settings-page.c:88
 msgctxt "InstanceSettingsPage|"
 msgid "Automatically close console when the game quits?"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:85
+#: src/mesh-instance-settings-page.c:89
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Show console when the game crashes?"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:86
-msgctxt "InstanceSettingsPage|"
-msgid "Use system installation of GLFW"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:87
-msgctxt "InstanceSettingsPage|"
-msgid "Use system installation of OpenAL"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:88
-msgctxt "InstanceSettingsPage|"
-msgid "Show time spent playing this instance"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:89
-msgctxt "InstanceSettingsPage|"
-msgid "Record time spent playing this instance"
-msgstr ""
+msgstr "Pokaži odvod konzole nadzora različic"
 
 #: src/mesh-instance-settings-page.c:90
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Use system installation of GLFW"
+msgstr "Ali želite nadaljevati s temi spremembami sistemske namestitve?"
+
+#: src/mesh-instance-settings-page.c:91
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Use system installation of OpenAL"
+msgstr "Ali želite nadaljevati s temi spremembami sistemske namestitve?"
+
+#: src/mesh-instance-settings-page.c:92
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Launch method"
+msgstr "Metoda:"
+
+#: src/mesh-instance-settings-page.c:93
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Show time spent playing this instance"
+msgstr "Pokaži čas"
+
+#: src/mesh-instance-settings-page.c:94
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Record time spent playing this instance"
+msgstr "Zabeleži najboljši čas dveh poskusov."
+
+#: src/mesh-instance-settings-page.c:95
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Folder (relative to .minecraft):"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:105
-msgctxt "InstanceSettingsPage|"
-msgid "Java installation"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:107
-msgctxt "InstanceSettingsPage|"
-msgid "Memory"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:108
-msgctxt "InstanceSettingsPage|"
-msgid "Game Window"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:109
-msgctxt "InstanceSettingsPage|"
-msgid "Console Settings"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:110
-msgctxt "InstanceSettingsPage|"
-msgid "Native libraries"
-msgstr ""
+msgstr "V _pogovornem oknu naročil prikaži relativna imena map"
 
 #: src/mesh-instance-settings-page.c:111
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
-msgid "Override global game time settings"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:112
-msgctxt "InstanceSettingsPage|"
-msgid "Set a world to join on launch"
-msgstr ""
+msgid "Java installation"
+msgstr "_Java"
 
 #: src/mesh-instance-settings-page.c:113
 msgctxt "InstanceSettingsPage|"
-msgid "Global data packs folder"
-msgstr ""
+msgid "Memory"
+msgstr "Pomnilnik"
 
-#: src/mesh-instance-settings-page.c:393
+#: src/mesh-instance-settings-page.c:114
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Game Window"
+msgstr "Okno in igra"
+
+#: src/mesh-instance-settings-page.c:115
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Console Settings"
+msgstr "Konzola"
+
+#: src/mesh-instance-settings-page.c:116
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Native libraries"
+msgstr "Knjižnice"
+
+#: src/mesh-instance-settings-page.c:117
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Override the global launch method"
+msgstr "Snemanje splošne bližnjice za zagon <b>Snopiča</b>"
+
+#: src/mesh-instance-settings-page.c:118
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Override global game time settings"
+msgstr "Splošne nastavitve KDE"
+
+#: src/mesh-instance-settings-page.c:119
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Set a world to join on launch"
+msgstr "NAPREDNO: Nastavi lupino z zagon"
+
+#: src/mesh-instance-settings-page.c:120
+#, fuzzy
+msgctxt "InstanceSettingsPage|"
+msgid "Global data packs folder"
+msgstr "Odpri mapo z uporabniškimi podatki"
+
+#: src/mesh-instance-settings-page.c:124 src/mesh-minecraft-page.c:44
+#, fuzzy
+msgctxt "MinecraftLaunchMethod|"
+msgid "Automatic"
+msgstr "Samodejno"
+
+#: src/mesh-instance-settings-page.c:125 src/mesh-minecraft-page.c:45
+#, fuzzy
+msgctxt "MinecraftLaunchMethod|"
+msgid "Launcher part"
+msgstr "Zaganjalnik"
+
+#: src/mesh-instance-settings-page.c:126 src/mesh-minecraft-page.c:46
+#, fuzzy
+msgctxt "MinecraftLaunchMethod|"
+msgid "Direct Java"
+msgstr "_Java"
+
+#: src/mesh-instance-settings-page.c:425
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Select a Java version"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-instance-settings-page.c:416
+#: src/mesh-instance-settings-page.c:448
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Izvedljiva datoteka"
 
-#: src/mesh-instance-settings-page.c:439 src/mesh-java-common.c:106
+#: src/mesh-instance-settings-page.c:471 src/mesh-java-common.c:106
 #: src/mesh-java-common.c:109 src/mesh-java-common.c:141
 #: src/mesh-java-common.c:169 src/mesh-java-page.c:159
-#: src/mesh-java-settings-widget.c:246
+#: src/mesh-java-settings-widget.c:242
+#, fuzzy
 msgid "Java test failure"
-msgstr ""
+msgstr "Napaka pri pisanju preskusne datoteke"
 
-#: src/mesh-instance-settings-page.c:439 src/mesh-java-page.c:159
+#: src/mesh-instance-settings-page.c:471 src/mesh-java-page.c:159
+#, fuzzy
 msgid "Java executable or checker JAR is missing"
-msgstr ""
+msgstr "Manjka izvedljiva datoteka"
 
-#: src/mesh-instance-settings-page.c:486 src/mesh-instance-settings-page.c:604
+#: src/mesh-instance-settings-page.c:518 src/mesh-instance-settings-page.c:649
 msgctxt "InstanceSettingsPage|"
 msgid "Settings"
-msgstr ""
+msgstr "Nastavitve"
 
-#: src/mesh-instance-settings-page.c:536
+#: src/mesh-instance-settings-page.c:574
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Open Global Settings"
-msgstr ""
+msgstr "Splošne nastavitve glasu"
 
-#: src/mesh-instance-settings-page.c:541
+#: src/mesh-instance-settings-page.c:580
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Java"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-instance-settings-page.c:542
+#: src/mesh-instance-settings-page.c:581
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Game windows"
-msgstr ""
+msgstr "Igra"
 
-#: src/mesh-instance-settings-page.c:543
+#: src/mesh-instance-settings-page.c:582
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Custom commands"
 msgstr ""
+"Namesti program pred zagonom. To je potrebno za večino projektov, razen če "
+"so uporabljeni ukazi za zagon po meri."
 
-#: src/mesh-instance-settings-page.c:544
+#: src/mesh-instance-settings-page.c:583
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Workarounds"
-msgstr ""
+msgstr "Omogoča posebne združljivostne rešitve za spletišče"
 
-#: src/mesh-instance-settings-page.c:545
+#: src/mesh-instance-settings-page.c:584
 msgctxt "InstanceSettingsPage|"
 msgid "Miscellaneous"
-msgstr ""
+msgstr "Razno"
 
-#: src/mesh-instance-settings-page.c:560
+#: src/mesh-instance-settings-page.c:599
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory Minecraft is started with."
-msgstr ""
+msgstr "Količina pomnilnika, ki ga uporablja proces"
 
-#: src/mesh-instance-settings-page.c:560
+#: src/mesh-instance-settings-page.c:599
 msgctxt "InstanceSettingsPage|"
 msgid "The maximum amount of memory Minecraft is allowed to use."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:561
+#: src/mesh-instance-settings-page.c:600
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory available to store loaded Java classes."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:572
+#: src/mesh-instance-settings-page.c:618
 msgctxt "InstanceSettingsPage|"
 msgid ""
 "Manage one data pack folder shared by every world. Minecraft only reads data "
@@ -1716,71 +2024,67 @@ msgid ""
 "world's data packs."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:575
+#: src/mesh-instance-settings-page.c:621
 msgctxt "InstanceSettingsPage|"
 msgid "Note: Permgen is set automatically by Java 8 and later"
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:579
+#: src/mesh-instance-settings-page.c:625
 msgctxt "InstanceSettingsPage|"
-msgid "Auto-detect..."
-msgstr ""
+msgid "Browse…"
+msgstr "Prebrskaj …"
 
-#: src/mesh-instance-settings-page.c:580
+#: src/mesh-instance-settings-page.c:626
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
-msgid "Browse..."
-msgstr ""
+msgid "Detect Java…"
+msgstr "_Java"
 
-#: src/mesh-instance-settings-page.c:583
+#: src/mesh-instance-settings-page.c:627
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Test Java Settings"
-msgstr ""
+msgstr "Preizkus uporabljenih _nastavitev"
 
-#: src/mesh-instance-settings-page.c:584
+#: src/mesh-instance-settings-page.c:629
 msgctxt "InstanceSettingsPage|"
 msgid ""
 "Test Java with the settings this instance would use, including the global "
 "ones it doesn't override."
 msgstr ""
 
-#: src/mesh-instance-settings-page.c:588 src/mesh-instance-settings-page.c:592
+#: src/mesh-instance-settings-page.c:633 src/mesh-instance-settings-page.c:637
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Server address:"
-msgstr ""
+msgstr "Naslov strežnika"
 
-#: src/mesh-instance-settings-page.c:589
+#: src/mesh-instance-settings-page.c:634
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Singleplayer world:"
-msgstr ""
+msgstr "Cel svet"
 
-#: src/mesh-instance-view.c:431
-msgid "No Results Found"
-msgstr ""
+#: src/mesh-instance-view.c:465
+msgid "Clear Search"
+msgstr "Počisti iskanje"
 
-#: src/mesh-instance-window.c:63
-msgctxt "InstanceWindow|"
-msgid "Kill"
-msgstr ""
+#: src/mesh-instance-window.c:66 src/mesh-main-window.c:825
+#, fuzzy
+msgid "Stop"
+msgstr "Ustavi"
 
-#: src/mesh-instance-window.c:63
+#: src/mesh-instance-window.c:66
+#, fuzzy
 msgctxt "InstanceWindow|"
 msgid "Launch"
-msgstr ""
+msgstr "Zaženi"
 
-#: src/mesh-instance-window.c:64
-msgctxt "InstanceWindow|"
-msgid "Kill the running instance"
-msgstr ""
-
-#: src/mesh-instance-window.c:64
-msgctxt "InstanceWindow|"
-msgid "Launch the instance"
-msgstr ""
-
-#: src/mesh-instance-window.c:292
+#: src/mesh-instance-window.c:69 src/mesh-instance-window.c:335
+#, fuzzy
 msgctxt "InstanceWindow|"
 msgid "Launch Offline"
-msgstr ""
+msgstr "Nepovezani"
 
 #: src/mesh-java-common.c:77
 msgid ""
@@ -1799,8 +2103,9 @@ msgid ""
 msgstr ""
 
 #: src/mesh-java-common.c:93
+#, fuzzy
 msgid "JVM arguments warning"
-msgstr ""
+msgstr "Argumenti:\n"
 
 #: src/mesh-java-common.c:102
 msgctxt "JavaCommon"
@@ -1812,8 +2117,9 @@ msgid ""
 msgstr ""
 
 #: src/mesh-java-common.c:103
+#, fuzzy
 msgid "Java test success"
-msgstr ""
+msgstr "Uspešno zaključeno."
 
 #: src/mesh-java-common.c:107
 msgid "The specified Java binary didn't work with the arguments you provided:"
@@ -1826,31 +2132,36 @@ msgid ""
 msgstr ""
 
 #: src/mesh-java-download-dialog.c:55
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Loading runtime details..."
-msgstr ""
+msgstr "Poteka nalaganje podrobnosti programa …"
 
 #: src/mesh-java-download-dialog.c:55
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Downloading Java..."
-msgstr ""
+msgstr "Prejemanje …"
 
 #: src/mesh-java-download-dialog.c:55
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Installing Java..."
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-download-dialog.c:207
+#: src/mesh-java-download-dialog.c:244
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Yes (%1)"
-msgstr ""
+msgstr "Da\\ [1]_ |tools-report-bug|"
 
-#: src/mesh-java-download-dialog.c:209
+#: src/mesh-java-download-dialog.c:246
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "None"
-msgstr ""
+msgstr "Brez"
 
-#: src/mesh-java-download-dialog.c:210
+#: src/mesh-java-download-dialog.c:247
 msgctxt "JavaDownloadDialog|"
 msgid ""
 "Ready to download: %1\n"
@@ -1859,188 +2170,183 @@ msgid ""
 "Checksum: %4"
 msgstr ""
 
-#: src/mesh-java-download-dialog.c:227
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to load runtime details: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:227
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to load versions: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:237
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse runtime details."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:237
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse version list."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:239
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse runtime details: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:239
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse version list: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:260
+#: src/mesh-java-download-dialog.c:289 src/mesh-java-download-dialog.c:339
+#: src/mesh-java-download-dialog.c:465
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "No builds available for your platform (%1)."
-msgstr ""
+msgstr "(gradnje za macOS bodo na voljo v prihodnosti)."
 
-#: src/mesh-java-download-dialog.c:273
+#: src/mesh-java-download-dialog.c:301
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Select a version."
-msgstr ""
+msgstr "Izbor mape nadzora različic"
 
-#: src/mesh-java-download-dialog.c:273
+#: src/mesh-java-download-dialog.c:301
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "No versions available for this provider."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:290
-msgctxt "JavaDownloadDialog|"
-msgid "Invalid version in Java metadata."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:295
-msgctxt "JavaDownloadDialog|"
-msgid "Invalid checksum in Java metadata."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:325
-msgctxt "JavaDownloadDialog|"
-msgid "Loading builds for %1..."
-msgstr ""
+msgstr "Na voljo ni nobenega ponudnika za protokol »%s«"
 
 #: src/mesh-java-download-dialog.c:342
+#, fuzzy
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to load runtime details: %1"
+msgstr "Povezane datoteke ni bilo mogoče naložiti: %1"
+
+#: src/mesh-java-download-dialog.c:359
+#, fuzzy
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to load versions: %1"
+msgstr "Nalaganje predloge %1 je spodletelo."
+
+#: src/mesh-java-download-dialog.c:442
+#, fuzzy
+msgctxt "JavaDownloadDialog|"
+msgid "Loading builds for %1..."
+msgstr "Poteka nalaganje …"
+
+#: src/mesh-java-download-dialog.c:468
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Loading versions for %1..."
-msgstr ""
+msgstr "Različice"
 
-#: src/mesh-java-download-dialog.c:377
+#: src/mesh-java-download-dialog.c:505
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download Failed"
-msgstr ""
+msgstr "Prejemanje ni uspelo"
 
-#: src/mesh-java-download-dialog.c:389
+#: src/mesh-java-download-dialog.c:517
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Stop"
-msgstr ""
+msgstr "Ustavi"
 
-#: src/mesh-java-download-dialog.c:416
+#: src/mesh-java-download-dialog.c:544
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-download-dialog.c:416
+#: src/mesh-java-download-dialog.c:544
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Invalid Java runtime name or vendor."
-msgstr ""
+msgstr "Poiščite izvajalno datoteko z navedenim imenom"
 
-#: src/mesh-java-download-dialog.c:433
+#: src/mesh-java-download-dialog.c:561
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Reinstall the Java runtime at %1?"
-msgstr ""
+msgstr "&Znova namesti"
 
-#: src/mesh-java-download-dialog.c:434
+#: src/mesh-java-download-dialog.c:562
 msgctxt "JavaDownloadDialog|"
 msgid "Already Installed"
-msgstr ""
+msgstr "Že nameščeno"
 
-#: src/mesh-java-download-dialog.c:477
+#: src/mesh-java-download-dialog.c:605
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Download Java"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-download-dialog.c:497
+#: src/mesh-java-download-dialog.c:625
 msgctxt "JavaDownloadDialog|"
 msgid "Provider"
-msgstr ""
+msgstr "Ponudnik"
 
-#: src/mesh-java-download-dialog.c:498
+#: src/mesh-java-download-dialog.c:626
 msgctxt "JavaDownloadDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Različica"
 
-#: src/mesh-java-download-dialog.c:499
+#: src/mesh-java-download-dialog.c:627
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Build"
-msgstr ""
+msgstr "_Izgradi"
 
-#: src/mesh-java-download-dialog.c:503
+#: src/mesh-java-download-dialog.c:631
 msgctxt "JavaDownloadDialog|"
 msgid "Select a Java provider, version, and build to download."
 msgstr ""
 
-#: src/mesh-java-download-dialog.c:509
+#: src/mesh-java-download-dialog.c:638
 msgctxt "JavaDownloadDialog|"
 msgid "Cancel"
-msgstr ""
+msgstr "Prekliči"
 
-#: src/mesh-java-download-dialog.c:510
+#: src/mesh-java-download-dialog.c:639
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Download"
-msgstr ""
+msgstr "Prenosi"
 
 #: src/mesh-java-page.c:116
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Select a Java version"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-page.c:135 src/mesh-java-page.c:378
+#: src/mesh-java-page.c:135
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Izvedljiva datoteka"
 
 #: src/mesh-java-page.c:286 src/mesh-java-page.c:305
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Remove Java Installation"
-msgstr ""
+msgstr "_Java"
 
 #: src/mesh-java-page.c:304
+#, fuzzy
 msgctxt "JavaPage|"
 msgid ""
 "Are you sure you want to remove this Java installation?\n"
 "\n"
 "%1"
 msgstr ""
+"Ali ste prepričani, da želite trajno\n"
+"izbrisati »%s«?"
 
-#: src/mesh-java-page.c:306 src/mesh-java-page.c:400
+#: src/mesh-java-page.c:306 src/mesh-java-page.c:396
 msgctxt "JavaPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Odstrani"
 
 #: src/mesh-java-page.c:359
 msgctxt "JavaPage|"
 msgid "Settings"
-msgstr ""
+msgstr "Nastavitve"
 
 #: src/mesh-java-page.c:360
 msgctxt "JavaPage|"
 msgid "Memory"
-msgstr ""
+msgstr "Pomnilnik"
 
 #: src/mesh-java-page.c:363
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Minimum memory allocation:"
-msgstr ""
+msgstr "alokacija spomina ni uspela."
 
 #: src/mesh-java-page.c:364 src/mesh-java-page.c:369
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "The amount of memory Minecraft is started with."
-msgstr ""
+msgstr "Količina pomnilnika, ki ga uporablja proces"
 
 #: src/mesh-java-page.c:365
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "alokacija spomina ni uspela."
 
 #: src/mesh-java-page.c:366 src/mesh-java-page.c:370
 msgctxt "JavaPage|"
@@ -2053,114 +2359,130 @@ msgid "The amount of memory available to store loaded Java classes."
 msgstr ""
 
 #: src/mesh-java-page.c:372
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Java Runtime"
-msgstr ""
+msgstr "_Java"
 
 #: src/mesh-java-page.c:375
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Java path:"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-page.c:377
-msgctxt "JavaPage|"
-msgid "..."
-msgstr ""
-
-#: src/mesh-java-page.c:379
-msgctxt "JavaPage|"
-msgid "Auto-detect..."
-msgstr ""
-
-#: src/mesh-java-page.c:381
+#: src/mesh-java-page.c:376
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "JVM arguments:"
-msgstr ""
+msgstr "Argumenti:\n"
 
-#: src/mesh-java-page.c:383
+#: src/mesh-java-page.c:378
 msgctxt "JavaPage|"
-msgid "Test"
-msgstr ""
+msgid "Browse…"
+msgstr "Prebrskaj …"
 
-#: src/mesh-java-page.c:389
+#: src/mesh-java-page.c:379
+#, fuzzy
+msgctxt "JavaPage|"
+msgid "Detect Java…"
+msgstr "_Java"
+
+#: src/mesh-java-page.c:380
+#, fuzzy
+msgctxt "JavaPage|"
+msgid "Test Java"
+msgstr "_Java"
+
+#: src/mesh-java-page.c:385
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Installations"
-msgstr ""
+msgstr "Namestitve programov Flatpak"
 
-#: src/mesh-java-page.c:390
+#: src/mesh-java-page.c:386
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Installed Java Runtimes"
-msgstr ""
+msgstr "Izpiši seznam nameščenih izvajalnikov"
 
-#: src/mesh-java-page.c:396
+#: src/mesh-java-page.c:392
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Download Java..."
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-page.c:399
+#: src/mesh-java-page.c:395
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Osveži"
 
-#: src/mesh-java-page.c:401
+#: src/mesh-java-page.c:397
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Use Selected"
-msgstr ""
+msgstr "_Uporabi izbrano pisavo"
 
-#: src/mesh-java-page.c:406
+#: src/mesh-java-page.c:401
+#, fuzzy
 msgctxt "JavaPage|"
 msgid "Java"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-java-settings-widget.c:217 src/mesh-java-settings-widget.c:289
+#: src/mesh-java-settings-widget.c:217 src/mesh-java-settings-widget.c:284
+#, fuzzy
 msgctxt "JavaSettingsWidget|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Izvedljiva datoteka"
 
-#: src/mesh-java-settings-widget.c:247
+#: src/mesh-java-settings-widget.c:243
 msgid "The specified file either doesn't exist or is not a proper executable."
 msgstr ""
 
-#: src/mesh-java-settings-widget.c:291
+#: src/mesh-java-settings-widget.c:287
 msgctxt "JavaSettingsWidget|"
 msgid "Browse"
-msgstr ""
+msgstr "Prebrskaj"
 
-#: src/mesh-java-settings-widget.c:294
+#: src/mesh-java-settings-widget.c:290 src/mesh-java-settings-widget.c:291
+#, fuzzy
 msgid "Test"
-msgstr ""
+msgstr "Preizkusi"
 
-#: src/mesh-java-settings-widget.c:300
+#: src/mesh-java-settings-widget.c:297
 msgctxt "JavaSettingsWidget|"
 msgid "Memory"
-msgstr ""
+msgstr "Pomnilnik"
 
-#: src/mesh-java-settings-widget.c:302
+#: src/mesh-java-settings-widget.c:299
+#, fuzzy
 msgctxt "JavaSettingsWidget|"
 msgid "Minimum memory allocation:"
-msgstr ""
+msgstr "alokacija spomina ni uspela."
 
-#: src/mesh-java-settings-widget.c:302
+#: src/mesh-java-settings-widget.c:299
+#, fuzzy
 msgctxt "JavaSettingsWidget|"
 msgid "The amount of memory Minecraft is started with."
-msgstr ""
+msgstr "Količina pomnilnika, ki ga uporablja proces"
 
-#: src/mesh-java-settings-widget.c:303
+#: src/mesh-java-settings-widget.c:300
+#, fuzzy
 msgctxt "JavaSettingsWidget|"
 msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "alokacija spomina ni uspela."
 
-#: src/mesh-java-settings-widget.c:303
+#: src/mesh-java-settings-widget.c:300
 msgctxt "JavaSettingsWidget|"
 msgid "The maximum amount of memory Minecraft is allowed to use."
 msgstr ""
 
-#: src/mesh-java-settings-widget.c:304
+#: src/mesh-java-settings-widget.c:301
 msgctxt "JavaSettingsWidget|"
 msgid "The amount of memory available to store loaded Java classes."
 msgstr ""
 
-#: src/mesh-java-settings-widget.c:378
+#: src/mesh-java-settings-widget.c:375
 msgctxt "JavaSettingsWidget|"
 msgid ""
 "You didn't select a Java version or selected something that doesn't work.\n"
@@ -2170,44 +2492,52 @@ msgid ""
 "You can change the Java version in the settings later.\n"
 msgstr ""
 
-#: src/mesh-java-settings-widget.c:382
+#: src/mesh-java-settings-widget.c:380
+#, fuzzy
 msgctxt "JavaSettingsWidget|"
 msgid "No Java version selected"
-msgstr ""
+msgstr "_Java"
 
-#: src/mesh-jprofiler.c:44 src/mesh-jvisualvm.c:42
+#: src/mesh-jprofiler.c:40 src/mesh-jvisualvm.c:42
+#, fuzzy
 msgctxt "JavaProfiler"
 msgid "Empty path"
-msgstr ""
+msgstr "Pot ni podana.\n"
 
-#: src/mesh-jprofiler.c:58
+#: src/mesh-jprofiler.c:53
+#, fuzzy
 msgctxt "JavaProfiler"
 msgid "Invalid JProfiler install"
-msgstr ""
+msgstr "Namestitev je spodletela: overitev ni veljavna"
 
-#: src/mesh-jprofiler.c:76
+#: src/mesh-jprofiler.c:71
+#, fuzzy
 msgid "Invalid JProfiler port"
-msgstr ""
+msgstr "neveljavna vrata posrednega strežnika »%s«"
 
-#: src/mesh-jprofiler.c:88
+#: src/mesh-jprofiler.c:83
+#, fuzzy
 msgctxt "JProfiler|"
 msgid "Listening on port: %1"
-msgstr ""
+msgstr "Spremljanje vrat"
 
 #: src/mesh-jvisualvm.c:48
+#, fuzzy
 msgctxt "JavaProfiler"
 msgid "Invalid path to JVisualVM"
-msgstr ""
+msgstr "Neveljavna pot/ime datoteke modula"
 
 #: src/mesh-jvisualvm.c:62
+#, fuzzy
 msgctxt "JVisualVM|"
 msgid "JVisualVM started"
-msgstr ""
+msgstr "Začeto"
 
 #: src/mesh-launch-controller.c:99
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Stop"
-msgstr ""
+msgstr "Ustavi"
 
 #: src/mesh-launch-controller.c:121
 msgctxt "LaunchController|"
@@ -2219,117 +2549,132 @@ msgid ""
 msgstr ""
 
 #: src/mesh-launch-controller.c:122
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Waiting."
-msgstr ""
+msgstr "Na čakanju"
 
 #: src/mesh-launch-controller.c:123
 msgctxt "LaunchController|"
 msgid "Launch"
-msgstr ""
+msgstr "Zaženi"
 
 #: src/mesh-launch-controller.c:135
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Couldn't start the profiler: %1"
-msgstr ""
+msgstr "Datoteke %1 ni mogoče odpreti"
 
 #: src/mesh-launch-controller.c:136
 msgctxt "LaunchController|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
-#: src/mesh-launch-controller.c:180
+#: src/mesh-launch-controller.c:175
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Couldn't instantiate a launcher."
-msgstr ""
+msgstr "Zaganjalnik"
 
-#: src/mesh-launch-controller.c:210
+#: src/mesh-launch-controller.c:205
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Failed to launch."
-msgstr ""
+msgstr "Zaganjanje naslova URL »%s« je spodletelo:"
 
-#: src/mesh-launch-controller.c:249
+#: src/mesh-launch-controller.c:244
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "This Minecraft version does not support demo mode."
-msgstr ""
+msgstr "Naprava InfiniBand ne podpira povezanega načina"
 
-#: src/mesh-launch-controller.c:252
+#: src/mesh-launch-controller.c:247
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Demo Player Name"
-msgstr ""
+msgstr "Demo:"
 
-#: src/mesh-launch-controller.c:253
+#: src/mesh-launch-controller.c:248
 msgctxt "LaunchController|"
 msgid "Enter a player name using 1 to 16 letters, numbers or underscores."
 msgstr ""
 
-#: src/mesh-launch-controller.c:335
+#: src/mesh-launch-controller.c:330
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Play Demo"
-msgstr ""
+msgstr "Demo:"
 
-#: src/mesh-launch-controller.c:407
+#: src/mesh-launch-controller.c:402
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Play Offline"
-msgstr ""
+msgstr "Nepovezani"
 
-#: src/mesh-launch-controller.c:444
+#: src/mesh-launch-controller.c:439
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Invalid player name."
-msgstr ""
+msgstr "Neveljavno ime"
 
-#: src/mesh-launch-controller.c:468
+#: src/mesh-launch-controller.c:463
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "No Accounts"
-msgstr ""
+msgstr "Ni odprtih računov"
 
-#: src/mesh-launch-controller.c:469
+#: src/mesh-launch-controller.c:464
 msgctxt "LaunchController|"
 msgid ""
 "Add a Minecraft account to play the full game. You can try the demo on "
 "supported versions."
 msgstr ""
 
-#: src/mesh-launch-controller.c:470
+#: src/mesh-launch-controller.c:465
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Add Account"
-msgstr ""
+msgstr "_Dodaj račun"
 
-#: src/mesh-launch-controller.c:477
+#: src/mesh-launch-controller.c:472
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Which account would you like to use?"
-msgstr ""
+msgstr "Kateri pisarniški paket želite prenesti?"
 
-#: src/mesh-launch-controller.c:486
+#: src/mesh-launch-controller.c:481
 msgctxt "LaunchController|"
 msgid ""
 "The account no longer exists on the servers. It may have been migrated, in "
 "which case please add the new account you migrated this one to."
 msgstr ""
 
-#: src/mesh-launch-controller.c:491 src/mesh-launch-controller.c:523
+#: src/mesh-launch-controller.c:486 src/mesh-launch-controller.c:518
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Account refresh failed"
-msgstr ""
+msgstr "Osveževanje seznama imenikov računa je spodletelo."
 
-#: src/mesh-launch-controller.c:492
+#: src/mesh-launch-controller.c:487
 msgctxt "LaunchController|"
 msgid ""
 "The account has expired and needs to be logged into manually. Press OK to "
 "open the accounts window."
 msgstr ""
 
-#: src/mesh-launch-controller.c:493 src/mesh-launch-controller.c:516
+#: src/mesh-launch-controller.c:488 src/mesh-launch-controller.c:511
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Open Accounts"
-msgstr ""
+msgstr "Odpri _spletni račun"
 
-#: src/mesh-launch-controller.c:514
+#: src/mesh-launch-controller.c:509
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Account doesn't have a Minecraft profile"
-msgstr ""
+msgstr "Ta upravnik varnosti nima potrdila"
 
-#: src/mesh-launch-controller.c:515
+#: src/mesh-launch-controller.c:510
 msgctxt "LaunchController|"
 msgid ""
 "The account doesn't have a Minecraft profile yet.\n"
@@ -2338,12 +2683,13 @@ msgid ""
 "Do you want to open the Accounts dialog?"
 msgstr ""
 
-#: src/mesh-launch-controller.c:520
+#: src/mesh-launch-controller.c:515
+#, fuzzy
 msgctxt "LaunchController|"
 msgid "Play demo?"
-msgstr ""
+msgstr "Demo:"
 
-#: src/mesh-launch-controller.c:520
+#: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
 msgid ""
 "This account does not own Minecraft.\n"
@@ -2352,36 +2698,37 @@ msgid ""
 "Do you want to play the demo?"
 msgstr ""
 
-#: src/mesh-launch-controller.c:520
+#: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
 msgid ""
 "This account does not own Minecraft and this version does not support demo "
 "mode."
 msgstr ""
 
-#: src/mesh-launch-controller.c:537
+#: src/mesh-launch-controller.c:532
 msgctxt "LaunchController|"
 msgid "Invalid Java arguments specified. Please fix this first."
 msgstr ""
 
-#: src/mesh-launch-controller.c:580
+#: src/mesh-launch-controller.c:575
+#, fuzzy
 msgctxt "LaunchController|"
-msgid "Kill Minecraft?"
-msgstr ""
+msgid "Force Stop Minecraft?"
+msgstr "Vsili zaustavitev"
 
-#: src/mesh-launch-controller.c:581
+#: src/mesh-launch-controller.c:576
 msgctxt "LaunchController|"
 msgid ""
-"This can cause the instance to get corrupted and should only be used if "
-"Minecraft is frozen for some reason"
+"Forcing Minecraft to stop can damage the world or lose unsaved progress. If "
+"the game responds, save and quit from Minecraft."
 msgstr ""
 
-#: src/mesh-launch-controller.c:582
+#: src/mesh-launch-controller.c:577
 msgctxt "LaunchController|"
-msgid "Kill"
-msgstr ""
+msgid "Force Stop"
+msgstr "Vsili končanje"
 
-#: src/mesh-launch-task.c:307
+#: src/mesh-launch-task.c:312
 msgctxt "LaunchTask|"
 msgid ""
 "MeshMC stopped watching the game log because the log length surpassed %1 "
@@ -2391,9 +2738,10 @@ msgid ""
 msgstr ""
 
 #: src/mesh-launcher-page.c:52
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Instances"
-msgstr ""
+msgstr "_Primeri"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
@@ -2403,42 +2751,49 @@ msgstr ""
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Icons"
-msgstr ""
+msgstr "Ikone"
 
 #: src/mesh-launcher-page.c:52
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Skins"
-msgstr ""
+msgstr "Pokaži sidrišče folij"
 
 #: src/mesh-launcher-page.c:53
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Instance Folder"
-msgstr ""
+msgstr "je ponovitev"
 
 #: src/mesh-launcher-page.c:53
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Mods Folder"
-msgstr ""
+msgstr "Mapa"
 
 #: src/mesh-launcher-page.c:53
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Icons Folder"
-msgstr ""
+msgstr "Brez ikon"
 
 #: src/mesh-launcher-page.c:53
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Skins Folder"
-msgstr ""
+msgstr "Folije"
 
 #: src/mesh-launcher-page.c:53
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Add Instance Folder"
-msgstr ""
+msgstr "Dodaj primer"
 
 #: src/mesh-launcher-page.c:55
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Show console while the game is running?"
-msgstr ""
+msgstr "Naredi posnetek vsakih 5 minut, medtem ko igra poteka."
 
 #: src/mesh-launcher-page.c:55
 msgctxt "LauncherPage|"
@@ -2446,19 +2801,22 @@ msgid "Automatically close console when the game quits?"
 msgstr ""
 
 #: src/mesh-launcher-page.c:56
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Show console when the game crashes?"
-msgstr ""
+msgstr "Pokaži odvod konzole nadzora različic"
 
 #: src/mesh-launcher-page.c:56
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Ask before clearing the log"
-msgstr ""
+msgstr "Vprašaj, _kje naj se datoteke shranijo pred prejemom"
 
 #: src/mesh-launcher-page.c:57
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Stop logging when log overflows"
-msgstr ""
+msgstr "Zaženi/ustavi beleženje učinkovitosti delovanja"
 
 #: src/mesh-launcher-page.c:115
 msgctxt "LauncherPage|"
@@ -2473,9 +2831,10 @@ msgid ""
 msgstr ""
 
 #: src/mesh-launcher-page.c:129
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "The applications menu starts this copy of MeshMC."
-msgstr ""
+msgstr "Dodaj nov profil avtorja (izhaja iz trenutnega, kot kopija)"
 
 #: src/mesh-launcher-page.c:129
 msgctxt "LauncherPage|"
@@ -2491,15 +2850,17 @@ msgid ""
 "left as it is."
 msgstr ""
 
-#: src/mesh-launcher-page.c:153 src/mesh-launcher-page.c:394
+#: src/mesh-launcher-page.c:153 src/mesh-launcher-page.c:388
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Applications menu"
-msgstr ""
+msgstr "Pokaži meni aplikacij"
 
 #: src/mesh-launcher-page.c:218 src/mesh-launcher-page.c:231
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Invalid Instance Folder"
-msgstr ""
+msgstr "Neveljaven URI mape »%s«"
 
 #: src/mesh-launcher-page.c:219
 msgctxt "LauncherPage|"
@@ -2516,135 +2877,131 @@ msgid ""
 "this folder."
 msgstr ""
 
-#: src/mesh-launcher-page.c:314 src/mesh-launcher-page.c:385
+#: src/mesh-launcher-page.c:314 src/mesh-launcher-page.c:381
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Move the data to new location (will restart the launcher)"
-msgstr ""
+msgstr "_Premakni podatke na novo mesto"
 
-#: src/mesh-launcher-page.c:347
-msgctxt "LauncherPage|"
-msgid "Features"
-msgstr ""
-
-#: src/mesh-launcher-page.c:348
+#: src/mesh-launcher-page.c:338
 msgctxt "LauncherPage|"
 msgid "Folders"
-msgstr ""
+msgstr "Mape"
 
-#: src/mesh-launcher-page.c:354
+#: src/mesh-launcher-page.c:350
 msgctxt "LauncherPage|"
-msgid "..."
-msgstr ""
+msgid "Open Folder"
+msgstr "Odpri mapo"
 
-#: src/mesh-launcher-page.c:356
-msgctxt "LauncherPage|"
-msgid "Open"
-msgstr ""
-
-#: src/mesh-launcher-page.c:363
+#: src/mesh-launcher-page.c:360
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Additional instance folders:"
-msgstr ""
+msgstr "Dodatno"
 
-#: src/mesh-launcher-page.c:377
+#: src/mesh-launcher-page.c:374
 msgctxt "LauncherPage|"
 msgid "Add…"
-msgstr ""
+msgstr "Dodaj …"
 
-#: src/mesh-launcher-page.c:378
+#: src/mesh-launcher-page.c:375
 msgctxt "LauncherPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Odstrani"
 
-#: src/mesh-launcher-page.c:388
-msgctxt "LauncherPage|"
-msgid "User Interface"
-msgstr ""
-
-#: src/mesh-launcher-page.c:389
+#: src/mesh-launcher-page.c:383
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Instance view sorting mode"
-msgstr ""
+msgstr "_Razvrščanje"
 
-#: src/mesh-launcher-page.c:391
+#: src/mesh-launcher-page.c:385
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "By last launched"
-msgstr ""
+msgstr "Začela se je kampanja množičnega financiranja za razvoj projekta"
 
-#: src/mesh-launcher-page.c:391
+#: src/mesh-launcher-page.c:385
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "By name"
-msgstr ""
+msgstr "Ime:"
 
-#: src/mesh-launcher-page.c:395
+#: src/mesh-launcher-page.c:389
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Show MeshMC in the applications menu"
-msgstr ""
+msgstr "Pokaži meni aplikacij"
 
-#: src/mesh-launcher-page.c:401
+#: src/mesh-launcher-page.c:395
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Use this copy"
 msgstr ""
+"Za sivinske slike v prostoru RGB lahko uporabite načine mešanja Kopiraj "
+"rdečo, Kopiraj zeleno in Kopiraj modro, z uporabo rdečega za sliko rdečega "
+"kanala itn."
 
-#: src/mesh-launcher-page.c:408
-msgctxt "LauncherPage|"
-msgid "Console"
-msgstr ""
-
-#: src/mesh-launcher-page.c:409
+#: src/mesh-launcher-page.c:401
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Console Settings"
-msgstr ""
+msgstr "Konzola"
 
-#: src/mesh-launcher-page.c:410 src/mesh-launcher-page.c:429
+#: src/mesh-launcher-page.c:402 src/mesh-launcher-page.c:421
+#, fuzzy
 msgctxt "LauncherPage|"
 msgid "History limit"
-msgstr ""
+msgstr "Meja zgodovine (št. razveljavitev/ponovitev)"
 
-#: src/mesh-launcher-page.c:416
+#: src/mesh-launcher-page.c:408
+#, fuzzy
 msgctxt "AppearancePage|"
 msgid "Font"
-msgstr ""
+msgstr "Pisava"
 
-#: src/mesh-launcher-page.c:428
+#: src/mesh-launcher-page.c:420
 msgctxt "AppearancePage|"
 msgid "Font size"
-msgstr ""
+msgstr "Velikost pisave"
 
-#: src/mesh-launcher-page.c:433
+#: src/mesh-launcher-page.c:425
 msgctxt "LauncherPage|"
 msgid "Launcher"
-msgstr ""
+msgstr "Zaganjalnik"
 
 #: src/mesh-legacy-upgrade-page.c:69
 msgctxt "LegacyUpgradePage|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-legacy-upgrade-page.c:81
+#, fuzzy
 msgctxt "LegacyUpgradePage|"
 msgid "%1 (Migrated)"
-msgstr ""
+msgstr "Datoteke Balsa so preseljene"
 
 #: src/mesh-legacy-upgrade-page.c:89 src/mesh-legacy-upgrade-page.c:96
+#, fuzzy
 msgctxt "LegacyUpgradePage|"
 msgid "Upgrade the instance"
-msgstr ""
+msgstr "Nadgradi …"
 
 #: src/mesh-legacy-upgrade-page.c:89
+#, fuzzy
 msgctxt "LegacyUpgradePage|"
 msgid "Stop"
-msgstr ""
+msgstr "Ustavi"
 
 #: src/mesh-legacy-upgrade-page.c:106
 msgctxt "LegacyUpgradePage|"
 msgid "Upgrade"
-msgstr ""
+msgstr "Nadgradi"
 
-#: src/mesh-log-page.c:231 src/mesh-log-page.c:314
+#: src/mesh-log-page.c:231 src/mesh-log-page.c:315
 msgctxt "LogPage|"
 msgid "Clear"
-msgstr ""
+msgstr "Počisti"
 
 #: src/mesh-log-page.c:232
 msgctxt "LogPage|"
@@ -2655,61 +3012,72 @@ msgstr ""
 #: src/mesh-log-page.c:237
 msgctxt "LogPage|"
 msgid "Don't ask again"
-msgstr ""
+msgstr "Ne sprašuj več"
 
 #: src/mesh-log-page.c:274
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Log upload"
-msgstr ""
+msgstr "Pr_enesi na strežnik"
 
 #: src/mesh-log-page.c:274
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Are you sure you want to upload this log file?"
-msgstr ""
+msgstr "Ali ste prepričani, da se želite odjaviti iz te seje?"
 
-#: src/mesh-log-page.c:302
+#: src/mesh-log-page.c:304
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Keep updating"
-msgstr ""
+msgstr "Posodabljanje ..."
 
-#: src/mesh-log-page.c:303
+#: src/mesh-log-page.c:305
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Wrap lines"
-msgstr ""
+msgstr "_Ovij vrstice"
 
-#: src/mesh-log-page.c:310
+#: src/mesh-log-page.c:309
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopira izbor"
 
 #: src/mesh-log-page.c:312
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Naloži"
 
-#: src/mesh-log-page.c:317
+#: src/mesh-log-page.c:319
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Search:"
-msgstr ""
+msgstr "Poišči:"
 
-#: src/mesh-log-page.c:317
+#: src/mesh-log-page.c:319
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Find"
-msgstr ""
+msgstr "Najdi"
 
-#: src/mesh-log-page.c:318
+#: src/mesh-log-page.c:320
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Bottom"
-msgstr ""
+msgstr "Na dno"
 
-#: src/mesh-log-page.c:325
+#: src/mesh-log-page.c:327
+#, fuzzy
 msgctxt "LogPage|"
 msgid "Minecraft Log"
-msgstr ""
+msgstr "Zapisnik"
 
 #: src/mesh-logged-process.c:143
+#, fuzzy
 msgid "Process was killed by user."
-msgstr ""
+msgstr "Uspešno ubitih {} procesov"
 
 #: src/mesh-logged-process.c:151
 msgctxt "LoggedProcess|"
@@ -2717,8 +3085,9 @@ msgid "Process exited with exit code %1 (0x%2)."
 msgstr ""
 
 #: src/mesh-logged-process.c:153
+#, fuzzy
 msgid "Process crashed."
-msgstr ""
+msgstr "Spletno opravilo se je sesulo"
 
 #: src/mesh-logged-process.c:155
 msgctxt "LoggedProcess|"
@@ -2726,9 +3095,10 @@ msgid "Process crashed with exit code %1 (0x%2)."
 msgstr ""
 
 #: src/mesh-logged-process.c:159
+#, fuzzy
 msgctxt "LoggedProcess|"
 msgid "System exit code description: %1"
-msgstr ""
+msgstr "Izpiši poti za sistemske namestitve in končaj"
 
 #: src/mesh-logged-process.c:162
 msgid ""
@@ -2740,504 +3110,599 @@ msgstr ""
 msgid "Always upload the entire log and not just the exit code."
 msgstr ""
 
-#: src/mesh-main-window.c:64 src/mesh-main-window.c:1009
+#: src/mesh-main-window.c:65 src/mesh-main-window.c:1046
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Change Icon"
-msgstr ""
+msgstr "Ikona:"
 
-#: src/mesh-main-window.c:65
+#: src/mesh-main-window.c:66
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Rename"
-msgstr ""
+msgstr "Preimenuj"
 
-#: src/mesh-main-window.c:66 src/mesh-main-window.c:1001
+#: src/mesh-main-window.c:67 src/mesh-main-window.c:1038
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Change Group"
-msgstr ""
+msgstr "_Razveljavi spremembo skupine"
 
-#: src/mesh-main-window.c:67 src/mesh-main-window.c:791
-#: src/mesh-main-window.c:998
+#: src/mesh-main-window.c:68 src/mesh-main-window.c:825
+#: src/mesh-main-window.c:1035
 msgctxt "MainWindow|"
 msgid "Launch"
-msgstr ""
+msgstr "Zaženi"
 
-#: src/mesh-main-window.c:68 src/mesh-main-window.c:678
-#: src/mesh-main-window.c:999
+#: src/mesh-main-window.c:69 src/mesh-main-window.c:712
+#: src/mesh-main-window.c:1036
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Launch Offline"
-msgstr ""
+msgstr "Nepovezani"
 
-#: src/mesh-main-window.c:69 src/mesh-main-window.c:1000
-#: src/mesh-main-window.c:1084
+#: src/mesh-main-window.c:70 src/mesh-main-window.c:460
+#: src/mesh-main-window.c:1037 src/mesh-main-window.c:1111
 msgctxt "MainWindow|"
 msgid "Edit Instance"
-msgstr ""
+msgstr "Uredi primer"
 
-#: src/mesh-main-window.c:70 src/mesh-main-window.c:1012
+#: src/mesh-main-window.c:71 src/mesh-main-window.c:1049
 msgctxt "MainWindow|"
 msgid "Edit Notes"
-msgstr ""
+msgstr "Uredi opombe"
 
-#: src/mesh-main-window.c:71 src/mesh-main-window.c:1013
+#: src/mesh-main-window.c:72 src/mesh-main-window.c:1050
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "View Mods"
-msgstr ""
+msgstr "Pogled"
 
-#: src/mesh-main-window.c:72 src/mesh-main-window.c:1014
+#: src/mesh-main-window.c:73 src/mesh-main-window.c:1051
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "View Worlds"
-msgstr ""
+msgstr "Pogled"
 
-#: src/mesh-main-window.c:73 src/mesh-main-window.c:1015
+#: src/mesh-main-window.c:74 src/mesh-main-window.c:1052
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Manage Screenshots"
-msgstr ""
+msgstr "Posnetki zaslona"
 
-#: src/mesh-main-window.c:74 src/mesh-main-window.c:1016
+#: src/mesh-main-window.c:75 src/mesh-main-window.c:1053
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Minecraft Folder"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
-#: src/mesh-main-window.c:75 src/mesh-main-window.c:1018
+#: src/mesh-main-window.c:76 src/mesh-main-window.c:1055
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Config Folder"
-msgstr ""
+msgstr "ID_PRILAGODITEV"
 
-#: src/mesh-main-window.c:76 src/mesh-main-window.c:1002
+#: src/mesh-main-window.c:77 src/mesh-main-window.c:1039
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Instance Folder"
-msgstr ""
+msgstr "je ponovitev"
 
-#: src/mesh-main-window.c:77 src/mesh-main-window.c:1006
+#: src/mesh-main-window.c:78 src/mesh-main-window.c:1043
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Create Shortcut"
 msgstr ""
+"Za zagon Kdenlive se pomaknite do mape :file:`bin` in "
+"dvokliknite :file:`kdenlive.exe`. Ustvarite lahko tudi bližnjico do namizja "
+"za lažji dostop. Z desno miškino tipko kliknite :file:`kdenlive.exe` in "
+"izberite :guilabel:`Pošlji na ...` in nato :guilabel:`Namizje (ustvari "
+"bližnjico)`."
 
-#: src/mesh-main-window.c:78 src/mesh-main-window.c:1003
+#: src/mesh-main-window.c:79 src/mesh-main-window.c:1040
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Export Instance"
-msgstr ""
+msgstr "je ponovitev"
 
-#: src/mesh-main-window.c:79 src/mesh-main-window.c:304
-#: src/mesh-main-window.c:1005
+#: src/mesh-main-window.c:80 src/mesh-main-window.c:311
+#: src/mesh-main-window.c:1042
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Delete"
-msgstr ""
+msgstr "Izbriši"
 
-#: src/mesh-main-window.c:80 src/mesh-main-window.c:1004
+#: src/mesh-main-window.c:81 src/mesh-main-window.c:462
+#: src/mesh-main-window.c:1041
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Copy Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:84
-msgctxt "MainWindow|"
-msgid "Launcher Root"
-msgstr ""
+msgstr "je ponovitev"
 
 #: src/mesh-main-window.c:85
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Instances"
-msgstr ""
+msgid "Launcher Root"
+msgstr "Zaganjalnik"
 
 #: src/mesh-main-window.c:86
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Central Mods"
-msgstr ""
+msgid "Instances"
+msgstr "_Primeri"
 
 #: src/mesh-main-window.c:87
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Skins"
-msgstr ""
+msgid "Central Mods"
+msgstr "Centralna"
 
 #: src/mesh-main-window.c:88
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Java"
-msgstr ""
+msgid "Skins"
+msgstr "Pokaži sidrišče folij"
 
 #: src/mesh-main-window.c:89
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Instance Icons"
-msgstr ""
+msgid "Java"
+msgstr "_Java"
 
 #: src/mesh-main-window.c:90
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Instance Icons"
+msgstr "je ponovitev"
+
+#: src/mesh-main-window.c:91
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Logs"
-msgstr ""
+msgstr "Zapisniki"
 
-#: src/mesh-main-window.c:160
+#: src/mesh-main-window.c:161
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Instance load failed"
-msgstr ""
+msgstr "Nalaganje ni uspelo"
 
-#: src/mesh-main-window.c:175 src/mesh-main-window.c:199
-#: src/mesh-main-window.c:225 src/mesh-main-window.c:280
-#: src/mesh-main-window.c:297 src/mesh-main-window.c:330
-#: src/mesh-main-window.c:365 src/mesh-main-window.c:406
-#: src/mesh-main-window.c:414 src/mesh-main-window.c:513
-#: src/mesh-main-window.c:529 src/mesh-main-window.c:537
+#: src/mesh-main-window.c:176 src/mesh-main-window.c:232
+#: src/mesh-main-window.c:287 src/mesh-main-window.c:304
+#: src/mesh-main-window.c:337 src/mesh-main-window.c:374
+#: src/mesh-main-window.c:415 src/mesh-main-window.c:423
+#: src/mesh-main-window.c:553 src/mesh-main-window.c:563
+#: src/mesh-main-window.c:571
 msgctxt "MainWindow|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
-#: src/mesh-main-window.c:196 src/mesh-main-window.c:207
+#: src/mesh-main-window.c:199 src/mesh-main-window.c:214
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Stop"
-msgstr ""
+msgstr "Ustavi"
 
-#: src/mesh-main-window.c:200
+#: src/mesh-main-window.c:203
+#, fuzzy
 msgctxt "MainWindow|"
-msgid ""
-"The launcher cannot download Minecraft or update instances unless you have "
-"at least one account added.\n"
-"Please add your Mojang or Minecraft account."
-msgstr ""
+msgid "Sign in to download Minecraft"
+msgstr "Zaganjalnik po meri za Minecraft"
 
-#: src/mesh-main-window.c:207
-msgctxt "MainWindow|"
-msgid "Creating instance…"
-msgstr ""
-
-#: src/mesh-main-window.c:337
-msgctxt "MainWindow|"
-msgid ""
-"About to delete: %1\n"
-"This is permanent and will completely delete the instance."
-msgstr ""
-
-#: src/mesh-main-window.c:339
-msgctxt "MainWindow|"
-msgid "associated shortcut(s) will also be deleted."
-msgstr ""
-
-#: src/mesh-main-window.c:340
-msgctxt "MainWindow|"
-msgid "Are you sure?"
-msgstr ""
-
-#: src/mesh-main-window.c:341
-msgctxt "MainWindow|"
-msgid "CAREFUL!"
-msgstr ""
-
-#: src/mesh-main-window.c:372 src/mesh-main-window.c:374
-msgctxt "MainWindow|"
-msgid "Group name"
-msgstr ""
-
-#: src/mesh-main-window.c:372
-msgctxt "MainWindow|"
-msgid "Enter a new group name."
-msgstr ""
-
-#: src/mesh-main-window.c:387
-msgctxt "MainWindow|"
-msgid "Group"
-msgstr ""
-
-#: src/mesh-main-window.c:433 src/mesh-main-window.c:997
-#: src/mesh-main-window.c:1075 src/mesh-main-window.c:1315
-msgctxt "MainWindow|"
-msgid "Add Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:434 src/mesh-main-window.c:1009
-msgctxt "MainWindow|"
-msgid "Rename Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:435
-msgctxt "MainWindow|"
-msgid "Reload Instances"
-msgstr ""
-
-#: src/mesh-main-window.c:436
-msgctxt "MainWindow|"
-msgid "Instance Actions"
-msgstr ""
-
-#: src/mesh-main-window.c:437
-msgctxt "MainWindow|"
-msgid "Search Instances"
-msgstr ""
-
-#: src/mesh-main-window.c:438 src/mesh-main-window.c:1072
-msgctxt "MainWindow|"
-msgid "Main Menu"
-msgstr ""
-
-#: src/mesh-main-window.c:440 src/mesh-main-window.c:1030
-#: src/mesh-main-window.c:1067 src/mesh-main-window.c:1070
-msgctxt "MainWindow|"
-msgid "Help"
-msgstr ""
-
-#: src/mesh-main-window.c:441
-msgctxt "MainWindow|"
-msgid "Close Window"
-msgstr ""
-
-#: src/mesh-main-window.c:442
-msgctxt "MainWindow|"
-msgid "Quit"
-msgstr ""
-
-#: src/mesh-main-window.c:445 src/mesh-main-window.c:1066
-msgctxt "MainWindow|"
-msgid "Keyboard Shortcuts"
-msgstr ""
-
-#: src/mesh-main-window.c:480
-msgctxt "MainWindow|"
-msgid "Are you sure you want to delete the group %1"
-msgstr ""
-
-#: src/mesh-main-window.c:483
-msgctxt "MainWindow|"
-msgid "Delete group"
-msgstr ""
-
-#: src/mesh-main-window.c:653
-msgctxt "MainWindow|"
-msgid "Unknown account"
-msgstr ""
-
-#: src/mesh-main-window.c:672
-msgctxt "MainWindow|"
-msgid "No Default Account"
-msgstr ""
-
-#: src/mesh-main-window.c:675
+#: src/mesh-main-window.c:204 src/mesh-main-window.c:709
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Manage Accounts"
+msgstr "Upravljanje uporabniških računov"
+
+#: src/mesh-main-window.c:214
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Creating instance…"
+msgstr "neznana napaka pri ustvarjanju okna urejevalnika"
+
+#: src/mesh-main-window.c:344
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Delete “%1”?"
+msgstr "Izbriši %1"
+
+#: src/mesh-main-window.c:345
+msgctxt "MainWindow|"
+msgid ""
+"This permanently deletes the instance and its saved worlds, mods, "
+"screenshots, and settings."
 msgstr ""
 
-#: src/mesh-main-window.c:680
+#: src/mesh-main-window.c:348
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Associated shortcuts will also be deleted."
+msgstr ""
+"Shranjena ponavljanja, kis o povezana s tem nizom, bodo prav tako izbrisana."
+
+#: src/mesh-main-window.c:381 src/mesh-main-window.c:383
+msgctxt "MainWindow|"
+msgid "Group name"
+msgstr "Ime skupine"
+
+#: src/mesh-main-window.c:381
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Enter a new group name."
+msgstr "Ime nove skupine plasti"
+
+#: src/mesh-main-window.c:396
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Group"
+msgstr "Združi"
+
+#: src/mesh-main-window.c:458 src/mesh-main-window.c:1034
+#: src/mesh-main-window.c:1102 src/mesh-main-window.c:1351
+msgctxt "MainWindow|"
+msgid "Add Instance"
+msgstr "Dodaj primer"
+
+#: src/mesh-main-window.c:459 src/mesh-main-window.c:1079
+#: src/mesh-main-window.c:1357
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Import Instance…"
+msgstr "je ponovitev"
+
+#: src/mesh-main-window.c:461 src/mesh-main-window.c:1046
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Rename Instance"
+msgstr "Preimenuj"
+
+#: src/mesh-main-window.c:463
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Reload Instances"
+msgstr "Ponovno naloži"
+
+#: src/mesh-main-window.c:464
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Open Instance Context Menu"
+msgstr "Odpri kontekstni meni pošiljatelja"
+
+#: src/mesh-main-window.c:465
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Search Instances"
+msgstr "_Primeri"
+
+#: src/mesh-main-window.c:466
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Increase Icon Size"
+msgstr "Velikost ikon"
+
+#: src/mesh-main-window.c:467
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Decrease Icon Size"
+msgstr ""
+"Uporabite drsnik ali gumba :guilabel:`Približaj` in :guilabel:`Oddalji` za "
+"povečanje ali zmanjšanje velikosti ikone"
+
+#: src/mesh-main-window.c:468
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Reset Icon Size"
+msgstr "Velikost ikon"
+
+#: src/mesh-main-window.c:469 src/mesh-main-window.c:1099
+msgctxt "MainWindow|"
+msgid "Main Menu"
+msgstr "Glavni meni"
+
+#: src/mesh-main-window.c:471 src/mesh-main-window.c:1067
+#: src/mesh-main-window.c:1088 src/mesh-main-window.c:1089
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr "Pomoč"
+
+#: src/mesh-main-window.c:472
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Close Window"
+msgstr "Zapri okno"
+
+#: src/mesh-main-window.c:473
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Quit"
+msgstr "Izhod"
+
+#: src/mesh-main-window.c:476 src/mesh-main-window.c:1087
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Keyboard Shortcuts"
+msgstr "Tipkovne bližnjice"
+
+#: src/mesh-main-window.c:514
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Are you sure you want to delete the group %1"
+msgstr "Ali ste prepričani, da želite izbrisati %1?"
+
+#: src/mesh-main-window.c:517
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Delete group"
+msgstr "Izbriši skupino"
+
+#: src/mesh-main-window.c:687
+msgctxt "MainWindow|"
+msgid "Unknown account"
+msgstr "Neznan račun"
+
+#: src/mesh-main-window.c:706
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "No Default Account"
+msgstr "Privzeti račun"
+
+#: src/mesh-main-window.c:714
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Launch Demo"
-msgstr ""
+msgstr "Demo:"
 
-#: src/mesh-main-window.c:682
+#: src/mesh-main-window.c:716
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Launch As"
-msgstr ""
+msgstr "Zaženi"
 
-#: src/mesh-main-window.c:686
+#: src/mesh-main-window.c:720
 msgctxt "MainWindow|"
 msgid "Profilers"
 msgstr ""
 
-#: src/mesh-main-window.c:691
+#: src/mesh-main-window.c:725
+#, fuzzy
 msgid "Offline Profilers"
-msgstr ""
+msgstr "Nepovezani"
 
-#: src/mesh-main-window.c:699
+#: src/mesh-main-window.c:733
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "No instance selected"
-msgstr ""
+msgstr "je ponovitev"
 
-#: src/mesh-main-window.c:704
+#: src/mesh-main-window.c:738
+#, fuzzy
 msgctxt "MinecraftInstance|"
 msgid "Minecraft %1"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
-#: src/mesh-main-window.c:724
+#: src/mesh-main-window.c:758
+#, fuzzy
 msgctxt "MinecraftInstance|"
 msgid ", has crashed."
 msgstr ""
+"Potem pa se je razvoj upočasnil. Leta 2020 so učinki Covid-19 postajali vse "
+"bolj očitni. Sprintov nismo mogli več imeti, zato ni več hiperproduktivnih "
+"osebnih razvojnih seans. Člani ekipe so zboleli, nekateri so bili hudo "
+"bolni. Dolgi covid je sesul mojo lastno produktivnost: veliko je dni, ko ne "
+"morem storiti ničesar, razen ležati v zatemnjeni sobi."
 
-#: src/mesh-main-window.c:739
+#: src/mesh-main-window.c:773
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Total playtime: %1 hours"
-msgstr ""
+msgstr "Skupna velikost prenosa: %1"
 
-#: src/mesh-main-window.c:739
+#: src/mesh-main-window.c:773
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Total playtime: %1"
-msgstr ""
+msgstr "Skupna velikost prenosa: %1"
 
-#: src/mesh-main-window.c:789
+#: src/mesh-main-window.c:823
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Kill the running instance."
-msgstr ""
+msgid "Stop the Running Instance"
+msgstr "POJAVITEV – Zaustavi zagnano aplikacijo"
 
-#: src/mesh-main-window.c:790
+#: src/mesh-main-window.c:824
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Launch the selected instance."
-msgstr ""
+msgid "Launch the Selected Instance"
+msgstr "Zaženi"
 
-#: src/mesh-main-window.c:791
-msgid "Stop"
-msgstr ""
-
-#: src/mesh-main-window.c:873 src/mesh-main-window.c:875
+#: src/mesh-main-window.c:907 src/mesh-main-window.c:909
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Create instance"
-msgstr ""
+msgstr "Ustvarjanje primerka vrste predloge %s je spodletelo\n"
 
-#: src/mesh-main-window.c:878
+#: src/mesh-main-window.c:912
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Delete group '%1'"
-msgstr ""
+msgstr "Združi %1"
 
-#: src/mesh-main-window.c:911
+#: src/mesh-main-window.c:956
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "Size: %1 pixels"
-msgstr ""
-
-#: src/mesh-main-window.c:1007
-msgctxt "MainWindow|"
-msgid "Settings"
-msgstr ""
-
-#: src/mesh-main-window.c:1011
-msgctxt "MainWindow|"
-msgid "Instance Settings"
-msgstr ""
-
-#: src/mesh-main-window.c:1017
-msgctxt "MainWindow|"
-msgid "Mods Folder"
-msgstr ""
-
-#: src/mesh-main-window.c:1024
-msgctxt "MainWindow|"
-msgid "File"
-msgstr ""
-
-#: src/mesh-main-window.c:1025
-msgctxt "MainWindow|"
-msgid "Edit"
-msgstr ""
-
-#: src/mesh-main-window.c:1026
-msgctxt "MainWindow|"
-msgid "Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:1027
-msgctxt "MainWindow|"
-msgid "View"
-msgstr ""
-
-#: src/mesh-main-window.c:1028
-msgctxt "MainWindow|"
-msgid "Folders"
-msgstr ""
-
-#: src/mesh-main-window.c:1029 src/mesh-main-window.c:1042
-msgctxt "MainWindow|"
-msgid "Accounts"
-msgstr ""
-
-#: src/mesh-main-window.c:1043
-msgctxt "MainWindow|"
-msgid "View Instance Folder"
-msgstr ""
+msgstr "Velikost v slik. točkah:"
 
 #: src/mesh-main-window.c:1044
 msgctxt "MainWindow|"
-msgid "View Central Mods Folder"
-msgstr ""
+msgid "Settings"
+msgstr "Nastavitve"
 
 #: src/mesh-main-window.c:1048
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Report a Bug"
-msgstr ""
+msgid "Instance Settings"
+msgstr "je ponovitev"
 
-#: src/mesh-main-window.c:1050
+#: src/mesh-main-window.c:1054
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Discord"
-msgstr ""
+msgid "Mods Folder"
+msgstr "Mapa"
 
-#: src/mesh-main-window.c:1052
+#: src/mesh-main-window.c:1061
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Reddit"
-msgstr ""
+msgid "File"
+msgstr "Datoteka"
 
-#: src/mesh-main-window.c:1055
+#: src/mesh-main-window.c:1062
 msgctxt "MainWindow|"
-msgid "Support %1"
-msgstr ""
+msgid "Edit"
+msgstr "Uredi"
 
 #: src/mesh-main-window.c:1063
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "About %1"
-msgstr ""
+msgid "Instance"
+msgstr "Primerek"
 
-#: src/mesh-main-window.c:1078
-msgid "Instance Actions"
-msgstr ""
+#: src/mesh-main-window.c:1064
+msgctxt "MainWindow|"
+msgid "View"
+msgstr "Pogled"
+
+#: src/mesh-main-window.c:1065
+msgctxt "MainWindow|"
+msgid "Folders"
+msgstr "Mape"
+
+#: src/mesh-main-window.c:1066 src/mesh-main-window.c:1080
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Accounts"
+msgstr "Računi"
 
 #: src/mesh-main-window.c:1081
-msgid "View"
-msgstr ""
-
-#: src/mesh-main-window.c:1091
+#, fuzzy
 msgctxt "MainWindow|"
-msgid "Modrinth Pack"
-msgstr ""
+msgid "View Instance Folder"
+msgstr "Poglej mapo podatkov"
+
+#: src/mesh-main-window.c:1082
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "View Central Mods Folder"
+msgstr "_Poglej mapo"
+
+#: src/mesh-main-window.c:1084
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "About %1"
+msgstr "Podatki o %1"
 
 #: src/mesh-main-window.c:1092
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Report a Bug"
+msgstr "Pošlji poročilo o hrošču"
+
+#: src/mesh-main-window.c:1105
+#, fuzzy
+msgid "Instance Actions"
+msgstr "Dejanja"
+
+#: src/mesh-main-window.c:1108
+msgid "View"
+msgstr "Pogled"
+
+#: src/mesh-main-window.c:1118
+#, fuzzy
+msgctxt "MainWindow|"
+msgid "Modrinth Pack"
+msgstr "Paket modifikacij Modrinth"
+
+#: src/mesh-main-window.c:1119
+#, fuzzy
 msgctxt "MainWindow|"
 msgid "CurseForge Pack"
-msgstr ""
+msgstr "Pakiraj"
 
-#: src/mesh-main-window.c:1101
+#: src/mesh-main-window.c:1128
+#, fuzzy
 msgid "Launch Options"
-msgstr ""
+msgstr "Možnosti gnote ob zagonu"
 
-#: src/mesh-main-window.c:1145
+#: src/mesh-main-window.c:1172
+#, fuzzy
 msgid "Icon Size"
-msgstr ""
+msgstr "Velikost ikon"
 
-#: src/mesh-main-window.c:1195 src/mesh-main-window.c:1197
-#: src/mesh-main-window.c:1324
+#: src/mesh-main-window.c:1223 src/mesh-main-window.c:1225
+#: src/mesh-main-window.c:1368
+#, fuzzy
 msgid "Search Instances"
-msgstr ""
+msgstr "_Primeri"
 
-#: src/mesh-main-window.c:1314
+#: src/mesh-main-window.c:1347
+#, fuzzy
 msgid "No Instances"
+msgstr "_Primeri"
+
+#: src/mesh-main-window.c:1348
+msgid ""
+"Create an instance for Minecraft: Java Edition or import an existing modpack."
 msgstr ""
 
 #: src/mesh-managed-pack-page.c:154
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "No changelog available for this version!"
-msgstr ""
+msgstr "Na voljo je nova različica Gitke:"
 
 #: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:493
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Update Pack"
-msgstr ""
+msgstr "Pakiraj"
 
-#: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:718
+#: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:723
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Fetching versions..."
-msgstr ""
+msgstr "Različica"
 
 #: src/mesh-managed-pack-page.c:169
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Cannot update!"
-msgstr ""
+msgstr "Ni mogoče namestiti posodobitev iz nezaupljivih virov"
 
 #: src/mesh-managed-pack-page.c:247 src/mesh-managed-pack-page.c:292
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Failed to request changelog data for this modpack."
-msgstr ""
+msgstr "Zahteva za pridobivanje poti je spodletela."
 
 #: src/mesh-managed-pack-page.c:258 src/mesh-managed-pack-page.c:360
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Fetching changelogs..."
-msgstr ""
+msgstr "Pridobivanje virov ..."
 
 #: src/mesh-managed-pack-page.c:288
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Failed to search for available versions."
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-managed-pack-page.c:334
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "%1 (Current)"
-msgstr ""
+msgstr "Pretvori trenutno plast iz %1"
 
 #: src/mesh-managed-pack-page.c:387
 msgctxt "ManagedPackPage|"
@@ -3268,12 +3733,13 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:451
 msgctxt "ManagedPackPage|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-managed-pack-page.c:493
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Abort"
-msgstr ""
+msgstr "Prekini"
 
 #: src/mesh-managed-pack-page.c:523
 msgctxt "ManagedPackPage|"
@@ -3286,14 +3752,16 @@ msgid ""
 msgstr ""
 
 #: src/mesh-managed-pack-page.c:526
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Change instance name"
-msgstr ""
+msgstr "Ime D-Bus za uporabo v programu"
 
 #: src/mesh-managed-pack-page.c:554
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Instance is running"
-msgstr ""
+msgstr "GIMP je že zagnan."
 
 #: src/mesh-managed-pack-page.c:555
 msgctxt "ManagedPackPage|"
@@ -3303,9 +3771,10 @@ msgid ""
 msgstr ""
 
 #: src/mesh-managed-pack-page.c:569
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Pack file list unavailable"
-msgstr ""
+msgstr "ni razpoložljivo"
 
 #: src/mesh-managed-pack-page.c:570
 msgctxt "ManagedPackPage|"
@@ -3317,7 +3786,7 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:593
 msgctxt "ManagedPackPage|"
 msgid "No URL"
-msgstr ""
+msgstr "Ni naslova URL"
 
 #: src/mesh-managed-pack-page.c:593
 msgctxt "ManagedPackPage|"
@@ -3327,153 +3796,197 @@ msgid ""
 msgstr ""
 
 #: src/mesh-managed-pack-page.c:602
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "\"%1\" is not a valid http or https URL."
-msgstr ""
+msgstr "Naslov URL ni veljaven naslov http:// niti https://"
 
 #: src/mesh-managed-pack-page.c:603
 msgctxt "ManagedPackPage|"
 msgid "Invalid URL"
-msgstr ""
+msgstr "Neveljaven naslov URL"
 
 #: src/mesh-managed-pack-page.c:623
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Choose update file"
-msgstr ""
+msgstr "Izberite datoteko ..."
 
 #: src/mesh-managed-pack-page.c:627
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "CurseForge pack"
-msgstr ""
+msgstr "Pakiraj"
 
 #: src/mesh-managed-pack-page.c:627
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Modrinth pack"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
-#: src/mesh-managed-pack-page.c:685
+#: src/mesh-managed-pack-page.c:688
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Pack Information"
-msgstr ""
+msgstr "Pakiraj"
 
-#: src/mesh-managed-pack-page.c:692
+#: src/mesh-managed-pack-page.c:695
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Pack Name:"
-msgstr ""
+msgstr "Pakiraj"
 
-#: src/mesh-managed-pack-page.c:693
+#: src/mesh-managed-pack-page.c:696
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Current version:"
-msgstr ""
+msgstr "Trenutna različica"
 
-#: src/mesh-managed-pack-page.c:694
+#: src/mesh-managed-pack-page.c:697
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Provider information:"
-msgstr ""
+msgstr "Ponudnik"
 
-#: src/mesh-managed-pack-page.c:699
+#: src/mesh-managed-pack-page.c:704
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Update to version:"
 msgstr ""
+"G'MIC: Posodobitev na 3.7.4.1 ([sprememba](https://invent.kde.org/graphics/"
+"krita/-/merge_requests/2719), avtor Ivan Yossi)."
 
-#: src/mesh-managed-pack-page.c:708
+#: src/mesh-managed-pack-page.c:713
 msgctxt "ManagedPackPage|"
 msgid "URL:"
-msgstr ""
+msgstr "Naslov URL:"
 
-#: src/mesh-managed-pack-page.c:719
+#: src/mesh-managed-pack-page.c:724
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Update From File"
-msgstr ""
+msgstr "Pot za zagon poizvedbe ali posodobitve iz datoteke"
 
-#: src/mesh-managed-pack-page.c:722
+#: src/mesh-managed-pack-page.c:727
 msgctxt "ManagedPackPage|"
 msgid "Changelog"
-msgstr ""
+msgstr "Zapisnik sprememb"
 
-#: src/mesh-managed-pack-page.c:731
+#: src/mesh-managed-pack-page.c:737
+#, fuzzy
 msgctxt "ManagedPackPage|"
 msgid "Reload page"
-msgstr ""
+msgstr "Ponovno naloži stran"
 
 #: src/mesh-managed-pack-versions.c:143
+#, fuzzy
 msgid " for %1"
-msgstr ""
+msgstr "1"
 
-#: src/mesh-mcedit-tool.c:56
+#: src/mesh-mcedit-tool.c:52
+#, fuzzy
 msgctxt "MCEdit"
 msgid "Path does not seem to be a MCEdit path"
-msgstr ""
-
-#: src/mesh-minecraft-page.c:33
-msgctxt "MinecraftPage|"
-msgid "Start Minecraft maximized?"
-msgstr ""
+msgstr "Pot »%s« ne vodi do poštnega predala."
 
 #: src/mesh-minecraft-page.c:34
+#, fuzzy
 msgctxt "MinecraftPage|"
-msgid "Use system installation of GLFW"
-msgstr ""
+msgid "Start Minecraft maximized?"
+msgstr "Razpeto"
 
 #: src/mesh-minecraft-page.c:35
+#, fuzzy
 msgctxt "MinecraftPage|"
-msgid "Use system installation of OpenAL"
-msgstr ""
+msgid "Use system installation of GLFW"
+msgstr "Ali želite nadaljevati s temi spremembami sistemske namestitve?"
 
 #: src/mesh-minecraft-page.c:36
+#, fuzzy
 msgctxt "MinecraftPage|"
-msgid "Show time spent playing instances"
-msgstr ""
+msgid "Use system installation of OpenAL"
+msgstr "Ali želite nadaljevati s temi spremembami sistemske namestitve?"
 
 #: src/mesh-minecraft-page.c:37
+#, fuzzy
+msgctxt "MinecraftPage|"
+msgid "Show time spent playing instances"
+msgstr "Pokaži čas"
+
+#: src/mesh-minecraft-page.c:38
 msgctxt "MinecraftPage|"
 msgid "Show time spent playing across all instances"
 msgstr ""
 
-#: src/mesh-minecraft-page.c:38
+#: src/mesh-minecraft-page.c:39
+#, fuzzy
 msgctxt "MinecraftPage|"
 msgid "Record time spent playing instances"
-msgstr ""
+msgstr "Zabeleži najboljši čas dveh poskusov."
 
-#: src/mesh-minecraft-page.c:39
+#: src/mesh-minecraft-page.c:40
+#, fuzzy
 msgctxt "MinecraftPage|"
 msgid "Show time spent playing in hours only"
-msgstr ""
+msgstr "Pokaži le del_ovne ure"
 
-#: src/mesh-minecraft-page.c:71
+#: src/mesh-minecraft-page.c:82
 msgctxt "MinecraftPage|"
 msgid "Window Size"
-msgstr ""
+msgstr "Velikost okna"
 
-#: src/mesh-minecraft-page.c:72
+#: src/mesh-minecraft-page.c:83
+#, fuzzy
 msgctxt "MinecraftPage|"
 msgid "Native library workarounds"
-msgstr ""
+msgstr "Omogoči _izmikanje hroščem"
 
-#: src/mesh-minecraft-page.c:73
+#: src/mesh-minecraft-page.c:84
+#, fuzzy
 msgctxt "MinecraftPage|"
 msgid "Game time"
+msgstr "Igra"
+
+#: src/mesh-minecraft-page.c:85
+#, fuzzy
+msgctxt "MinecraftPage|"
+msgid "Game launch"
+msgstr "Zaženite igro z določenim uid"
+
+#: src/mesh-minecraft-page.c:86
+msgctxt "MinecraftPage|"
+msgid ""
+"Automatic picks Direct Java for current instances and the launcher part for "
+"applet-era instances and profiler launches."
 msgstr ""
 
-#: src/mesh-minecraft-page.c:78
+#: src/mesh-minecraft-page.c:92
+#, fuzzy
+msgctxt "MinecraftPage|"
+msgid "Launch method"
+msgstr "Metoda:"
+
+#: src/mesh-minecraft-page.c:98
 msgctxt "MinecraftPage|"
 msgid "Window width"
-msgstr ""
+msgstr "Širina okna"
 
-#: src/mesh-minecraft-page.c:78
+#: src/mesh-minecraft-page.c:98
 msgctxt "MinecraftPage|"
 msgid "Window height"
-msgstr ""
+msgstr "Višina okna"
 
-#: src/mesh-minecraft-page.c:89
+#: src/mesh-minecraft-page.c:109
+#, fuzzy
 msgctxt "MinecraftPage|"
 msgid "Minecraft"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-mod-folder-page.c:257
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Select %1"
-msgstr ""
+msgstr "Izberi cilj 1"
 
 #: src/mesh-mod-folder-page.c:442
 #, c-format
@@ -3484,44 +3997,56 @@ msgstr[1] ""
 msgstr[2] ""
 msgstr[3] ""
 
-#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1239
+#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1241
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Reset Metadata"
-msgstr ""
+msgstr "Metapodatki"
 
-#: src/mesh-mod-folder-page.c:517
+#: src/mesh-mod-folder-page.c:446
+#, fuzzy
+msgid "Reset"
+msgstr "Ponastavi"
+
+#: src/mesh-mod-folder-page.c:518
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Some updates failed to download: %1"
-msgstr ""
+msgstr "Prejemanje datotek posodobitev je spodletelo: "
 
-#: src/mesh-mod-folder-page.c:517
+#: src/mesh-mod-folder-page.c:518
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Some files failed to download: %1"
-msgstr ""
+msgstr "Uvoz nekaterih datotek je spodletel"
 
-#: src/mesh-mod-folder-page.c:518
+#: src/mesh-mod-folder-page.c:519
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Update Failed"
-msgstr ""
+msgstr "Posodobitev kontrolne vsote ni uspela"
 
-#: src/mesh-mod-folder-page.c:518
+#: src/mesh-mod-folder-page.c:519
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Download Failed"
-msgstr ""
+msgstr "Prenos ni uspel."
 
-#: src/mesh-mod-folder-page.c:554 src/mesh-mod-folder-page.c:614
-#: src/mesh-mod-folder-page.c:691 src/mesh-mod-folder-page.c:822
-#: src/mesh-mod-folder-page.c:941
+#: src/mesh-mod-folder-page.c:555 src/mesh-mod-folder-page.c:615
+#: src/mesh-mod-folder-page.c:692 src/mesh-mod-folder-page.c:823
+#: src/mesh-mod-folder-page.c:943
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Abort"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:573
-msgctxt "ModFolderPage|"
-msgid "Restricted Downloads"
-msgstr ""
+msgstr "Prekini"
 
 #: src/mesh-mod-folder-page.c:574
+#, fuzzy
+msgctxt "ModFolderPage|"
+msgid "Restricted Downloads"
+msgstr "Prenosi"
+
+#: src/mesh-mod-folder-page.c:575
 msgctxt "ModFolderPage|"
 msgid ""
 "The authors of these files have blocked downloads outside the CurseForge "
@@ -3531,40 +4056,45 @@ msgid ""
 "into place."
 msgstr ""
 
-#: src/mesh-mod-folder-page.c:636
+#: src/mesh-mod-folder-page.c:637
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Nothing to do"
-msgstr ""
+msgstr "Nič ni za storiti"
 
-#: src/mesh-mod-folder-page.c:637
+#: src/mesh-mod-folder-page.c:638
 msgctxt "ModFolderPage|"
 msgid ""
 "Every selected mod (and its dependencies) is already installed at the "
 "requested version."
 msgstr ""
 
-#: src/mesh-mod-folder-page.c:655 src/mesh-mod-folder-page.c:738
-#: src/mesh-mod-folder-page.c:1238
+#: src/mesh-mod-folder-page.c:656 src/mesh-mod-folder-page.c:739
+#: src/mesh-mod-folder-page.c:1240
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Verify Dependencies"
-msgstr ""
+msgstr "Ne preverjaj/namesti odvisnosti izvajalnikov"
 
-#: src/mesh-mod-folder-page.c:656
+#: src/mesh-mod-folder-page.c:657
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Every dependency of the installed mods is present."
-msgstr ""
+msgstr "Paket %s trenutno ni nameščen, a ima še vedno shranjene podatke."
 
-#: src/mesh-mod-folder-page.c:719
+#: src/mesh-mod-folder-page.c:720
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Cannot Verify Dependencies"
-msgstr ""
+msgstr "Ne preverjaj/namesti odvisnosti izvajalnikov"
 
-#: src/mesh-mod-folder-page.c:719 src/mesh-mod-folder-page.c:934
+#: src/mesh-mod-folder-page.c:720 src/mesh-mod-folder-page.c:936
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "This instance has no Minecraft version configured."
-msgstr ""
+msgstr "Dokument ni datoteka ipuz: nima različice."
 
-#: src/mesh-mod-folder-page.c:739
+#: src/mesh-mod-folder-page.c:740
 msgctxt "ModFolderPage|"
 msgid ""
 "None of the installed mods has a recorded origin, so there is nothing to "
@@ -3572,156 +4102,190 @@ msgid ""
 "checked from then on."
 msgstr ""
 
-#: src/mesh-mod-folder-page.c:770
+#: src/mesh-mod-folder-page.c:771
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Cannot Change Version"
-msgstr ""
+msgstr "Nadgradnja neposredno z različice %d ni mogoča"
 
-#: src/mesh-mod-folder-page.c:852
+#: src/mesh-mod-folder-page.c:853
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Select %1 version"
-msgstr ""
+msgstr "Različica %1"
 
-#: src/mesh-mod-folder-page.c:870
+#: src/mesh-mod-folder-page.c:871
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "No Mod Loader"
-msgstr ""
+msgstr "©mod"
 
-#: src/mesh-mod-folder-page.c:870
+#: src/mesh-mod-folder-page.c:871
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Could not read this instance's components."
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:874
-msgctxt "ModFolderPage|"
-msgid "Install a Mod Loader"
-msgstr ""
+msgstr "Ni mogoče prebrati »%s« kot datuma"
 
 #: src/mesh-mod-folder-page.c:875
+#, fuzzy
+msgctxt "ModFolderPage|"
+msgid "Install a Mod Loader"
+msgstr "©mod"
+
+#: src/mesh-mod-folder-page.c:876
 msgctxt "ModFolderPage|"
 msgid "Choose a mod loader to install for this instance."
 msgstr ""
 
-#: src/mesh-mod-folder-page.c:934
+#: src/mesh-mod-folder-page.c:880
+msgid "Continue"
+msgstr "Nadaljuj"
+
+#: src/mesh-mod-folder-page.c:936
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Cannot Check Updates"
-msgstr ""
+msgstr "Preveri za posodobitve"
 
-#: src/mesh-mod-folder-page.c:1073
+#: src/mesh-mod-folder-page.c:1075
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Enabled"
-msgstr ""
+msgstr "Omogočeno"
 
-#: src/mesh-mod-folder-page.c:1230
+#: src/mesh-mod-folder-page.c:1232
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Add"
-msgstr ""
+msgstr "Dodaj"
 
-#: src/mesh-mod-folder-page.c:1234
+#: src/mesh-mod-folder-page.c:1236
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Download"
-msgstr ""
+msgstr "Prenosi"
 
-#: src/mesh-mod-folder-page.c:1236 src/mesh-mod-folder-page.c:1240
+#: src/mesh-mod-folder-page.c:1238 src/mesh-mod-folder-page.c:1242
 msgctxt "ModFolderPage|"
 msgid "Check for Updates"
-msgstr ""
+msgstr "Preveri obstoj posodobitev"
 
-#: src/mesh-mod-folder-page.c:1241
+#: src/mesh-mod-folder-page.c:1243
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Change Version"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1245
-msgctxt "ModFolderPage|"
-msgid "Remove"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1246
-msgctxt "ModFolderPage|"
-msgid "Enable"
-msgstr ""
+msgstr "Različica"
 
 #: src/mesh-mod-folder-page.c:1247
 msgctxt "ModFolderPage|"
-msgid "Disable"
-msgstr ""
+msgid "Remove"
+msgstr "Odstrani"
+
+#: src/mesh-mod-folder-page.c:1248
+msgctxt "ModFolderPage|"
+msgid "Enable"
+msgstr "Omogoči"
 
 #: src/mesh-mod-folder-page.c:1249
 msgctxt "ModFolderPage|"
-msgid "View Configs"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1250
-msgctxt "ModFolderPage|"
-msgid "View Folder"
-msgstr ""
+msgid "Disable"
+msgstr "Onemogoči"
 
 #: src/mesh-mod-folder-page.c:1251
+#, fuzzy
 msgctxt "ModFolderPage|"
-msgid "View Homepage"
-msgstr ""
+msgid "View Configs"
+msgstr "Pogled"
 
 #: src/mesh-mod-folder-page.c:1252
+#, fuzzy
+msgctxt "ModFolderPage|"
+msgid "View Folder"
+msgstr "_Poglej mapo"
+
+#: src/mesh-mod-folder-page.c:1253
+#, fuzzy
+msgctxt "ModFolderPage|"
+msgid "View Homepage"
+msgstr "Domača stran"
+
+#: src/mesh-mod-folder-page.c:1254
+#, fuzzy
 msgctxt "ModFolderPage|"
 msgid "Export List"
-msgstr ""
+msgstr "Izpiši izvozne filtre/zapise in končaj"
 
-#: src/mesh-mod-folder-page.c:1255
+#: src/mesh-mod-folder-page.c:1257
 msgctxt "ModFolderPage|"
 msgid "Filter:"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1264
-msgctxt "ModFolderPage|"
-msgid "Name"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1265
-msgctxt "ModFolderPage|"
-msgid "Version"
-msgstr ""
+msgstr "Filter:"
 
 #: src/mesh-mod-folder-page.c:1266
+#, fuzzy
+msgctxt "ModFolderPage|"
+msgid "Name"
+msgstr "Ime"
+
+#: src/mesh-mod-folder-page.c:1267
+msgctxt "ModFolderPage|"
+msgid "Version"
+msgstr "Različica"
+
+#: src/mesh-mod-folder-page.c:1268
 msgctxt "ModFolderPage|"
 msgid "File name"
-msgstr ""
-
-#: src/mesh-mod-install-conflict-analyzer.c:59
-msgid "Fresh"
-msgstr ""
+msgstr "Ime datoteke"
 
 #: src/mesh-mod-install-conflict-analyzer.c:61
-msgid "Already installed"
-msgstr ""
+#, fuzzy
+msgid "Fresh"
+msgstr "Sveže modra"
 
-#: src/mesh-mod-install-conflict-analyzer.c:65
-msgid "Name conflict"
-msgstr ""
+#: src/mesh-mod-install-conflict-analyzer.c:63
+#, fuzzy
+msgid "Already installed"
+msgstr "Že nameščeno"
 
 #: src/mesh-mod-install-conflict-analyzer.c:67
+#, fuzzy
+msgid "Name conflict"
+msgstr ""
+"Ko boste pozvani za novo ime profila, vnesite enako ime kot trenuten profil. "
+"Po pritisku na gumb <gui>V redu</gui> boste obveščeni o sporu imen."
+
+#: src/mesh-mod-install-conflict-analyzer.c:69
+#, fuzzy
 msgid "File name clash"
-msgstr ""
+msgstr "Ime datoteke"
 
-#: src/mesh-mod-install-conflict-analyzer.c:104
+#: src/mesh-mod-install-conflict-analyzer.c:106
+#, fuzzy
 msgid "Same version already installed (%1)"
-msgstr ""
+msgstr "Razširitev »%s« je že nameščena z isto različico."
 
-#: src/mesh-mod-install-conflict-analyzer.c:109
+#: src/mesh-mod-install-conflict-analyzer.c:111
+#, fuzzy
 msgid "Will replace %1 (version %2 → %3)"
 msgstr ""
+"%1 %2\n"
+"%3°"
 
-#: src/mesh-mod-install-conflict-analyzer.c:120
+#: src/mesh-mod-install-conflict-analyzer.c:122
+#, fuzzy
 msgid "%1 already provides this mod (%2)"
-msgstr ""
+msgstr "%1  %2"
 
-#: src/mesh-mod-install-conflict-analyzer.c:120
+#: src/mesh-mod-install-conflict-analyzer.c:122
+#, fuzzy
 msgid "Local copy"
 msgstr ""
+"Potrdilo oddaljenega strežnika »%s« se ne sklada s krajevno kopijo. Morda se "
+"neka druga naprava izdaja za ciljni strežnik.."
 
-#: src/mesh-mod-install-conflict-analyzer.c:129
+#: src/mesh-mod-install-conflict-analyzer.c:131
+#, fuzzy
 msgid "A different file named %1 is already installed and will be replaced"
-msgstr ""
+msgstr "Mapa z imenom »{1}« že obstaja. Uporabite drugačno ime."
 
 #: src/mesh-mod-update-dialog.c:86
 msgctxt "ModUpdateDialog|"
@@ -3730,81 +4294,91 @@ msgid ""
 msgstr ""
 
 #: src/mesh-mod-update-dialog.c:88
+#, fuzzy
 msgctxt "ModUpdateDialog|"
 msgid "Available Mod Updates"
-msgstr ""
+msgstr "Razpoložljive posodobitve"
 
 #: src/mesh-mod-update-dialog.c:89
+#, fuzzy
 msgctxt "ModUpdateDialog|"
 msgid "All mods are up to date."
-msgstr ""
-
-#: src/mesh-mod-update-dialog.c:102
-msgctxt "ModUpdateDialog|"
-msgid "Mod"
-msgstr ""
+msgstr "Vsi paketi so posodobljeni!"
 
 #: src/mesh-mod-update-dialog.c:103
+#, fuzzy
 msgctxt "ModUpdateDialog|"
-msgid "Source"
-msgstr ""
+msgid "Mod"
+msgstr "©mod"
 
 #: src/mesh-mod-update-dialog.c:104
+#, fuzzy
 msgctxt "ModUpdateDialog|"
-msgid "Current"
-msgstr ""
+msgid "Source"
+msgstr "Vir"
 
 #: src/mesh-mod-update-dialog.c:105
+#, fuzzy
+msgctxt "ModUpdateDialog|"
+msgid "Current"
+msgstr "Trenutna"
+
+#: src/mesh-mod-update-dialog.c:106
+#, fuzzy
 msgctxt "ModUpdateDialog|"
 msgid "New"
-msgstr ""
+msgstr "Novo"
 
-#: src/mesh-mod-update-dialog.c:121
+#: src/mesh-mod-update-dialog.c:122
+#, fuzzy
 msgctxt "ModUpdateDialog|"
 msgid ""
 "%1 → %2\n"
 "File: %3 → %4"
-msgstr ""
-
-#: src/mesh-mod-update-dialog.c:132
-msgctxt "ModUpdateDialog|"
-msgid "Select all"
-msgstr ""
+msgstr "1, 2, 3, 4"
 
 #: src/mesh-mod-update-dialog.c:133
+#, fuzzy
+msgctxt "ModUpdateDialog|"
+msgid "Select all"
+msgstr "Izberi vse"
+
+#: src/mesh-mod-update-dialog.c:134
 msgctxt "ModUpdateDialog|"
 msgid "Select none"
-msgstr ""
+msgstr "Brez izbora"
 
-#: src/mesh-mod-update-dialog.c:142
+#: src/mesh-mod-update-dialog.c:143
 msgctxt "ModUpdateDialog|"
 msgid "Update"
-msgstr ""
+msgstr "Posodobi"
 
 #: src/mesh-modrinth-export-dialog.c:141
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Select global datapacks folder"
-msgstr ""
+msgstr "Izbor _mape …"
 
 #: src/mesh-modrinth-export-dialog.c:141
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Select modpack file"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
 #: src/mesh-modrinth-export-dialog.c:179
 msgctxt "ModrinthExportDialog|"
 msgid "Warnings"
-msgstr ""
+msgstr "Opozorila"
 
 #: src/mesh-modrinth-export-dialog.c:190 src/mesh-modrinth-export-dialog.c:235
 msgctxt "ModrinthExportDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-modrinth-export-dialog.c:204
 msgctxt "ModrinthExportDialog|"
 msgid "Stop"
-msgstr ""
+msgstr "Ustavi"
 
 #: src/mesh-modrinth-export-dialog.c:268
 msgctxt "ModrinthExportDialog|"
@@ -3817,67 +4391,72 @@ msgstr ""
 #: src/mesh-modrinth-export-dialog.c:276
 msgctxt "ModrinthExportDialog|"
 msgid "Warning"
-msgstr ""
+msgstr "Opozorilo"
 
 #: src/mesh-modrinth-export-dialog.c:311
 msgctxt "ModrinthExportDialog|"
 msgid "Browse..."
-msgstr ""
+msgstr "Prebrskaj ..."
 
 #: src/mesh-modrinth-export-dialog.c:327
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Export Modrinth modpack"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
 #: src/mesh-modrinth-export-dialog.c:335
 msgctxt "ModrinthExportDialog|"
 msgid "Metadata"
-msgstr ""
+msgstr "Metapodatki"
 
 #: src/mesh-modrinth-export-dialog.c:338
 msgctxt "ModrinthExportDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Ime"
 
 #: src/mesh-modrinth-export-dialog.c:339
 msgctxt "ModrinthExportDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Različica"
 
 #: src/mesh-modrinth-export-dialog.c:340
 msgctxt "ModrinthExportDialog|"
 msgid "Description"
-msgstr ""
+msgstr "Opis"
 
 #: src/mesh-modrinth-export-dialog.c:344
 msgctxt "ModrinthExportDialog|"
 msgid "Export Options"
-msgstr ""
+msgstr "Možnosti Izvoza"
 
 #: src/mesh-modrinth-export-dialog.c:346
 msgctxt "ModrinthExportDialog|"
 msgid "File"
-msgstr ""
+msgstr "Datoteka"
 
 #: src/mesh-modrinth-export-dialog.c:347
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Include Minecraft config"
-msgstr ""
+msgstr "Vključi prilagoditvene datoteke"
 
 #: src/mesh-modrinth-export-dialog.c:348
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Include mod configs"
-msgstr ""
+msgstr "©mod"
 
 #: src/mesh-modrinth-export-dialog.c:349
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Include resource packs"
-msgstr ""
+msgstr "Svežnji virov za Krito."
 
 #: src/mesh-modrinth-export-dialog.c:350
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Include shader packs"
-msgstr ""
+msgstr "Senčilnik Godot Engine"
 
 #: src/mesh-modrinth-export-dialog.c:351
 msgctxt "ModrinthExportDialog|"
@@ -3894,9 +4473,10 @@ msgid ""
 msgstr ""
 
 #: src/mesh-modrinth-export-dialog.c:353
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Include global datapacks folder:"
-msgstr ""
+msgstr "Vključi mapo"
 
 #: src/mesh-modrinth-export-dialog.c:354
 msgctxt "ModrinthExportDialog|"
@@ -3904,58 +4484,64 @@ msgid "Use this if your modpack contains a mod which adds global datapacks."
 msgstr ""
 
 #: src/mesh-modrinth-pack-manifest.c:300
+#, fuzzy
 msgctxt "InstanceImportTask|"
 msgid "Downloading mods..."
-msgstr ""
+msgstr "Poteka prejemanje …"
 
-#: src/mesh-net-job.c:127
+#: src/mesh-net-job.c:129
+#, fuzzy
 msgctxt "NetJob|"
 msgid "%1 of %2"
-msgstr ""
+msgstr "%1 in %2"
 
-#: src/mesh-net-job.c:135
+#: src/mesh-net-job.c:137
+#, fuzzy
 msgctxt "NetJob|"
 msgid "%1 out of %2 files done"
-msgstr ""
+msgstr "V:%1, Položaj: %2"
 
 #: src/mesh-new-component-dialog.c:64 src/mesh-new-component-dialog.c:122
 msgctxt "NewComponentDialog|"
 msgid "uid"
-msgstr ""
+msgstr "uid"
 
 #: src/mesh-new-component-dialog.c:118
+#, fuzzy
 msgctxt "NewComponentDialog|"
 msgid "Add Empty Component"
-msgstr ""
+msgstr "Ni mogoče dodati časovnega območja brez enote"
 
 #: src/mesh-new-component-dialog.c:121
+#, fuzzy
 msgctxt "NewComponentDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Ime"
 
-#: src/mesh-new-instance-dialog.c:259
+#: src/mesh-new-instance-dialog.c:283
+#, fuzzy
 msgctxt "NewInstanceDialog|"
 msgid "New Instance"
-msgstr ""
+msgstr "Odpri novo okno programa 1"
 
-#: src/mesh-new-instance-dialog.c:295
+#: src/mesh-new-instance-dialog.c:328
 msgctxt "NewInstanceDialog|"
 msgid "Folder:"
-msgstr ""
+msgstr "Mapa:"
 
-#: src/mesh-new-instance-dialog.c:303
+#: src/mesh-new-instance-dialog.c:336
 msgctxt "NewInstanceDialog|"
 msgid "Reset"
-msgstr ""
+msgstr "Ponastavi"
 
-#: src/mesh-new-instance-dialog.c:315
+#: src/mesh-new-instance-dialog.c:348
 msgid "Create"
-msgstr ""
+msgstr "Ustvari"
 
 #: src/mesh-notes-page.c:58
 msgctxt "NotesPage|"
 msgid "Notes"
-msgstr ""
+msgstr "Opombe"
 
 #: src/mesh-offline-name-dialog.c:55
 msgctxt "OfflineNameDialog|"
@@ -3965,12 +4551,13 @@ msgstr ""
 #: src/mesh-offline-name-dialog.c:56
 msgctxt "OfflineNameDialog|"
 msgid "Player name"
-msgstr ""
+msgstr "Ime igralca"
 
 #: src/mesh-offline-name-dialog.c:61
+#, fuzzy
 msgctxt "OfflineNameDialog|"
 msgid "Retry Online"
-msgstr ""
+msgstr "Poskusi znova"
 
 #: src/mesh-other-logs-page.c:154
 msgctxt "OtherLogsPage|"
@@ -3980,121 +4567,146 @@ msgid ""
 msgstr ""
 
 #: src/mesh-other-logs-page.c:156
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "The file (%1) is not readable."
-msgstr ""
+msgstr "%1 ni mogoče brati"
 
 #: src/mesh-other-logs-page.c:159
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Unable to open %1 for reading: %2"
-msgstr ""
+msgstr "Datoteke ni mogoče odpreti za branje"
 
 #: src/mesh-other-logs-page.c:160 src/mesh-other-logs-page.c:288
 #: src/mesh-other-logs-page.c:295
 msgctxt "OtherLogsPage|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-other-logs-page.c:259
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Log upload"
-msgstr ""
+msgstr "Pr_enesi na strežnik"
 
 #: src/mesh-other-logs-page.c:259
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Are you sure you want to upload this log file?"
-msgstr ""
+msgstr "Ali ste prepričani, da se želite odjaviti iz te seje?"
 
 #: src/mesh-other-logs-page.c:287
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Unable to delete %1: %2"
-msgstr ""
+msgstr "Izbriši %1 (%2, %3)"
 
 #: src/mesh-other-logs-page.c:294
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid ""
 "Couldn't delete some files:\n"
 "%1"
-msgstr ""
+msgstr "Pravice ni bilo mogoče izbrisati"
 
 #: src/mesh-other-logs-page.c:312
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid ""
 "Do you really want to delete these files?\n"
 "%1"
-msgstr ""
+msgstr "Ali zares želite izbrisati predlogo »%s«?"
 
 #: src/mesh-other-logs-page.c:312
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Do you really want to delete %1?"
-msgstr ""
+msgstr "Ali res želite izbrisati »{}«?"
 
 #: src/mesh-other-logs-page.c:313
 msgctxt "OtherLogsPage|"
 msgid "Clean up"
-msgstr ""
+msgstr "Počisti"
 
-#: src/mesh-other-logs-page.c:313 src/mesh-other-logs-page.c:387
+#: src/mesh-other-logs-page.c:313 src/mesh-other-logs-page.c:389
 msgctxt "OtherLogsPage|"
 msgid "Delete"
-msgstr ""
+msgstr "Izbriši"
 
 #: src/mesh-other-logs-page.c:314
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Do you really want to delete all log files?"
-msgstr ""
+msgstr "Ali zares želite izbrisati predlogo »%s«?"
 
-#: src/mesh-other-logs-page.c:377 src/mesh-other-logs-page.c:404
+#: src/mesh-other-logs-page.c:377 src/mesh-other-logs-page.c:411
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Other logs"
-msgstr ""
+msgstr "Zapisniki"
 
-#: src/mesh-other-logs-page.c:386
+#: src/mesh-other-logs-page.c:388
 msgctxt "OtherLogsPage|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiraj"
 
-#: src/mesh-other-logs-page.c:389
+#: src/mesh-other-logs-page.c:393
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Naloži"
 
-#: src/mesh-other-logs-page.c:391
+#: src/mesh-other-logs-page.c:396
 msgctxt "OtherLogsPage|"
 msgid "Clean"
-msgstr ""
+msgstr "Počisti"
 
-#: src/mesh-other-logs-page.c:392
+#: src/mesh-other-logs-page.c:397
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Reload"
-msgstr ""
+msgstr "Ponovno naloži"
 
-#: src/mesh-other-logs-page.c:395
+#: src/mesh-other-logs-page.c:402
+#, fuzzy
 msgctxt "OtherLogsPage|"
 msgid "Search:"
-msgstr ""
+msgstr "Poišči:"
 
-#: src/mesh-other-logs-page.c:395
+#: src/mesh-other-logs-page.c:402
 msgctxt "OtherLogsPage|"
 msgid "Find"
+msgstr "Najdi"
+
+#: src/mesh-pack-browser-page.c:336
+#, fuzzy
+msgid "Search Modpacks"
+msgstr "Omogoči iskanje"
+
+#: src/mesh-pack-browser-page.c:434
+msgid "Modpacks"
 msgstr ""
 
 #: src/mesh-pack-contents.c:608
+#, fuzzy
 msgctxt "InstanceImportTask|"
 msgid ""
 "Downloading modpack:\n"
 "%1"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
 #: src/mesh-pack-contents.c:610
+#, fuzzy
 msgctxt "InstanceImportTask|"
 msgid "Modpack download"
-msgstr ""
+msgstr "Paket modifikacij Modrinth"
 
 #: src/mesh-paste-ee-page.c:50
+#, fuzzy
 msgctxt "PasteEEPage|"
 msgid "paste.ee API key"
-msgstr ""
+msgstr "IMEGOSTITELJA STORITEV [API_KLJUČ]"
 
 #: src/mesh-paste-ee-page.c:51
 msgctxt "PasteEEPage|"
@@ -4115,139 +4727,169 @@ msgid ""
 msgstr ""
 
 #: src/mesh-paste-ee-page.c:69
+#, fuzzy
 msgctxt "PasteEEPage|"
 msgid "Log Upload"
-msgstr ""
+msgstr "Pr_enesi na strežnik"
 
 #: src/mesh-pre-launch-command.c:95
+#, fuzzy
 msgctxt "PostLaunchCommand|"
 msgid ""
 "Post-Launch command ran successfully.\n"
 "\n"
-msgstr ""
+msgstr "Ukaz lupine po varnostnem kopiranju"
 
 #: src/mesh-pre-launch-command.c:95
+#, fuzzy
 msgctxt "PreLaunchCommand|"
 msgid ""
 "Pre-Launch command ran successfully.\n"
 "\n"
-msgstr ""
+msgstr "Ukaz za zagon urejevalnika po meri"
 
 #: src/mesh-pre-launch-command.c:104
+#, fuzzy
 msgctxt "LaunchTask"
 msgid ""
 "Minecraft failed with code %1.\n"
 "\n"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-pre-launch-command.c:104
+#, fuzzy
 msgctxt "PostLaunchCommand|"
 msgid ""
 "Post-Launch command failed with code %1.\n"
 "\n"
-msgstr ""
+msgstr "Zaganjanje ukaza »%s« je spodletelo:"
 
 #: src/mesh-pre-launch-command.c:105
+#, fuzzy
 msgctxt "PreLaunchCommand|"
 msgid ""
 "Pre-Launch command failed with code %1.\n"
 "\n"
-msgstr ""
+msgstr "Zaganjanje ukaza »%s« je spodletelo:"
 
 #: src/mesh-pre-launch-command.c:189
+#, fuzzy
 msgctxt "PostLaunchCommand|"
 msgid "Running Post-Launch command: %1"
-msgstr ""
+msgstr "Ukaz lupine po varnostnem kopiranju"
 
 #: src/mesh-pre-launch-command.c:189
+#, fuzzy
 msgctxt "PreLaunchCommand|"
 msgid "Running Pre-Launch command: %1"
-msgstr ""
+msgstr "Ukaz za zagon urejevalnika po meri"
 
 #: src/mesh-profile-select-dialog.c:85
 msgctxt "ProfileSelectDialog|"
 msgid "Select an Account"
-msgstr ""
+msgstr "Izberite račun"
 
 #: src/mesh-profile-select-dialog.c:104
+#, fuzzy
 msgctxt "ProfileSelectDialog|"
 msgid "%1 (in use)"
 msgstr ""
+"Uporabite barvno paleto, če je količina barv manjša ali enaka tej količini, "
+"ali -1, če želite uporabiti privzeto kodiranje.\n"
+"Uporablja se za modularno kodiranje."
 
 #: src/mesh-profile-select-dialog.c:124
+#, fuzzy
 msgctxt "ProfileSelectDialog|"
 msgid "Use as default?"
-msgstr ""
+msgstr "Uporabi kot privzeto"
 
 #: src/mesh-profile-select-dialog.c:125
+#, fuzzy
 msgctxt "ProfileSelectDialog|"
 msgid "Use as default for this instance only?"
-msgstr ""
+msgstr "Samo ta ponovitev"
 
 #: src/mesh-progress-dialog.c:224
 msgctxt "ProgressDialog|"
 msgid "Please wait..."
-msgstr ""
+msgstr "Prosimo, počakajte …"
 
 #: src/mesh-progress-dialog.c:296
+#, fuzzy
 msgctxt "ProgressDialog|"
 msgid "Task Status..."
-msgstr ""
+msgstr "Stanje"
 
 #: src/mesh-project-item-delegate.c:102
+#, fuzzy
 msgctxt "ProjectItemDelegate|"
 msgid "%1 [installed]"
-msgstr ""
+msgstr "Nameščeno"
 
 #: src/mesh-proxy-page.c:66
+#, fuzzy
 msgctxt "ProxyPage|"
 msgid "This only applies to the launcher."
-msgstr ""
+msgstr "Velja samo za prepleteni video"
 
 #: src/mesh-proxy-page.c:68
 msgctxt "ProxyPage|"
 msgid "Type"
-msgstr ""
+msgstr "Vrsta"
 
 #: src/mesh-proxy-page.c:69
 msgctxt "ProxyPage|"
 msgid "Default"
-msgstr ""
+msgstr "Privzeto"
 
 #: src/mesh-proxy-page.c:69
 msgctxt "ProxyPage|"
 msgid "None"
-msgstr ""
+msgstr "Brez"
 
 #: src/mesh-proxy-page.c:77
+#, fuzzy
 msgctxt "ProxyPage|"
 msgid "Address and Port"
 msgstr ""
+"Oddaljenemu vrstniku dovole, da spremeni svoj naslov IP in/ali številko "
+"vrat, npr. zaradi protokola DHCP (to je privzeto, če --remote ni "
+"uporabljen). --float, ko je določeno z --remote omogoča seji OpenVPN, da se "
+"najprej poveže z vrstnikom na znanem naslovu, če pa paketi prispejo z novega "
+"naslova in opravijo vse preizkuse preverjanja pristnosti, bo novi naslov "
+"prevzel nadzor nad sejo. To je uporabno, ko se povezujete s vrstnikom, ki "
+"ima dinamični naslov, kot je klicni uporabnik ali odjemalec DHCP.\n"
+"\n"
+"V bistvu --float pove OpenVPN, da sprejema overjene pakete s poljubbnega "
+"naslova, ne samo naslova, ki je bil naveden v možnosti --remote .\n"
+"\n"
+"Nastavitev: float"
 
 #: src/mesh-proxy-page.c:80
 msgctxt "ProxyPage|"
 msgid "Address"
-msgstr ""
+msgstr "Naslov"
 
 #: src/mesh-proxy-page.c:81
 msgctxt "ProxyPage|"
 msgid "Port"
-msgstr ""
+msgstr "Vrata"
 
 #: src/mesh-proxy-page.c:83
 msgctxt "ProxyPage|"
 msgid "Authentication"
-msgstr ""
+msgstr "Overitev"
 
 #: src/mesh-proxy-page.c:87
 msgctxt "ProxyPage|"
 msgid "Username:"
-msgstr ""
+msgstr "Uporabniško ime:"
 
 #: src/mesh-proxy-page.c:88
 msgctxt "ProxyPage|"
 msgid "Password:"
-msgstr ""
+msgstr "Geslo:"
 
 #: src/mesh-proxy-page.c:89
 msgctxt "ProxyPage|"
@@ -4257,56 +4899,61 @@ msgid ""
 msgstr ""
 
 #: src/mesh-proxy-page.c:92
+#, fuzzy
 msgctxt "ProxyPage|"
 msgid "Proxy"
-msgstr ""
+msgstr "Posredni strežnik"
 
 #: src/mesh-screenshots-page.c:132 src/mesh-screenshots-page.c:647
 #: src/mesh-screenshots-page.c:697
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "View Folder"
-msgstr ""
+msgstr "_Poglej mapo"
 
 #: src/mesh-screenshots-page.c:159 src/mesh-screenshots-page.c:693
 msgctxt "ScreenshotsPage|"
 msgid "Copy Image"
-msgstr ""
+msgstr "Kopiraj sliko"
 
 #: src/mesh-screenshots-page.c:186 src/mesh-screenshots-page.c:695
 msgctxt "ScreenshotsPage|"
 msgid "Delete"
-msgstr ""
+msgstr "Izbriši"
 
 #: src/mesh-screenshots-page.c:201
 msgctxt "ScreenshotsPage|"
 msgid "Are you sure?"
-msgstr ""
+msgstr "Ali ste prepričani?"
 
 #: src/mesh-screenshots-page.c:201
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "This will delete all selected screenshots."
-msgstr ""
+msgstr "Izbrišite vodilo. S tem boste izbrisali vsa izbrana vodila."
 
 #: src/mesh-screenshots-page.c:224 src/mesh-screenshots-page.c:241
 #: src/mesh-screenshots-page.c:247 src/mesh-screenshots-page.c:696
 msgctxt "ScreenshotsPage|"
 msgid "Rename"
-msgstr ""
+msgstr "Preimenuj"
 
 #: src/mesh-screenshots-page.c:275 src/mesh-screenshots-page.c:410
 msgctxt "ScreenshotsPage|"
 msgid "Unknown error"
-msgstr ""
+msgstr "Neznana napaka"
 
 #: src/mesh-screenshots-page.c:314
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Imgur Album Creation"
-msgstr ""
+msgstr "Album"
 
 #: src/mesh-screenshots-page.c:343
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Screenshot Upload"
-msgstr ""
+msgstr "_Posnetek namizja ..."
 
 #: src/mesh-screenshots-page.c:404
 msgctxt "ScreenshotsPage|"
@@ -4323,146 +4970,166 @@ msgid ""
 msgstr ""
 
 #: src/mesh-screenshots-page.c:405
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Upload finished"
-msgstr ""
+msgstr "Naloži"
 
 #: src/mesh-screenshots-page.c:410
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Failed to upload screenshots!"
-msgstr ""
+msgstr "Pošiljanje zapisa odjemalca je spodletelo."
 
 #: src/mesh-screenshots-page.c:448
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Upload screenshot to imgur.com?"
-msgstr ""
+msgstr "_Posnetek namizja ..."
 
 #: src/mesh-screenshots-page.c:448
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Upload %1 screenshots to imgur.com?"
-msgstr ""
+msgstr "Posnetki zaslona"
 
 #: src/mesh-screenshots-page.c:449
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Upload?"
-msgstr ""
+msgstr "Pr_enesi na strežnik"
 
 #: src/mesh-screenshots-page.c:691
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Naloži"
 
 #: src/mesh-screenshots-page.c:694
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Copy File(s)"
-msgstr ""
+msgstr "Priprava na kopiranje %'d datotek (%s)"
 
 #: src/mesh-screenshots-page.c:722
+#, fuzzy
 msgctxt "ScreenshotsPage|"
 msgid "Screenshots"
-msgstr ""
+msgstr "Posnetki zaslona"
 
 #: src/mesh-servers-page.c:64
+#, fuzzy
 msgctxt "ServersPage"
 msgid "Minecraft Server"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-servers-page.c:608
 msgctxt "ServersModel|"
 msgid "Address"
-msgstr ""
+msgstr "Naslov"
 
 #: src/mesh-servers-page.c:608
 msgctxt "ServersModel|"
 msgid "Name"
-msgstr ""
+msgstr "Ime"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Add"
-msgstr ""
+msgstr "Dodaj"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Odstrani"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Move Up"
-msgstr ""
+msgstr "Premakni navzgor"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Move Down"
-msgstr ""
+msgstr "Premakni navzdol"
 
 #: src/mesh-servers-page.c:666
+#, fuzzy
 msgctxt "ServersPage|"
 msgid "Join"
-msgstr ""
+msgstr "Pridruži"
 
 #: src/mesh-servers-page.c:693
+#, fuzzy
 msgctxt "ServersPage|"
 msgid "Ask to download"
-msgstr ""
+msgstr "Vedno vprašaj za izbor mape prejema"
 
 #: src/mesh-servers-page.c:693
+#, fuzzy
 msgctxt "ServersPage|"
 msgid "Always download"
-msgstr ""
+msgstr "Vedno prejmi oddaljene datoteke pred odpiranjem v zunanjem programu"
 
 #: src/mesh-servers-page.c:693
+#, fuzzy
 msgctxt "ServersPage|"
 msgid "Never download"
-msgstr ""
+msgstr "Nikoli"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Name"
-msgstr ""
+msgstr "Ime"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Address"
-msgstr ""
+msgstr "Naslov"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Resources"
-msgstr ""
+msgstr "Viri"
 
 #: src/mesh-servers-page.c:716
 msgctxt "ServersPage|"
 msgid "Servers"
-msgstr ""
+msgstr "Strežniki"
 
-#: src/mesh-setup-wizard.c:133
+#: src/mesh-setup-wizard.c:131
+#, fuzzy
 msgctxt "SetupWizard|"
 msgid "%1 Quick Setup"
-msgstr ""
+msgstr "Hitro nastavljanje računov elektronske pošte"
 
-#: src/mesh-setup-wizard.c:143
-msgctxt "JavaWizardPage|"
-msgid "Java"
-msgstr ""
-
-#: src/mesh-setup-wizard.c:147
-msgctxt "JavaWizardPage|"
-msgid ""
-"You do not have a working Java set up yet or it went missing.\n"
-"Please select one of the following or browse for a java executable."
-msgstr ""
-
-#: src/mesh-setup-wizard.c:155
+#: src/mesh-setup-wizard.c:138
 msgctxt "SetupWizard|"
 msgid "Refresh"
+msgstr "Osveži"
+
+#: src/mesh-setup-wizard.c:148
+msgctxt "JavaWizardPage|"
+msgid "Java"
+msgstr "Java"
+
+#: src/mesh-setup-wizard.c:152
+msgctxt "JavaWizardPage|"
+msgid ""
+"Choose an installed Java runtime to play Minecraft. You can also download "
+"Java later in Preferences."
 msgstr ""
 
-#: src/mesh-setup-wizard.c:156
+#: src/mesh-setup-wizard.c:168
+#, fuzzy
+msgctxt "SetupWizard|"
+msgid "Set Up Later"
+msgstr "Ni nastavljeno"
+
+#: src/mesh-setup-wizard.c:169
 msgctxt "SetupWizard|"
 msgid "Finish"
-msgstr ""
+msgstr "Končaj"
 
 #: src/mesh-technic-page.c:157
 msgctxt "TechnicPage|"
@@ -4470,9 +5137,10 @@ msgid " by "
 msgstr ""
 
 #: src/mesh-technic-page.c:354
+#, fuzzy
 msgctxt "TechnicPage|"
 msgid "Search and filter ..."
-msgstr ""
+msgstr "Filter iskanja"
 
 #: src/mesh-technic-page.c:359
 msgctxt "TechnicPage|"
@@ -4480,62 +5148,89 @@ msgid "Technic"
 msgstr ""
 
 #: src/mesh-time.c:39
+#, fuzzy
 msgctxt "PlayTime"
 msgid "%1d %2h %3m"
-msgstr ""
+msgstr "&1D"
 
 #: src/mesh-time.c:41
+#, fuzzy
 msgctxt "PlayTime"
 msgid "%1h %2m"
-msgstr ""
+msgstr "%1u"
 
 #: src/mesh-time.c:44
-#, c-format
+#, fuzzy, c-format
 msgctxt "PlayTime"
 msgid "%1m %2s"
+msgstr "-1 m"
+
+#: src/mesh-untrusted-mods-dialog.c:51
+msgctxt "UntrustedModsDialog|"
+msgid ""
+"This modpack contains code bundled in the archive or downloaded from a "
+"source other than Modrinth or CurseForge."
 msgstr ""
 
-#: src/mesh-untrusted-mods-dialog.c:63
+#: src/mesh-untrusted-mods-dialog.c:52
+#, fuzzy
 msgctxt "UntrustedModsDialog|"
-msgid "Easy There!"
+msgid "Install Unverified Files?"
+msgstr "Nepreverjeno"
+
+#: src/mesh-untrusted-mods-dialog.c:73
+msgctxt "UntrustedModsDialog|"
+msgid ""
+"These files can run code on your computer. Continue only if you trust the "
+"modpack and its sources."
 msgstr ""
 
-#: src/mesh-untrusted-mods-dialog.c:92
+#: src/mesh-untrusted-mods-dialog.c:78
 msgctxt "UntrustedModsDialog|"
-msgid "I trust this modpack and wish to proceed regardless"
+msgid "I trust this modpack and its sources"
 msgstr ""
 
-#: src/mesh-untrusted-mods-dialog.c:97
+#: src/mesh-untrusted-mods-dialog.c:83
+#, fuzzy
 msgctxt "UntrustedModsDialog|"
-msgid "Install anyway"
-msgstr ""
+msgid "Install Anyway"
+msgstr "Vseeno _namesti"
 
 #: src/mesh-update.c:55
+#, fuzzy
 msgctxt "Update|"
 msgid ""
 "Instance update failed because: %1\n"
 "\n"
-msgstr ""
+msgstr "Neuspel prenos posodobitev %1 sporočilc"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Releases"
-msgstr ""
+msgstr "Objave"
 
 #: src/mesh-vanilla-page.c:36
+#, fuzzy
 msgctxt "VanillaPage|"
 msgid "Snapshots"
-msgstr ""
+msgstr "Posnetki stanja"
 
 #: src/mesh-vanilla-page.c:36
+#, fuzzy
 msgctxt "VanillaPage|"
 msgid "Old Snapshots"
-msgstr ""
+msgstr "Brez posnetkov stanja"
 
 #: src/mesh-vanilla-page.c:36
+#, fuzzy
 msgctxt "VanillaPage|"
 msgid "Betas"
 msgstr ""
+"Vendar pa so nas pestile regresije, ki jih pred izdajo ni mogel ustaviti "
+"niti naš nabor preizkusov unittests. To je nekako ciklično. Zdi se, da se "
+"izdaje Krita spreminjajo iz stabilne v obžalovanja vredno in nazaj v "
+"stabilno kot odziv na nekaj, nekaj, česar še nismo določili. Zato seveda "
+"delamo bete! Prosimo, da jih preizkusite!"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
@@ -4543,19 +5238,27 @@ msgid "Alphas"
 msgstr ""
 
 #: src/mesh-vanilla-page.c:36
+#, fuzzy
 msgctxt "VanillaPage|"
 msgid "Experiments"
 msgstr ""
+"[Pogon čopičev MyPaint](https://github.com/mypaint/libmypaint) je znan po "
+"zanimivih poskusih, kako razmišljati o čopičih. Krita je imela nekaj podpore "
+"za to v daljni preteklosti, vendar smo morali odstraniti ta vstavek. Ashwin "
+"je ustvaril novo [integracijo tega pogona](https://docs.krita.org/sl/"
+"reference_manual/brushes/brush_engines/mypaint_engine.html), ki omogoča "
+"nalaganje čopičev MyPaint 1.2 v Krito in uporabo za vaša umetniška dela."
 
 #: src/mesh-vanilla-page.c:133
+#, fuzzy
 msgctxt "VanillaPage|"
 msgid "Filter"
-msgstr ""
+msgstr "Filter"
 
 #: src/mesh-vanilla-page.c:148
 msgctxt "VanillaPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Osveži"
 
 #: src/mesh-vanilla-page.c:153
 msgctxt "VanillaPage|"
@@ -4563,19 +5266,22 @@ msgid "Vanilla"
 msgstr ""
 
 #: src/mesh-version-page.c:34
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Install Forge"
-msgstr ""
+msgstr "Forge/kovačnica"
 
 #: src/mesh-version-page.c:34
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select Forge version"
-msgstr ""
+msgstr "Forge/kovačnica"
 
 #: src/mesh-version-page.c:35
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "No Forge versions are currently available for Minecraft "
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-version-page.c:35
 msgctxt "VersionPage|"
@@ -4585,17 +5291,19 @@ msgstr ""
 #: src/mesh-version-page.c:36
 msgctxt "VersionPage|"
 msgid "Install NeoForge"
-msgstr ""
+msgstr "Namesti NeoForge"
 
 #: src/mesh-version-page.c:36
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select NeoForge version"
-msgstr ""
+msgstr "Izbor mape nadzora različic"
 
 #: src/mesh-version-page.c:37
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "No NeoForge versions are currently available for Minecraft "
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-version-page.c:37
 msgctxt "VersionPage|"
@@ -4603,19 +5311,22 @@ msgid "Couldn't load or download the NeoForge version lists!"
 msgstr ""
 
 #: src/mesh-version-page.c:38
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Install Fabric"
-msgstr ""
+msgstr "Tkanina"
 
 #: src/mesh-version-page.c:38
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select Fabric Loader version"
-msgstr ""
+msgstr "Tkanina"
 
 #: src/mesh-version-page.c:39
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "No Fabric Loader versions are currently available."
-msgstr ""
+msgstr "Za to vrsto datotek ni primernega nalagalnika"
 
 #: src/mesh-version-page.c:39
 msgctxt "VersionPage|"
@@ -4623,19 +5334,22 @@ msgid "Couldn't load or download the Fabric Loader version lists!"
 msgstr ""
 
 #: src/mesh-version-page.c:40
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Install Quilt"
-msgstr ""
+msgstr "Namesti"
 
 #: src/mesh-version-page.c:40
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select Quilt Loader version"
-msgstr ""
+msgstr "Izbor mape nadzora različic"
 
 #: src/mesh-version-page.c:41
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "No Quilt Loader versions are currently available."
-msgstr ""
+msgstr "Za to vrsto datotek ni primernega nalagalnika"
 
 #: src/mesh-version-page.c:41
 msgctxt "VersionPage|"
@@ -4643,19 +5357,22 @@ msgid "Couldn't load or download the Quilt Loader version lists!"
 msgstr ""
 
 #: src/mesh-version-page.c:42
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Install LiteLoader"
-msgstr ""
+msgstr "Namesti"
 
 #: src/mesh-version-page.c:42
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select LiteLoader version"
-msgstr ""
+msgstr "Izbor mape nadzora različic"
 
 #: src/mesh-version-page.c:43
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "No LiteLoader versions are currently available for Minecraft "
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-version-page.c:43
 msgctxt "VersionPage|"
@@ -4665,27 +5382,30 @@ msgstr ""
 #: src/mesh-version-page.c:111 src/mesh-version-page.c:474
 msgctxt "VersionPage|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-version-page.c:215
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "%1 possibly has issues."
-msgstr ""
+msgstr "Ta sistem ima težave z izvajanjem HSI."
 
 #: src/mesh-version-page.c:218
 msgctxt "VersionPage|"
 msgid "Warning: "
-msgstr ""
+msgstr "Opozorilo: "
 
 #: src/mesh-version-page.c:347
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Change %1 version"
-msgstr ""
+msgstr "Spremeni %1"
 
 #: src/mesh-version-page.c:353
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "No intermediary mappings versions are currently available."
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-version-page.c:354
 msgctxt "VersionPage|"
@@ -4693,24 +5413,28 @@ msgid "Couldn't load or download the intermediary mappings version lists!"
 msgstr ""
 
 #: src/mesh-version-page.c:399
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select jar"
-msgstr ""
+msgstr "Izberi …"
 
 #: src/mesh-version-page.c:399
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Select jar mods"
-msgstr ""
+msgstr "Izberi …"
 
 #: src/mesh-version-page.c:401
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Minecraft.jar replacement (*.jar)"
-msgstr ""
+msgstr "Zamenjava"
 
 #: src/mesh-version-page.c:401
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Minecraft.jar mods (*.zip *.jar)"
-msgstr ""
+msgstr "ZIP (.zip)"
 
 #: src/mesh-version-page.c:475
 msgctxt "VersionPage|"
@@ -4721,428 +5445,491 @@ msgid ""
 msgstr ""
 
 #: src/mesh-version-page.c:702
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Change version"
-msgstr ""
+msgstr "Različica"
 
 #: src/mesh-version-page.c:703
 msgctxt "VersionPage|"
 msgid "Move up"
-msgstr ""
+msgstr "Premakni navzgor"
 
 #: src/mesh-version-page.c:704
 msgctxt "VersionPage|"
 msgid "Move down"
-msgstr ""
+msgstr "Premakni navzdol"
 
 #: src/mesh-version-page.c:705
 msgctxt "VersionPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Odstrani"
 
 #: src/mesh-version-page.c:707
 msgctxt "VersionPage|"
 msgid "Customize"
-msgstr ""
+msgstr "Prilagodi"
 
 #: src/mesh-version-page.c:708
 msgctxt "VersionPage|"
 msgid "Edit"
-msgstr ""
+msgstr "Uredi"
 
 #: src/mesh-version-page.c:709
 msgctxt "VersionPage|"
 msgid "Revert"
-msgstr ""
+msgstr "Povrni"
 
 #: src/mesh-version-page.c:713
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Install mods"
-msgstr ""
+msgstr "Namesti"
 
 #: src/mesh-version-page.c:721
 msgctxt "VersionPage|"
 msgid "Add to Minecraft.jar"
-msgstr ""
+msgstr "Dodaj v Minecraft.jar"
 
 #: src/mesh-version-page.c:722
 msgctxt "VersionPage|"
 msgid "Replace Minecraft.jar"
-msgstr ""
+msgstr "Zamenjaj Minecraft.jar"
 
 #: src/mesh-version-page.c:723
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Add Empty"
-msgstr ""
+msgstr "Dodaj prostor pod tipke"
 
 #: src/mesh-version-page.c:725
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Open .minecraft"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-version-page.c:726
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Open libraries"
-msgstr ""
+msgstr "Knjižnice"
 
 #: src/mesh-version-page.c:728
 msgctxt "VersionPage|"
 msgid "Reload"
-msgstr ""
+msgstr "Ponovno naloži"
 
 #: src/mesh-version-page.c:729
+#, fuzzy
 msgctxt "VersionPage|"
 msgid "Download All"
-msgstr ""
+msgstr "Prejmi vse datoteke .po"
 
 #: src/mesh-version-page.c:732
 msgctxt "VersionPage|"
 msgid "Filter:"
-msgstr ""
+msgstr "Filter:"
 
 #: src/mesh-version-page.c:758
 msgctxt "VersionPage|"
 msgid "Version"
-msgstr ""
+msgstr "Različica"
 
 #: src/mesh-version-proxy-model.c:276
 msgid "Minecraft"
-msgstr ""
+msgstr "Minecraft"
 
 #: src/mesh-version-proxy-model.c:278
+#, fuzzy
 msgid "Branch"
-msgstr ""
+msgstr "Veja"
 
 #: src/mesh-version-proxy-model.c:280
 msgid "Type"
-msgstr ""
+msgstr "Vrsta"
 
 #: src/mesh-version-proxy-model.c:282
 msgid "Architecture"
-msgstr ""
+msgstr "Arhitektura"
 
 #: src/mesh-version-proxy-model.c:284
 msgid "Path"
-msgstr ""
+msgstr "Pot"
 
 #: src/mesh-version-proxy-model.c:286
+#, fuzzy
 msgid "Released"
-msgstr ""
+msgstr "Izšlo: "
 
 #: src/mesh-version-proxy-model.c:298
+#, fuzzy
 msgid "The name of the version."
-msgstr ""
+msgstr "Ime in morebitna različica uporabljenega kodeka."
 
 #: src/mesh-version-proxy-model.c:300
+#, fuzzy
 msgid "Minecraft version"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-version-proxy-model.c:302
+#, fuzzy
 msgid "The version's branch"
-msgstr ""
+msgstr "Veja"
 
 #: src/mesh-version-proxy-model.c:304
+#, fuzzy
 msgid "The version's type"
-msgstr ""
+msgstr "Datoteka: vrsta/različica %s ni podprta.\n"
 
 #: src/mesh-version-proxy-model.c:306
+#, fuzzy
 msgid "CPU Architecture"
-msgstr ""
+msgstr "Arhitektura CPE:"
 
 #: src/mesh-version-proxy-model.c:308
+#, fuzzy
 msgid "Filesystem path to this version"
-msgstr ""
+msgstr "Neznana pot datotečnega sistema"
 
 #: src/mesh-version-proxy-model.c:310
+#, fuzzy
 msgid "Release date of this version"
-msgstr ""
+msgstr "Datum objave"
 
 #: src/mesh-version-proxy-model.c:321
+#, fuzzy
 msgctxt "VersionProxyModel|"
 msgid "%1 (installed)"
-msgstr ""
+msgstr "Nameščeno"
 
 #: src/mesh-version-proxy-model.c:341
 msgid "Recommended"
-msgstr ""
+msgstr "Priporočeno"
 
 #: src/mesh-version-proxy-model.c:343
+#, fuzzy
 msgid "Latest"
-msgstr ""
+msgstr "Naprej na najnovejše"
 
 #: src/mesh-version-select-dialog.c:55
+#, fuzzy
 msgctxt "VersionSelectDialog|"
 msgid "Choose Version"
-msgstr ""
+msgstr "Izberite različico datoteke"
 
 #: src/mesh-version-select-dialog.c:65 src/mesh-version-select-dialog.c:67
+#, fuzzy
 msgctxt "VersionSelectDialog|"
 msgid "&Refresh"
-msgstr ""
+msgstr "Osveži"
 
 #: src/mesh-version-select-dialog.c:69
+#, fuzzy
 msgctxt "VersionSelectDialog|"
 msgid "Reloads the version list."
-msgstr ""
+msgstr "Izpiši razpoložljive sisteme za nadzor različic"
 
 #: src/mesh-version-select-widget.c:105
+#, fuzzy
 msgctxt "VersionSelectWidget|"
 msgid ""
 "List update failed:\n"
 "%1"
-msgstr ""
+msgstr "Posodabljanje opomnika v seznamu opomnikov »{0}« je spodletelo."
 
 #: src/mesh-version-select-widget.c:106
 msgctxt "VersionSelectWidget|"
 msgid "Error"
-msgstr ""
+msgstr "Napaka"
 
 #: src/mesh-version-select-widget.c:119
+#, fuzzy
 msgctxt "VersionListView|"
 msgid "No versions are currently available."
-msgstr ""
+msgstr "Na voljo so nove različice %s."
 
 #: src/mesh-visual-group.c:110
+#, fuzzy
 msgid "Instances"
-msgstr ""
+msgstr "_Primeri"
 
 #: src/mesh-world-list-page.c:238
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "Select a Minecraft world zip"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
 #: src/mesh-world-list-page.c:240
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "Minecraft World Zip File (*.zip)"
-msgstr ""
-
-#: src/mesh-world-list-page.c:326
-msgctxt "WorldListPage|"
-msgid "Enter a new name for the copy."
-msgstr ""
-
-#: src/mesh-world-list-page.c:326
-msgctxt "WorldListPage|"
-msgid "Enter a new world name."
-msgstr ""
+msgstr "ZIP (.zip)"
 
 #: src/mesh-world-list-page.c:327
-msgctxt "WorldListPage|"
-msgid "World name"
-msgstr ""
+#, fuzzy
+msgid "Copy World"
+msgstr "Cel svet"
 
-#: src/mesh-world-list-page.c:345
+#: src/mesh-world-list-page.c:327
+#, fuzzy
+msgid "Rename World"
+msgstr "Preimenuj"
+
+#: src/mesh-world-list-page.c:328
+#, fuzzy
+msgctxt "WorldListPage|"
+msgid "Enter a new name for the copy."
+msgstr "Vnesite novo ime za to napravo:"
+
+#: src/mesh-world-list-page.c:328
+#, fuzzy
+msgctxt "WorldListPage|"
+msgid "Enter a new world name."
+msgstr "Vnesite novo ime za %s"
+
+#: src/mesh-world-list-page.c:333
+#, fuzzy
+msgid "World Name"
+msgstr "Cel svet"
+
+#: src/mesh-world-list-page.c:336
+msgid "Rename"
+msgstr "Preimenuj"
+
+#: src/mesh-world-list-page.c:349
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "No MCEdit found or set up!"
-msgstr ""
+msgstr "Zaznani sprožilci v tem nizu:"
 
-#: src/mesh-world-list-page.c:346
+#: src/mesh-world-list-page.c:350
 msgctxt "WorldListPage|"
 msgid ""
 "You do not have MCEdit set up or it was moved.\n"
 "You can set it up in the global settings."
 msgstr ""
 
-#: src/mesh-world-list-page.c:348
+#: src/mesh-world-list-page.c:352
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "MCEdit failed to start!"
-msgstr ""
+msgstr "Zagon msgmerge je spodletel"
 
-#: src/mesh-world-list-page.c:358
+#: src/mesh-world-list-page.c:362
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "Data packs for %1"
+msgstr "Paketi čopičev"
+
+#: src/mesh-world-list-page.c:429
+#, fuzzy, c-format
+msgid "“%s” and its saved progress will be permanently deleted."
+msgstr ""
+"V primeru, da mapo izbrišete, bo trajno izbrisana tudi njena celotna vsebina."
+
+#: src/mesh-world-list-page.c:430
+#, fuzzy
+msgid "Delete World?"
+msgstr "Cel svet"
+
+#: src/mesh-world-list-page.c:431
+msgid "Delete"
+msgstr "Izbriši"
+
+#: src/mesh-world-list-page.c:439
+#, fuzzy
+msgid "Minecraft Is Running"
+msgstr "Zaganjalnik po meri za Minecraft"
+
+#: src/mesh-world-list-page.c:440
+msgid "Working with a world while Minecraft is running can cause data loss."
 msgstr ""
 
-#: src/mesh-world-list-page.c:425
-msgctxt "WorldListPage|"
-msgid "Are you sure?"
-msgstr ""
-
-#: src/mesh-world-list-page.c:426
-msgctxt "WorldListPage|"
-msgid ""
-"This will remove the selected world permenantly.\n"
-"The world will be gone forever (A LONG TIME).\n"
-"\n"
-"Do you want to continue?"
-msgstr ""
-
-#: src/mesh-world-list-page.c:435
-msgctxt "WorldListPage|"
-msgid "Copy World"
-msgstr ""
-
-#: src/mesh-world-list-page.c:436
-msgctxt "WorldListPage|"
-msgid ""
-"Changing a world while Minecraft is running is potentially unsafe.\n"
-"Do you wish to proceed?"
-msgstr ""
-
-#: src/mesh-world-list-page.c:655
-msgctxt "WorldListPage|"
-msgid "Add"
-msgstr ""
-
-#: src/mesh-world-list-page.c:657
-msgctxt "WorldListPage|"
-msgid "Join"
-msgstr ""
+#: src/mesh-world-list-page.c:441
+msgid "Continue Anyway"
+msgstr "Vseeno nadaljuj"
 
 #: src/mesh-world-list-page.c:659
 msgctxt "WorldListPage|"
-msgid "Join offline"
-msgstr ""
-
-#: src/mesh-world-list-page.c:660
-msgctxt "WorldListPage|"
-msgid "Rename"
-msgstr ""
+msgid "Add"
+msgstr "Dodaj"
 
 #: src/mesh-world-list-page.c:661
+#, fuzzy
 msgctxt "WorldListPage|"
-msgid "Copy"
-msgstr ""
-
-#: src/mesh-world-list-page.c:662
-msgctxt "WorldListPage|"
-msgid "Remove"
-msgstr ""
+msgid "Join"
+msgstr "Pridruži"
 
 #: src/mesh-world-list-page.c:663
+#, fuzzy
+msgctxt "WorldListPage|"
+msgid "Join offline"
+msgstr "Nepovezani"
+
+#: src/mesh-world-list-page.c:664
+msgctxt "WorldListPage|"
+msgid "Rename"
+msgstr "Preimenuj"
+
+#: src/mesh-world-list-page.c:665
+msgctxt "WorldListPage|"
+msgid "Copy"
+msgstr "Kopiraj"
+
+#: src/mesh-world-list-page.c:666
+msgctxt "WorldListPage|"
+msgid "Remove"
+msgstr "Odstrani"
+
+#: src/mesh-world-list-page.c:667
 msgctxt "WorldListPage|"
 msgid "MCEdit"
 msgstr ""
 
-#: src/mesh-world-list-page.c:664
+#: src/mesh-world-list-page.c:668
 msgctxt "WorldListPage|"
 msgid "Datapacks"
 msgstr ""
 
-#: src/mesh-world-list-page.c:665
+#: src/mesh-world-list-page.c:669
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "Reset Icon"
-msgstr ""
+msgstr "Ponastavi _mape tem ikon"
 
-#: src/mesh-world-list-page.c:667
+#: src/mesh-world-list-page.c:671
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "Copy Seed"
-msgstr ""
+msgstr "Seme:"
 
-#: src/mesh-world-list-page.c:668
+#: src/mesh-world-list-page.c:672
 msgctxt "WorldListPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Osveži"
 
-#: src/mesh-world-list-page.c:669
+#: src/mesh-world-list-page.c:673
+#, fuzzy
 msgctxt "WorldListPage|"
 msgid "View Folder"
-msgstr ""
+msgstr "_Poglej mapo"
 
-#: src/mesh-world-list-page.c:701
+#: src/mesh-world-list-page.c:705
 msgctxt "WorldListPage|"
 msgid "Worlds"
 msgstr ""
 
 #: src/mesh-world.c:243
+#, fuzzy
 msgctxt "GameType"
 msgid "Survival"
-msgstr ""
+msgstr "CHIDIST: funkcija preživetja porazdelitve hi-kvadrat"
 
-#: src/mesh-world.c:243
+#: src/mesh-world.c:244
+#, fuzzy
 msgctxt "GameType"
 msgid "Creative"
-msgstr ""
+msgstr "Ustvarjajte"
 
-#: src/mesh-world.c:244
+#: src/mesh-world.c:245
+#, fuzzy
 msgctxt "GameType"
 msgid "Adventure"
-msgstr ""
+msgstr "Avantura"
 
-#: src/mesh-world.c:244
+#: src/mesh-world.c:246
 msgctxt "GameType"
 msgid "Spectator"
 msgstr ""
 
-#: src/mesh-world.c:250
+#: src/mesh-world.c:252
+#, fuzzy
 msgctxt "GameType"
 msgid "Unknown (%"
-msgstr ""
+msgstr "neznano"
 
-#: src/mesh-world.c:251
+#: src/mesh-world.c:253
 msgctxt "GameType"
 msgid "Undefined"
-msgstr ""
+msgstr "Nedoločeno"
 
-#: data/org.projecttick.MeshMC.desktop.in:3
-#: data/org.projecttick.MeshMC.metainfo.xml.in:5
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:3
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:5
 msgid "MeshMC"
 msgstr ""
 
-#: data/org.projecttick.MeshMC.desktop.in:4
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:4
+#, fuzzy
 msgid "Minecraft Launcher"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
-#: data/org.projecttick.MeshMC.desktop.in:5
-msgid "Discover, manage, and play Minecraft instances"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.desktop.in:12
-msgid "game;minecraft;mod;modpack;"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.metainfo.xml.in:6
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:5
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:6
+#, fuzzy
 msgid "Manage and play Minecraft instances"
-msgstr ""
+msgstr "Zaganjalnik po meri za Minecraft"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:13
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:12
+#, fuzzy
+msgid "game;minecraft;mod;modpack;"
+msgstr "Paket modifikacij Modrinth"
+
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:13
 msgid ""
 "MeshMC is a launcher for Minecraft: Java Edition. Create separate instances "
 "to play different versions of the game with their own mods, worlds and "
 "settings."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:15
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:14
+msgid ""
+"Playing the full game requires a Microsoft account that owns Minecraft: Java "
+"Edition. You can organize instances and import modpacks before signing in."
+msgstr ""
+
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:16
 msgid "Install loaders such as Fabric, Forge, NeoForge and Quilt."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:16
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:17
 msgid ""
 "Browse and install mods and modpacks, or import a local modpack archive."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:17
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:18
 msgid "Manage worlds, screenshots and resource packs for each instance."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:18
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:19
 msgid "Choose a Java runtime, tune memory settings and inspect game logs."
 msgstr ""
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:23
-msgid "The main MeshMC window"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:24
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:44
+#, fuzzy
+msgid "Organize separate Minecraft instances in the library"
+msgstr "Projektna posoda z novim elementom knjižnice kot ločenim posnetkom"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:27
-msgid "Modpack installation"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:28
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:48
+#, fuzzy
+msgid "Import an instance from a modpack archive"
+msgstr "Uvozi šifrirne ključe iz ..."
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:31
-msgid "Modpack updating"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:32
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:52
+#, fuzzy
+msgid "Manage mods for an instance"
+msgstr "Upravljaj"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:35
-msgid "Mod installation"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:36
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:56
+#, fuzzy
+msgid "Browse saved worlds for an instance"
+msgstr "Prebrskaj shranjene datoteke"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:39
-msgid "Mod updating"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.metainfo.xml.in:43
-msgid "Instance management"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.metainfo.xml.in:47
-msgid "Customization"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:40
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:60
+#, fuzzy
+msgid "Manage Minecraft profiles and browse skins"
+msgstr "Upravljaj vhodne profile platna"
