@@ -1,469 +1,509 @@
+# Swedish translation for MeshMC.
+# Copyright © 2026 MeshMC's copyright holder
+# This file is distributed under the same license as the meshmc package.
+# Anders Jonsson <anders.jonsson@norsjovallen.se>, 2026.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: MeshMC\n"
-"Report-Msgid-Bugs-To: https://gitlab.gnome.org/YongDo-Hyun/MeshMC/-/issues\n"
-"POT-Creation-Date: 2026-12-06 17:43+0300\n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"Report-Msgid-Bugs-To: https://gitlab.gnome.org/msduman/MeshMC/-/work_items\n"
+"POT-Creation-Date: 2026-12-15 18:02+0000\n"
+"PO-Revision-Date: 2026-12-16 21:57+0100\n"
+"Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
+"Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "Language: sv\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 #: src/mesh-about-dialog.c:59
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:8
 msgid "The Project Tick and MeshMC Contributors"
-msgstr ""
+msgstr "Bidragsgivarna till Project Tick och MeshMC"
 
 #: src/mesh-about-dialog.c:61
 msgid "translator-credits"
-msgstr ""
+msgstr "Anders Jonsson <anders.jonsson@norsjovallen.se>"
 
-#: src/mesh-accounts-dialog.c:207
+#: src/mesh-accounts-dialog.c:210 src/mesh-accounts-dialog.c:838
 msgctxt "AccountsDialog|"
 msgid "Add Microsoft Account"
-msgstr ""
+msgstr "Lägg till Microsoft-konto"
 
-#: src/mesh-accounts-dialog.c:335
+#: src/mesh-accounts-dialog.c:351
 msgctxt "AccountsDialog|"
 msgid ""
-"Scan the QR code or open the link, then enter this code on Microsoft's page: "
-"%1"
-msgstr ""
+"Open the verification page or scan the QR code, then enter the code below."
+msgstr "Öppna verifieringssidan eller läs av QR-koden, ange sedan koden nedan."
 
-#: src/mesh-accounts-dialog.c:531 src/mesh-accounts-dialog.c:544
-#: src/mesh-accounts-dialog.c:593 src/mesh-accounts-dialog.c:609
-#: src/mesh-application.c:601 src/mesh-application.c:631
-#: src/mesh-application.c:640 src/mesh-application.c:711
-#: src/mesh-blocked-mods-dialog.c:115 src/mesh-download-content-dialog.c:309
-#: src/mesh-ftb-legacy-page.c:290 src/mesh-instance-window.c:49
-#: src/mesh-instance-window.c:119 src/mesh-mod-folder-page.c:228
+#: src/mesh-accounts-dialog.c:352
+msgctxt "AccountsDialog|"
+msgid "Open the verification page, then enter the code below."
+msgstr "Öppna verifieringssidan, ange sedan koden nedan."
+
+#: src/mesh-accounts-dialog.c:547 src/mesh-accounts-dialog.c:560
+#: src/mesh-accounts-dialog.c:612 src/mesh-accounts-dialog.c:628
+#: src/mesh-application.c:586 src/mesh-application.c:616
+#: src/mesh-application.c:625 src/mesh-application.c:696
+#: src/mesh-blocked-mods-dialog.c:115 src/mesh-download-content-dialog.c:317
+#: src/mesh-ftb-legacy-page.c:290 src/mesh-instance-window.c:52
+#: src/mesh-instance-window.c:138 src/mesh-mod-folder-page.c:228
 #: src/mesh-new-instance-dialog.c:184 src/mesh-new-instance-dialog.c:199
 #: src/mesh-new-instance-dialog.c:235 src/mesh-page-dialog.c:46
-#: src/mesh-servers-page.c:364 src/mesh-setup-wizard.c:80
+#: src/mesh-servers-page.c:364 src/mesh-setup-wizard.c:81
 #: src/mesh-world-list-page.c:98
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
-#: src/mesh-accounts-dialog.c:665 src/mesh-accounts-dialog.c:705
-msgctxt "AccountsDialog|"
-msgid "Failed to check name availability."
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:731
-msgctxt "AccountsDialog|"
-msgid "Name is too short - must be between 3 and 16 characters long."
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:880
-msgctxt "AccountsDialog|"
-msgid "Skins"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:882
-msgctxt "AccountsDialog|"
-msgid "Capes"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:889
-msgctxt "AccountsDialog|"
-msgid "Model"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:890
-msgctxt "AccountsDialog|"
-msgid "Classic"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:891
-msgctxt "AccountsDialog|"
-msgid "Slim"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:898
-msgctxt "AccountsDialog|"
-msgid "Open Skins Folder"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:899
-msgctxt "AccountsDialog|"
-msgid "Save Skin To File"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:900
-msgctxt "AccountsDialog|"
-msgid "Reset Changes"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:901
-msgctxt "AccountsDialog|"
-msgid "Apply Changes"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:932
-msgctxt "AccountsDialog|"
-msgid "Get Fresh Code"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:934
-msgctxt "AccountsDialog|"
-msgid "Copy Code"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:935
-msgctxt "AccountsDialog|"
-msgid "Copy Link"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:964
-msgctxt "AccountsDialog|"
-msgid "Minecraft Accounts"
-msgstr ""
-
-#: src/mesh-accounts-dialog.c:1017
+#: src/mesh-accounts-dialog.c:662
 msgctxt "AccountsDialog|"
 msgid "Set as Default"
-msgstr ""
+msgstr "Ange som standard"
 
-#: src/mesh-accounts-dialog.c:1018
+#: src/mesh-accounts-dialog.c:663
 msgctxt "AccountsDialog|"
 msgid "Refresh Account"
-msgstr ""
+msgstr "Uppdatera konto"
 
-#: src/mesh-accounts-dialog.c:1019
+#: src/mesh-accounts-dialog.c:668
 msgctxt "AccountsDialog|"
 msgid "Sign Out"
-msgstr ""
+msgstr "Logga ut"
 
-#: src/mesh-accounts-dialog.c:1030
+#: src/mesh-accounts-dialog.c:675
+msgctxt "AccountsDialog|"
+msgid "Account Actions"
+msgstr "Kontoåtgärder"
+
+#: src/mesh-accounts-dialog.c:726 src/mesh-accounts-dialog.c:766
+msgctxt "AccountsDialog|"
+msgid "Failed to check name availability."
+msgstr "Misslyckades med att kontrollera tillgänglighet för namn."
+
+#: src/mesh-accounts-dialog.c:792
+msgctxt "AccountsDialog|"
+msgid "Name is too short - must be between 3 and 16 characters long."
+msgstr "Namnet är för kort - måste vara mellan 3 och 16 tecken långt."
+
+#: src/mesh-accounts-dialog.c:838
+msgctxt "AccountsDialog|"
+msgid "Account Profile"
+msgstr "Kontoprofil"
+
+# Skins verkar mest förekomma oöversatt.
+#: src/mesh-accounts-dialog.c:947
+msgctxt "AccountsDialog|"
+msgid "Skins"
+msgstr "Skins"
+
+#: src/mesh-accounts-dialog.c:949
+msgctxt "AccountsDialog|"
+msgid "Capes"
+msgstr "Mantlar"
+
+#: src/mesh-accounts-dialog.c:956
+msgctxt "AccountsDialog|"
+msgid "Model"
+msgstr "Modell"
+
+#: src/mesh-accounts-dialog.c:957
+msgctxt "AccountsDialog|"
+msgid "Classic"
+msgstr "Klassisk"
+
+#: src/mesh-accounts-dialog.c:958
+msgctxt "AccountsDialog|"
+msgid "Slim"
+msgstr "Smal"
+
+#: src/mesh-accounts-dialog.c:967
+msgctxt "AccountsDialog|"
+msgid "Open Skins Folder"
+msgstr "Öppna skinsmapp"
+
+#: src/mesh-accounts-dialog.c:968
+msgctxt "AccountsDialog|"
+msgid "Save Skin To File"
+msgstr "Spara skin till fil"
+
+#: src/mesh-accounts-dialog.c:969
+msgctxt "AccountsDialog|"
+msgid "Reset Changes"
+msgstr "Återställ ändringar"
+
+#: src/mesh-accounts-dialog.c:970
+msgctxt "AccountsDialog|"
+msgid "Apply Changes"
+msgstr "Verkställ ändringar"
+
+#: src/mesh-accounts-dialog.c:1005
+msgctxt "AccountsDialog|"
+msgid "Open Verification Page"
+msgstr "Öppna verifieringssida"
+
+#: src/mesh-accounts-dialog.c:1011
+msgctxt "AccountsDialog|"
+msgid "Get Fresh Code"
+msgstr "Få färsk kod"
+
+#: src/mesh-accounts-dialog.c:1013
+msgctxt "AccountsDialog|"
+msgid "Copy Code"
+msgstr "Kopiera kod"
+
+#: src/mesh-accounts-dialog.c:1014
+msgctxt "AccountsDialog|"
+msgid "Copy Link"
+msgstr "Kopiera länk"
+
+#: src/mesh-accounts-dialog.c:1048
+msgctxt "AccountsDialog|"
+msgid "Minecraft Accounts"
+msgstr "Minecraft-konton"
+
+#: src/mesh-accounts-dialog.c:1132
 msgctxt "AccountsDialog|"
 msgid ""
 "You just need to take one more step to be able to play Minecraft on this "
 "account."
 msgstr ""
+"Du behöver bara ta ett till steg för att kunna spela Minecraft på detta "
+"konto."
 
-#: src/mesh-accounts-dialog.c:1036
+#: src/mesh-accounts-dialog.c:1138
 msgctxt "AccountsDialog|"
 msgid "Create Profile"
-msgstr ""
+msgstr "Skapa profil"
 
-#: src/mesh-accounts-dialog.c:1042
+#: src/mesh-accounts-dialog.c:1144
 msgctxt "AccountsDialog|"
 msgid ""
 "This account's authentication tokens have expired and it needs to be signed "
 "in into again."
 msgstr ""
+"Detta kontos autentiseringstoken har gått ut och behöver loggas in igen."
 
-#: src/mesh-accounts-dialog.c:1043
+#: src/mesh-accounts-dialog.c:1145
 msgctxt "AccountsDialog|"
 msgid "Remove and Sign In Again"
-msgstr ""
+msgstr "Ta bort och logga in igen"
 
-#: src/mesh-accounts-dialog.c:1046
+#: src/mesh-accounts-dialog.c:1148
 msgctxt "AccountsDialog|"
 msgid ""
 "This account doesn't own Minecraft yet. Without purchasing the game, you can "
 "only play the demo."
 msgstr ""
+"Detta konto äger inte Minecraft ännu. Utan att köpa spelet kan du bara spela "
+"demot."
 
-#: src/mesh-accounts-dialog.c:1047
+#: src/mesh-accounts-dialog.c:1149
 msgctxt "AccountsDialog|"
 msgid "Get Minecraft"
-msgstr ""
+msgstr "Hämta Minecraft"
 
 #: src/mesh-action-bar.c:34
 msgid "Page Actions"
-msgstr ""
+msgstr "Sidåtgärder"
 
 #: src/mesh-action-bar.c:41 src/mesh-action-bar.c:42
 msgid "More Actions"
-msgstr ""
+msgstr "Fler åtgärder"
 
-#: src/mesh-application.c:537 src/mesh-main-window.c:439
-#: src/mesh-main-window.c:1065
+#: src/mesh-application.c:522 src/mesh-main-window.c:470
+#: src/mesh-main-window.c:1086
 msgctxt "MainWindow|"
 msgid "Preferences"
-msgstr ""
+msgstr "Inställningar"
 
-#: src/mesh-application.c:639
+#: src/mesh-application.c:624
 msgctxt "MainWindow|"
 msgid "Account '%1' could not be found."
-msgstr ""
+msgstr "Kontot ”%1” kunde inte hittas."
 
-#: src/mesh-application.c:710
+#: src/mesh-application.c:695
 msgctxt "MainWindow|"
 msgid "Instance '%1' could not be found."
-msgstr ""
+msgstr "Instansen ”%1” kunde inte hittas."
 
 #: src/mesh-atl-optional-mod-dialog.c:160
 msgctxt "AtlOptionalModListModel|"
 msgid "Are you sure that you want to enable this mod?"
-msgstr ""
+msgstr "Är du säker på att du vill aktivera denna modd?"
 
 #: src/mesh-atl-optional-mod-dialog.c:161
 msgid "Warning"
-msgstr ""
+msgstr "Varning"
 
-#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:602
-#: src/mesh-download-content-dialog.c:290 src/mesh-export-pack-dialog.c:213
-#: src/mesh-ftb-legacy-page.c:331 src/mesh-java-download-dialog.c:435
-#: src/mesh-java-settings-widget.c:383 src/mesh-launcher-page.c:220
-#: src/mesh-log-page.c:233 src/mesh-log-pages.h:96
+#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:481
+#: src/mesh-export-pack-dialog.c:213 src/mesh-ftb-legacy-page.c:331
+#: src/mesh-java-download-dialog.c:563 src/mesh-java-settings-widget.c:381
+#: src/mesh-launcher-page.c:220 src/mesh-log-page.c:233 src/mesh-log-pages.h:95
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
-#: src/mesh-mod-folder-page.c:446 src/mesh-other-logs-page.c:326
-#: src/mesh-screenshots-page.c:202 src/mesh-screenshots-page.c:450
-#: src/mesh-world-list-page.c:427 src/mesh-world-list-page.c:437
+#: src/mesh-other-logs-page.c:326 src/mesh-screenshots-page.c:202
+#: src/mesh-screenshots-page.c:450
 msgid "No"
-msgstr ""
+msgstr "Nej"
 
-#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:602
-#: src/mesh-download-content-dialog.c:290 src/mesh-export-pack-dialog.c:213
-#: src/mesh-ftb-legacy-page.c:331 src/mesh-java-download-dialog.c:435
-#: src/mesh-java-settings-widget.c:383 src/mesh-launcher-page.c:220
-#: src/mesh-log-page.c:233 src/mesh-log-pages.h:96
+#: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:481
+#: src/mesh-export-pack-dialog.c:213 src/mesh-ftb-legacy-page.c:331
+#: src/mesh-java-download-dialog.c:563 src/mesh-java-settings-widget.c:381
+#: src/mesh-launcher-page.c:220 src/mesh-log-page.c:233 src/mesh-log-pages.h:95
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
-#: src/mesh-mod-folder-page.c:446 src/mesh-other-logs-page.c:326
-#: src/mesh-screenshots-page.c:202 src/mesh-screenshots-page.c:450
-#: src/mesh-world-list-page.c:427 src/mesh-world-list-page.c:437
+#: src/mesh-other-logs-page.c:326 src/mesh-screenshots-page.c:202
+#: src/mesh-screenshots-page.c:450
 msgid "Yes"
-msgstr ""
+msgstr "Ja"
 
 #: src/mesh-atl-optional-mod-dialog.c:268
 msgctxt "AtlOptionalModDialog|"
 msgid "Optional Mods"
-msgstr ""
+msgstr "Valfria moddar"
 
-#: src/mesh-atl-optional-mod-dialog.c:298
+#: src/mesh-atl-optional-mod-dialog.c:299
 msgctxt "AtlOptionalModDialog|"
 msgid "Select Recommended"
-msgstr ""
+msgstr "Välj rekommenderade"
 
-#: src/mesh-atl-optional-mod-dialog.c:300
+#: src/mesh-atl-optional-mod-dialog.c:301
 msgctxt "AtlOptionalModDialog|"
 msgid "Clear All"
-msgstr ""
+msgstr "Rensa allt"
 
-#: src/mesh-atl-optional-mod-dialog.c:313 src/mesh-blocked-mods-dialog.c:199
-#: src/mesh-copy-instance-dialog.c:282 src/mesh-create-shortcut-dialog.c:787
-#: src/mesh-download-content-dialog.c:363 src/mesh-export-instance-dialog.c:359
+#: src/mesh-atl-optional-mod-dialog.c:314 src/mesh-blocked-mods-dialog.c:200
+#: src/mesh-copy-instance-dialog.c:285 src/mesh-create-shortcut-dialog.c:667
+#: src/mesh-download-content-dialog.c:298
+#: src/mesh-download-content-dialog.c:378
+#: src/mesh-download-summary-dialog.c:294 src/mesh-export-instance-dialog.c:366
 #: src/mesh-ftb-legacy-page.c:433 src/mesh-icon-picker-dialog.c:350
 #: src/mesh-java-page.c:306 src/mesh-launch-controller.c:123
-#: src/mesh-launch-controller.c:260 src/mesh-launch-controller.c:331
-#: src/mesh-launch-controller.c:582 src/mesh-main-window.c:304
-#: src/mesh-main-window.c:394 src/mesh-mod-folder-page.c:878
-#: src/mesh-mod-update-dialog.c:142 src/mesh-modrinth-export-dialog.c:363
-#: src/mesh-new-component-dialog.c:126 src/mesh-new-instance-dialog.c:310
-#: src/mesh-offline-name-dialog.c:62 src/mesh-other-logs-page.c:326
-#: src/mesh-profile-select-dialog.c:133 src/mesh-screenshots-page.c:247
-#: src/mesh-untrusted-mods-dialog.c:96 src/mesh-version-select-dialog.c:74
-#: src/mesh-world-list-page.c:332
+#: src/mesh-launch-controller.c:255 src/mesh-launch-controller.c:326
+#: src/mesh-launch-controller.c:577 src/mesh-main-window.c:311
+#: src/mesh-main-window.c:403 src/mesh-mod-folder-page.c:446
+#: src/mesh-mod-folder-page.c:880 src/mesh-mod-update-dialog.c:143
+#: src/mesh-modrinth-export-dialog.c:363 src/mesh-new-component-dialog.c:126
+#: src/mesh-new-instance-dialog.c:343 src/mesh-offline-name-dialog.c:62
+#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
+#: src/mesh-screenshots-page.c:247 src/mesh-untrusted-mods-dialog.c:82
+#: src/mesh-version-select-dialog.c:74 src/mesh-world-list-page.c:336
+#: src/mesh-world-list-page.c:431 src/mesh-world-list-page.c:441
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
-#: src/mesh-atl-optional-mod-dialog.c:313
+#: src/mesh-atl-optional-mod-dialog.c:314
 msgctxt "AtlOptionalModDialog|"
 msgid "Install"
-msgstr ""
+msgstr "Installera"
 
 #: src/mesh-atl-page.c:240
 msgctxt "AtlPage|"
 msgid "No versions are currently available"
-msgstr ""
+msgstr "Inga versioner är för tillfället tillgängliga"
 
 #: src/mesh-atl-page.c:240
 msgctxt "AtlPage|"
 msgid "No versions are currently available for Minecraft %1"
-msgstr ""
+msgstr "Inga versioner är för tillfället tillgängliga för Minecraft %1"
 
 #: src/mesh-atl-page.c:241
 msgid "Choose Version"
-msgstr ""
+msgstr "Välj version"
 
 #: src/mesh-atl-page.c:241
 msgctxt "AtlPage|"
 msgid "Couldn't load or download the version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta versionslistorna!"
 
 #: src/mesh-atl-page.c:474
 msgctxt "Atl::FilterModel|"
 msgid "Sort by popularity"
-msgstr ""
+msgstr "Sortera efter popularitet"
 
 #: src/mesh-atl-page.c:475
 msgctxt "Atl::FilterModel|"
 msgid "Sort by name"
-msgstr ""
+msgstr "Sortera efter namn"
 
 #: src/mesh-atl-page.c:476
 msgctxt "Atl::FilterModel|"
 msgid "Sort by game version"
-msgstr ""
+msgstr "Sortera efter spelversion"
 
-#: src/mesh-atl-page.c:481
+#: src/mesh-atl-page.c:480 src/mesh-content-provider-page.c:610
+#: src/mesh-pack-browser-page.c:363
+msgid "Sort By"
+msgstr "Sortera efter"
+
+#: src/mesh-atl-page.c:482
 msgctxt "AtlPage|"
 msgid ""
 "Warning: This is still a work in progress. If you run into issues with the "
 "imported modpack, it may be a bug."
 msgstr ""
+"Varning: arbete pågår fortfarande. Om du stöter på problem med det "
+"importerade moddpaketet så kan det vara ett fel."
 
-#: src/mesh-atl-page.c:490
+#: src/mesh-atl-page.c:491
 msgctxt "AtlPage|"
 msgid "ATLauncher"
-msgstr ""
+msgstr "ATLauncher"
 
 #: src/mesh-base-external-tool.c:47
 msgctxt "ExternalTool"
 msgid "Path is empty"
-msgstr ""
+msgstr "Sökvägen är tom"
 
 #: src/mesh-base-external-tool.c:52
 msgctxt "ExternalTool"
 msgid "Path does not exist"
-msgstr ""
+msgstr "Sökvägen finns inte"
 
 #: src/mesh-base-instance.c:611
 msgid "Unknown instance type"
-msgstr ""
+msgstr "Okänd instanstyp"
 
 #: src/mesh-base-profiler.c:98 src/mesh-base-profiler.c:176
 msgctxt "BaseProfiler|"
 msgid "Profiler aborted"
-msgstr ""
+msgstr "Profilerare avbruten"
 
 #: src/mesh-base-profiler.c:111
 msgid "The game process is not running"
-msgstr ""
+msgstr "Spelprocessen körs inte"
 
 #: src/mesh-base-profiler.c:132 src/mesh-logged-process.c:251
 msgid "The process failed to start."
-msgstr ""
+msgstr "Processen misslyckades med att starta."
 
 #: src/mesh-blocked-mods-dialog.c:81
 msgctxt "BlockedModsDialog|"
 msgid "Found"
-msgstr ""
+msgstr "Hittades"
 
 #: src/mesh-blocked-mods-dialog.c:82 src/mesh-blocked-mods-dialog.c:138
-#: src/mesh-blocked-mods-dialog.c:190
+#: src/mesh-blocked-mods-dialog.c:191
 msgctxt "BlockedModsDialog|"
 msgid "Missing"
-msgstr ""
-
-#: src/mesh-blocked-mods-dialog.c:177
-msgctxt "BlockedModsDialog|"
-msgid "<b>Mod</b>"
-msgstr ""
+msgstr "Saknas"
 
 #: src/mesh-blocked-mods-dialog.c:178
 msgctxt "BlockedModsDialog|"
-msgid "<b>Status</b>"
-msgstr ""
+msgid "<b>Mod</b>"
+msgstr "<b>Modd</b>"
 
-#: src/mesh-blocked-mods-dialog.c:191
+#: src/mesh-blocked-mods-dialog.c:179
+msgctxt "BlockedModsDialog|"
+msgid "<b>Status</b>"
+msgstr "<b>Status</b>"
+
+#: src/mesh-blocked-mods-dialog.c:192
 msgctxt "BlockedModsDialog|"
 msgid "Download"
-msgstr ""
+msgstr "Hämta"
 
-#: src/mesh-blocked-mods-dialog.c:199
+#: src/mesh-blocked-mods-dialog.c:200
 msgctxt "BlockedModsDialog|"
 msgid "Continue"
-msgstr ""
+msgstr "Fortsätt"
 
 #: src/mesh-capes-model.c:64
 msgctxt "CapesModel|"
 msgid "Nothing"
-msgstr ""
+msgstr "Ingenting"
 
+# TODO: ngettext
 #: src/mesh-content-download-task.c:556
 msgctxt "ContentDownloadTask|"
 msgid "Downloading %1 file(s)..."
-msgstr ""
+msgstr "Hämtar %1 fil(er)…"
 
 #: src/mesh-content-filter-widget.c:226 src/mesh-content-filter-widget.c:317
 msgctxt "ContentFilterWidget|"
 msgid "All Versions"
-msgstr ""
+msgstr "Alla versioner"
 
 #: src/mesh-content-filter-widget.c:277
 msgctxt "ContentFilterWidget|"
 msgid "Loaders"
-msgstr ""
+msgstr "Inläsare"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "NeoForge"
-msgstr ""
+msgstr "Installera NeoForge"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Forge"
-msgstr ""
+msgstr "Forge"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Fabric"
-msgstr ""
+msgstr "Fabric"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Quilt"
-msgstr ""
+msgstr "Quilt"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "LiteLoader"
-msgstr ""
+msgstr "LiteLoader"
 
 #: src/mesh-content-filter-widget.c:281
 msgctxt "ContentFilterWidget|"
 msgid "Babric"
-msgstr ""
+msgstr "Babric"
 
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "BTA (Babric)"
-msgstr ""
+msgstr "BTA (Babric)"
 
+# Namn. https://legacyfabric.net/
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "Legacy Fabric"
-msgstr ""
+msgstr "Legacy Fabric"
 
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "Ornithe"
-msgstr ""
+msgstr "Ornithe"
 
 #: src/mesh-content-filter-widget.c:282
 msgctxt "ContentFilterWidget|"
 msgid "Rift"
-msgstr ""
+msgstr "Rift"
 
 #: src/mesh-content-filter-widget.c:286
 msgctxt "ContentFilterWidget|"
 msgid "Show More"
-msgstr ""
+msgstr "Visa fler"
 
 #: src/mesh-content-filter-widget.c:304
 msgctxt "ContentFilterWidget|"
 msgid "Categories"
-msgstr ""
+msgstr "Kategorier"
 
 #: src/mesh-content-filter-widget.c:311
 msgctxt "ContentFilterWidget|"
 msgid "Versions"
-msgstr ""
+msgstr "Versioner"
 
 #: src/mesh-content-filter-widget.c:312
 msgctxt "ContentFilterWidget|"
 msgid "Show all versions"
-msgstr ""
+msgstr "Visa alla versioner"
 
 #: src/mesh-content-filter-widget.c:314
 msgctxt "ContentFilterWidget|"
 msgid "Also offer snapshots and other pre-release versions."
-msgstr ""
+msgstr "Erbjud också ögonblicksbilder och andra förversioner."
 
 #: src/mesh-content-filter-widget.c:318
 msgctxt "ContentFilterWidget|"
@@ -471,6 +511,8 @@ msgid ""
 "Tick every Minecraft version the search should cover. With none ticked, "
 "every version is searched."
 msgstr ""
+"Kryssa i varje Minecraft-version som sökningen ska täcka. Med ingen ikryssad "
+"så söks alla versioner."
 
 #: src/mesh-content-filter-widget.c:325
 msgctxt "ContentFilterWidget|"
@@ -478,36 +520,38 @@ msgid ""
 "Which Minecraft version to search for. \"All Versions\" is how a project "
 "that has not been updated yet is found."
 msgstr ""
+"Vilken Minecraft-version du söker efter. ”Alla versioner” är hur du hittar "
+"ett projekt som ännu inte har uppdaterats."
 
 #: src/mesh-content-filter-widget.c:332
 msgctxt "ContentFilterWidget|"
 msgid "Environments"
-msgstr ""
+msgstr "Miljöer"
 
 #: src/mesh-content-filter-widget.c:333
 msgctxt "ContentFilterWidget|"
 msgid "Client"
-msgstr ""
+msgstr "Klient"
 
 #: src/mesh-content-filter-widget.c:334
 msgctxt "ContentFilterWidget|"
 msgid "Server"
-msgstr ""
+msgstr "Server"
 
 #: src/mesh-content-filter-widget.c:336
 msgctxt "ContentFilterWidget|"
 msgid "Hide installed items"
-msgstr ""
+msgstr "Dölj installerade objekt"
 
 #: src/mesh-content-filter-widget.c:337
 msgctxt "ContentFilterWidget|"
 msgid "Leave out results that are already in this instance."
-msgstr ""
+msgstr "Utelämna resultat som redan finns i denna instans."
 
 #: src/mesh-content-filter-widget.c:340
 msgctxt "ContentFilterWidget|"
 msgid "Open source only"
-msgstr ""
+msgstr "Endast öppen källkod"
 
 #: src/mesh-content-filter-widget.c:341
 msgctxt "ContentFilterWidget|"
@@ -515,276 +559,293 @@ msgid ""
 "Only show projects published under a licence the provider recognises as open "
 "source."
 msgstr ""
+"Visa endast projekt publicerade under en licens som leverantören erkänner "
+"som öppen källkod."
 
 #: src/mesh-content-filter-widget.c:343
 msgctxt "ContentFilterWidget|"
 msgid "Release type"
-msgstr ""
+msgstr "Utgåvetyp"
 
 #: src/mesh-content-filter-widget.c:344
 msgctxt "ContentFilterWidget|"
 msgid "Release"
-msgstr ""
+msgstr "Utgåva"
 
 #: src/mesh-content-filter-widget.c:345
 msgctxt "ContentFilterWidget|"
 msgid "Beta"
-msgstr ""
+msgstr "Beta"
 
 #: src/mesh-content-filter-widget.c:346
 msgctxt "ContentFilterWidget|"
 msgid "Alpha"
-msgstr ""
+msgstr "Alfa"
 
 #: src/mesh-content-filter-widget.c:347
 msgctxt "ContentFilterWidget|"
 msgid "Unknown"
-msgstr ""
+msgstr "Okänd"
 
-#: src/mesh-content-provider-page.c:99
+#: src/mesh-content-provider-page.c:101
 msgctxt "ContentProviderPage|"
 msgid "Reinstall"
-msgstr ""
-
-#: src/mesh-content-provider-page.c:103
-msgctxt "ContentProviderPage|"
-msgid "Loading versions..."
-msgstr ""
+msgstr "Installera om"
 
 #: src/mesh-content-provider-page.c:105
 msgctxt "ContentProviderPage|"
-msgid "Cannot select invalid version :("
-msgstr ""
+msgid "Loading versions..."
+msgstr "Läser in versioner…"
 
-#: src/mesh-content-provider-page.c:108
+#: src/mesh-content-provider-page.c:107
+msgctxt "ContentProviderPage|"
+msgid "No Compatible Version"
+msgstr "Ingen kompatibel version"
+
+#: src/mesh-content-provider-page.c:110
 msgctxt "ContentProviderPage|"
 msgid "Deselect %1 for download"
-msgstr ""
+msgstr "Avmarkera %1 för hämtning"
 
-#: src/mesh-content-provider-page.c:108
+#: src/mesh-content-provider-page.c:110
 msgctxt "ContentProviderPage|"
 msgid "Select %1 for download"
-msgstr ""
+msgstr "Markera %1 för hämtning"
 
-#: src/mesh-content-provider-page.c:134
+#: src/mesh-content-provider-page.c:136
 msgctxt "ContentProviderPage|"
 msgid "by %1"
-msgstr ""
+msgstr "av %1"
 
-#: src/mesh-content-provider-page.c:167
+#: src/mesh-content-provider-page.c:169
 msgctxt "ContentProviderPage|"
 msgid " [installed]"
-msgstr ""
+msgstr " [installerad]"
 
-#: src/mesh-content-provider-page.c:176
+#: src/mesh-content-provider-page.c:178
 msgctxt "ContentProviderPage|"
 msgid "No valid version found."
-msgstr ""
+msgstr "Ingen giltig version hittades."
 
-#: src/mesh-content-provider-page.c:224
+#: src/mesh-content-provider-page.c:226
 msgctxt "ContentProviderPage|"
 msgid "No versions available"
-msgstr ""
+msgstr "Inga versioner tillgängliga"
 
-#: src/mesh-content-provider-page.c:295
+#: src/mesh-content-provider-page.c:297
 msgctxt "ContentProviderPage|"
 msgid "The resource was not found"
-msgstr ""
+msgstr "Resursen hittades inte"
 
-#: src/mesh-content-provider-page.c:551
+#: src/mesh-content-provider-page.c:598
 msgctxt "ContentProviderPage|"
-msgid "Search for %1..."
-msgstr ""
+msgid "Search for %1"
+msgstr "Sök efter %1"
 
-#: src/mesh-content-provider-page.c:606
+#: src/mesh-content-provider-page.c:612
 msgctxt "ContentProviderPage|"
 msgid "Filter options"
-msgstr ""
+msgstr "Filteralternativ"
 
-#: src/mesh-content-provider-page.c:649
+#: src/mesh-content-provider-page.c:650 src/mesh-pack-browser-page.c:378
+msgid "Search Results"
+msgstr "Sökresultat"
+
+#: src/mesh-content-provider-page.c:656 src/mesh-instance-view.c:463
+msgid "No Results"
+msgstr "Inga resultat"
+
+#: src/mesh-content-provider-page.c:657 src/mesh-instance-view.c:464
+msgid "Try a different search."
+msgstr "Försök med en annan sökning."
+
+#: src/mesh-content-provider-page.c:669
 msgctxt "ContentProviderPage|"
 msgid "Version selected:"
-msgstr ""
+msgstr "Vald version:"
 
-#: src/mesh-content-provider-page.c:655
+#: src/mesh-content-provider-page.c:675
 msgctxt "ContentProviderPage|"
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
-#: src/mesh-copy-instance-dialog.c:150 src/mesh-copy-instance-dialog.c:178
+#: src/mesh-copy-instance-dialog.c:150 src/mesh-copy-instance-dialog.c:179
 msgctxt "CopyInstanceDialog|"
 msgid "No group"
-msgstr ""
+msgstr "Ingen grupp"
 
-#: src/mesh-copy-instance-dialog.c:171 src/mesh-icon-picker-dialog.c:312
-msgctxt "IconPickerDialog|"
-msgid "Pick icon"
-msgstr ""
+#: src/mesh-copy-instance-dialog.c:169 src/mesh-create-shortcut-dialog.c:601
+msgid "Choose Icon"
+msgstr "Välj ikon"
 
-#: src/mesh-copy-instance-dialog.c:176
+#: src/mesh-copy-instance-dialog.c:177
 msgctxt "CopyInstanceDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
-#: src/mesh-copy-instance-dialog.c:177 src/mesh-copy-instance-dialog.c:183
+#: src/mesh-copy-instance-dialog.c:178
 msgid "Group"
-msgstr ""
+msgstr "Grupp"
 
-#: src/mesh-copy-instance-dialog.c:265
+#: src/mesh-copy-instance-dialog.c:184
+msgctxt "CopyInstanceDialog|"
+msgid "Choose an Existing Group"
+msgstr "Välj en befintlig grupp"
+
+#: src/mesh-copy-instance-dialog.c:268
 msgctxt "CopyInstanceDialog|"
 msgid "Copy Instance"
-msgstr ""
+msgstr "Kopiera instans"
 
-#: src/mesh-copy-instance-dialog.c:272
+#: src/mesh-copy-instance-dialog.c:275
 msgctxt "CopyInstanceDialog|"
 msgid "Copy saves"
-msgstr ""
+msgstr "Kopiera sparningar"
 
-#: src/mesh-copy-instance-dialog.c:273
+#: src/mesh-copy-instance-dialog.c:276
 msgctxt "CopyInstanceDialog|"
 msgid "Keep play time"
-msgstr ""
+msgstr "Behåll speltid"
 
-#: src/mesh-copy-instance-dialog.c:282 src/mesh-create-shortcut-dialog.c:788
-#: src/mesh-custom-message-box.c:48 src/mesh-export-instance-dialog.c:360
-#: src/mesh-ftb-legacy-page.c:433 src/mesh-gui-util.c:272
-#: src/mesh-icon-picker-dialog.c:350 src/mesh-launch-controller.c:260
-#: src/mesh-main-window.c:394 src/mesh-mod-folder-page.c:878
-#: src/mesh-modrinth-export-dialog.c:277 src/mesh-modrinth-export-dialog.c:363
-#: src/mesh-new-component-dialog.c:126 src/mesh-offline-name-dialog.c:62
-#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
-#: src/mesh-screenshots-page.c:406 src/mesh-version-select-dialog.c:74
-#: src/mesh-version-select-widget.c:107 src/mesh-world-list-page.c:332
-msgid "OK"
-msgstr ""
+#: src/mesh-copy-instance-dialog.c:285 src/mesh-world-list-page.c:336
+msgid "Copy"
+msgstr "Kopiera"
 
-#: src/mesh-create-shortcut-dialog.c:184
+#: src/mesh-create-shortcut-dialog.c:176
 msgctxt "CreateShortcutDialog|"
 msgid "Choose Shortcut Icon…"
-msgstr ""
+msgstr "Välj genvägsikon…"
 
-#: src/mesh-create-shortcut-dialog.c:368
-msgctxt "CreateShortcutDialog|"
-msgid ""
-"The command contains characters a batch file cannot represent. Use a Windows "
-"shortcut instead."
-msgstr ""
-
-#: src/mesh-create-shortcut-dialog.c:478
+#: src/mesh-create-shortcut-dialog.c:369
 msgctxt "CreateShortcutDialog|"
 msgid ""
 "MeshMC is running from a temporary location or disk image. Move it to "
 "Applications first."
 msgstr ""
+"MeshMC kör från en temporär plats eller diskavbild. Flytta det till Program "
+"först."
 
-#: src/mesh-create-shortcut-dialog.c:494
+#: src/mesh-create-shortcut-dialog.c:385
 msgctxt "CreateShortcutDialog|"
 msgid "Could not locate the original AppImage."
-msgstr ""
+msgstr "Kunde inte hitta ursprunglig AppImage."
 
-#: src/mesh-create-shortcut-dialog.c:551
+#: src/mesh-create-shortcut-dialog.c:430
 msgctxt "CreateShortcutDialog|"
 msgid "Could not write the shortcut to %1."
-msgstr ""
+msgstr "Kunde inte skriva genvägen till %1."
 
-#: src/mesh-create-shortcut-dialog.c:552 src/mesh-create-shortcut-dialog.c:558
-#: src/mesh-create-shortcut-dialog.c:596 src/mesh-create-shortcut-dialog.c:633
-#: src/mesh-create-shortcut-dialog.c:701
+#: src/mesh-create-shortcut-dialog.c:431 src/mesh-create-shortcut-dialog.c:437
+#: src/mesh-create-shortcut-dialog.c:475 src/mesh-create-shortcut-dialog.c:512
+#: src/mesh-create-shortcut-dialog.c:578
 msgctxt "CreateShortcutDialog|"
 msgid "Create Shortcut"
-msgstr ""
+msgstr "Skapa genväg"
 
-#: src/mesh-create-shortcut-dialog.c:559
+#: src/mesh-create-shortcut-dialog.c:438
 msgctxt "CreateShortcutDialog|"
 msgid ""
 "The shortcut was created, but it could not be registered for automatic "
 "removal."
 msgstr ""
+"Genvägen skapades, men kunde inte registreras för automatisk borttagning."
 
-#: src/mesh-create-shortcut-dialog.c:595
+#: src/mesh-create-shortcut-dialog.c:474
 msgctxt "CreateShortcutDialog|"
 msgid "A folder or symbolic link already exists at %1."
-msgstr ""
+msgstr "En mapp eller symbolisk länk finns redan på %1."
 
-#: src/mesh-create-shortcut-dialog.c:600
+#: src/mesh-create-shortcut-dialog.c:479
 msgctxt "CreateShortcutDialog|"
 msgid "Replace the existing file at %1?"
-msgstr ""
+msgstr "Ersätt befintlig fil på %1?"
 
-#: src/mesh-create-shortcut-dialog.c:601
+#: src/mesh-create-shortcut-dialog.c:480
 msgctxt "CreateShortcutDialog|"
 msgid "Replace Shortcut"
-msgstr ""
+msgstr "Ersätt genväg"
 
-#: src/mesh-create-shortcut-dialog.c:632
+#: src/mesh-create-shortcut-dialog.c:511
 msgctxt "CreateShortcutDialog|"
 msgid "Could not open %1."
-msgstr ""
+msgstr "Kunde inte öppna %1."
 
-#: src/mesh-create-shortcut-dialog.c:642
+#: src/mesh-create-shortcut-dialog.c:519
 msgctxt "CreateShortcutDialog|"
 msgid "Select shortcut path"
-msgstr ""
+msgstr "Välj sökväg till genväg"
 
-#: src/mesh-create-shortcut-dialog.c:729
+#: src/mesh-create-shortcut-dialog.c:609
 msgctxt "CreateShortcutDialog|"
 msgid "Shortcut path:"
-msgstr ""
+msgstr "Sökväg till genväg:"
 
-#: src/mesh-create-shortcut-dialog.c:730
+#: src/mesh-create-shortcut-dialog.c:610
 msgctxt "CreateShortcutDialog|"
 msgid "Browse"
-msgstr ""
+msgstr "Bläddra"
 
-#: src/mesh-create-shortcut-dialog.c:736
+#: src/mesh-create-shortcut-dialog.c:616
 msgctxt "CreateShortcutDialog|"
 msgid "Applications folder…"
-msgstr ""
+msgstr "Programmapp…"
 
-#: src/mesh-create-shortcut-dialog.c:742
+#: src/mesh-create-shortcut-dialog.c:622
 msgctxt "CreateShortcutDialog|"
 msgid "Use specific profile:"
-msgstr ""
+msgstr "Använd specifik profil:"
 
-#: src/mesh-create-shortcut-dialog.c:759
+#: src/mesh-create-shortcut-dialog.c:639
 msgctxt "CreateShortcutDialog|"
 msgid "Launch in offline mode"
-msgstr ""
+msgstr "Starta i frånkopplat läget"
 
-#: src/mesh-create-shortcut-dialog.c:761
+#: src/mesh-create-shortcut-dialog.c:641
 msgctxt "CreateShortcutDialog|"
 msgid "Set offline mode username:"
-msgstr ""
+msgstr "Ange användarnamn för frånkopplat läge:"
 
-#: src/mesh-create-shortcut-dialog.c:765
+#: src/mesh-create-shortcut-dialog.c:645
 msgctxt "CreateShortcutDialog|"
 msgid "Join world on launch:"
-msgstr ""
+msgstr "Gå in i värld vid start:"
 
-#: src/mesh-create-shortcut-dialog.c:767
+#: src/mesh-create-shortcut-dialog.c:647
 msgctxt "CreateShortcutDialog|"
 msgid "Server address:"
-msgstr ""
+msgstr "Serveradress:"
 
-#: src/mesh-create-shortcut-dialog.c:770
+#: src/mesh-create-shortcut-dialog.c:650
 msgctxt "CreateShortcutDialog|"
 msgid "Singleplayer world:"
-msgstr ""
+msgstr "Enspelarvärld:"
 
-#: src/mesh-create-shortcut-dialog.c:779
+#: src/mesh-create-shortcut-dialog.c:659
 msgctxt "CreateShortcutDialog|"
 msgid "Create a .command script instead of an app"
-msgstr ""
+msgstr "Skapa ett .command-skript i stället för ett program"
 
-#: src/mesh-create-shortcut-dialog.c:781
+#: src/mesh-create-shortcut-dialog.c:661
 msgctxt "CreateShortcutDialog|"
 msgid "Create script instead of shortcut"
-msgstr ""
+msgstr "Skapa skript i stället för genväg"
+
+#: src/mesh-create-shortcut-dialog.c:668 src/mesh-custom-message-box.c:48
+#: src/mesh-export-instance-dialog.c:367 src/mesh-ftb-legacy-page.c:433
+#: src/mesh-gui-util.c:308 src/mesh-icon-picker-dialog.c:350
+#: src/mesh-launch-controller.c:255 src/mesh-main-window.c:403
+#: src/mesh-modrinth-export-dialog.c:277 src/mesh-modrinth-export-dialog.c:363
+#: src/mesh-new-component-dialog.c:126 src/mesh-offline-name-dialog.c:62
+#: src/mesh-other-logs-page.c:326 src/mesh-profile-select-dialog.c:133
+#: src/mesh-screenshots-page.c:406 src/mesh-version-select-dialog.c:74
+#: src/mesh-version-select-widget.c:107
+msgid "OK"
+msgstr "OK"
 
 #: src/mesh-custom-commands-page.c:39
 msgctxt "CustomCommandsPage|"
 msgid "Custom Commands"
-msgstr ""
+msgstr "Anpassade kommandon"
 
 #. Keep the catalog key and convert the Qt rich-text paragraph into selectable GTK text.
 #: src/mesh-custom-commands.c:48
@@ -801,66 +862,75 @@ msgid ""
 "launching using an extra wrapper program (like 'optirun' on Linux)</p></"
 "body></html>"
 msgstr ""
+"<html><head/><body><p>Kommandon före start körs innan instansen startar och "
+"kommandon efter slut körs efter den har avslutats.</p><p>Båda kommer köras i "
+"startarens arbetskatalog med extra miljövariabler:</p><ul><li>$INST_NAME - "
+"Namnet på instansen</li><li>$INST_ID - ID för instansen (dess mappnamn)</"
+"li><li>$INST_DIR - absolut sökväg för instansen</li><li>$INST_MC_DIR - "
+"absolut sökväg för minecraft</li><li>$INST_JAVA - java-binär som används för "
+"start</li><li>$INST_JAVA_ARGS - kommandoradsparametrar som används för "
+"start</li></ul><p>Omslagskommandon möjliggör start med ett extra "
+"omslagsprogram (som ”optirun” på Linux)</p></body></html>"
 
 #: src/mesh-custom-commands.c:77
 msgctxt "CustomCommands|"
 msgid "Cus&tom Commands"
-msgstr ""
+msgstr "An&passade kommandon"
 
 #: src/mesh-data-pack-page.c:41
 msgctxt "DataPackPage|"
 msgid "Data packs"
-msgstr ""
+msgstr "Datapaket"
 
 #: src/mesh-desktop-integration-linux.c:99
 msgid "This copy of MeshMC is in a temporary folder."
-msgstr ""
+msgstr "Denna kopia av MeshMC är i en temporär mapp."
 
 #: src/mesh-desktop-integration-linux.c:103
 msgctxt "DesktopIntegration"
 msgid "This copy of MeshMC has no start script (%1)."
-msgstr ""
+msgstr "Denna kopia av MeshMC har inget startskript (%1)."
 
 #: src/mesh-download-content-dialog.c:191
 msgctxt "DownloadContentDialog|"
 msgid "Change %1 version"
-msgstr ""
+msgstr "Ändra %1-version"
 
-#: src/mesh-download-content-dialog.c:288
-msgctxt "DownloadContentDialog|"
-msgid ""
-"You have %1 selected %2.\n"
-"Are you sure you want to close this dialog?"
-msgstr ""
+#: src/mesh-download-content-dialog.c:294
+#, c-format
+msgid "%u selected item will be removed from the download queue."
+msgid_plural "%u selected items will be removed from the download queue."
+msgstr[0] "%u markerat objekt kommer tas bort från hämtningskön."
+msgstr[1] "%u markerade objekt kommer tas bort från hämtningskön."
 
-#: src/mesh-download-content-dialog.c:289
-msgctxt "DownloadContentDialog|"
-msgid "Confirmation Needed"
-msgstr ""
+#: src/mesh-download-content-dialog.c:297
+msgid "Discard Download Selection?"
+msgstr "Förkasta hämtningsmarkering?"
 
-#: src/mesh-download-content-dialog.c:334
+#: src/mesh-download-content-dialog.c:298
+msgid "Discard"
+msgstr "Förkasta"
+
+#: src/mesh-download-content-dialog.c:350
 msgctxt "DownloadContentDialog|"
 msgid "Download %1"
-msgstr ""
+msgstr "Hämta %1"
 
-#: src/mesh-download-content-dialog.c:360 src/mesh-instance-window.c:287
-#: src/mesh-instance-window.c:288 src/mesh-new-instance-dialog.c:313
-#: src/mesh-new-instance-dialog.c:314 src/mesh-page-dialog.c:136
-#: src/mesh-page-dialog.c:137
+#: src/mesh-download-content-dialog.c:379
+msgid "Review Downloads"
+msgstr "Granska hämtningar"
+
+#: src/mesh-download-content-dialog.c:381
+#: src/mesh-download-content-dialog.c:382 src/mesh-instance-window.c:323
+#: src/mesh-instance-window.c:324 src/mesh-new-instance-dialog.c:346
+#: src/mesh-new-instance-dialog.c:347 src/mesh-page-dialog.c:138
+#: src/mesh-page-dialog.c:139
 msgid "Help"
-msgstr ""
+msgstr "Hjälp"
 
-#: src/mesh-download-content-dialog.c:364
-msgctxt "DownloadContentDialog|"
-msgid "Review and confirm"
-msgstr ""
-
-#: src/mesh-download-content-dialog.c:367
-msgctxt "DownloadContentDialog|"
-msgid ""
-"Close this window and review the %1 you picked before anything is "
-"downloaded. Shortcut: Ctrl+Return"
-msgstr ""
+#: src/mesh-download-content-dialog.c:385
+msgid "Review the selection before downloading"
+msgstr "Granska urvalet före hämtning"
 
 #: src/mesh-download-summary-dialog.c:163
 msgctxt "DownloadSummaryDialog|"
@@ -868,31 +938,33 @@ msgid ""
 "Unticked because a version of this is already installed. Tick it to replace "
 "that version."
 msgstr ""
+"Omarkerad eftersom en version av denna redan är installerad. Kryssa i för "
+"att ersätta den versionen."
 
 #: src/mesh-download-summary-dialog.c:172
 msgctxt "DownloadSummaryDialog|"
 msgid "Filename: %1"
-msgstr ""
+msgstr "Filnamn: %1"
 
 #: src/mesh-download-summary-dialog.c:176
 msgctxt "DownloadSummaryDialog|"
 msgid "Provider: %1"
-msgstr ""
+msgstr "Leverantör: %1"
 
 #: src/mesh-download-summary-dialog.c:178
 msgctxt "DownloadSummaryDialog|"
 msgid "Required by: %1"
-msgstr ""
+msgstr "Krävs av: %1"
 
 #: src/mesh-download-summary-dialog.c:181
 msgctxt "DownloadSummaryDialog|"
 msgid "Required by:"
-msgstr ""
+msgstr "Krävs av:"
 
 #: src/mesh-download-summary-dialog.c:186
 msgctxt "DownloadSummaryDialog|"
 msgid "Version type: %1"
-msgstr ""
+msgstr "Versionstyp: %1"
 
 #: src/mesh-download-summary-dialog.c:189
 msgctxt "DownloadSummaryDialog|"
@@ -900,138 +972,142 @@ msgid ""
 "The author has blocked third-party downloads for this file. It will be "
 "fetched through the website instead, which does not always work."
 msgstr ""
+"Upphovspersonen har blockerat hämtningar från tredje part för denna fil. Den "
+"kommer hämtas genom webbplatsen i stället, vilket inte alltid fungerar."
 
 #: src/mesh-download-summary-dialog.c:259
 msgctxt "DownloadSummaryDialog|"
 msgid "Confirm %1 selection"
-msgstr ""
+msgstr "Bekräfta val av %1"
 
 #: src/mesh-download-summary-dialog.c:260
 msgctxt "DownloadSummaryDialog|"
 msgid "You're about to download the following %1:"
-msgstr ""
+msgstr "Du kommer att hämta följande %1:"
 
-#: src/mesh-download-summary-dialog.c:284
+#: src/mesh-download-summary-dialog.c:271
 msgctxt "DownloadSummaryDialog|"
-msgid "Toggle Dependencies"
-msgstr ""
+msgid "Toggle Download Details"
+msgstr "Växla hämtningsdetaljer"
 
 #: src/mesh-download-summary-dialog.c:287
 msgctxt "DownloadSummaryDialog|"
+msgid "Toggle Dependencies"
+msgstr "Växla beroenden"
+
+# gtk_check_button
+#: src/mesh-download-summary-dialog.c:290
+msgctxt "DownloadSummaryDialog|"
 msgid "Only %1 with a check will be downloaded!"
-msgstr ""
+msgstr "Endast %1 som är ikryssade kommer hämtas!"
 
-#: src/mesh-download-summary-dialog.c:291
-msgctxt "DownloadSummaryDialog|"
-msgid "Cancel"
-msgstr ""
+#: src/mesh-download-summary-dialog.c:294
+msgid "Download"
+msgstr "Hämta"
 
-#: src/mesh-download-summary-dialog.c:291
-msgctxt "DownloadSummaryDialog|"
-msgid "OK"
-msgstr ""
-
-#: src/mesh-download-summary-dialog.c:310
+#: src/mesh-download-summary-dialog.c:313
 msgctxt "DownloadSummaryDialog|"
 msgid "not found"
-msgstr ""
+msgstr "hittades inte"
 
-#: src/mesh-download-summary-dialog.c:311
+#: src/mesh-download-summary-dialog.c:314
 msgctxt "DownloadSummaryDialog|"
 msgid ""
 "No compatible version of this dependency could be found on either provider. "
 "The %1 that needs it may not work."
 msgstr ""
+"Ingen kompatibel version av detta beroende kunde hittas på någon av "
+"leverantörerna. %1 som behöver det kanske inte fungerar."
 
 #: src/mesh-error-frame.c:55 src/mesh-java-common.c:62
-#: src/mesh-java-settings-widget.c:248 src/mesh-page-dialog.c:47
+#: src/mesh-java-settings-widget.c:244 src/mesh-page-dialog.c:47
 msgid "Close"
-msgstr ""
+msgstr "Stäng"
 
-#: src/mesh-export-instance-dialog.c:107
+#: src/mesh-export-instance-dialog.c:114
 msgctxt "ExportInstanceDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
-#: src/mesh-export-instance-dialog.c:241
+#: src/mesh-export-instance-dialog.c:248
 msgctxt "ExportInstanceDialog|"
 msgid "Unable to export instance"
-msgstr ""
+msgstr "Kunde inte exportera instans"
 
-#: src/mesh-export-instance-dialog.c:300
+#: src/mesh-export-instance-dialog.c:307
 msgctxt "ExportInstanceDialog|"
 msgid "Export %1"
-msgstr ""
+msgstr "Exportera %1"
 
-#: src/mesh-export-instance-dialog.c:330
+#: src/mesh-export-instance-dialog.c:337
 msgctxt "ExportInstanceDialog|"
 msgid "Export Instance"
-msgstr ""
+msgstr "Exportera instans"
 
-#: src/mesh-export-instance-dialog.c:383 src/mesh-export-pack-dialog.c:332
+#: src/mesh-export-instance-dialog.c:390 src/mesh-export-pack-dialog.c:332
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
-#: src/mesh-export-instance-dialog.c:392
+#: src/mesh-export-instance-dialog.c:399
 msgid "Size"
-msgstr ""
+msgstr "Storlek"
 
-#: src/mesh-export-list-dialog.c:190
+#: src/mesh-export-list-dialog.c:191
 msgctxt "ExportListDialog|"
 msgid "Could not save the exported list"
-msgstr ""
+msgstr "Kunde inte spara den exporterade listan"
 
-#: src/mesh-export-list-dialog.c:205
+#: src/mesh-export-list-dialog.c:206
 msgctxt "ExportListDialog|"
 msgid "Export %1"
-msgstr ""
+msgstr "Exportera %1"
 
-#: src/mesh-export-list-dialog.c:215
+#: src/mesh-export-list-dialog.c:216
 msgctxt "ExportListDialog|"
 msgid "File"
-msgstr ""
+msgstr "Fil"
 
-#: src/mesh-export-list-dialog.c:251
+#: src/mesh-export-list-dialog.c:252
 msgctxt "ExportListDialog|"
 msgid "Export Pack to ModList"
-msgstr ""
+msgstr "Exportera paket till moddlista"
 
-#: src/mesh-export-list-dialog.c:279
+#: src/mesh-export-list-dialog.c:280
 msgctxt "ExportListDialog|"
 msgid "Format"
-msgstr ""
+msgstr "Format"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "HTML"
-msgstr ""
+msgstr "HTML"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "Markdown"
-msgstr ""
+msgstr "Markdown"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "Plaintext"
-msgstr ""
+msgstr "Oformaterad text"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "JSON"
-msgstr ""
+msgstr "JSON"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "CSV"
-msgstr ""
+msgstr "CSV"
 
-#: src/mesh-export-list-dialog.c:281
+#: src/mesh-export-list-dialog.c:282
 msgctxt "ExportListDialog|"
 msgid "Custom"
-msgstr ""
+msgstr "Anpassad"
 
-#: src/mesh-export-list-dialog.c:289
+#: src/mesh-export-list-dialog.c:290
 msgctxt "ExportListDialog|"
 msgid ""
 "This text supports the following placeholders:\n"
@@ -1041,146 +1117,155 @@ msgid ""
 "{version}  - Mod version\n"
 "{authors}  - Mod authors"
 msgstr ""
+"Denna text stöder följande platshållare:\n"
+"{name}     - Moddnamn\n"
+"{mod_id}   - Modd-ID\n"
+"{url}      - Modd-URL\n"
+"{version}  - Moddversion\n"
+"{authors}  - Moddens upphovspersoner"
 
-#: src/mesh-export-list-dialog.c:291
+#: src/mesh-export-list-dialog.c:292
 msgctxt "ExportListDialog|"
 msgid "Template"
-msgstr ""
+msgstr "Mall"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "Authors"
-msgstr ""
+msgstr "Upphovspersoner"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
-#: src/mesh-export-list-dialog.c:297
+#: src/mesh-export-list-dialog.c:298
 msgctxt "ExportListDialog|"
 msgid "Filename"
-msgstr ""
+msgstr "Filnamn"
 
-#: src/mesh-export-list-dialog.c:308
+#: src/mesh-export-list-dialog.c:309
 msgctxt "ExportListDialog|"
 msgid "Optional Info"
-msgstr ""
+msgstr "Valfri information"
 
-#: src/mesh-export-list-dialog.c:321
+#: src/mesh-export-list-dialog.c:323
 msgctxt "ExportListDialog|"
 msgid "Result"
-msgstr ""
+msgstr "Resultat"
 
-#: src/mesh-export-list-dialog.c:326
+#: src/mesh-export-list-dialog.c:328
 msgctxt "ExportListDialog|"
 msgid ""
 "This depends on the mods' metadata. To ensure it is available, run an update "
 "on the instance. Installing the updates isn't necessary."
 msgstr ""
+"Detta beror på moddarnas metadata. För att försäkra dig om att det är "
+"tillgängligt, kör en uppdatering på instansen. Att installera "
+"uppdateringarna är inte nödvändigt."
 
-#: src/mesh-export-list-dialog.c:332
+#: src/mesh-export-list-dialog.c:334
 msgctxt "ExportListDialog|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
-#: src/mesh-export-list-dialog.c:335
+#: src/mesh-export-list-dialog.c:337
 msgctxt "ExportListDialog|"
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
-#: src/mesh-export-list-dialog.c:336
+#: src/mesh-export-list-dialog.c:338
 msgctxt "ExportListDialog|"
 msgid "Save"
-msgstr ""
+msgstr "Spara"
 
 #: src/mesh-export-pack-dialog.c:131
 msgctxt "ExportPackDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-export-pack-dialog.c:165
 msgctxt "ExportPackDialog|"
 msgid "Abort"
-msgstr ""
+msgstr "Avbryt"
 
 #: src/mesh-export-pack-dialog.c:211
 msgid "Overwrite?"
-msgstr ""
+msgstr "Skriv över?"
 
 #: src/mesh-export-pack-dialog.c:212
 msgid "This file already exists. Do you want to overwrite it?"
-msgstr ""
+msgstr "Denna fil finns redan. Vill du skriva över den?"
 
 #: src/mesh-export-pack-dialog.c:234
 msgctxt "ExportPackDialog|"
 msgid "Export %1"
-msgstr ""
+msgstr "Exportera %1"
 
 #: src/mesh-export-pack-dialog.c:243
 msgctxt "ExportPackDialog|"
 msgid "Modrinth pack"
-msgstr ""
+msgstr "Modrinth-paket"
 
 #: src/mesh-export-pack-dialog.c:243
 msgctxt "ExportPackDialog|"
 msgid "CurseForge pack"
-msgstr ""
+msgstr "CurseForge-paket"
 
 #: src/mesh-export-pack-dialog.c:302
 msgctxt "ExportPackDialog|"
 msgid "Export Modrinth Pack"
-msgstr ""
+msgstr "Exportera Modrinth-paket"
 
 #: src/mesh-export-pack-dialog.c:302
 msgctxt "ExportPackDialog|"
 msgid "Export CurseForge Pack"
-msgstr ""
+msgstr "Exportera CurseForge-paket"
 
 #: src/mesh-export-pack-dialog.c:335 src/mesh-version-proxy-model.c:274
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 #: src/mesh-export-pack-dialog.c:341
 msgid "Summary"
-msgstr ""
+msgstr "Sammanfattning"
 
 #: src/mesh-export-pack-dialog.c:354
 msgid "Author"
-msgstr ""
+msgstr "Upphovsperson"
 
 #: src/mesh-export-pack-dialog.c:360
 msgid "Recommended Memory:"
-msgstr ""
+msgstr "Rekommenderat minne:"
 
 #: src/mesh-export-pack-dialog.c:376
 msgid "Mark disabled files as optional"
-msgstr ""
+msgstr "Markera inaktiverade filer som valfria"
 
 #: src/mesh-export-pack-dialog.c:382
 msgctxt "ExportPackDialog|"
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
 #: src/mesh-export-pack-dialog.c:383
 msgctxt "ExportPackDialog|"
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
 #: src/mesh-external-tools-page.c:35
 msgctxt "ExternalToolsPage|"
 msgid "JProfiler"
-msgstr ""
+msgstr "JProfiler"
 
 #: src/mesh-external-tools-page.c:35
 msgctxt "ExternalToolsPage|"
 msgid "JProfiler Folder"
-msgstr ""
+msgstr "JProfiler-mapp"
 
 #: src/mesh-external-tools-page.c:36
 msgctxt "ExternalToolsPage|"
@@ -1188,21 +1273,23 @@ msgid ""
 "Error while checking JProfiler install:\n"
 "%1"
 msgstr ""
+"Fel vid kontroll av JProfiler-installation:\n"
+"%1"
 
 #: src/mesh-external-tools-page.c:36
 msgctxt "ExternalToolsPage|"
 msgid "JProfiler setup seems to be OK"
-msgstr ""
+msgstr "JProfiler-konfiguration verkar vara OK"
 
 #: src/mesh-external-tools-page.c:37
 msgctxt "ExternalToolsPage|"
 msgid "JVisualVM"
-msgstr ""
+msgstr "JVisualVM"
 
 #: src/mesh-external-tools-page.c:37
 msgctxt "ExternalToolsPage|"
 msgid "JVisualVM Executable"
-msgstr ""
+msgstr "Körbar JVisualVM-fil"
 
 #: src/mesh-external-tools-page.c:38
 msgctxt "ExternalToolsPage|"
@@ -1210,21 +1297,23 @@ msgid ""
 "Error while checking JVisualVM install:\n"
 "%1"
 msgstr ""
+"Fel vid kontroll av JVisualVM-installation:\n"
+"%1"
 
 #: src/mesh-external-tools-page.c:38
 msgctxt "ExternalToolsPage|"
 msgid "JVisualVM setup seems to be OK"
-msgstr ""
+msgstr "JVisualVM-konfiguration verkar vara OK"
 
 #: src/mesh-external-tools-page.c:39
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit"
-msgstr ""
+msgstr "MCEdit"
 
 #: src/mesh-external-tools-page.c:41
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit Application"
-msgstr ""
+msgstr "Programmet MCEdit"
 
 #: src/mesh-external-tools-page.c:41 src/mesh-external-tools-page.c:43
 msgctxt "ExternalToolsPage|"
@@ -1232,87 +1321,89 @@ msgid ""
 "Error while checking MCEdit install:\n"
 "%1"
 msgstr ""
+"Fel vid kontroll av MCEdit-installation:\n"
+"%1"
 
 #: src/mesh-external-tools-page.c:41 src/mesh-external-tools-page.c:43
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit setup seems to be OK"
-msgstr ""
+msgstr "MCEdit-konfiguration verkar vara OK"
 
 #: src/mesh-external-tools-page.c:43
 msgctxt "ExternalToolsPage|"
 msgid "MCEdit Folder"
-msgstr ""
+msgstr "MCEdit-mapp"
 
 #: src/mesh-external-tools-page.c:46
 msgctxt "ExternalToolsPage|"
 msgid "External Editors (leave empty for system default)"
-msgstr ""
+msgstr "Externa redigerare (lämna tomt för systemstandard)"
 
 #: src/mesh-external-tools-page.c:46
 msgctxt "ExternalToolsPage|"
 msgid "JSON Editor"
-msgstr ""
+msgstr "JSON-redigerare"
 
 #: src/mesh-external-tools-page.c:47
 msgctxt "ExternalToolsPage|"
 msgid "The file chosen does not seem to be an executable"
-msgstr ""
+msgstr "Den valda filen verkar inte vara körbar"
 
 #: src/mesh-external-tools-page.c:67
 msgctxt "ExternalToolsPage|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-external-tools-page.c:67
 msgctxt "ExternalToolsPage|"
 msgid "Invalid"
-msgstr ""
+msgstr "Ogiltig"
 
 #: src/mesh-external-tools-page.c:70
 msgctxt "ExternalToolsPage|"
 msgid "OK"
-msgstr ""
+msgstr "OK"
 
-#: src/mesh-external-tools-page.c:157
+#: src/mesh-external-tools-page.c:155
 msgctxt "ExternalToolsPage|"
 msgid "Text Editor:"
-msgstr ""
+msgstr "Textredigerare:"
 
 #: src/mesh-external-tools-page.c:167
 msgctxt "ExternalToolsPage|"
 msgid "Check"
-msgstr ""
+msgstr "Kontrollera"
 
 #: src/mesh-external-tools-page.c:178
 msgctxt "ExternalToolsPage|"
 msgid "External Tools"
-msgstr ""
+msgstr "Externa verktyg"
 
 #: src/mesh-flame-pack-manifest.c:205 src/mesh-instance-import-task.c:138
 #: src/mesh-modrinth-pack-manifest.c:236
 msgctxt "InstanceImportTask|"
 msgid "Extracting modpack"
-msgstr ""
+msgstr "Extraherar moddpaket"
 
 #: src/mesh-flame-pack-manifest.c:226
 msgctxt "Flame::FileResolvingTask|"
 msgid "Resolving mod IDs..."
-msgstr ""
+msgstr "Slår upp modd-ID:n…"
 
-#: src/mesh-flame-pack-manifest.c:280
+#: src/mesh-flame-pack-manifest.c:282
 msgctxt "InstanceImportTask|"
 msgid "Downloading CurseForge files"
-msgstr ""
+msgstr "Hämtar CurseForge-filer"
 
 #: src/mesh-ftb-legacy-page.c:349
 msgctxt "LegacyFTB::Page|"
 msgid "Are you sure you want to remove pack %1?"
-msgstr ""
+msgstr "Är du säker på att du vill ta bort paketet %1?"
 
 #: src/mesh-ftb-legacy-page.c:350
 msgctxt "LegacyFTB::Page|"
 msgid "Remove pack"
-msgstr ""
+msgstr "Ta bort paket"
 
 #: src/mesh-ftb-legacy-page.c:377
 msgctxt "LegacyFTB::Page|"
@@ -1320,151 +1411,161 @@ msgid ""
 "Failed to download pack information for code %1.\n"
 "Should it be removed now?"
 msgstr ""
+"Misslyckades med att hämta paketinformation för koden %1.\n"
+"Ska den tas bort nu?"
 
 #: src/mesh-ftb-legacy-page.c:378
 msgctxt "LegacyFTB::Page|"
 msgid "FTB private packs"
-msgstr ""
+msgstr "Privata FTB-paket"
 
 #: src/mesh-ftb-legacy-page.c:429
 msgctxt "LegacyFTB::Page|"
 msgid "Add FTB pack"
-msgstr ""
+msgstr "Lägg till FTB-paket"
 
 #: src/mesh-ftb-legacy-page.c:429
 msgctxt "LegacyFTB::Page|"
 msgid "Enter pack code:"
-msgstr ""
+msgstr "Ange paketkod:"
 
-#: src/mesh-ftb-legacy-page.c:489
+#: src/mesh-ftb-legacy-page.c:494
 msgctxt "LegacyFTB::FilterModel|"
 msgid "Sort by game version"
-msgstr ""
+msgstr "Sortera efter spelversion"
 
-#: src/mesh-ftb-legacy-page.c:490
+#: src/mesh-ftb-legacy-page.c:495
 msgctxt "LegacyFTB::FilterModel|"
 msgid "Sort by name"
-msgstr ""
+msgstr "Sortera efter namn"
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:505
 msgctxt "LegacyFTB::Page|"
 msgid "Public"
-msgstr ""
+msgstr "Offentligt"
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:505
 msgctxt "LegacyFTB::Page|"
 msgid "3rd Party"
-msgstr ""
+msgstr "Tredje part"
 
-#: src/mesh-ftb-legacy-page.c:500
+#: src/mesh-ftb-legacy-page.c:505
 msgctxt "LegacyFTB::Page|"
 msgid "Private"
-msgstr ""
+msgstr "Privat"
 
-#: src/mesh-ftb-legacy-page.c:514
+#: src/mesh-ftb-legacy-page.c:519
 msgctxt "LegacyFTB::Page|"
 msgid "Add pack"
-msgstr ""
+msgstr "Lägg till paket"
 
-#: src/mesh-ftb-legacy-page.c:515
+#: src/mesh-ftb-legacy-page.c:520
 msgctxt "LegacyFTB::Page|"
 msgid "Remove selected pack"
-msgstr ""
+msgstr "Ta bort valt paket"
 
-#: src/mesh-ftb-legacy-page.c:523
+#: src/mesh-ftb-legacy-page.c:528
 msgctxt "LegacyFTB::Page|"
 msgid "FTB Legacy"
-msgstr ""
+msgstr "FTB Legacy"
 
-#: src/mesh-ftba-model.c:191
+#: src/mesh-ftba-model.c:189
 msgctxt "FTBApp"
 msgid "Description is missing in the FTB App instance."
-msgstr ""
+msgstr "Beskrivning saknas i FTB App-instansen."
 
 #: src/mesh-ftba-page.c:134
 msgctxt "ImportFTB::FTBAPage|"
 msgid "FTB App Import"
-msgstr ""
+msgstr "FTB App-import"
 
 #: src/mesh-game-options-page.c:69
 msgctxt "GameOptionsModel|"
 msgid "Key"
-msgstr ""
+msgstr "Nyckel"
 
 #: src/mesh-game-options-page.c:70
 msgctxt "GameOptionsModel|"
 msgid "Value"
-msgstr ""
+msgstr "Värde"
 
 #: src/mesh-game-options-page.c:73
 msgctxt "GameOptionsPage|"
 msgid "Game Options"
-msgstr ""
+msgstr "Spelalternativ"
 
-#: src/mesh-gui-util.c:208
+#: src/mesh-gui-util.c:244
 msgid "Uploading log..."
-msgstr ""
+msgstr "Skickar logg…"
 
-#: src/mesh-gui-util.c:262 src/mesh-gui-util.c:291
+#: src/mesh-gui-util.c:298 src/mesh-gui-util.c:327
 msgid "Upload failed"
-msgstr ""
+msgstr "Sändning misslyckades"
 
-#: src/mesh-gui-util.c:270
+#: src/mesh-gui-util.c:306
 msgid ""
 "The <a href=\"%1\">link to the uploaded log</a> has been placed in your "
 "clipboard."
 msgstr ""
+"<a href=\"%1\">Länken till den skickade loggen</a> har placerats i urklipp."
 
-#: src/mesh-gui-util.c:271
+#: src/mesh-gui-util.c:307
 msgid "Upload finished"
-msgstr ""
+msgstr "Sändning slutfördes"
 
-#: src/mesh-gui-util.c:290
+#: src/mesh-gui-util.c:326
 msgid "The log file is too big. You'll have to upload it manually."
-msgstr ""
+msgstr "Loggfilen är för stor. Du kommer behöva skicka den manuellt."
 
-#: src/mesh-gui-util.c:419
+#: src/mesh-gui-util.c:455
 msgctxt "InstanceImportTask|"
 msgid "Restricted Mods"
-msgstr ""
+msgstr "Begränsade moddar"
 
-#: src/mesh-gui-util.c:420
+#: src/mesh-gui-util.c:456
 msgctxt "InstanceImportTask|"
 msgid ""
 "Download the restricted files in your browser, then click Continue to import "
 "them."
 msgstr ""
+"Hämta de begränsade filerna i din webbläsare, och klicka sedan Fortsätt för "
+"att importera dem."
 
 #: src/mesh-icon-picker-dialog.c:140 src/mesh-icon-picker-dialog.c:341
 #: src/mesh-new-instance-dialog.c:117
 msgctxt "IconPickerDialog|"
 msgid "Add Icon"
-msgstr ""
+msgstr "Lägg till ikon"
 
 #: src/mesh-icon-picker-dialog.c:172
 msgctxt "IconPickerDialog|"
 msgid "Select Icons"
-msgstr ""
+msgstr "Välj ikoner"
 
 #: src/mesh-icon-picker-dialog.c:209 src/mesh-icon-picker-dialog.c:342
 msgctxt "IconPickerDialog|"
 msgid "Remove Icon"
-msgstr ""
+msgstr "Ta bort ikon"
 
 #: src/mesh-icon-picker-dialog.c:236 src/mesh-icon-picker-dialog.c:344
 msgctxt "IconPickerDialog|"
 msgid "Set as Default"
-msgstr ""
+msgstr "Ange som standard"
 
 #: src/mesh-icon-picker-dialog.c:249 src/mesh-icon-picker-dialog.c:346
 msgctxt "IconPickerDialog|"
 msgid "Open Folder"
-msgstr ""
+msgstr "Öppna mapp"
+
+#: src/mesh-icon-picker-dialog.c:312
+msgctxt "IconPickerDialog|"
+msgid "Pick icon"
+msgstr "Välj ikon"
 
 #: src/mesh-icon-picker-dialog.c:343
 msgctxt "IconPickerDialog|"
 msgid "Rename Icon"
-msgstr ""
+msgstr "Byt namn på ikon"
 
 #: src/mesh-icon-picker-dialog.c:345
 msgctxt "IconPickerDialog|"
@@ -1472,241 +1573,267 @@ msgid ""
 "Show this icon for new instances, and for instances without an icon of their "
 "own."
 msgstr ""
+"Visa denna ikon för nya instanser, och för instanser utan någon egen ikon."
 
 #: src/mesh-icon-picker-model.c:104
 msgctxt "IconPickerDialog|"
 msgid "Can't rename the icon"
-msgstr ""
-
-#: src/mesh-import-page.c:139
-msgctxt "ImportPage|"
-msgid "Choose modpack"
-msgstr ""
+msgstr "Kan inte byta namn på ikonen"
 
 #: src/mesh-import-page.c:141
 msgctxt "ImportPage|"
-msgid "Zip (*.zip *.mrpack)"
-msgstr ""
+msgid "Choose a Modpack"
+msgstr "Välj ett moddpaket"
 
-#: src/mesh-import-page.c:162
+#: src/mesh-import-page.c:143
 msgctxt "ImportPage|"
-msgid "Local file or link to a direct download:"
-msgstr ""
+msgid "Modpack Archives"
+msgstr "Moddpaketsarkiv"
 
-#: src/mesh-import-page.c:172
+#: src/mesh-import-page.c:164
 msgctxt "ImportPage|"
-msgid "Browse"
-msgstr ""
+msgid "_Local file or direct download link"
+msgstr "_Lokal fil eller länk till en direkt hämtning"
 
-#: src/mesh-import-page.c:182
+#: src/mesh-import-page.c:175
 msgctxt "ImportPage|"
-msgid "Import from zip"
-msgstr ""
+msgid "_Browse…"
+msgstr "_Bläddra…"
+
+#: src/mesh-import-page.c:185
+msgctxt "ImportPage|"
+msgid "Import from Archive"
+msgstr "Importera från arkiv"
 
 #: src/mesh-instance-delegate.c:116
 msgid "Running"
-msgstr ""
+msgstr "Kör"
 
 #: src/mesh-instance-delegate.c:116
 msgid "Broken"
-msgstr ""
+msgstr "Trasig"
 
-#: src/mesh-instance-delegate.c:117 src/mesh-mod-install-conflict-analyzer.c:63
+#: src/mesh-instance-delegate.c:117 src/mesh-mod-install-conflict-analyzer.c:65
 msgid "Update available"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:75
-msgctxt "InstanceSettingsPage|"
-msgid "Java path:"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:76 src/mesh-instance-settings-page.c:106
-msgctxt "InstanceSettingsPage|"
-msgid "Java arguments"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:77
-msgctxt "InstanceSettingsPage|"
-msgid "Minimum memory allocation:"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:78
-msgctxt "InstanceSettingsPage|"
-msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "Uppdatering tillgänglig"
 
 #: src/mesh-instance-settings-page.c:79
 msgctxt "InstanceSettingsPage|"
-msgid "PermGen:"
-msgstr ""
+msgid "Java path:"
+msgstr "Java-sökväg:"
 
-#: src/mesh-instance-settings-page.c:80
+#: src/mesh-instance-settings-page.c:80 src/mesh-instance-settings-page.c:112
 msgctxt "InstanceSettingsPage|"
-msgid "Start Minecraft maximized?"
-msgstr ""
+msgid "Java arguments"
+msgstr "Java-argument"
 
 #: src/mesh-instance-settings-page.c:81
 msgctxt "InstanceSettingsPage|"
-msgid "Window width:"
-msgstr ""
+msgid "Minimum memory allocation:"
+msgstr "Minsta minnesallokering:"
 
 #: src/mesh-instance-settings-page.c:82
 msgctxt "InstanceSettingsPage|"
-msgid "Window height:"
-msgstr ""
+msgid "Maximum memory allocation:"
+msgstr "Största minnesallokering:"
 
 #: src/mesh-instance-settings-page.c:83
 msgctxt "InstanceSettingsPage|"
-msgid "Show console while the game is running?"
-msgstr ""
+msgid "PermGen:"
+msgstr "PermGen:"
 
 #: src/mesh-instance-settings-page.c:84
 msgctxt "InstanceSettingsPage|"
-msgid "Automatically close console when the game quits?"
-msgstr ""
+msgid "Start Minecraft maximized?"
+msgstr "Starta Minecraft maximerat?"
 
 #: src/mesh-instance-settings-page.c:85
 msgctxt "InstanceSettingsPage|"
-msgid "Show console when the game crashes?"
-msgstr ""
+msgid "Window width:"
+msgstr "Fönsterbredd:"
 
 #: src/mesh-instance-settings-page.c:86
 msgctxt "InstanceSettingsPage|"
-msgid "Use system installation of GLFW"
-msgstr ""
+msgid "Window height:"
+msgstr "Fönsterhöjd:"
 
 #: src/mesh-instance-settings-page.c:87
 msgctxt "InstanceSettingsPage|"
-msgid "Use system installation of OpenAL"
-msgstr ""
+msgid "Show console while the game is running?"
+msgstr "Visa konsolen under tiden spelet körs?"
 
 #: src/mesh-instance-settings-page.c:88
 msgctxt "InstanceSettingsPage|"
-msgid "Show time spent playing this instance"
-msgstr ""
+msgid "Automatically close console when the game quits?"
+msgstr "Stäng automatiskt konsolen när spelet avslutas?"
 
 #: src/mesh-instance-settings-page.c:89
 msgctxt "InstanceSettingsPage|"
-msgid "Record time spent playing this instance"
-msgstr ""
+msgid "Show console when the game crashes?"
+msgstr "Visa konsolen när spelet kraschar?"
 
 #: src/mesh-instance-settings-page.c:90
 msgctxt "InstanceSettingsPage|"
+msgid "Use system installation of GLFW"
+msgstr "Använd systeminstallation av GLFW"
+
+#: src/mesh-instance-settings-page.c:91
+msgctxt "InstanceSettingsPage|"
+msgid "Use system installation of OpenAL"
+msgstr "Använd systeminstallation av OpenAL"
+
+#: src/mesh-instance-settings-page.c:92
+msgctxt "InstanceSettingsPage|"
+msgid "Launch method"
+msgstr "Startmetod"
+
+#: src/mesh-instance-settings-page.c:93
+msgctxt "InstanceSettingsPage|"
+msgid "Show time spent playing this instance"
+msgstr "Visa speltiden för denna instans"
+
+#: src/mesh-instance-settings-page.c:94
+msgctxt "InstanceSettingsPage|"
+msgid "Record time spent playing this instance"
+msgstr "Lagra speltiden för denna instans"
+
+#: src/mesh-instance-settings-page.c:95
+msgctxt "InstanceSettingsPage|"
 msgid "Folder (relative to .minecraft):"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:105
-msgctxt "InstanceSettingsPage|"
-msgid "Java installation"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:107
-msgctxt "InstanceSettingsPage|"
-msgid "Memory"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:108
-msgctxt "InstanceSettingsPage|"
-msgid "Game Window"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:109
-msgctxt "InstanceSettingsPage|"
-msgid "Console Settings"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:110
-msgctxt "InstanceSettingsPage|"
-msgid "Native libraries"
-msgstr ""
+msgstr "Mapp (relativt till .minecraft):"
 
 #: src/mesh-instance-settings-page.c:111
 msgctxt "InstanceSettingsPage|"
-msgid "Override global game time settings"
-msgstr ""
-
-#: src/mesh-instance-settings-page.c:112
-msgctxt "InstanceSettingsPage|"
-msgid "Set a world to join on launch"
-msgstr ""
+msgid "Java installation"
+msgstr "Java-installation"
 
 #: src/mesh-instance-settings-page.c:113
 msgctxt "InstanceSettingsPage|"
-msgid "Global data packs folder"
-msgstr ""
+msgid "Memory"
+msgstr "Minne"
 
-#: src/mesh-instance-settings-page.c:393
+#: src/mesh-instance-settings-page.c:114
+msgctxt "InstanceSettingsPage|"
+msgid "Game Window"
+msgstr "Spelfönster"
+
+#: src/mesh-instance-settings-page.c:115
+msgctxt "InstanceSettingsPage|"
+msgid "Console Settings"
+msgstr "Konsolinställningar"
+
+#: src/mesh-instance-settings-page.c:116
+msgctxt "InstanceSettingsPage|"
+msgid "Native libraries"
+msgstr "Inbyggda bibliotek"
+
+#: src/mesh-instance-settings-page.c:117
+msgctxt "InstanceSettingsPage|"
+msgid "Override the global launch method"
+msgstr "Åsidosätt den globala startmetoden"
+
+#: src/mesh-instance-settings-page.c:118
+msgctxt "InstanceSettingsPage|"
+msgid "Override global game time settings"
+msgstr "Åsidosätt globala speltidsinställningar"
+
+#: src/mesh-instance-settings-page.c:119
+msgctxt "InstanceSettingsPage|"
+msgid "Set a world to join on launch"
+msgstr "Ange en värld att gå in i vid start"
+
+#: src/mesh-instance-settings-page.c:120
+msgctxt "InstanceSettingsPage|"
+msgid "Global data packs folder"
+msgstr "Global datapaketmapp"
+
+#: src/mesh-instance-settings-page.c:124 src/mesh-minecraft-page.c:44
+msgctxt "MinecraftLaunchMethod|"
+msgid "Automatic"
+msgstr "Automatisk"
+
+#: src/mesh-instance-settings-page.c:125 src/mesh-minecraft-page.c:45
+msgctxt "MinecraftLaunchMethod|"
+msgid "Launcher part"
+msgstr "Startardel"
+
+#: src/mesh-instance-settings-page.c:126 src/mesh-minecraft-page.c:46
+msgctxt "MinecraftLaunchMethod|"
+msgid "Direct Java"
+msgstr "Direkt Java"
+
+#: src/mesh-instance-settings-page.c:425
 msgctxt "InstanceSettingsPage|"
 msgid "Select a Java version"
-msgstr ""
+msgstr "Välj en Java-version"
 
-#: src/mesh-instance-settings-page.c:416
+#: src/mesh-instance-settings-page.c:448
 msgctxt "InstanceSettingsPage|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Sök körbar Java-fil"
 
-#: src/mesh-instance-settings-page.c:439 src/mesh-java-common.c:106
+#: src/mesh-instance-settings-page.c:471 src/mesh-java-common.c:106
 #: src/mesh-java-common.c:109 src/mesh-java-common.c:141
 #: src/mesh-java-common.c:169 src/mesh-java-page.c:159
-#: src/mesh-java-settings-widget.c:246
+#: src/mesh-java-settings-widget.c:242
 msgid "Java test failure"
-msgstr ""
+msgstr "Java-test misslyckades"
 
-#: src/mesh-instance-settings-page.c:439 src/mesh-java-page.c:159
+#: src/mesh-instance-settings-page.c:471 src/mesh-java-page.c:159
 msgid "Java executable or checker JAR is missing"
-msgstr ""
+msgstr "Körbar Java-fil eller kontroll-JAR saknas"
 
-#: src/mesh-instance-settings-page.c:486 src/mesh-instance-settings-page.c:604
+#: src/mesh-instance-settings-page.c:518 src/mesh-instance-settings-page.c:649
 msgctxt "InstanceSettingsPage|"
 msgid "Settings"
-msgstr ""
+msgstr "Inställningar"
 
-#: src/mesh-instance-settings-page.c:536
+#: src/mesh-instance-settings-page.c:574
 msgctxt "InstanceSettingsPage|"
 msgid "Open Global Settings"
-msgstr ""
+msgstr "Öppna globala inställningar"
 
-#: src/mesh-instance-settings-page.c:541
+#: src/mesh-instance-settings-page.c:580
 msgctxt "InstanceSettingsPage|"
 msgid "Java"
-msgstr ""
+msgstr "Java"
 
-#: src/mesh-instance-settings-page.c:542
+#: src/mesh-instance-settings-page.c:581
 msgctxt "InstanceSettingsPage|"
 msgid "Game windows"
-msgstr ""
+msgstr "Spelfönster"
 
-#: src/mesh-instance-settings-page.c:543
+#: src/mesh-instance-settings-page.c:582
 msgctxt "InstanceSettingsPage|"
 msgid "Custom commands"
-msgstr ""
+msgstr "Anpassade kommandon"
 
-#: src/mesh-instance-settings-page.c:544
+#: src/mesh-instance-settings-page.c:583
 msgctxt "InstanceSettingsPage|"
 msgid "Workarounds"
-msgstr ""
+msgstr "Problemlösningar"
 
-#: src/mesh-instance-settings-page.c:545
+#: src/mesh-instance-settings-page.c:584
 msgctxt "InstanceSettingsPage|"
 msgid "Miscellaneous"
-msgstr ""
+msgstr "Diverse"
 
-#: src/mesh-instance-settings-page.c:560
+#: src/mesh-instance-settings-page.c:599
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory Minecraft is started with."
-msgstr ""
+msgstr "Mängden minne som Minecraft startas med."
 
-#: src/mesh-instance-settings-page.c:560
+#: src/mesh-instance-settings-page.c:599
 msgctxt "InstanceSettingsPage|"
 msgid "The maximum amount of memory Minecraft is allowed to use."
-msgstr ""
+msgstr "Den maximala mängd minne som Minecraft får använda."
 
-#: src/mesh-instance-settings-page.c:561
+#: src/mesh-instance-settings-page.c:600
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory available to store loaded Java classes."
-msgstr ""
+msgstr "Mängden minne som finns för att lagra inlästa Java-klasser."
 
-#: src/mesh-instance-settings-page.c:572
+#: src/mesh-instance-settings-page.c:618
 msgctxt "InstanceSettingsPage|"
 msgid ""
 "Manage one data pack folder shared by every world. Minecraft only reads data "
@@ -1714,72 +1841,67 @@ msgid ""
 "OpenLoader to have any effect. Use the Worlds page to manage a single "
 "world's data packs."
 msgstr ""
+"Hantera en datapaketmapp som delas av alla världar. Minecraft läser bara "
+"datapaket från varje världs egen mapp, så detta behöver en inläsare som Paxi "
+"eller OpenLoader för att ha någon effekt. Använd världssidan för att hantera "
+"en ensam världs datapaket."
 
-#: src/mesh-instance-settings-page.c:575
+#: src/mesh-instance-settings-page.c:621
 msgctxt "InstanceSettingsPage|"
 msgid "Note: Permgen is set automatically by Java 8 and later"
-msgstr ""
+msgstr "Observera: Permgen anges automatiskt av Java 8 och senare"
 
-#: src/mesh-instance-settings-page.c:579
+#: src/mesh-instance-settings-page.c:625
 msgctxt "InstanceSettingsPage|"
-msgid "Auto-detect..."
-msgstr ""
+msgid "Browse…"
+msgstr "Bläddra…"
 
-#: src/mesh-instance-settings-page.c:580
+#: src/mesh-instance-settings-page.c:626
 msgctxt "InstanceSettingsPage|"
-msgid "Browse..."
-msgstr ""
+msgid "Detect Java…"
+msgstr "Upptäck Java…"
 
-#: src/mesh-instance-settings-page.c:583
+#: src/mesh-instance-settings-page.c:627
 msgctxt "InstanceSettingsPage|"
 msgid "Test Java Settings"
-msgstr ""
+msgstr "Testa Java-inställningar"
 
-#: src/mesh-instance-settings-page.c:584
+#: src/mesh-instance-settings-page.c:629
 msgctxt "InstanceSettingsPage|"
 msgid ""
 "Test Java with the settings this instance would use, including the global "
 "ones it doesn't override."
 msgstr ""
+"Testa Java med inställningarna som denna instans skulle använda, inklusive "
+"de globala som den inte åsidosätter."
 
-#: src/mesh-instance-settings-page.c:588 src/mesh-instance-settings-page.c:592
+#: src/mesh-instance-settings-page.c:633 src/mesh-instance-settings-page.c:637
 msgctxt "InstanceSettingsPage|"
 msgid "Server address:"
-msgstr ""
+msgstr "Serveradress:"
 
-#: src/mesh-instance-settings-page.c:589
+#: src/mesh-instance-settings-page.c:634
 msgctxt "InstanceSettingsPage|"
 msgid "Singleplayer world:"
-msgstr ""
+msgstr "Enspelarvärld:"
 
-#: src/mesh-instance-view.c:431
-msgid "No Results Found"
-msgstr ""
+#: src/mesh-instance-view.c:465
+msgid "Clear Search"
+msgstr "Töm sökning"
 
-#: src/mesh-instance-window.c:63
-msgctxt "InstanceWindow|"
-msgid "Kill"
-msgstr ""
+#: src/mesh-instance-window.c:66 src/mesh-main-window.c:825
+msgid "Stop"
+msgstr "Stoppa"
 
-#: src/mesh-instance-window.c:63
+#: src/mesh-instance-window.c:66
 msgctxt "InstanceWindow|"
 msgid "Launch"
-msgstr ""
+msgstr "Starta"
 
-#: src/mesh-instance-window.c:64
-msgctxt "InstanceWindow|"
-msgid "Kill the running instance"
-msgstr ""
-
-#: src/mesh-instance-window.c:64
-msgctxt "InstanceWindow|"
-msgid "Launch the instance"
-msgstr ""
-
-#: src/mesh-instance-window.c:292
+#: src/mesh-instance-window.c:69 src/mesh-instance-window.c:335
 msgctxt "InstanceWindow|"
 msgid "Launch Offline"
-msgstr ""
+msgstr "Starta frånkopplad"
 
 #: src/mesh-java-common.c:77
 msgid ""
@@ -1789,6 +1911,11 @@ msgid ""
 "group at the top).\n"
 "This message will be displayed until you remove them from the JVM arguments."
 msgstr ""
+"Du försökte manuellt ställa in en JVM-minnesflagga (med ”-XX:PermSize”, ”-XX-"
+"MaxHeapSize”, ”-XX:InitialHeapSize”, ”-Xmx” eller ”-Xms”).\n"
+"Det finns avsedda rutor för dessa i inställningarna (Java-fliken, i "
+"minnesgruppen högst upp).\n"
+"Detta meddelande kommer visas till du tar bort dem från JVM-argumenten."
 
 #: src/mesh-java-common.c:82
 msgid ""
@@ -1796,10 +1923,13 @@ msgid ""
 "safe and will not be allowed.\n"
 "Remove the argument to run the Java test."
 msgstr ""
+"Du försökte skicka ett argument för krav på Java-version till JVM. Detta är "
+"inte säkert och kommer inte tillåtas.\n"
+"Ta bort argumentet för att köra Java-testet."
 
 #: src/mesh-java-common.c:93
 msgid "JVM arguments warning"
-msgstr ""
+msgstr "JVM-argumentvarning"
 
 #: src/mesh-java-common.c:102
 msgctxt "JavaCommon"
@@ -1809,47 +1939,54 @@ msgid ""
 "Java version reported: %2\n"
 "Java vendor reported: %3"
 msgstr ""
+"Java-test lyckades!\n"
+"Rapporterad plattform: %1\n"
+"Rapporterad Java-version: %2\n"
+"Rapporterad Java-leverantör: %3"
 
 #: src/mesh-java-common.c:103
 msgid "Java test success"
-msgstr ""
+msgstr "Java-test lyckades"
 
 #: src/mesh-java-common.c:107
 msgid "The specified Java binary didn't work with the arguments you provided:"
 msgstr ""
+"Den angivna Java-binären fungerade inte med argumenten du tillhandahöll:"
 
 #: src/mesh-java-common.c:110
 msgid ""
 "The specified Java binary didn't work. Use auto-detect or set the path to "
 "the Java executable."
 msgstr ""
+"Den angivna Java-binären fungerade inte. Använd automatisk identifiering "
+"eller ställ in sökvägen till den körbara Java-filen."
 
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
 msgid "Loading runtime details..."
-msgstr ""
+msgstr "Läser in detaljer för exekveringsmiljö…"
 
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
 msgid "Downloading Java..."
-msgstr ""
+msgstr "Hämtar Java…"
 
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
 msgid "Installing Java..."
-msgstr ""
+msgstr "Installerar Java…"
 
-#: src/mesh-java-download-dialog.c:207
+#: src/mesh-java-download-dialog.c:244
 msgctxt "JavaDownloadDialog|"
 msgid "Yes (%1)"
-msgstr ""
+msgstr "Ja (%1)"
 
-#: src/mesh-java-download-dialog.c:209
+#: src/mesh-java-download-dialog.c:246
 msgctxt "JavaDownloadDialog|"
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
-#: src/mesh-java-download-dialog.c:210
+#: src/mesh-java-download-dialog.c:247
 msgctxt "JavaDownloadDialog|"
 msgid ""
 "Ready to download: %1\n"
@@ -1857,151 +1994,126 @@ msgid ""
 "Platform: %3\n"
 "Checksum: %4"
 msgstr ""
+"Färdig att hämta: %1\n"
+"Version: %2\n"
+"Plattform: %3\n"
+"Kontrollsumma: %4"
 
-#: src/mesh-java-download-dialog.c:227
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to load runtime details: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:227
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to load versions: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:237
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse runtime details."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:237
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse version list."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:239
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse runtime details: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:239
-msgctxt "JavaDownloadDialog|"
-msgid "Failed to parse version list: %1"
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:260
+#: src/mesh-java-download-dialog.c:289 src/mesh-java-download-dialog.c:339
+#: src/mesh-java-download-dialog.c:465
 msgctxt "JavaDownloadDialog|"
 msgid "No builds available for your platform (%1)."
-msgstr ""
+msgstr "Inga byggen tillgängliga för din plattform (%1)."
 
-#: src/mesh-java-download-dialog.c:273
+#: src/mesh-java-download-dialog.c:301
 msgctxt "JavaDownloadDialog|"
 msgid "Select a version."
-msgstr ""
+msgstr "Välj en version."
 
-#: src/mesh-java-download-dialog.c:273
+#: src/mesh-java-download-dialog.c:301
 msgctxt "JavaDownloadDialog|"
 msgid "No versions available for this provider."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:290
-msgctxt "JavaDownloadDialog|"
-msgid "Invalid version in Java metadata."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:295
-msgctxt "JavaDownloadDialog|"
-msgid "Invalid checksum in Java metadata."
-msgstr ""
-
-#: src/mesh-java-download-dialog.c:325
-msgctxt "JavaDownloadDialog|"
-msgid "Loading builds for %1..."
-msgstr ""
+msgstr "Inga versioner tillgängliga för denna leverantör."
 
 #: src/mesh-java-download-dialog.c:342
 msgctxt "JavaDownloadDialog|"
-msgid "Loading versions for %1..."
-msgstr ""
+msgid "Failed to load runtime details: %1"
+msgstr "Misslyckades med att läsa in detaljer för exekveringsmiljö: %1"
 
-#: src/mesh-java-download-dialog.c:377
+#: src/mesh-java-download-dialog.c:359
+msgctxt "JavaDownloadDialog|"
+msgid "Failed to load versions: %1"
+msgstr "Misslyckades med att läsa in versioner: %1"
+
+#: src/mesh-java-download-dialog.c:442
+msgctxt "JavaDownloadDialog|"
+msgid "Loading builds for %1..."
+msgstr "Läser in byggen för %1…"
+
+#: src/mesh-java-download-dialog.c:468
+msgctxt "JavaDownloadDialog|"
+msgid "Loading versions for %1..."
+msgstr "Läser in versioner för %1…"
+
+#: src/mesh-java-download-dialog.c:505
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download Failed"
-msgstr ""
+msgstr "Hämtning av Java misslyckades"
 
-#: src/mesh-java-download-dialog.c:389
+#: src/mesh-java-download-dialog.c:517
 msgctxt "JavaDownloadDialog|"
 msgid "Stop"
-msgstr ""
+msgstr "Stoppa"
 
-#: src/mesh-java-download-dialog.c:416
+#: src/mesh-java-download-dialog.c:544
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download"
-msgstr ""
+msgstr "Java-hämtning"
 
-#: src/mesh-java-download-dialog.c:416
+#: src/mesh-java-download-dialog.c:544
 msgctxt "JavaDownloadDialog|"
 msgid "Invalid Java runtime name or vendor."
-msgstr ""
+msgstr "Ogiltigt namn eller leverantör för Java-exekveringsmiljö."
 
-#: src/mesh-java-download-dialog.c:433
+#: src/mesh-java-download-dialog.c:561
 msgctxt "JavaDownloadDialog|"
 msgid "Reinstall the Java runtime at %1?"
-msgstr ""
+msgstr "Installera om Java-exekveringsmiljön på %1?"
 
-#: src/mesh-java-download-dialog.c:434
+#: src/mesh-java-download-dialog.c:562
 msgctxt "JavaDownloadDialog|"
 msgid "Already Installed"
-msgstr ""
+msgstr "Redan installerad"
 
-#: src/mesh-java-download-dialog.c:477
+#: src/mesh-java-download-dialog.c:605
 msgctxt "JavaDownloadDialog|"
 msgid "Download Java"
-msgstr ""
+msgstr "Hämta Java"
 
-#: src/mesh-java-download-dialog.c:497
+#: src/mesh-java-download-dialog.c:625
 msgctxt "JavaDownloadDialog|"
 msgid "Provider"
-msgstr ""
+msgstr "Leverantör"
 
-#: src/mesh-java-download-dialog.c:498
+#: src/mesh-java-download-dialog.c:626
 msgctxt "JavaDownloadDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
-#: src/mesh-java-download-dialog.c:499
+#: src/mesh-java-download-dialog.c:627
 msgctxt "JavaDownloadDialog|"
 msgid "Build"
-msgstr ""
+msgstr "Bygge"
 
-#: src/mesh-java-download-dialog.c:503
+#: src/mesh-java-download-dialog.c:631
 msgctxt "JavaDownloadDialog|"
 msgid "Select a Java provider, version, and build to download."
-msgstr ""
+msgstr "Välj en Java-leverantör, version och bygge att hämta."
 
-#: src/mesh-java-download-dialog.c:509
+#: src/mesh-java-download-dialog.c:638
 msgctxt "JavaDownloadDialog|"
 msgid "Cancel"
-msgstr ""
+msgstr "Avbryt"
 
-#: src/mesh-java-download-dialog.c:510
+#: src/mesh-java-download-dialog.c:639
 msgctxt "JavaDownloadDialog|"
 msgid "Download"
-msgstr ""
+msgstr "Hämta"
 
 #: src/mesh-java-page.c:116
 msgctxt "JavaPage|"
 msgid "Select a Java version"
-msgstr ""
+msgstr "Välj en Java-version"
 
-#: src/mesh-java-page.c:135 src/mesh-java-page.c:378
+#: src/mesh-java-page.c:135
 msgctxt "JavaPage|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Sök körbar Java-fil"
 
 #: src/mesh-java-page.c:286 src/mesh-java-page.c:305
 msgctxt "JavaPage|"
 msgid "Remove Java Installation"
-msgstr ""
+msgstr "Ta bort Java-installation"
 
 #: src/mesh-java-page.c:304
 msgctxt "JavaPage|"
@@ -2010,156 +2122,160 @@ msgid ""
 "\n"
 "%1"
 msgstr ""
+"Är du säker på att du vill ta bort denna Java-installation?\n"
+"\n"
+"%1"
 
-#: src/mesh-java-page.c:306 src/mesh-java-page.c:400
+#: src/mesh-java-page.c:306 src/mesh-java-page.c:396
 msgctxt "JavaPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Ta bort"
 
 #: src/mesh-java-page.c:359
 msgctxt "JavaPage|"
 msgid "Settings"
-msgstr ""
+msgstr "Inställningar"
 
 #: src/mesh-java-page.c:360
 msgctxt "JavaPage|"
 msgid "Memory"
-msgstr ""
+msgstr "Minne"
 
 #: src/mesh-java-page.c:363
 msgctxt "JavaPage|"
 msgid "Minimum memory allocation:"
-msgstr ""
+msgstr "Minsta minnesallokering:"
 
 #: src/mesh-java-page.c:364 src/mesh-java-page.c:369
 msgctxt "JavaPage|"
 msgid "The amount of memory Minecraft is started with."
-msgstr ""
+msgstr "Mängden minne som Minecraft startas med."
 
 #: src/mesh-java-page.c:365
 msgctxt "JavaPage|"
 msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "Största minnesallokering:"
 
 #: src/mesh-java-page.c:366 src/mesh-java-page.c:370
 msgctxt "JavaPage|"
 msgid "The maximum amount of memory Minecraft is allowed to use."
-msgstr ""
+msgstr "Den maximala mängd minne som Minecraft får använda."
 
 #: src/mesh-java-page.c:368 src/mesh-java-page.c:371
 msgctxt "JavaPage|"
 msgid "The amount of memory available to store loaded Java classes."
-msgstr ""
+msgstr "Mängden minne som finns för att lagra inlästa Java-klasser."
 
 #: src/mesh-java-page.c:372
 msgctxt "JavaPage|"
 msgid "Java Runtime"
-msgstr ""
+msgstr "Java-exekveringsmiljö"
 
 #: src/mesh-java-page.c:375
 msgctxt "JavaPage|"
 msgid "Java path:"
-msgstr ""
+msgstr "Java-sökväg:"
 
-#: src/mesh-java-page.c:377
+#: src/mesh-java-page.c:376
 msgctxt "JavaPage|"
-msgid "..."
-msgstr ""
+msgid "JVM arguments:"
+msgstr "JVM-argument:"
+
+#: src/mesh-java-page.c:378
+msgctxt "JavaPage|"
+msgid "Browse…"
+msgstr "Bläddra…"
 
 #: src/mesh-java-page.c:379
 msgctxt "JavaPage|"
-msgid "Auto-detect..."
-msgstr ""
+msgid "Detect Java…"
+msgstr "Upptäck Java…"
 
-#: src/mesh-java-page.c:381
+#: src/mesh-java-page.c:380
 msgctxt "JavaPage|"
-msgid "JVM arguments:"
-msgstr ""
+msgid "Test Java"
+msgstr "Testa Java"
 
-#: src/mesh-java-page.c:383
-msgctxt "JavaPage|"
-msgid "Test"
-msgstr ""
-
-#: src/mesh-java-page.c:389
+#: src/mesh-java-page.c:385
 msgctxt "JavaPage|"
 msgid "Installations"
-msgstr ""
+msgstr "Installationer"
 
-#: src/mesh-java-page.c:390
+#: src/mesh-java-page.c:386
 msgctxt "JavaPage|"
 msgid "Installed Java Runtimes"
-msgstr ""
+msgstr "Installerade Java-exekveringsmiljöer"
 
-#: src/mesh-java-page.c:396
+#: src/mesh-java-page.c:392
 msgctxt "JavaPage|"
 msgid "Download Java..."
-msgstr ""
+msgstr "Hämta Java…"
 
-#: src/mesh-java-page.c:399
+#: src/mesh-java-page.c:395
 msgctxt "JavaPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Uppdatera"
+
+#: src/mesh-java-page.c:397
+msgctxt "JavaPage|"
+msgid "Use Selected"
+msgstr "Använd vald"
 
 #: src/mesh-java-page.c:401
 msgctxt "JavaPage|"
-msgid "Use Selected"
-msgstr ""
-
-#: src/mesh-java-page.c:406
-msgctxt "JavaPage|"
 msgid "Java"
-msgstr ""
+msgstr "Java"
 
-#: src/mesh-java-settings-widget.c:217 src/mesh-java-settings-widget.c:289
+#: src/mesh-java-settings-widget.c:217 src/mesh-java-settings-widget.c:284
 msgctxt "JavaSettingsWidget|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Sök körbar Java-fil"
 
-#: src/mesh-java-settings-widget.c:247
+#: src/mesh-java-settings-widget.c:243
 msgid "The specified file either doesn't exist or is not a proper executable."
 msgstr ""
+"Den angivna filen finns antingen inte eller är inte en korrekt körbar fil."
 
-#: src/mesh-java-settings-widget.c:291
+#: src/mesh-java-settings-widget.c:287
 msgctxt "JavaSettingsWidget|"
 msgid "Browse"
-msgstr ""
+msgstr "Bläddra"
 
-#: src/mesh-java-settings-widget.c:294
+#: src/mesh-java-settings-widget.c:290 src/mesh-java-settings-widget.c:291
 msgid "Test"
-msgstr ""
+msgstr "Test"
+
+#: src/mesh-java-settings-widget.c:297
+msgctxt "JavaSettingsWidget|"
+msgid "Memory"
+msgstr "Minne"
+
+#: src/mesh-java-settings-widget.c:299
+msgctxt "JavaSettingsWidget|"
+msgid "Minimum memory allocation:"
+msgstr "Minsta minnesallokering:"
+
+#: src/mesh-java-settings-widget.c:299
+msgctxt "JavaSettingsWidget|"
+msgid "The amount of memory Minecraft is started with."
+msgstr "Mängden minne som Minecraft startas med."
 
 #: src/mesh-java-settings-widget.c:300
 msgctxt "JavaSettingsWidget|"
-msgid "Memory"
-msgstr ""
-
-#: src/mesh-java-settings-widget.c:302
-msgctxt "JavaSettingsWidget|"
-msgid "Minimum memory allocation:"
-msgstr ""
-
-#: src/mesh-java-settings-widget.c:302
-msgctxt "JavaSettingsWidget|"
-msgid "The amount of memory Minecraft is started with."
-msgstr ""
-
-#: src/mesh-java-settings-widget.c:303
-msgctxt "JavaSettingsWidget|"
 msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "Största minnesallokering:"
 
-#: src/mesh-java-settings-widget.c:303
+#: src/mesh-java-settings-widget.c:300
 msgctxt "JavaSettingsWidget|"
 msgid "The maximum amount of memory Minecraft is allowed to use."
-msgstr ""
+msgstr "Den maximala mängd minne som Minecraft får använda."
 
-#: src/mesh-java-settings-widget.c:304
+#: src/mesh-java-settings-widget.c:301
 msgctxt "JavaSettingsWidget|"
 msgid "The amount of memory available to store loaded Java classes."
-msgstr ""
+msgstr "Mängden minne som finns för att lagra inlästa Java-klasser."
 
-#: src/mesh-java-settings-widget.c:378
+#: src/mesh-java-settings-widget.c:375
 msgctxt "JavaSettingsWidget|"
 msgid ""
 "You didn't select a Java version or selected something that doesn't work.\n"
@@ -2168,45 +2284,50 @@ msgid ""
 "\n"
 "You can change the Java version in the settings later.\n"
 msgstr ""
+"Du valde ingen Java-version eller valde något som inte fungerar.\n"
+"%1 kommer inte kunna starta Minecraft.\n"
+"Vill du fortsätta utan Java?\n"
+"\n"
+"Du kan ändra Java-versionen i inställningarna senare.\n"
 
-#: src/mesh-java-settings-widget.c:382
+#: src/mesh-java-settings-widget.c:380
 msgctxt "JavaSettingsWidget|"
 msgid "No Java version selected"
-msgstr ""
+msgstr "Ingen Java-version vald"
 
-#: src/mesh-jprofiler.c:44 src/mesh-jvisualvm.c:42
+#: src/mesh-jprofiler.c:40 src/mesh-jvisualvm.c:42
 msgctxt "JavaProfiler"
 msgid "Empty path"
-msgstr ""
+msgstr "Tom sökväg"
 
-#: src/mesh-jprofiler.c:58
+#: src/mesh-jprofiler.c:53
 msgctxt "JavaProfiler"
 msgid "Invalid JProfiler install"
-msgstr ""
+msgstr "Ogiltig JProfiler-installation"
 
-#: src/mesh-jprofiler.c:76
+#: src/mesh-jprofiler.c:71
 msgid "Invalid JProfiler port"
-msgstr ""
+msgstr "Ogiltig JProfiler-port"
 
-#: src/mesh-jprofiler.c:88
+#: src/mesh-jprofiler.c:83
 msgctxt "JProfiler|"
 msgid "Listening on port: %1"
-msgstr ""
+msgstr "Lyssnar på port: %1"
 
 #: src/mesh-jvisualvm.c:48
 msgctxt "JavaProfiler"
 msgid "Invalid path to JVisualVM"
-msgstr ""
+msgstr "Ogiltig sökväg till JVisualVM"
 
 #: src/mesh-jvisualvm.c:62
 msgctxt "JVisualVM|"
 msgid "JVisualVM started"
-msgstr ""
+msgstr "JVisualVM startades"
 
 #: src/mesh-launch-controller.c:99
 msgctxt "LaunchController|"
 msgid "Stop"
-msgstr ""
+msgstr "Stoppa"
 
 #: src/mesh-launch-controller.c:121
 msgctxt "LaunchController|"
@@ -2216,119 +2337,130 @@ msgid ""
 "\n"
 "%1"
 msgstr ""
+"Spelstarten fördröjs tills du trycker på knappen. Detta är rätt tid att "
+"konfigurera profileraren, eftersom profilerarservern körs nu.\n"
+"\n"
+"%1"
 
 #: src/mesh-launch-controller.c:122
 msgctxt "LaunchController|"
 msgid "Waiting."
-msgstr ""
+msgstr "Väntar."
 
 #: src/mesh-launch-controller.c:123
 msgctxt "LaunchController|"
 msgid "Launch"
-msgstr ""
+msgstr "Starta"
 
 #: src/mesh-launch-controller.c:135
 msgctxt "LaunchController|"
 msgid "Couldn't start the profiler: %1"
-msgstr ""
+msgstr "Kunde inte starta profileraren: %1"
 
 #: src/mesh-launch-controller.c:136
 msgctxt "LaunchController|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
-#: src/mesh-launch-controller.c:180
+#: src/mesh-launch-controller.c:175
 msgctxt "LaunchController|"
 msgid "Couldn't instantiate a launcher."
-msgstr ""
+msgstr "Kunde inte instansiera en startare."
 
-#: src/mesh-launch-controller.c:210
+#: src/mesh-launch-controller.c:205
 msgctxt "LaunchController|"
 msgid "Failed to launch."
-msgstr ""
+msgstr "Misslyckades med att starta."
 
-#: src/mesh-launch-controller.c:249
+#: src/mesh-launch-controller.c:244
 msgctxt "LaunchController|"
 msgid "This Minecraft version does not support demo mode."
-msgstr ""
+msgstr "Denna Minecraft-version stöder inte demoläge."
 
-#: src/mesh-launch-controller.c:252
+#: src/mesh-launch-controller.c:247
 msgctxt "LaunchController|"
 msgid "Demo Player Name"
-msgstr ""
+msgstr "Spelarnamn för demo"
 
-#: src/mesh-launch-controller.c:253
+#: src/mesh-launch-controller.c:248
 msgctxt "LaunchController|"
 msgid "Enter a player name using 1 to 16 letters, numbers or underscores."
 msgstr ""
+"Ange ett spelarnamn med 1 till 16 bokstäver, siffror eller understreck."
 
-#: src/mesh-launch-controller.c:335
+#: src/mesh-launch-controller.c:330
 msgctxt "LaunchController|"
 msgid "Play Demo"
-msgstr ""
+msgstr "Spela demo"
 
-#: src/mesh-launch-controller.c:407
+#: src/mesh-launch-controller.c:402
 msgctxt "LaunchController|"
 msgid "Play Offline"
-msgstr ""
+msgstr "Spela frånkopplad"
 
-#: src/mesh-launch-controller.c:444
+#: src/mesh-launch-controller.c:439
 msgctxt "LaunchController|"
 msgid "Invalid player name."
-msgstr ""
+msgstr "Ogiltigt spelarnamn."
 
-#: src/mesh-launch-controller.c:468
+#: src/mesh-launch-controller.c:463
 msgctxt "LaunchController|"
 msgid "No Accounts"
-msgstr ""
+msgstr "Inga konton"
 
-#: src/mesh-launch-controller.c:469
+#: src/mesh-launch-controller.c:464
 msgctxt "LaunchController|"
 msgid ""
 "Add a Minecraft account to play the full game. You can try the demo on "
 "supported versions."
 msgstr ""
+"Lägg till ett Minecraft-konto för att spela hela spelet. Du kan pröva demot "
+"på versioner som stöds."
 
-#: src/mesh-launch-controller.c:470
+#: src/mesh-launch-controller.c:465
 msgctxt "LaunchController|"
 msgid "Add Account"
-msgstr ""
+msgstr "Lägg till konto"
 
-#: src/mesh-launch-controller.c:477
+#: src/mesh-launch-controller.c:472
 msgctxt "LaunchController|"
 msgid "Which account would you like to use?"
-msgstr ""
+msgstr "Vilket konto vill du använda?"
 
-#: src/mesh-launch-controller.c:486
+#: src/mesh-launch-controller.c:481
 msgctxt "LaunchController|"
 msgid ""
 "The account no longer exists on the servers. It may have been migrated, in "
 "which case please add the new account you migrated this one to."
 msgstr ""
+"Kontot finns inte längre på servrarna. Det kan ha migrerats, i vilket fall "
+"du bör lägga till det nya kontot du migrerade det till."
 
-#: src/mesh-launch-controller.c:491 src/mesh-launch-controller.c:523
+#: src/mesh-launch-controller.c:486 src/mesh-launch-controller.c:518
 msgctxt "LaunchController|"
 msgid "Account refresh failed"
-msgstr ""
+msgstr "Kontouppdatering misslyckades"
 
-#: src/mesh-launch-controller.c:492
+#: src/mesh-launch-controller.c:487
 msgctxt "LaunchController|"
 msgid ""
 "The account has expired and needs to be logged into manually. Press OK to "
 "open the accounts window."
 msgstr ""
+"Kontot har gått ut och behöver loggas in manuellt. Tryck OK för att öppna "
+"kontofönstret."
 
-#: src/mesh-launch-controller.c:493 src/mesh-launch-controller.c:516
+#: src/mesh-launch-controller.c:488 src/mesh-launch-controller.c:511
 msgctxt "LaunchController|"
 msgid "Open Accounts"
-msgstr ""
+msgstr "Öppna konton"
 
-#: src/mesh-launch-controller.c:514
+#: src/mesh-launch-controller.c:509
 msgctxt "LaunchController|"
 msgid "Account doesn't have a Minecraft profile"
-msgstr ""
+msgstr "Kontot har ingen Minecraft-profil"
 
-#: src/mesh-launch-controller.c:515
+#: src/mesh-launch-controller.c:510
 msgctxt "LaunchController|"
 msgid ""
 "The account doesn't have a Minecraft profile yet.\n"
@@ -2336,13 +2468,17 @@ msgid ""
 "\n"
 "Do you want to open the Accounts dialog?"
 msgstr ""
+"Kontot har inte ännu någon Minecraft-profil.\n"
+"Du behöver skapa en profil först för att spela.\n"
+"\n"
+"Vill du öppna kontodialogen?"
 
-#: src/mesh-launch-controller.c:520
+#: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
 msgid "Play demo?"
-msgstr ""
+msgstr "Spela demo?"
 
-#: src/mesh-launch-controller.c:520
+#: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
 msgid ""
 "This account does not own Minecraft.\n"
@@ -2350,37 +2486,44 @@ msgid ""
 "\n"
 "Do you want to play the demo?"
 msgstr ""
+"Detta konto äger inte Minecraft.\n"
+"Du behöver köpa spelet först för att spela det.\n"
+"\n"
+"Vill du spela demot?"
 
-#: src/mesh-launch-controller.c:520
+#: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
 msgid ""
 "This account does not own Minecraft and this version does not support demo "
 "mode."
 msgstr ""
+"Detta konto äger inte Minecraft och denna version stöder inte demoläge."
 
-#: src/mesh-launch-controller.c:537
+#: src/mesh-launch-controller.c:532
 msgctxt "LaunchController|"
 msgid "Invalid Java arguments specified. Please fix this first."
-msgstr ""
+msgstr "Ogiltiga Java-argument angivna. Fixa detta först."
 
-#: src/mesh-launch-controller.c:580
+#: src/mesh-launch-controller.c:575
 msgctxt "LaunchController|"
-msgid "Kill Minecraft?"
-msgstr ""
+msgid "Force Stop Minecraft?"
+msgstr "Tvångsstoppa Minecraft?"
 
-#: src/mesh-launch-controller.c:581
+#: src/mesh-launch-controller.c:576
 msgctxt "LaunchController|"
 msgid ""
-"This can cause the instance to get corrupted and should only be used if "
-"Minecraft is frozen for some reason"
+"Forcing Minecraft to stop can damage the world or lose unsaved progress. If "
+"the game responds, save and quit from Minecraft."
 msgstr ""
+"Att tvinga Minecraft att stoppas kan skada världen eller förlora osparade "
+"framsteg. Om spelet svarar, spara och avsluta Minecraft."
 
-#: src/mesh-launch-controller.c:582
+#: src/mesh-launch-controller.c:577
 msgctxt "LaunchController|"
-msgid "Kill"
-msgstr ""
+msgid "Force Stop"
+msgstr "Påtvinga stopp"
 
-#: src/mesh-launch-task.c:307
+#: src/mesh-launch-task.c:312
 msgctxt "LaunchTask|"
 msgid ""
 "MeshMC stopped watching the game log because the log length surpassed %1 "
@@ -2388,81 +2531,84 @@ msgid ""
 "You may have to fix your mods because the game is still logging to files and "
 "likely wasting harddrive space at an alarming rate!"
 msgstr ""
+"MeshMC slutade bevaka spelloggen för att logglängden överskred %1 rader.\n"
+"Du kan behöver fixa dina moddar eftersom spelet fortfarande loggar till "
+"filer och troligen slösar hårddiskutrymme med oroande hastighet!"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Instances"
-msgstr ""
+msgstr "Instanser"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Mods"
-msgstr ""
+msgstr "Moddar"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Icons"
-msgstr ""
+msgstr "Ikoner"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Skins"
-msgstr ""
+msgstr "Skins"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Instance Folder"
-msgstr ""
+msgstr "Instansmapp"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Mods Folder"
-msgstr ""
+msgstr "Moddmapp"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Icons Folder"
-msgstr ""
+msgstr "Ikonmapp"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Skins Folder"
-msgstr ""
+msgstr "Skinsmapp"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Add Instance Folder"
-msgstr ""
+msgstr "Lägg till instansmapp"
 
 #: src/mesh-launcher-page.c:55
 msgctxt "LauncherPage|"
 msgid "Show console while the game is running?"
-msgstr ""
+msgstr "Visa konsolen under tiden spelet körs?"
 
 #: src/mesh-launcher-page.c:55
 msgctxt "LauncherPage|"
 msgid "Automatically close console when the game quits?"
-msgstr ""
+msgstr "Stäng automatiskt konsolen när spelet avslutas?"
 
 #: src/mesh-launcher-page.c:56
 msgctxt "LauncherPage|"
 msgid "Show console when the game crashes?"
-msgstr ""
+msgstr "Visa konsolen när spelet kraschar?"
 
 #: src/mesh-launcher-page.c:56
 msgctxt "LauncherPage|"
 msgid "Ask before clearing the log"
-msgstr ""
+msgstr "Fråga innan loggen rensas"
 
 #: src/mesh-launcher-page.c:57
 msgctxt "LauncherPage|"
 msgid "Stop logging when log overflows"
-msgstr ""
+msgstr "Stoppa loggning då loggen flödar över"
 
 #: src/mesh-launcher-page.c:115
 msgctxt "LauncherPage|"
 msgid "The applications menu starts another copy of MeshMC, in %1."
-msgstr ""
+msgstr "Programmenyn startar en annan kopia av MeshMC, i %1."
 
 #: src/mesh-launcher-page.c:126
 msgctxt "LauncherPage|"
@@ -2470,11 +2616,13 @@ msgid ""
 "MeshMC is installed as a package here: the package provides its applications "
 "menu entry."
 msgstr ""
+"MeshMC är installerat som ett paket här: paketet tillhandahåller dess "
+"programmenypost."
 
 #: src/mesh-launcher-page.c:129
 msgctxt "LauncherPage|"
 msgid "The applications menu starts this copy of MeshMC."
-msgstr ""
+msgstr "Programmenyn startar denna kopia av MeshMC."
 
 #: src/mesh-launcher-page.c:129
 msgctxt "LauncherPage|"
@@ -2482,6 +2630,8 @@ msgid ""
 "MeshMC is hidden from the applications menu. Its entry stays, to give "
 "MeshMC's windows their icon."
 msgstr ""
+"MeshMC är dolt från programmenyn. Dess post kvarstår så att MeshMC:s fönster "
+"har sin ikon."
 
 #: src/mesh-launcher-page.c:132
 msgctxt "LauncherPage|"
@@ -2489,16 +2639,18 @@ msgid ""
 "The applications menu has an entry for MeshMC that MeshMC didn't make. It is "
 "left as it is."
 msgstr ""
+"Programmenyn har en post för MeshMC som MeshMC inte skapade. Den lämnas "
+"orörd."
 
-#: src/mesh-launcher-page.c:153 src/mesh-launcher-page.c:394
+#: src/mesh-launcher-page.c:153 src/mesh-launcher-page.c:388
 msgctxt "LauncherPage|"
 msgid "Applications menu"
-msgstr ""
+msgstr "Programmeny"
 
 #: src/mesh-launcher-page.c:218 src/mesh-launcher-page.c:231
 msgctxt "LauncherPage|"
 msgid "Invalid Instance Folder"
-msgstr ""
+msgstr "Ogiltig instansmapp"
 
 #: src/mesh-launcher-page.c:219
 msgctxt "LauncherPage|"
@@ -2507,6 +2659,9 @@ msgid ""
 "one '!'. Java is known to cause problems if that is the case, your instances "
 "(probably) won't start!"
 msgstr ""
+"Du försöker ange en instansmapp vars sökväg innehåller minst ett ”!”. Java "
+"är känt att orsaka problem om så är fallet, dina instanser kommer (troligen) "
+"inte starta!"
 
 #: src/mesh-launcher-page.c:232
 msgctxt "LauncherPage|"
@@ -2514,729 +2669,718 @@ msgid ""
 "Choose a folder without an exclamation mark. Java may fail to launch from "
 "this folder."
 msgstr ""
+"Välj en mapp utan något utropstecken. Java kan misslyckas att köra från "
+"denna mapp."
 
-#: src/mesh-launcher-page.c:314 src/mesh-launcher-page.c:385
+#: src/mesh-launcher-page.c:314 src/mesh-launcher-page.c:381
 msgctxt "LauncherPage|"
 msgid "Move the data to new location (will restart the launcher)"
-msgstr ""
+msgstr "Flytta data till ny plats (kommer starta om startaren)"
 
-#: src/mesh-launcher-page.c:347
-msgctxt "LauncherPage|"
-msgid "Features"
-msgstr ""
-
-#: src/mesh-launcher-page.c:348
+#: src/mesh-launcher-page.c:338
 msgctxt "LauncherPage|"
 msgid "Folders"
-msgstr ""
+msgstr "Mappar"
 
-#: src/mesh-launcher-page.c:354
+#: src/mesh-launcher-page.c:350
 msgctxt "LauncherPage|"
-msgid "..."
-msgstr ""
+msgid "Open Folder"
+msgstr "Öppna mapp"
 
-#: src/mesh-launcher-page.c:356
-msgctxt "LauncherPage|"
-msgid "Open"
-msgstr ""
-
-#: src/mesh-launcher-page.c:363
+#: src/mesh-launcher-page.c:360
 msgctxt "LauncherPage|"
 msgid "Additional instance folders:"
-msgstr ""
+msgstr "Ytterligare instansmappar:"
 
-#: src/mesh-launcher-page.c:377
+#: src/mesh-launcher-page.c:374
 msgctxt "LauncherPage|"
 msgid "Add…"
-msgstr ""
+msgstr "Lägg till…"
 
-#: src/mesh-launcher-page.c:378
+#: src/mesh-launcher-page.c:375
 msgctxt "LauncherPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Ta bort"
 
-#: src/mesh-launcher-page.c:388
+#: src/mesh-launcher-page.c:383
 msgctxt "LauncherPage|"
-msgid "User Interface"
-msgstr ""
+msgid "Instance view sorting mode"
+msgstr "Sorteringsläge för instansvy"
+
+#: src/mesh-launcher-page.c:385
+msgctxt "LauncherPage|"
+msgid "By last launched"
+msgstr "Efter senast körd"
+
+#: src/mesh-launcher-page.c:385
+msgctxt "LauncherPage|"
+msgid "By name"
+msgstr "Efter namn"
 
 #: src/mesh-launcher-page.c:389
 msgctxt "LauncherPage|"
-msgid "Instance view sorting mode"
-msgstr ""
-
-#: src/mesh-launcher-page.c:391
-msgctxt "LauncherPage|"
-msgid "By last launched"
-msgstr ""
-
-#: src/mesh-launcher-page.c:391
-msgctxt "LauncherPage|"
-msgid "By name"
-msgstr ""
+msgid "Show MeshMC in the applications menu"
+msgstr "Visa MeshMC i programmenyn"
 
 #: src/mesh-launcher-page.c:395
 msgctxt "LauncherPage|"
-msgid "Show MeshMC in the applications menu"
-msgstr ""
+msgid "Use this copy"
+msgstr "Använd denna kopia"
 
 #: src/mesh-launcher-page.c:401
 msgctxt "LauncherPage|"
-msgid "Use this copy"
-msgstr ""
-
-#: src/mesh-launcher-page.c:408
-msgctxt "LauncherPage|"
-msgid "Console"
-msgstr ""
-
-#: src/mesh-launcher-page.c:409
-msgctxt "LauncherPage|"
 msgid "Console Settings"
-msgstr ""
+msgstr "Konsolinställningar"
 
-#: src/mesh-launcher-page.c:410 src/mesh-launcher-page.c:429
+#: src/mesh-launcher-page.c:402 src/mesh-launcher-page.c:421
 msgctxt "LauncherPage|"
 msgid "History limit"
-msgstr ""
+msgstr "Historikgräns"
 
-#: src/mesh-launcher-page.c:416
+#: src/mesh-launcher-page.c:408
 msgctxt "AppearancePage|"
 msgid "Font"
-msgstr ""
+msgstr "Typsnitt"
 
-#: src/mesh-launcher-page.c:428
+#: src/mesh-launcher-page.c:420
 msgctxt "AppearancePage|"
 msgid "Font size"
-msgstr ""
+msgstr "Typsnittsstorlek"
 
-#: src/mesh-launcher-page.c:433
+#: src/mesh-launcher-page.c:425
 msgctxt "LauncherPage|"
 msgid "Launcher"
-msgstr ""
+msgstr "Startare"
 
 #: src/mesh-legacy-upgrade-page.c:69
 msgctxt "LegacyUpgradePage|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-legacy-upgrade-page.c:81
 msgctxt "LegacyUpgradePage|"
 msgid "%1 (Migrated)"
-msgstr ""
+msgstr "%1 (migrerad)"
 
 #: src/mesh-legacy-upgrade-page.c:89 src/mesh-legacy-upgrade-page.c:96
 msgctxt "LegacyUpgradePage|"
 msgid "Upgrade the instance"
-msgstr ""
+msgstr "Uppgradera instansen"
 
 #: src/mesh-legacy-upgrade-page.c:89
 msgctxt "LegacyUpgradePage|"
 msgid "Stop"
-msgstr ""
+msgstr "Stoppa"
 
 #: src/mesh-legacy-upgrade-page.c:106
 msgctxt "LegacyUpgradePage|"
 msgid "Upgrade"
-msgstr ""
+msgstr "Uppgradera"
 
-#: src/mesh-log-page.c:231 src/mesh-log-page.c:314
+#: src/mesh-log-page.c:231 src/mesh-log-page.c:315
 msgctxt "LogPage|"
 msgid "Clear"
-msgstr ""
+msgstr "Rensa"
 
 #: src/mesh-log-page.c:232
 msgctxt "LogPage|"
 msgid ""
 "Do you really want to clear the log? What it shows now can't be brought back."
-msgstr ""
+msgstr "Vill du verkligen rensa loggen? Vad den visar nu kan inte återfås."
 
 #: src/mesh-log-page.c:237
 msgctxt "LogPage|"
 msgid "Don't ask again"
-msgstr ""
+msgstr "Fråga inte igen"
 
 #: src/mesh-log-page.c:274
 msgctxt "LogPage|"
 msgid "Log upload"
-msgstr ""
+msgstr "Loggsändning"
 
 #: src/mesh-log-page.c:274
 msgctxt "LogPage|"
 msgid "Are you sure you want to upload this log file?"
-msgstr ""
+msgstr "Är du säker på att du vill skicka denna loggfil?"
 
-#: src/mesh-log-page.c:302
+#: src/mesh-log-page.c:304
 msgctxt "LogPage|"
 msgid "Keep updating"
-msgstr ""
+msgstr "Fortsätt uppdatera"
 
-#: src/mesh-log-page.c:303
+#: src/mesh-log-page.c:305
 msgctxt "LogPage|"
 msgid "Wrap lines"
-msgstr ""
+msgstr "Radbryt rader"
 
-#: src/mesh-log-page.c:310
+#: src/mesh-log-page.c:309
 msgctxt "LogPage|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
 #: src/mesh-log-page.c:312
 msgctxt "LogPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Skicka"
 
-#: src/mesh-log-page.c:317
+#: src/mesh-log-page.c:319
 msgctxt "LogPage|"
 msgid "Search:"
-msgstr ""
+msgstr "Sök:"
 
-#: src/mesh-log-page.c:317
+#: src/mesh-log-page.c:319
 msgctxt "LogPage|"
 msgid "Find"
-msgstr ""
+msgstr "Sök"
 
-#: src/mesh-log-page.c:318
+#: src/mesh-log-page.c:320
 msgctxt "LogPage|"
 msgid "Bottom"
-msgstr ""
+msgstr "Längst ner"
 
-#: src/mesh-log-page.c:325
+#: src/mesh-log-page.c:327
 msgctxt "LogPage|"
 msgid "Minecraft Log"
-msgstr ""
+msgstr "Minecraft-logg"
 
 #: src/mesh-logged-process.c:143
 msgid "Process was killed by user."
-msgstr ""
+msgstr "Processen dödades av användaren."
 
 #: src/mesh-logged-process.c:151
 msgctxt "LoggedProcess|"
 msgid "Process exited with exit code %1 (0x%2)."
-msgstr ""
+msgstr "Processen avslutades med avslutningsstatus %1 (0x%2)."
 
 #: src/mesh-logged-process.c:153
 msgid "Process crashed."
-msgstr ""
+msgstr "Processen kraschade."
 
 #: src/mesh-logged-process.c:155
 msgctxt "LoggedProcess|"
 msgid "Process crashed with exit code %1 (0x%2)."
-msgstr ""
+msgstr "Processen kraschade med avslutningsstatus %1 (0x%2)."
 
 #: src/mesh-logged-process.c:159
 msgctxt "LoggedProcess|"
 msgid "System exit code description: %1"
-msgstr ""
+msgstr "Systembeskrivning för avslutningsstatus: %1"
 
 #: src/mesh-logged-process.c:162
 msgid ""
 "Please note that usually neither the exit code, nor its description are "
 "enough to diagnose issues!"
 msgstr ""
+"Observera att vanligen är varken avslutningsstatusen eller dess beskrivning "
+"tillräckligt för att diagnostisera problem!"
 
 #: src/mesh-logged-process.c:164
 msgid "Always upload the entire log and not just the exit code."
-msgstr ""
+msgstr "Skicka alltid hela loggen, inte bara avslutningsstatusen."
 
-#: src/mesh-main-window.c:64 src/mesh-main-window.c:1009
+#: src/mesh-main-window.c:65 src/mesh-main-window.c:1046
 msgctxt "MainWindow|"
 msgid "Change Icon"
-msgstr ""
+msgstr "Ändra ikon"
 
-#: src/mesh-main-window.c:65
+#: src/mesh-main-window.c:66
 msgctxt "MainWindow|"
 msgid "Rename"
-msgstr ""
+msgstr "Byt namn"
 
-#: src/mesh-main-window.c:66 src/mesh-main-window.c:1001
+#: src/mesh-main-window.c:67 src/mesh-main-window.c:1038
 msgctxt "MainWindow|"
 msgid "Change Group"
-msgstr ""
+msgstr "Ändra grupp"
 
-#: src/mesh-main-window.c:67 src/mesh-main-window.c:791
-#: src/mesh-main-window.c:998
+#: src/mesh-main-window.c:68 src/mesh-main-window.c:825
+#: src/mesh-main-window.c:1035
 msgctxt "MainWindow|"
 msgid "Launch"
-msgstr ""
+msgstr "Starta"
 
-#: src/mesh-main-window.c:68 src/mesh-main-window.c:678
-#: src/mesh-main-window.c:999
+#: src/mesh-main-window.c:69 src/mesh-main-window.c:712
+#: src/mesh-main-window.c:1036
 msgctxt "MainWindow|"
 msgid "Launch Offline"
-msgstr ""
+msgstr "Starta frånkopplad"
 
-#: src/mesh-main-window.c:69 src/mesh-main-window.c:1000
-#: src/mesh-main-window.c:1084
+#: src/mesh-main-window.c:70 src/mesh-main-window.c:460
+#: src/mesh-main-window.c:1037 src/mesh-main-window.c:1111
 msgctxt "MainWindow|"
 msgid "Edit Instance"
-msgstr ""
+msgstr "Redigera instans"
 
-#: src/mesh-main-window.c:70 src/mesh-main-window.c:1012
+#: src/mesh-main-window.c:71 src/mesh-main-window.c:1049
 msgctxt "MainWindow|"
 msgid "Edit Notes"
-msgstr ""
+msgstr "Redigera anteckningar"
 
-#: src/mesh-main-window.c:71 src/mesh-main-window.c:1013
+#: src/mesh-main-window.c:72 src/mesh-main-window.c:1050
 msgctxt "MainWindow|"
 msgid "View Mods"
-msgstr ""
+msgstr "Visa moddar"
 
-#: src/mesh-main-window.c:72 src/mesh-main-window.c:1014
+#: src/mesh-main-window.c:73 src/mesh-main-window.c:1051
 msgctxt "MainWindow|"
 msgid "View Worlds"
-msgstr ""
+msgstr "Visa världar"
 
-#: src/mesh-main-window.c:73 src/mesh-main-window.c:1015
+#: src/mesh-main-window.c:74 src/mesh-main-window.c:1052
 msgctxt "MainWindow|"
 msgid "Manage Screenshots"
-msgstr ""
+msgstr "Hantera skärmbilder"
 
-#: src/mesh-main-window.c:74 src/mesh-main-window.c:1016
+#: src/mesh-main-window.c:75 src/mesh-main-window.c:1053
 msgctxt "MainWindow|"
 msgid "Minecraft Folder"
-msgstr ""
+msgstr "Minecraft-mapp"
 
-#: src/mesh-main-window.c:75 src/mesh-main-window.c:1018
+#: src/mesh-main-window.c:76 src/mesh-main-window.c:1055
 msgctxt "MainWindow|"
 msgid "Config Folder"
-msgstr ""
+msgstr "Konfigurationsmapp"
 
-#: src/mesh-main-window.c:76 src/mesh-main-window.c:1002
+#: src/mesh-main-window.c:77 src/mesh-main-window.c:1039
 msgctxt "MainWindow|"
 msgid "Instance Folder"
-msgstr ""
+msgstr "Instansmapp"
 
-#: src/mesh-main-window.c:77 src/mesh-main-window.c:1006
+#: src/mesh-main-window.c:78 src/mesh-main-window.c:1043
 msgctxt "MainWindow|"
 msgid "Create Shortcut"
-msgstr ""
+msgstr "Skapa genväg"
 
-#: src/mesh-main-window.c:78 src/mesh-main-window.c:1003
+#: src/mesh-main-window.c:79 src/mesh-main-window.c:1040
 msgctxt "MainWindow|"
 msgid "Export Instance"
-msgstr ""
+msgstr "Exportera instans"
 
-#: src/mesh-main-window.c:79 src/mesh-main-window.c:304
-#: src/mesh-main-window.c:1005
+#: src/mesh-main-window.c:80 src/mesh-main-window.c:311
+#: src/mesh-main-window.c:1042
 msgctxt "MainWindow|"
 msgid "Delete"
-msgstr ""
+msgstr "Ta bort"
 
-#: src/mesh-main-window.c:80 src/mesh-main-window.c:1004
+#: src/mesh-main-window.c:81 src/mesh-main-window.c:462
+#: src/mesh-main-window.c:1041
 msgctxt "MainWindow|"
 msgid "Copy Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:84
-msgctxt "MainWindow|"
-msgid "Launcher Root"
-msgstr ""
+msgstr "Kopiera instans"
 
 #: src/mesh-main-window.c:85
 msgctxt "MainWindow|"
-msgid "Instances"
-msgstr ""
+msgid "Launcher Root"
+msgstr "Rot för startare"
 
 #: src/mesh-main-window.c:86
 msgctxt "MainWindow|"
-msgid "Central Mods"
-msgstr ""
+msgid "Instances"
+msgstr "Instanser"
 
 #: src/mesh-main-window.c:87
 msgctxt "MainWindow|"
-msgid "Skins"
-msgstr ""
+msgid "Central Mods"
+msgstr "Centrala moddar"
 
 #: src/mesh-main-window.c:88
 msgctxt "MainWindow|"
-msgid "Java"
-msgstr ""
+msgid "Skins"
+msgstr "Skins"
 
 #: src/mesh-main-window.c:89
 msgctxt "MainWindow|"
-msgid "Instance Icons"
-msgstr ""
+msgid "Java"
+msgstr "Java"
 
 #: src/mesh-main-window.c:90
 msgctxt "MainWindow|"
-msgid "Logs"
-msgstr ""
+msgid "Instance Icons"
+msgstr "Instansikoner"
 
-#: src/mesh-main-window.c:160
+#: src/mesh-main-window.c:91
+msgctxt "MainWindow|"
+msgid "Logs"
+msgstr "Loggar"
+
+#: src/mesh-main-window.c:161
 msgctxt "MainWindow|"
 msgid "Instance load failed"
-msgstr ""
+msgstr "Instansinläsning misslyckades"
 
-#: src/mesh-main-window.c:175 src/mesh-main-window.c:199
-#: src/mesh-main-window.c:225 src/mesh-main-window.c:280
-#: src/mesh-main-window.c:297 src/mesh-main-window.c:330
-#: src/mesh-main-window.c:365 src/mesh-main-window.c:406
-#: src/mesh-main-window.c:414 src/mesh-main-window.c:513
-#: src/mesh-main-window.c:529 src/mesh-main-window.c:537
+#: src/mesh-main-window.c:176 src/mesh-main-window.c:232
+#: src/mesh-main-window.c:287 src/mesh-main-window.c:304
+#: src/mesh-main-window.c:337 src/mesh-main-window.c:374
+#: src/mesh-main-window.c:415 src/mesh-main-window.c:423
+#: src/mesh-main-window.c:553 src/mesh-main-window.c:563
+#: src/mesh-main-window.c:571
 msgctxt "MainWindow|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
-#: src/mesh-main-window.c:196 src/mesh-main-window.c:207
+#: src/mesh-main-window.c:199 src/mesh-main-window.c:214
 msgctxt "MainWindow|"
 msgid "Stop"
-msgstr ""
+msgstr "Stoppa"
 
-#: src/mesh-main-window.c:200
+#: src/mesh-main-window.c:203
 msgctxt "MainWindow|"
-msgid ""
-"The launcher cannot download Minecraft or update instances unless you have "
-"at least one account added.\n"
-"Please add your Mojang or Minecraft account."
-msgstr ""
+msgid "Sign in to download Minecraft"
+msgstr "Logga in för att hämta Minecraft"
 
-#: src/mesh-main-window.c:207
-msgctxt "MainWindow|"
-msgid "Creating instance…"
-msgstr ""
-
-#: src/mesh-main-window.c:337
-msgctxt "MainWindow|"
-msgid ""
-"About to delete: %1\n"
-"This is permanent and will completely delete the instance."
-msgstr ""
-
-#: src/mesh-main-window.c:339
-msgctxt "MainWindow|"
-msgid "associated shortcut(s) will also be deleted."
-msgstr ""
-
-#: src/mesh-main-window.c:340
-msgctxt "MainWindow|"
-msgid "Are you sure?"
-msgstr ""
-
-#: src/mesh-main-window.c:341
-msgctxt "MainWindow|"
-msgid "CAREFUL!"
-msgstr ""
-
-#: src/mesh-main-window.c:372 src/mesh-main-window.c:374
-msgctxt "MainWindow|"
-msgid "Group name"
-msgstr ""
-
-#: src/mesh-main-window.c:372
-msgctxt "MainWindow|"
-msgid "Enter a new group name."
-msgstr ""
-
-#: src/mesh-main-window.c:387
-msgctxt "MainWindow|"
-msgid "Group"
-msgstr ""
-
-#: src/mesh-main-window.c:433 src/mesh-main-window.c:997
-#: src/mesh-main-window.c:1075 src/mesh-main-window.c:1315
-msgctxt "MainWindow|"
-msgid "Add Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:434 src/mesh-main-window.c:1009
-msgctxt "MainWindow|"
-msgid "Rename Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:435
-msgctxt "MainWindow|"
-msgid "Reload Instances"
-msgstr ""
-
-#: src/mesh-main-window.c:436
-msgctxt "MainWindow|"
-msgid "Instance Actions"
-msgstr ""
-
-#: src/mesh-main-window.c:437
-msgctxt "MainWindow|"
-msgid "Search Instances"
-msgstr ""
-
-#: src/mesh-main-window.c:438 src/mesh-main-window.c:1072
-msgctxt "MainWindow|"
-msgid "Main Menu"
-msgstr ""
-
-#: src/mesh-main-window.c:440 src/mesh-main-window.c:1030
-#: src/mesh-main-window.c:1067 src/mesh-main-window.c:1070
-msgctxt "MainWindow|"
-msgid "Help"
-msgstr ""
-
-#: src/mesh-main-window.c:441
-msgctxt "MainWindow|"
-msgid "Close Window"
-msgstr ""
-
-#: src/mesh-main-window.c:442
-msgctxt "MainWindow|"
-msgid "Quit"
-msgstr ""
-
-#: src/mesh-main-window.c:445 src/mesh-main-window.c:1066
-msgctxt "MainWindow|"
-msgid "Keyboard Shortcuts"
-msgstr ""
-
-#: src/mesh-main-window.c:480
-msgctxt "MainWindow|"
-msgid "Are you sure you want to delete the group %1"
-msgstr ""
-
-#: src/mesh-main-window.c:483
-msgctxt "MainWindow|"
-msgid "Delete group"
-msgstr ""
-
-#: src/mesh-main-window.c:653
-msgctxt "MainWindow|"
-msgid "Unknown account"
-msgstr ""
-
-#: src/mesh-main-window.c:672
-msgctxt "MainWindow|"
-msgid "No Default Account"
-msgstr ""
-
-#: src/mesh-main-window.c:675
+#: src/mesh-main-window.c:204 src/mesh-main-window.c:709
 msgctxt "MainWindow|"
 msgid "Manage Accounts"
-msgstr ""
+msgstr "Hantera konton"
 
-#: src/mesh-main-window.c:680
+#: src/mesh-main-window.c:214
+msgctxt "MainWindow|"
+msgid "Creating instance…"
+msgstr "Skapar instans…"
+
+#: src/mesh-main-window.c:344
+msgctxt "MainWindow|"
+msgid "Delete “%1”?"
+msgstr "Ta bort ”%1”?"
+
+#: src/mesh-main-window.c:345
+msgctxt "MainWindow|"
+msgid ""
+"This permanently deletes the instance and its saved worlds, mods, "
+"screenshots, and settings."
+msgstr ""
+"Detta tar permanent bort instansen och dess sparade världar, moddar, "
+"skärmbilder och inställningar."
+
+#: src/mesh-main-window.c:348
+msgctxt "MainWindow|"
+msgid "Associated shortcuts will also be deleted."
+msgstr "Associerade genvägar kommer också tas bort."
+
+#: src/mesh-main-window.c:381 src/mesh-main-window.c:383
+msgctxt "MainWindow|"
+msgid "Group name"
+msgstr "Gruppnamn"
+
+#: src/mesh-main-window.c:381
+msgctxt "MainWindow|"
+msgid "Enter a new group name."
+msgstr "Ange ett nytt gruppnamn."
+
+#: src/mesh-main-window.c:396
+msgctxt "MainWindow|"
+msgid "Group"
+msgstr "Grupp"
+
+#: src/mesh-main-window.c:458 src/mesh-main-window.c:1034
+#: src/mesh-main-window.c:1102 src/mesh-main-window.c:1351
+msgctxt "MainWindow|"
+msgid "Add Instance"
+msgstr "Lägg till instans"
+
+#: src/mesh-main-window.c:459 src/mesh-main-window.c:1079
+#: src/mesh-main-window.c:1357
+msgctxt "MainWindow|"
+msgid "Import Instance…"
+msgstr "Importera instans…"
+
+#: src/mesh-main-window.c:461 src/mesh-main-window.c:1046
+msgctxt "MainWindow|"
+msgid "Rename Instance"
+msgstr "Byt namn på instans"
+
+#: src/mesh-main-window.c:463
+msgctxt "MainWindow|"
+msgid "Reload Instances"
+msgstr "Läs in instanser på nytt"
+
+#: src/mesh-main-window.c:464
+msgctxt "MainWindow|"
+msgid "Open Instance Context Menu"
+msgstr "Öppna snabbvalsmeny för instans"
+
+#: src/mesh-main-window.c:465
+msgctxt "MainWindow|"
+msgid "Search Instances"
+msgstr "Sök instanser"
+
+#: src/mesh-main-window.c:466
+msgctxt "MainWindow|"
+msgid "Increase Icon Size"
+msgstr "Öka ikonstorlek"
+
+#: src/mesh-main-window.c:467
+msgctxt "MainWindow|"
+msgid "Decrease Icon Size"
+msgstr "Minska ikonstorlek"
+
+#: src/mesh-main-window.c:468
+msgctxt "MainWindow|"
+msgid "Reset Icon Size"
+msgstr "Återställ ikonstorlek"
+
+#: src/mesh-main-window.c:469 src/mesh-main-window.c:1099
+msgctxt "MainWindow|"
+msgid "Main Menu"
+msgstr "Huvudmeny"
+
+#: src/mesh-main-window.c:471 src/mesh-main-window.c:1067
+#: src/mesh-main-window.c:1088 src/mesh-main-window.c:1089
+msgctxt "MainWindow|"
+msgid "Help"
+msgstr "Hjälp"
+
+#: src/mesh-main-window.c:472
+msgctxt "MainWindow|"
+msgid "Close Window"
+msgstr "Stäng fönster"
+
+#: src/mesh-main-window.c:473
+msgctxt "MainWindow|"
+msgid "Quit"
+msgstr "Avsluta"
+
+#: src/mesh-main-window.c:476 src/mesh-main-window.c:1087
+msgctxt "MainWindow|"
+msgid "Keyboard Shortcuts"
+msgstr "Tangentbordsgenvägar"
+
+#: src/mesh-main-window.c:514
+msgctxt "MainWindow|"
+msgid "Are you sure you want to delete the group %1"
+msgstr "Är du säker på att du vill ta bort gruppen %1"
+
+#: src/mesh-main-window.c:517
+msgctxt "MainWindow|"
+msgid "Delete group"
+msgstr "Ta bort grupp"
+
+#: src/mesh-main-window.c:687
+msgctxt "MainWindow|"
+msgid "Unknown account"
+msgstr "Okänt konto"
+
+#: src/mesh-main-window.c:706
+msgctxt "MainWindow|"
+msgid "No Default Account"
+msgstr "Inget standardkonto"
+
+#: src/mesh-main-window.c:714
 msgctxt "MainWindow|"
 msgid "Launch Demo"
-msgstr ""
+msgstr "Starta demo"
 
-#: src/mesh-main-window.c:682
+#: src/mesh-main-window.c:716
 msgctxt "MainWindow|"
 msgid "Launch As"
-msgstr ""
+msgstr "Starta som"
 
-#: src/mesh-main-window.c:686
+#: src/mesh-main-window.c:720
 msgctxt "MainWindow|"
 msgid "Profilers"
-msgstr ""
+msgstr "Profilerare"
 
-#: src/mesh-main-window.c:691
+#: src/mesh-main-window.c:725
 msgid "Offline Profilers"
-msgstr ""
+msgstr "Frånkopplade profilerare"
 
-#: src/mesh-main-window.c:699
+#: src/mesh-main-window.c:733
 msgctxt "MainWindow|"
 msgid "No instance selected"
-msgstr ""
+msgstr "Ingen instans vald"
 
-#: src/mesh-main-window.c:704
+#: src/mesh-main-window.c:738
 msgctxt "MinecraftInstance|"
 msgid "Minecraft %1"
-msgstr ""
+msgstr "Minecraft %1"
 
-#: src/mesh-main-window.c:724
+# TODO: Pusselsträng
+#: src/mesh-main-window.c:758
 msgctxt "MinecraftInstance|"
 msgid ", has crashed."
-msgstr ""
+msgstr ", har kraschat."
 
-#: src/mesh-main-window.c:739
+#: src/mesh-main-window.c:773
 msgctxt "MainWindow|"
 msgid "Total playtime: %1 hours"
-msgstr ""
+msgstr "Total speltid: %1 timmar"
 
-#: src/mesh-main-window.c:739
+#: src/mesh-main-window.c:773
 msgctxt "MainWindow|"
 msgid "Total playtime: %1"
-msgstr ""
+msgstr "Total speltid: %1"
 
-#: src/mesh-main-window.c:789
+#: src/mesh-main-window.c:823
 msgctxt "MainWindow|"
-msgid "Kill the running instance."
-msgstr ""
+msgid "Stop the Running Instance"
+msgstr "Stoppa den körande instansen"
 
-#: src/mesh-main-window.c:790
+#: src/mesh-main-window.c:824
 msgctxt "MainWindow|"
-msgid "Launch the selected instance."
-msgstr ""
+msgid "Launch the Selected Instance"
+msgstr "Starta den valda instansen"
 
-#: src/mesh-main-window.c:791
-msgid "Stop"
-msgstr ""
-
-#: src/mesh-main-window.c:873 src/mesh-main-window.c:875
+#: src/mesh-main-window.c:907 src/mesh-main-window.c:909
 msgctxt "MainWindow|"
 msgid "Create instance"
-msgstr ""
+msgstr "Skapa instans"
 
-#: src/mesh-main-window.c:878
+#: src/mesh-main-window.c:912
 msgctxt "MainWindow|"
 msgid "Delete group '%1'"
-msgstr ""
+msgstr "Ta bort gruppen ”%1”"
 
-#: src/mesh-main-window.c:911
+#: src/mesh-main-window.c:956
 msgctxt "MainWindow|"
 msgid "Size: %1 pixels"
-msgstr ""
-
-#: src/mesh-main-window.c:1007
-msgctxt "MainWindow|"
-msgid "Settings"
-msgstr ""
-
-#: src/mesh-main-window.c:1011
-msgctxt "MainWindow|"
-msgid "Instance Settings"
-msgstr ""
-
-#: src/mesh-main-window.c:1017
-msgctxt "MainWindow|"
-msgid "Mods Folder"
-msgstr ""
-
-#: src/mesh-main-window.c:1024
-msgctxt "MainWindow|"
-msgid "File"
-msgstr ""
-
-#: src/mesh-main-window.c:1025
-msgctxt "MainWindow|"
-msgid "Edit"
-msgstr ""
-
-#: src/mesh-main-window.c:1026
-msgctxt "MainWindow|"
-msgid "Instance"
-msgstr ""
-
-#: src/mesh-main-window.c:1027
-msgctxt "MainWindow|"
-msgid "View"
-msgstr ""
-
-#: src/mesh-main-window.c:1028
-msgctxt "MainWindow|"
-msgid "Folders"
-msgstr ""
-
-#: src/mesh-main-window.c:1029 src/mesh-main-window.c:1042
-msgctxt "MainWindow|"
-msgid "Accounts"
-msgstr ""
-
-#: src/mesh-main-window.c:1043
-msgctxt "MainWindow|"
-msgid "View Instance Folder"
-msgstr ""
+msgstr "Storlek: %1 bildpunkter"
 
 #: src/mesh-main-window.c:1044
 msgctxt "MainWindow|"
-msgid "View Central Mods Folder"
-msgstr ""
+msgid "Settings"
+msgstr "Inställningar"
 
 #: src/mesh-main-window.c:1048
 msgctxt "MainWindow|"
-msgid "Report a Bug"
-msgstr ""
+msgid "Instance Settings"
+msgstr "Instansinställningar"
 
-#: src/mesh-main-window.c:1050
+#: src/mesh-main-window.c:1054
 msgctxt "MainWindow|"
-msgid "Discord"
-msgstr ""
+msgid "Mods Folder"
+msgstr "Moddmapp"
 
-#: src/mesh-main-window.c:1052
+#: src/mesh-main-window.c:1061
 msgctxt "MainWindow|"
-msgid "Reddit"
-msgstr ""
+msgid "File"
+msgstr "Arkiv"
 
-#: src/mesh-main-window.c:1055
+#: src/mesh-main-window.c:1062
 msgctxt "MainWindow|"
-msgid "Support %1"
-msgstr ""
+msgid "Edit"
+msgstr "Redigera"
 
 #: src/mesh-main-window.c:1063
 msgctxt "MainWindow|"
-msgid "About %1"
-msgstr ""
+msgid "Instance"
+msgstr "Instans"
 
-#: src/mesh-main-window.c:1078
-msgid "Instance Actions"
-msgstr ""
+#: src/mesh-main-window.c:1064
+msgctxt "MainWindow|"
+msgid "View"
+msgstr "Visa"
+
+#: src/mesh-main-window.c:1065
+msgctxt "MainWindow|"
+msgid "Folders"
+msgstr "Mappar"
+
+#: src/mesh-main-window.c:1066 src/mesh-main-window.c:1080
+msgctxt "MainWindow|"
+msgid "Accounts"
+msgstr "Konton"
 
 #: src/mesh-main-window.c:1081
-msgid "View"
-msgstr ""
-
-#: src/mesh-main-window.c:1091
 msgctxt "MainWindow|"
-msgid "Modrinth Pack"
-msgstr ""
+msgid "View Instance Folder"
+msgstr "Visa instansmapp"
+
+#: src/mesh-main-window.c:1082
+msgctxt "MainWindow|"
+msgid "View Central Mods Folder"
+msgstr "Visa mapp för centrala moddar"
+
+#: src/mesh-main-window.c:1084
+msgctxt "MainWindow|"
+msgid "About %1"
+msgstr "Om %1"
 
 #: src/mesh-main-window.c:1092
 msgctxt "MainWindow|"
+msgid "Report a Bug"
+msgstr "Rapportera ett fel"
+
+#: src/mesh-main-window.c:1105
+msgid "Instance Actions"
+msgstr "Instansåtgärder"
+
+#: src/mesh-main-window.c:1108
+msgid "View"
+msgstr "Visa"
+
+#: src/mesh-main-window.c:1118
+msgctxt "MainWindow|"
+msgid "Modrinth Pack"
+msgstr "Modrinth-paket"
+
+#: src/mesh-main-window.c:1119
+msgctxt "MainWindow|"
 msgid "CurseForge Pack"
-msgstr ""
+msgstr "CurseForge-paket"
 
-#: src/mesh-main-window.c:1101
+#: src/mesh-main-window.c:1128
 msgid "Launch Options"
-msgstr ""
+msgstr "Startalternativ"
 
-#: src/mesh-main-window.c:1145
+#: src/mesh-main-window.c:1172
 msgid "Icon Size"
-msgstr ""
+msgstr "Ikonstorlek"
 
-#: src/mesh-main-window.c:1195 src/mesh-main-window.c:1197
-#: src/mesh-main-window.c:1324
+#: src/mesh-main-window.c:1223 src/mesh-main-window.c:1225
+#: src/mesh-main-window.c:1368
 msgid "Search Instances"
-msgstr ""
+msgstr "Sök instanser"
 
-#: src/mesh-main-window.c:1314
+#: src/mesh-main-window.c:1347
 msgid "No Instances"
+msgstr "Inga instanser"
+
+#: src/mesh-main-window.c:1348
+msgid ""
+"Create an instance for Minecraft: Java Edition or import an existing modpack."
 msgstr ""
+"Skapa en instans för Minecraft: Java Edition eller importera ett befintligt "
+"moddpaket."
 
 #: src/mesh-managed-pack-page.c:154
 msgctxt "ManagedPackPage|"
 msgid "No changelog available for this version!"
-msgstr ""
+msgstr "Ingen ändringslogg tillgänglig för denna version!"
 
 #: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:493
 msgctxt "ManagedPackPage|"
 msgid "Update Pack"
-msgstr ""
+msgstr "Uppdatera paket"
 
-#: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:718
+#: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:723
 msgctxt "ManagedPackPage|"
 msgid "Fetching versions..."
-msgstr ""
+msgstr "Hämtar versioner…"
 
 #: src/mesh-managed-pack-page.c:169
 msgctxt "ManagedPackPage|"
 msgid "Cannot update!"
-msgstr ""
+msgstr "Kan inte uppdatera!"
 
 #: src/mesh-managed-pack-page.c:247 src/mesh-managed-pack-page.c:292
 msgctxt "ManagedPackPage|"
 msgid "Failed to request changelog data for this modpack."
-msgstr ""
+msgstr "Misslyckades med att begära ändringsloggsdata för detta moddpaket."
 
 #: src/mesh-managed-pack-page.c:258 src/mesh-managed-pack-page.c:360
 msgctxt "ManagedPackPage|"
 msgid "Fetching changelogs..."
-msgstr ""
+msgstr "Hämtar ändringsloggar…"
 
 #: src/mesh-managed-pack-page.c:288
 msgctxt "ManagedPackPage|"
 msgid "Failed to search for available versions."
-msgstr ""
+msgstr "Misslyckades med att söka efter tillgängliga versioner."
 
 #: src/mesh-managed-pack-page.c:334
 msgctxt "ManagedPackPage|"
 msgid "%1 (Current)"
-msgstr ""
+msgstr "%1 (aktuell)"
 
 #: src/mesh-managed-pack-page.c:387
 msgctxt "ManagedPackPage|"
@@ -3247,32 +3391,38 @@ msgid ""
 "instance.\n"
 "Make sure you also trust the URL.\n"
 msgstr ""
+"Detta är ett lokalt moddpaket.\n"
+"Detta kan uppdateras antingen med en fil i %1-format eller en URL.\n"
+"Använd inte ett annat format än det som nämnts här då det kan få instansen "
+"att gå sönder.\n"
+"Kontrollera även att du litar på URL:en.\n"
 
 #: src/mesh-managed-pack-page.c:399
 msgctxt "ManagedPackPage|"
 msgid ""
 "Website: <a href=\"%1\">%2</a>    |    Pack ID: %3    |    Version ID: %4"
 msgstr ""
+"Webplats: <a href=\"%1\">%2</a>    |    Paket-ID: %3    |    Versions-ID: %4"
 
 #: src/mesh-managed-pack-page.c:438
 msgctxt "ManagedPackPage|"
 msgid "The instance updated to pack version %1 successfully."
-msgstr ""
+msgstr "Instansen uppdaterades till paketversion %1."
 
 #: src/mesh-managed-pack-page.c:446 src/mesh-managed-pack-page.c:448
 msgctxt "ManagedPackPage|"
 msgid "Update Successful"
-msgstr ""
+msgstr "Uppdateringen lyckades"
 
 #: src/mesh-managed-pack-page.c:451
 msgctxt "ManagedPackPage|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-managed-pack-page.c:493
 msgctxt "ManagedPackPage|"
 msgid "Abort"
-msgstr ""
+msgstr "Avbryt"
 
 #: src/mesh-managed-pack-page.c:523
 msgctxt "ManagedPackPage|"
@@ -3283,16 +3433,20 @@ msgid ""
 "Old name: %1\n"
 "New name: %2"
 msgstr ""
+"Instansens namn inkluderar versionen som ersätts. Vill du uppdatera det?\n"
+"\n"
+"Gammalt namn: %1\n"
+"Nytt namn: %2"
 
 #: src/mesh-managed-pack-page.c:526
 msgctxt "ManagedPackPage|"
 msgid "Change instance name"
-msgstr ""
+msgstr "Ändra instansnamn"
 
 #: src/mesh-managed-pack-page.c:554
 msgctxt "ManagedPackPage|"
 msgid "Instance is running"
-msgstr ""
+msgstr "Instansen körs"
 
 #: src/mesh-managed-pack-page.c:555
 msgctxt "ManagedPackPage|"
@@ -3300,11 +3454,13 @@ msgid ""
 "This instance is currently running. Close the game before updating the "
 "modpack - an update replaces the files the game has open."
 msgstr ""
+"Denna instans körs för närvarande. Stäng spelet innan du uppdaterar "
+"moddpaketet - en uppdatering ersätter spelets öppna filer."
 
 #: src/mesh-managed-pack-page.c:569
 msgctxt "ManagedPackPage|"
 msgid "Pack file list unavailable"
-msgstr ""
+msgstr "Paketfillista är inte tillgänglig"
 
 #: src/mesh-managed-pack-page.c:570
 msgctxt "ManagedPackPage|"
@@ -3312,11 +3468,13 @@ msgid ""
 "MeshMC has no record of the old pack files. Existing files will be kept "
 "unless the new pack supplies the same path. Continue?"
 msgstr ""
+"MeshMC har ingen logg över de gamla paketfilerna. Befintliga filer kommer "
+"behållas om inte det nya paketet anger samma sökväg. Fortsätt?"
 
 #: src/mesh-managed-pack-page.c:593
 msgctxt "ManagedPackPage|"
 msgid "No URL"
-msgstr ""
+msgstr "Ingen URL"
 
 #: src/mesh-managed-pack-page.c:593
 msgctxt "ManagedPackPage|"
@@ -3324,201 +3482,226 @@ msgid ""
 "Enter the URL of the modpack to update from, or use \"Update From File\" "
 "instead."
 msgstr ""
+"Ange URL för moddpaketet att uppdatera från, eller använd ”Uppdatera från "
+"fil” i stället."
 
 #: src/mesh-managed-pack-page.c:602
 msgctxt "ManagedPackPage|"
 msgid "\"%1\" is not a valid http or https URL."
-msgstr ""
+msgstr "”%1” är inte en giltig http- eller https-URL."
 
 #: src/mesh-managed-pack-page.c:603
 msgctxt "ManagedPackPage|"
 msgid "Invalid URL"
-msgstr ""
+msgstr "Ogiltig URL"
 
 #: src/mesh-managed-pack-page.c:623
 msgctxt "ManagedPackPage|"
 msgid "Choose update file"
-msgstr ""
+msgstr "Välj uppdateringsfil"
 
 #: src/mesh-managed-pack-page.c:627
 msgctxt "ManagedPackPage|"
 msgid "CurseForge pack"
-msgstr ""
+msgstr "CurseForge-paket"
 
 #: src/mesh-managed-pack-page.c:627
 msgctxt "ManagedPackPage|"
 msgid "Modrinth pack"
-msgstr ""
+msgstr "Modrinth-paket"
 
-#: src/mesh-managed-pack-page.c:685
+#: src/mesh-managed-pack-page.c:688
 msgctxt "ManagedPackPage|"
 msgid "Pack Information"
-msgstr ""
+msgstr "Paketinformation"
 
-#: src/mesh-managed-pack-page.c:692
+#: src/mesh-managed-pack-page.c:695
 msgctxt "ManagedPackPage|"
 msgid "Pack Name:"
-msgstr ""
+msgstr "Paketnamn:"
 
-#: src/mesh-managed-pack-page.c:693
+#: src/mesh-managed-pack-page.c:696
 msgctxt "ManagedPackPage|"
 msgid "Current version:"
-msgstr ""
+msgstr "Aktuell version:"
 
-#: src/mesh-managed-pack-page.c:694
+#: src/mesh-managed-pack-page.c:697
 msgctxt "ManagedPackPage|"
 msgid "Provider information:"
-msgstr ""
+msgstr "Leverantörsinformation:"
 
-#: src/mesh-managed-pack-page.c:699
+#: src/mesh-managed-pack-page.c:704
 msgctxt "ManagedPackPage|"
 msgid "Update to version:"
-msgstr ""
+msgstr "Uppdatera till version:"
 
-#: src/mesh-managed-pack-page.c:708
+#: src/mesh-managed-pack-page.c:713
 msgctxt "ManagedPackPage|"
 msgid "URL:"
-msgstr ""
+msgstr "URL:"
 
-#: src/mesh-managed-pack-page.c:719
+#: src/mesh-managed-pack-page.c:724
 msgctxt "ManagedPackPage|"
 msgid "Update From File"
-msgstr ""
+msgstr "Uppdatera från fil"
 
-#: src/mesh-managed-pack-page.c:722
+#: src/mesh-managed-pack-page.c:727
 msgctxt "ManagedPackPage|"
 msgid "Changelog"
-msgstr ""
+msgstr "Ändringslogg"
 
-#: src/mesh-managed-pack-page.c:731
+#: src/mesh-managed-pack-page.c:737
 msgctxt "ManagedPackPage|"
 msgid "Reload page"
-msgstr ""
+msgstr "Läs in sida på nytt"
 
 #: src/mesh-managed-pack-versions.c:143
 msgid " for %1"
-msgstr ""
+msgstr " för %1"
 
-#: src/mesh-mcedit-tool.c:56
+#: src/mesh-mcedit-tool.c:52
 msgctxt "MCEdit"
 msgid "Path does not seem to be a MCEdit path"
-msgstr ""
-
-#: src/mesh-minecraft-page.c:33
-msgctxt "MinecraftPage|"
-msgid "Start Minecraft maximized?"
-msgstr ""
+msgstr "Sökvägen verkar inte vara en MCEdit-sökväg"
 
 #: src/mesh-minecraft-page.c:34
 msgctxt "MinecraftPage|"
-msgid "Use system installation of GLFW"
-msgstr ""
+msgid "Start Minecraft maximized?"
+msgstr "Starta Minecraft maximerat?"
 
 #: src/mesh-minecraft-page.c:35
 msgctxt "MinecraftPage|"
-msgid "Use system installation of OpenAL"
-msgstr ""
+msgid "Use system installation of GLFW"
+msgstr "Använd systeminstallation av GLFW"
 
 #: src/mesh-minecraft-page.c:36
 msgctxt "MinecraftPage|"
-msgid "Show time spent playing instances"
-msgstr ""
+msgid "Use system installation of OpenAL"
+msgstr "Använd systeminstallation av OpenAL"
 
 #: src/mesh-minecraft-page.c:37
 msgctxt "MinecraftPage|"
-msgid "Show time spent playing across all instances"
-msgstr ""
+msgid "Show time spent playing instances"
+msgstr "Visa speltiden för instanser"
 
 #: src/mesh-minecraft-page.c:38
 msgctxt "MinecraftPage|"
-msgid "Record time spent playing instances"
-msgstr ""
+msgid "Show time spent playing across all instances"
+msgstr "Visa speltiden över alla instanser"
 
 #: src/mesh-minecraft-page.c:39
 msgctxt "MinecraftPage|"
-msgid "Show time spent playing in hours only"
-msgstr ""
+msgid "Record time spent playing instances"
+msgstr "Lagra speltiden för instanser"
 
-#: src/mesh-minecraft-page.c:71
+#: src/mesh-minecraft-page.c:40
+msgctxt "MinecraftPage|"
+msgid "Show time spent playing in hours only"
+msgstr "Visa speltiden endast i timmar"
+
+#: src/mesh-minecraft-page.c:82
 msgctxt "MinecraftPage|"
 msgid "Window Size"
-msgstr ""
+msgstr "Fönsterstorlek"
 
-#: src/mesh-minecraft-page.c:72
+#: src/mesh-minecraft-page.c:83
 msgctxt "MinecraftPage|"
 msgid "Native library workarounds"
-msgstr ""
+msgstr "Inbyggda bibliotekslösningar för att undvika fel"
 
-#: src/mesh-minecraft-page.c:73
+#: src/mesh-minecraft-page.c:84
 msgctxt "MinecraftPage|"
 msgid "Game time"
-msgstr ""
+msgstr "Speltid"
 
-#: src/mesh-minecraft-page.c:78
+#: src/mesh-minecraft-page.c:85
+msgctxt "MinecraftPage|"
+msgid "Game launch"
+msgstr "Spelstart"
+
+#: src/mesh-minecraft-page.c:86
+msgctxt "MinecraftPage|"
+msgid ""
+"Automatic picks Direct Java for current instances and the launcher part for "
+"applet-era instances and profiler launches."
+msgstr ""
+"Automatisk väljer Direkt Java för aktuella instanser och startardelen för "
+"instanser från applet-eran och profilerarstarter."
+
+#: src/mesh-minecraft-page.c:92
+msgctxt "MinecraftPage|"
+msgid "Launch method"
+msgstr "Startmertod"
+
+#: src/mesh-minecraft-page.c:98
 msgctxt "MinecraftPage|"
 msgid "Window width"
-msgstr ""
+msgstr "Fönsterbredd"
 
-#: src/mesh-minecraft-page.c:78
+#: src/mesh-minecraft-page.c:98
 msgctxt "MinecraftPage|"
 msgid "Window height"
-msgstr ""
+msgstr "Fönsterhöjd"
 
-#: src/mesh-minecraft-page.c:89
+#: src/mesh-minecraft-page.c:109
 msgctxt "MinecraftPage|"
 msgid "Minecraft"
-msgstr ""
+msgstr "Minecraft"
 
 #: src/mesh-mod-folder-page.c:257
 msgctxt "ModFolderPage|"
 msgid "Select %1"
-msgstr ""
+msgstr "Välj %1"
 
 #: src/mesh-mod-folder-page.c:442
 #, c-format
 msgid "Remove the recorded download source for %u selected file?"
 msgid_plural "Remove the recorded download source for %u selected files?"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Ta bort den lagrade hämtningskällan för %u markerad fil?"
+msgstr[1] "Ta bort den lagrade hämtningskällan för %u markerade filer?"
 
-#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1239
+#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1241
 msgctxt "ModFolderPage|"
 msgid "Reset Metadata"
-msgstr ""
+msgstr "Återställ metadata"
 
-#: src/mesh-mod-folder-page.c:517
+#: src/mesh-mod-folder-page.c:446
+msgid "Reset"
+msgstr "Återställ"
+
+#: src/mesh-mod-folder-page.c:518
 msgctxt "ModFolderPage|"
 msgid "Some updates failed to download: %1"
-msgstr ""
+msgstr "Några uppdateringar kunde inte hämtas: %1"
 
-#: src/mesh-mod-folder-page.c:517
+#: src/mesh-mod-folder-page.c:518
 msgctxt "ModFolderPage|"
 msgid "Some files failed to download: %1"
-msgstr ""
+msgstr "Några filer kunde inte hämtas: %1"
 
-#: src/mesh-mod-folder-page.c:518
+#: src/mesh-mod-folder-page.c:519
 msgctxt "ModFolderPage|"
 msgid "Update Failed"
-msgstr ""
+msgstr "Uppdatering misslyckades"
 
-#: src/mesh-mod-folder-page.c:518
+#: src/mesh-mod-folder-page.c:519
 msgctxt "ModFolderPage|"
 msgid "Download Failed"
-msgstr ""
+msgstr "Hämtning misslyckades"
 
-#: src/mesh-mod-folder-page.c:554 src/mesh-mod-folder-page.c:614
-#: src/mesh-mod-folder-page.c:691 src/mesh-mod-folder-page.c:822
-#: src/mesh-mod-folder-page.c:941
+#: src/mesh-mod-folder-page.c:555 src/mesh-mod-folder-page.c:615
+#: src/mesh-mod-folder-page.c:692 src/mesh-mod-folder-page.c:823
+#: src/mesh-mod-folder-page.c:943
 msgctxt "ModFolderPage|"
 msgid "Abort"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:573
-msgctxt "ModFolderPage|"
-msgid "Restricted Downloads"
-msgstr ""
+msgstr "Avbryt"
 
 #: src/mesh-mod-folder-page.c:574
+msgctxt "ModFolderPage|"
+msgid "Restricted Downloads"
+msgstr "Begränsade hämtningar"
+
+#: src/mesh-mod-folder-page.c:575
 msgctxt "ModFolderPage|"
 msgid ""
 "The authors of these files have blocked downloads outside the CurseForge "
@@ -3527,281 +3710,299 @@ msgid ""
 "files are in your Downloads folder, click Continue and they will be copied "
 "into place."
 msgstr ""
-
-#: src/mesh-mod-folder-page.c:636
-msgctxt "ModFolderPage|"
-msgid "Nothing to do"
-msgstr ""
+"Upphovspersonerna för dessa filer har blockerat hämtningar utanför "
+"CurseForge-webbplatsen, och det gick inte att hämta dem genom den.\n"
+"Klicka på Hämta intill var och en av för att öppna dess sida i webbläsaren. "
+"När filerna finns i din mapp Hämtningar kan du klicka på Fortsätt så kommer "
+"de kopieras på plats."
 
 #: src/mesh-mod-folder-page.c:637
+msgctxt "ModFolderPage|"
+msgid "Nothing to do"
+msgstr "Inget att göra"
+
+#: src/mesh-mod-folder-page.c:638
 msgctxt "ModFolderPage|"
 msgid ""
 "Every selected mod (and its dependencies) is already installed at the "
 "requested version."
 msgstr ""
+"Varje vald modd (och dess beroenden) är redan installerad med efterfrågad "
+"version."
 
-#: src/mesh-mod-folder-page.c:655 src/mesh-mod-folder-page.c:738
-#: src/mesh-mod-folder-page.c:1238
+#: src/mesh-mod-folder-page.c:656 src/mesh-mod-folder-page.c:739
+#: src/mesh-mod-folder-page.c:1240
 msgctxt "ModFolderPage|"
 msgid "Verify Dependencies"
-msgstr ""
+msgstr "Verifiera beroenden"
 
-#: src/mesh-mod-folder-page.c:656
+#: src/mesh-mod-folder-page.c:657
 msgctxt "ModFolderPage|"
 msgid "Every dependency of the installed mods is present."
-msgstr ""
+msgstr "Alla beroenden för de installerade moddarna finns."
 
-#: src/mesh-mod-folder-page.c:719
+#: src/mesh-mod-folder-page.c:720
 msgctxt "ModFolderPage|"
 msgid "Cannot Verify Dependencies"
-msgstr ""
+msgstr "Kan inte verifiera beroenden"
 
-#: src/mesh-mod-folder-page.c:719 src/mesh-mod-folder-page.c:934
+#: src/mesh-mod-folder-page.c:720 src/mesh-mod-folder-page.c:936
 msgctxt "ModFolderPage|"
 msgid "This instance has no Minecraft version configured."
-msgstr ""
+msgstr "Denna instans har ingen Minecraft-version konfigurerad."
 
-#: src/mesh-mod-folder-page.c:739
+#: src/mesh-mod-folder-page.c:740
 msgctxt "ModFolderPage|"
 msgid ""
 "None of the installed mods has a recorded origin, so there is nothing to "
 "look up. Download mods through this page and their dependencies can be "
 "checked from then on."
 msgstr ""
+"Ingen av de installerade moddarna har en lagrat ursprungsplats, så det finns "
+"inget att slå upp. Hämta moddar genom denna sida så kan deras beroenden "
+"sedan kontrolleras."
 
-#: src/mesh-mod-folder-page.c:770
+#: src/mesh-mod-folder-page.c:771
 msgctxt "ModFolderPage|"
 msgid "Cannot Change Version"
-msgstr ""
+msgstr "Kan inte ändra version"
 
-#: src/mesh-mod-folder-page.c:852
+#: src/mesh-mod-folder-page.c:853
 msgctxt "ModFolderPage|"
 msgid "Select %1 version"
-msgstr ""
+msgstr "Välj %1-version"
 
-#: src/mesh-mod-folder-page.c:870
+#: src/mesh-mod-folder-page.c:871
 msgctxt "ModFolderPage|"
 msgid "No Mod Loader"
-msgstr ""
+msgstr "Ingen moddinläsare"
 
-#: src/mesh-mod-folder-page.c:870
+#: src/mesh-mod-folder-page.c:871
 msgctxt "ModFolderPage|"
 msgid "Could not read this instance's components."
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:874
-msgctxt "ModFolderPage|"
-msgid "Install a Mod Loader"
-msgstr ""
+msgstr "Kunde inte läsa komponenterna för denna instans."
 
 #: src/mesh-mod-folder-page.c:875
 msgctxt "ModFolderPage|"
-msgid "Choose a mod loader to install for this instance."
-msgstr ""
+msgid "Install a Mod Loader"
+msgstr "Installera en moddinläsare"
 
-#: src/mesh-mod-folder-page.c:934
+#: src/mesh-mod-folder-page.c:876
+msgctxt "ModFolderPage|"
+msgid "Choose a mod loader to install for this instance."
+msgstr "Välj en moddinläsare för att installera för denna instans."
+
+#: src/mesh-mod-folder-page.c:880
+msgid "Continue"
+msgstr "Fortsätt"
+
+#: src/mesh-mod-folder-page.c:936
 msgctxt "ModFolderPage|"
 msgid "Cannot Check Updates"
-msgstr ""
+msgstr "Kan inte söka efter uppdateringar"
 
-#: src/mesh-mod-folder-page.c:1073
+#: src/mesh-mod-folder-page.c:1075
 msgctxt "ModFolderPage|"
 msgid "Enabled"
-msgstr ""
+msgstr "Aktiverad"
 
-#: src/mesh-mod-folder-page.c:1230
+#: src/mesh-mod-folder-page.c:1232
 msgctxt "ModFolderPage|"
 msgid "Add"
-msgstr ""
+msgstr "Lägg till"
 
-#: src/mesh-mod-folder-page.c:1234
+#: src/mesh-mod-folder-page.c:1236
 msgctxt "ModFolderPage|"
 msgid "Download"
-msgstr ""
+msgstr "Hämta"
 
-#: src/mesh-mod-folder-page.c:1236 src/mesh-mod-folder-page.c:1240
+#: src/mesh-mod-folder-page.c:1238 src/mesh-mod-folder-page.c:1242
 msgctxt "ModFolderPage|"
 msgid "Check for Updates"
-msgstr ""
+msgstr "Sök efter uppdateringar"
 
-#: src/mesh-mod-folder-page.c:1241
+#: src/mesh-mod-folder-page.c:1243
 msgctxt "ModFolderPage|"
 msgid "Change Version"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1245
-msgctxt "ModFolderPage|"
-msgid "Remove"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1246
-msgctxt "ModFolderPage|"
-msgid "Enable"
-msgstr ""
+msgstr "Ändra version"
 
 #: src/mesh-mod-folder-page.c:1247
 msgctxt "ModFolderPage|"
-msgid "Disable"
-msgstr ""
+msgid "Remove"
+msgstr "Ta bort"
+
+#: src/mesh-mod-folder-page.c:1248
+msgctxt "ModFolderPage|"
+msgid "Enable"
+msgstr "Aktivera"
 
 #: src/mesh-mod-folder-page.c:1249
 msgctxt "ModFolderPage|"
-msgid "View Configs"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1250
-msgctxt "ModFolderPage|"
-msgid "View Folder"
-msgstr ""
+msgid "Disable"
+msgstr "Inaktivera"
 
 #: src/mesh-mod-folder-page.c:1251
 msgctxt "ModFolderPage|"
-msgid "View Homepage"
-msgstr ""
+msgid "View Configs"
+msgstr "Visa konfigurationer"
 
 #: src/mesh-mod-folder-page.c:1252
 msgctxt "ModFolderPage|"
-msgid "Export List"
-msgstr ""
+msgid "View Folder"
+msgstr "Visa mapp"
 
-#: src/mesh-mod-folder-page.c:1255
+#: src/mesh-mod-folder-page.c:1253
+msgctxt "ModFolderPage|"
+msgid "View Homepage"
+msgstr "Visa webbsida"
+
+#: src/mesh-mod-folder-page.c:1254
+msgctxt "ModFolderPage|"
+msgid "Export List"
+msgstr "Exportlista"
+
+#: src/mesh-mod-folder-page.c:1257
 msgctxt "ModFolderPage|"
 msgid "Filter:"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1264
-msgctxt "ModFolderPage|"
-msgid "Name"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1265
-msgctxt "ModFolderPage|"
-msgid "Version"
-msgstr ""
+msgstr "Filter:"
 
 #: src/mesh-mod-folder-page.c:1266
 msgctxt "ModFolderPage|"
-msgid "File name"
-msgstr ""
+msgid "Name"
+msgstr "Namn"
 
-#: src/mesh-mod-install-conflict-analyzer.c:59
-msgid "Fresh"
-msgstr ""
+#: src/mesh-mod-folder-page.c:1267
+msgctxt "ModFolderPage|"
+msgid "Version"
+msgstr "Version"
+
+#: src/mesh-mod-folder-page.c:1268
+msgctxt "ModFolderPage|"
+msgid "File name"
+msgstr "Filnamn"
 
 #: src/mesh-mod-install-conflict-analyzer.c:61
-msgid "Already installed"
-msgstr ""
+msgid "Fresh"
+msgstr "Fräsch"
 
-#: src/mesh-mod-install-conflict-analyzer.c:65
-msgid "Name conflict"
-msgstr ""
+#: src/mesh-mod-install-conflict-analyzer.c:63
+msgid "Already installed"
+msgstr "Redan installerad"
 
 #: src/mesh-mod-install-conflict-analyzer.c:67
+msgid "Name conflict"
+msgstr "Namnkonflikt"
+
+#: src/mesh-mod-install-conflict-analyzer.c:69
 msgid "File name clash"
-msgstr ""
+msgstr "Filnamnskrock"
 
-#: src/mesh-mod-install-conflict-analyzer.c:104
+#: src/mesh-mod-install-conflict-analyzer.c:106
 msgid "Same version already installed (%1)"
-msgstr ""
+msgstr "Samma version är redan installerad (%1)"
 
-#: src/mesh-mod-install-conflict-analyzer.c:109
+#: src/mesh-mod-install-conflict-analyzer.c:111
 msgid "Will replace %1 (version %2 → %3)"
-msgstr ""
+msgstr "Kommer ersätta %1 (version %2 → %3)"
 
-#: src/mesh-mod-install-conflict-analyzer.c:120
+#: src/mesh-mod-install-conflict-analyzer.c:122
 msgid "%1 already provides this mod (%2)"
-msgstr ""
+msgstr "%1 tillhandahåller redan denna modd (%2)"
 
-#: src/mesh-mod-install-conflict-analyzer.c:120
+#: src/mesh-mod-install-conflict-analyzer.c:122
 msgid "Local copy"
-msgstr ""
+msgstr "Lokal kopia"
 
-#: src/mesh-mod-install-conflict-analyzer.c:129
+#: src/mesh-mod-install-conflict-analyzer.c:131
 msgid "A different file named %1 is already installed and will be replaced"
-msgstr ""
+msgstr "En annan fil med namnet %1 finns redan och kommer ersättas"
 
 #: src/mesh-mod-update-dialog.c:86
 msgctxt "ModUpdateDialog|"
 msgid ""
 "%1 mod(s) have newer compatible versions. Tick the ones you want to update."
 msgstr ""
+"%1 modd(ar) har nyare kompatibla versioner. Kryssa i de som du vill "
+"uppdatera."
 
 #: src/mesh-mod-update-dialog.c:88
 msgctxt "ModUpdateDialog|"
 msgid "Available Mod Updates"
-msgstr ""
+msgstr "Tillgängliga modduppdateringar"
 
 #: src/mesh-mod-update-dialog.c:89
 msgctxt "ModUpdateDialog|"
 msgid "All mods are up to date."
-msgstr ""
-
-#: src/mesh-mod-update-dialog.c:102
-msgctxt "ModUpdateDialog|"
-msgid "Mod"
-msgstr ""
+msgstr "Alla moddar är uppdaterade."
 
 #: src/mesh-mod-update-dialog.c:103
 msgctxt "ModUpdateDialog|"
-msgid "Source"
-msgstr ""
+msgid "Mod"
+msgstr "Modd"
 
 #: src/mesh-mod-update-dialog.c:104
 msgctxt "ModUpdateDialog|"
-msgid "Current"
-msgstr ""
+msgid "Source"
+msgstr "Källa"
 
 #: src/mesh-mod-update-dialog.c:105
 msgctxt "ModUpdateDialog|"
-msgid "New"
-msgstr ""
+msgid "Current"
+msgstr "Aktuell"
 
-#: src/mesh-mod-update-dialog.c:121
+#: src/mesh-mod-update-dialog.c:106
+msgctxt "ModUpdateDialog|"
+msgid "New"
+msgstr "Ny"
+
+#: src/mesh-mod-update-dialog.c:122
 msgctxt "ModUpdateDialog|"
 msgid ""
 "%1 → %2\n"
 "File: %3 → %4"
 msgstr ""
-
-#: src/mesh-mod-update-dialog.c:132
-msgctxt "ModUpdateDialog|"
-msgid "Select all"
-msgstr ""
+"%1 → %2\n"
+"Fil: %3 → %4"
 
 #: src/mesh-mod-update-dialog.c:133
 msgctxt "ModUpdateDialog|"
-msgid "Select none"
-msgstr ""
+msgid "Select all"
+msgstr "Markera alla"
 
-#: src/mesh-mod-update-dialog.c:142
+#: src/mesh-mod-update-dialog.c:134
+msgctxt "ModUpdateDialog|"
+msgid "Select none"
+msgstr "Markera ingen"
+
+#: src/mesh-mod-update-dialog.c:143
 msgctxt "ModUpdateDialog|"
 msgid "Update"
-msgstr ""
+msgstr "Uppdatera"
 
 #: src/mesh-modrinth-export-dialog.c:141
 msgctxt "ModrinthExportDialog|"
 msgid "Select global datapacks folder"
-msgstr ""
+msgstr "Välj global datapaketmapp"
 
 #: src/mesh-modrinth-export-dialog.c:141
 msgctxt "ModrinthExportDialog|"
 msgid "Select modpack file"
-msgstr ""
+msgstr "Välj moddpaketfil"
 
 #: src/mesh-modrinth-export-dialog.c:179
 msgctxt "ModrinthExportDialog|"
 msgid "Warnings"
-msgstr ""
+msgstr "Varningar"
 
 #: src/mesh-modrinth-export-dialog.c:190 src/mesh-modrinth-export-dialog.c:235
 msgctxt "ModrinthExportDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-modrinth-export-dialog.c:204
 msgctxt "ModrinthExportDialog|"
 msgid "Stop"
-msgstr ""
+msgstr "Stoppa"
 
 #: src/mesh-modrinth-export-dialog.c:268
 msgctxt "ModrinthExportDialog|"
@@ -3810,76 +4011,79 @@ msgid ""
 "This cannot be exported to a Modrinth pack; the exported pack may not work "
 "correctly!"
 msgstr ""
+"Instans innehåller en anpassad komponent: %1\n"
+"Detta kan inte exporteras till ett Modrinth-paket. Det exporterade paketet "
+"kanske inte fungerar korrekt!"
 
 #: src/mesh-modrinth-export-dialog.c:276
 msgctxt "ModrinthExportDialog|"
 msgid "Warning"
-msgstr ""
+msgstr "Varning"
 
 #: src/mesh-modrinth-export-dialog.c:311
 msgctxt "ModrinthExportDialog|"
 msgid "Browse..."
-msgstr ""
+msgstr "Bläddra…"
 
 #: src/mesh-modrinth-export-dialog.c:327
 msgctxt "ModrinthExportDialog|"
 msgid "Export Modrinth modpack"
-msgstr ""
+msgstr "Exportera Modrinth-moddpaket"
 
 #: src/mesh-modrinth-export-dialog.c:335
 msgctxt "ModrinthExportDialog|"
 msgid "Metadata"
-msgstr ""
+msgstr "Metadata"
 
 #: src/mesh-modrinth-export-dialog.c:338
 msgctxt "ModrinthExportDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 #: src/mesh-modrinth-export-dialog.c:339
 msgctxt "ModrinthExportDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 #: src/mesh-modrinth-export-dialog.c:340
 msgctxt "ModrinthExportDialog|"
 msgid "Description"
-msgstr ""
+msgstr "Beskrivning"
 
 #: src/mesh-modrinth-export-dialog.c:344
 msgctxt "ModrinthExportDialog|"
 msgid "Export Options"
-msgstr ""
+msgstr "Exportalternativ"
 
 #: src/mesh-modrinth-export-dialog.c:346
 msgctxt "ModrinthExportDialog|"
 msgid "File"
-msgstr ""
+msgstr "Fil"
 
 #: src/mesh-modrinth-export-dialog.c:347
 msgctxt "ModrinthExportDialog|"
 msgid "Include Minecraft config"
-msgstr ""
+msgstr "Inkludera Minecraft-konfiguration"
 
 #: src/mesh-modrinth-export-dialog.c:348
 msgctxt "ModrinthExportDialog|"
 msgid "Include mod configs"
-msgstr ""
+msgstr "Inkludera moddkonfigurationer"
 
 #: src/mesh-modrinth-export-dialog.c:349
 msgctxt "ModrinthExportDialog|"
 msgid "Include resource packs"
-msgstr ""
+msgstr "Inkludera resurspaket"
 
 #: src/mesh-modrinth-export-dialog.c:350
 msgctxt "ModrinthExportDialog|"
 msgid "Include shader packs"
-msgstr ""
+msgstr "Inkludera shader-paket"
 
 #: src/mesh-modrinth-export-dialog.c:351
 msgctxt "ModrinthExportDialog|"
 msgid "Treat disabled mods, shaders and resource packs as optional"
-msgstr ""
+msgstr "Behandla inaktiverade moddar, shaders och resurspaket som valfria"
 
 #: src/mesh-modrinth-export-dialog.c:352
 msgctxt "ModrinthExportDialog|"
@@ -3889,85 +4093,92 @@ msgid ""
 "are unavailable on Modrinth will simply retain the \".disabled\" extension "
 "as Modrinth packs don't support optional overrides."
 msgstr ""
+"Om aktiverad kommer alla moddar, shaders och resurspaket som är tillgängliga "
+"på Modrinth behandlas som valfria på både klient och server. Filer som inte "
+"är tillgängliga på Modrinth kommer helt enkelt behålla "
+"filändelsen ”.disabled” eftersom Modrinth-paket inte stöder valfria "
+"åsidosättningar."
 
 #: src/mesh-modrinth-export-dialog.c:353
 msgctxt "ModrinthExportDialog|"
 msgid "Include global datapacks folder:"
-msgstr ""
+msgstr "Inludera global datapaketmapp:"
 
 #: src/mesh-modrinth-export-dialog.c:354
 msgctxt "ModrinthExportDialog|"
 msgid "Use this if your modpack contains a mod which adds global datapacks."
 msgstr ""
+"Använd detta om ditt moddpaket innehåller en modd som lägger till globala "
+"datapaket."
 
 #: src/mesh-modrinth-pack-manifest.c:300
 msgctxt "InstanceImportTask|"
 msgid "Downloading mods..."
-msgstr ""
+msgstr "Hämtar moddar…"
 
-#: src/mesh-net-job.c:127
+#: src/mesh-net-job.c:129
 msgctxt "NetJob|"
 msgid "%1 of %2"
-msgstr ""
+msgstr "%1 av %2"
 
-#: src/mesh-net-job.c:135
+#: src/mesh-net-job.c:137
 msgctxt "NetJob|"
 msgid "%1 out of %2 files done"
-msgstr ""
+msgstr "%1 av %2 filer klara"
 
 #: src/mesh-new-component-dialog.c:64 src/mesh-new-component-dialog.c:122
 msgctxt "NewComponentDialog|"
 msgid "uid"
-msgstr ""
+msgstr "uid"
 
 #: src/mesh-new-component-dialog.c:118
 msgctxt "NewComponentDialog|"
 msgid "Add Empty Component"
-msgstr ""
+msgstr "Lägg till tom komponent"
 
 #: src/mesh-new-component-dialog.c:121
 msgctxt "NewComponentDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
-#: src/mesh-new-instance-dialog.c:259
+#: src/mesh-new-instance-dialog.c:283
 msgctxt "NewInstanceDialog|"
 msgid "New Instance"
-msgstr ""
+msgstr "Ny instans"
 
-#: src/mesh-new-instance-dialog.c:295
+#: src/mesh-new-instance-dialog.c:328
 msgctxt "NewInstanceDialog|"
 msgid "Folder:"
-msgstr ""
+msgstr "Mapp:"
 
-#: src/mesh-new-instance-dialog.c:303
+#: src/mesh-new-instance-dialog.c:336
 msgctxt "NewInstanceDialog|"
 msgid "Reset"
-msgstr ""
+msgstr "Återställ"
 
-#: src/mesh-new-instance-dialog.c:315
+#: src/mesh-new-instance-dialog.c:348
 msgid "Create"
-msgstr ""
+msgstr "Skapa"
 
 #: src/mesh-notes-page.c:58
 msgctxt "NotesPage|"
 msgid "Notes"
-msgstr ""
+msgstr "Anteckningar"
 
 #: src/mesh-offline-name-dialog.c:55
 msgctxt "OfflineNameDialog|"
 msgid "Choose your offline mode player name."
-msgstr ""
+msgstr "Välj ditt spelarnamn för frånkopplat läge."
 
 #: src/mesh-offline-name-dialog.c:56
 msgctxt "OfflineNameDialog|"
 msgid "Player name"
-msgstr ""
+msgstr "Spelarnamn"
 
 #: src/mesh-offline-name-dialog.c:61
 msgctxt "OfflineNameDialog|"
 msgid "Retry Online"
-msgstr ""
+msgstr "Försök igen ansluten"
 
 #: src/mesh-other-logs-page.c:154
 msgctxt "OtherLogsPage|"
@@ -3975,37 +4186,39 @@ msgid ""
 "The file (%1) is too big. You may want to open it in a viewer optimized for "
 "large files."
 msgstr ""
+"Filen (%1) är för stor. Du kan vilja öppna den med en visare som är "
+"optimerad för stora filer."
 
 #: src/mesh-other-logs-page.c:156
 msgctxt "OtherLogsPage|"
 msgid "The file (%1) is not readable."
-msgstr ""
+msgstr "Filen (%1) är inte läsbar."
 
 #: src/mesh-other-logs-page.c:159
 msgctxt "OtherLogsPage|"
 msgid "Unable to open %1 for reading: %2"
-msgstr ""
+msgstr "Kunde inte öppna %1 för läsning: %2"
 
 #: src/mesh-other-logs-page.c:160 src/mesh-other-logs-page.c:288
 #: src/mesh-other-logs-page.c:295
 msgctxt "OtherLogsPage|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-other-logs-page.c:259
 msgctxt "OtherLogsPage|"
 msgid "Log upload"
-msgstr ""
+msgstr "Loggsändning"
 
 #: src/mesh-other-logs-page.c:259
 msgctxt "OtherLogsPage|"
 msgid "Are you sure you want to upload this log file?"
-msgstr ""
+msgstr "Är du säker på att du vill skicka denna loggfil?"
 
 #: src/mesh-other-logs-page.c:287
 msgctxt "OtherLogsPage|"
 msgid "Unable to delete %1: %2"
-msgstr ""
+msgstr "Kunde inte ta bort %1: %2"
 
 #: src/mesh-other-logs-page.c:294
 msgctxt "OtherLogsPage|"
@@ -4013,6 +4226,8 @@ msgid ""
 "Couldn't delete some files:\n"
 "%1"
 msgstr ""
+"Kunde inte ta bort några filer:\n"
+"%1"
 
 #: src/mesh-other-logs-page.c:312
 msgctxt "OtherLogsPage|"
@@ -4020,61 +4235,71 @@ msgid ""
 "Do you really want to delete these files?\n"
 "%1"
 msgstr ""
+"Vill du verkligen ta bort dessa filer?\n"
+"%1"
 
 #: src/mesh-other-logs-page.c:312
 msgctxt "OtherLogsPage|"
 msgid "Do you really want to delete %1?"
-msgstr ""
+msgstr "Vill du verkligen ta bort %1?"
 
 #: src/mesh-other-logs-page.c:313
 msgctxt "OtherLogsPage|"
 msgid "Clean up"
-msgstr ""
+msgstr "Städa"
 
-#: src/mesh-other-logs-page.c:313 src/mesh-other-logs-page.c:387
+#: src/mesh-other-logs-page.c:313 src/mesh-other-logs-page.c:389
 msgctxt "OtherLogsPage|"
 msgid "Delete"
-msgstr ""
+msgstr "Ta bort"
 
 #: src/mesh-other-logs-page.c:314
 msgctxt "OtherLogsPage|"
 msgid "Do you really want to delete all log files?"
-msgstr ""
+msgstr "Vill du verkligen ta bort alla loggfiler?"
 
-#: src/mesh-other-logs-page.c:377 src/mesh-other-logs-page.c:404
+#: src/mesh-other-logs-page.c:377 src/mesh-other-logs-page.c:411
 msgctxt "OtherLogsPage|"
 msgid "Other logs"
-msgstr ""
+msgstr "Andra loggar"
 
-#: src/mesh-other-logs-page.c:386
+#: src/mesh-other-logs-page.c:388
 msgctxt "OtherLogsPage|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
-#: src/mesh-other-logs-page.c:389
+#: src/mesh-other-logs-page.c:393
 msgctxt "OtherLogsPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Skicka"
 
-#: src/mesh-other-logs-page.c:391
+#: src/mesh-other-logs-page.c:396
 msgctxt "OtherLogsPage|"
 msgid "Clean"
-msgstr ""
+msgstr "Rensa"
 
-#: src/mesh-other-logs-page.c:392
+#: src/mesh-other-logs-page.c:397
 msgctxt "OtherLogsPage|"
 msgid "Reload"
-msgstr ""
+msgstr "Läs in på nytt"
 
-#: src/mesh-other-logs-page.c:395
+#: src/mesh-other-logs-page.c:402
 msgctxt "OtherLogsPage|"
 msgid "Search:"
-msgstr ""
+msgstr "Sök:"
 
-#: src/mesh-other-logs-page.c:395
+#: src/mesh-other-logs-page.c:402
 msgctxt "OtherLogsPage|"
 msgid "Find"
-msgstr ""
+msgstr "Sök"
+
+#: src/mesh-pack-browser-page.c:336
+msgid "Search Modpacks"
+msgstr "Sök moddpaket"
+
+#: src/mesh-pack-browser-page.c:434
+msgid "Modpacks"
+msgstr "Moddpaket"
 
 #: src/mesh-pack-contents.c:608
 msgctxt "InstanceImportTask|"
@@ -4082,26 +4307,28 @@ msgid ""
 "Downloading modpack:\n"
 "%1"
 msgstr ""
+"Hämtar moddpaket:\n"
+"%1"
 
 #: src/mesh-pack-contents.c:610
 msgctxt "InstanceImportTask|"
 msgid "Modpack download"
-msgstr ""
+msgstr "Hämtning av moddpaket"
 
 #: src/mesh-paste-ee-page.c:50
 msgctxt "PasteEEPage|"
 msgid "paste.ee API key"
-msgstr ""
+msgstr "paste.ee-API-nyckel"
 
 #: src/mesh-paste-ee-page.c:51
 msgctxt "PasteEEPage|"
 msgid "MeshMC key - 12MB _upload limit"
-msgstr ""
+msgstr "MeshMC-nyckel - _sändningsgräns 12MB"
 
 #: src/mesh-paste-ee-page.c:52
 msgctxt "PasteEEPage|"
 msgid "_Your own key - 12MB upload limit:"
-msgstr ""
+msgstr "_Din egen nyckel - sändningsgräns 12MB:"
 
 #: src/mesh-paste-ee-page.c:66
 msgctxt "PasteEEPage|"
@@ -4110,11 +4337,15 @@ msgid ""
 "If you have a <a href=\"https://paste.ee\">paste.ee</a> account, you can add "
 "your API key here and have your uploaded logs paired with your account."
 msgstr ""
+"<a href=\"https://paste.ee\">paste.ee</a> används av MeshMC för "
+"loggsändningar. Om du har ett <a href=\"https://paste.ee\">paste.ee</a>-"
+"konto kan du lägga till din API-nyckel här och få dina skickade loggar "
+"ihopparade med ditt konto."
 
 #: src/mesh-paste-ee-page.c:69
 msgctxt "PasteEEPage|"
 msgid "Log Upload"
-msgstr ""
+msgstr "Loggsändning"
 
 #: src/mesh-pre-launch-command.c:95
 msgctxt "PostLaunchCommand|"
@@ -4122,6 +4353,8 @@ msgid ""
 "Post-Launch command ran successfully.\n"
 "\n"
 msgstr ""
+"Körde kommando efter start.\n"
+"\n"
 
 #: src/mesh-pre-launch-command.c:95
 msgctxt "PreLaunchCommand|"
@@ -4129,6 +4362,8 @@ msgid ""
 "Pre-Launch command ran successfully.\n"
 "\n"
 msgstr ""
+"Körde kommando före start.\n"
+"\n"
 
 #: src/mesh-pre-launch-command.c:104
 msgctxt "LaunchTask"
@@ -4136,6 +4371,8 @@ msgid ""
 "Minecraft failed with code %1.\n"
 "\n"
 msgstr ""
+"Minecraft misslyckades med kod %1.\n"
+"\n"
 
 #: src/mesh-pre-launch-command.c:104
 msgctxt "PostLaunchCommand|"
@@ -4143,6 +4380,8 @@ msgid ""
 "Post-Launch command failed with code %1.\n"
 "\n"
 msgstr ""
+"Kommando efter start misslyckades med kod %1.\n"
+"\n"
 
 #: src/mesh-pre-launch-command.c:105
 msgctxt "PreLaunchCommand|"
@@ -4150,101 +4389,103 @@ msgid ""
 "Pre-Launch command failed with code %1.\n"
 "\n"
 msgstr ""
+"Kommando före start misslyckades med kod %1.\n"
+"\n"
 
 #: src/mesh-pre-launch-command.c:189
 msgctxt "PostLaunchCommand|"
 msgid "Running Post-Launch command: %1"
-msgstr ""
+msgstr "Kör kommando efter start: %1"
 
 #: src/mesh-pre-launch-command.c:189
 msgctxt "PreLaunchCommand|"
 msgid "Running Pre-Launch command: %1"
-msgstr ""
+msgstr "Kör kommando före start: %1"
 
 #: src/mesh-profile-select-dialog.c:85
 msgctxt "ProfileSelectDialog|"
 msgid "Select an Account"
-msgstr ""
+msgstr "Välj ett konto"
 
 #: src/mesh-profile-select-dialog.c:104
 msgctxt "ProfileSelectDialog|"
 msgid "%1 (in use)"
-msgstr ""
+msgstr "%1 (används)"
 
 #: src/mesh-profile-select-dialog.c:124
 msgctxt "ProfileSelectDialog|"
 msgid "Use as default?"
-msgstr ""
+msgstr "Använd som standard?"
 
 #: src/mesh-profile-select-dialog.c:125
 msgctxt "ProfileSelectDialog|"
 msgid "Use as default for this instance only?"
-msgstr ""
+msgstr "Använd som standard endast för denna instans?"
 
 #: src/mesh-progress-dialog.c:224
 msgctxt "ProgressDialog|"
 msgid "Please wait..."
-msgstr ""
+msgstr "Vänta…"
 
 #: src/mesh-progress-dialog.c:296
 msgctxt "ProgressDialog|"
 msgid "Task Status..."
-msgstr ""
+msgstr "Uppgiftsstatus…"
 
 #: src/mesh-project-item-delegate.c:102
 msgctxt "ProjectItemDelegate|"
 msgid "%1 [installed]"
-msgstr ""
+msgstr "%1 [installerad]"
 
 #: src/mesh-proxy-page.c:66
 msgctxt "ProxyPage|"
 msgid "This only applies to the launcher."
-msgstr ""
+msgstr "Detta gäller endast startaren."
 
 #: src/mesh-proxy-page.c:68
 msgctxt "ProxyPage|"
 msgid "Type"
-msgstr ""
+msgstr "Typ"
 
 #: src/mesh-proxy-page.c:69
 msgctxt "ProxyPage|"
 msgid "Default"
-msgstr ""
+msgstr "Standard"
 
 #: src/mesh-proxy-page.c:69
 msgctxt "ProxyPage|"
 msgid "None"
-msgstr ""
+msgstr "Ingen"
 
 #: src/mesh-proxy-page.c:77
 msgctxt "ProxyPage|"
 msgid "Address and Port"
-msgstr ""
+msgstr "Adress och port"
 
 #: src/mesh-proxy-page.c:80
 msgctxt "ProxyPage|"
 msgid "Address"
-msgstr ""
+msgstr "Adress"
 
 #: src/mesh-proxy-page.c:81
 msgctxt "ProxyPage|"
 msgid "Port"
-msgstr ""
+msgstr "Port"
 
 #: src/mesh-proxy-page.c:83
 msgctxt "ProxyPage|"
 msgid "Authentication"
-msgstr ""
+msgstr "Autentisering"
 
 #: src/mesh-proxy-page.c:87
 msgctxt "ProxyPage|"
 msgid "Username:"
-msgstr ""
+msgstr "Användarnamn:"
 
 #: src/mesh-proxy-page.c:88
 msgctxt "ProxyPage|"
 msgid "Password:"
-msgstr ""
+msgstr "Lösenord:"
 
 #: src/mesh-proxy-page.c:89
 msgctxt "ProxyPage|"
@@ -4252,58 +4493,60 @@ msgid ""
 "Note: Proxy username and password are stored in plain text inside the "
 "launcher's configuration file!"
 msgstr ""
+"Observera: Användarnamn och lösenord för proxyn lagras i klartext inuti "
+"startarens konfigurationsfil!"
 
 #: src/mesh-proxy-page.c:92
 msgctxt "ProxyPage|"
 msgid "Proxy"
-msgstr ""
+msgstr "Proxy"
 
 #: src/mesh-screenshots-page.c:132 src/mesh-screenshots-page.c:647
 #: src/mesh-screenshots-page.c:697
 msgctxt "ScreenshotsPage|"
 msgid "View Folder"
-msgstr ""
+msgstr "Visa mapp"
 
 #: src/mesh-screenshots-page.c:159 src/mesh-screenshots-page.c:693
 msgctxt "ScreenshotsPage|"
 msgid "Copy Image"
-msgstr ""
+msgstr "Kopiera bild"
 
 #: src/mesh-screenshots-page.c:186 src/mesh-screenshots-page.c:695
 msgctxt "ScreenshotsPage|"
 msgid "Delete"
-msgstr ""
+msgstr "Ta bort"
 
 #: src/mesh-screenshots-page.c:201
 msgctxt "ScreenshotsPage|"
 msgid "Are you sure?"
-msgstr ""
+msgstr "Är du säker?"
 
 #: src/mesh-screenshots-page.c:201
 msgctxt "ScreenshotsPage|"
 msgid "This will delete all selected screenshots."
-msgstr ""
+msgstr "Detta kommer ta bort alla valda skärmbilder."
 
 #: src/mesh-screenshots-page.c:224 src/mesh-screenshots-page.c:241
 #: src/mesh-screenshots-page.c:247 src/mesh-screenshots-page.c:696
 msgctxt "ScreenshotsPage|"
 msgid "Rename"
-msgstr ""
+msgstr "Byt namn"
 
 #: src/mesh-screenshots-page.c:275 src/mesh-screenshots-page.c:410
 msgctxt "ScreenshotsPage|"
 msgid "Unknown error"
-msgstr ""
+msgstr "Okänt fel"
 
 #: src/mesh-screenshots-page.c:314
 msgctxt "ScreenshotsPage|"
 msgid "Imgur Album Creation"
-msgstr ""
+msgstr "Imgur-albumskapande"
 
 #: src/mesh-screenshots-page.c:343
 msgctxt "ScreenshotsPage|"
 msgid "Screenshot Upload"
-msgstr ""
+msgstr "Sändning av skärmbilder"
 
 #: src/mesh-screenshots-page.c:404
 msgctxt "ScreenshotsPage|"
@@ -4311,6 +4554,8 @@ msgid ""
 "The <a href=\"%1\">link  to the uploaded screenshot</a> has been placed in "
 "your clipboard."
 msgstr ""
+"<a href=\"%1\">Länken till den skickade skärmbilden</a> har placerats i "
+"urklipp."
 
 #: src/mesh-screenshots-page.c:404
 msgctxt "ScreenshotsPage|"
@@ -4318,194 +4563,222 @@ msgid ""
 "The <a href=\"%1\">link  to the uploaded album</a> has been placed in your "
 "clipboard."
 msgstr ""
+"<a href=\"%1\">Länken till det skickade albumet</a> har placerats i urklipp."
 
 #: src/mesh-screenshots-page.c:405
 msgctxt "ScreenshotsPage|"
 msgid "Upload finished"
-msgstr ""
+msgstr "Sändning slutfördes"
 
 #: src/mesh-screenshots-page.c:410
 msgctxt "ScreenshotsPage|"
 msgid "Failed to upload screenshots!"
-msgstr ""
+msgstr "Misslyckades med att skicka skärmbilder!"
 
 #: src/mesh-screenshots-page.c:448
 msgctxt "ScreenshotsPage|"
 msgid "Upload screenshot to imgur.com?"
-msgstr ""
+msgstr "Skicka skärmbild till imgur.com?"
 
 #: src/mesh-screenshots-page.c:448
 msgctxt "ScreenshotsPage|"
 msgid "Upload %1 screenshots to imgur.com?"
-msgstr ""
+msgstr "Skicka %1 skärmbilder till imgur.com?"
 
 #: src/mesh-screenshots-page.c:449
 msgctxt "ScreenshotsPage|"
 msgid "Upload?"
-msgstr ""
+msgstr "Skicka?"
 
 #: src/mesh-screenshots-page.c:691
 msgctxt "ScreenshotsPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Skicka"
 
+# TODO: ngettext
 #: src/mesh-screenshots-page.c:694
 msgctxt "ScreenshotsPage|"
 msgid "Copy File(s)"
-msgstr ""
+msgstr "Kopiera fil(er)"
 
 #: src/mesh-screenshots-page.c:722
 msgctxt "ScreenshotsPage|"
 msgid "Screenshots"
-msgstr ""
+msgstr "Skärmbilder"
 
 #: src/mesh-servers-page.c:64
 msgctxt "ServersPage"
 msgid "Minecraft Server"
-msgstr ""
+msgstr "Minecraft-server"
 
 #: src/mesh-servers-page.c:608
 msgctxt "ServersModel|"
 msgid "Address"
-msgstr ""
+msgstr "Adress"
 
 #: src/mesh-servers-page.c:608
 msgctxt "ServersModel|"
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Add"
-msgstr ""
+msgstr "Lägg till"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Ta bort"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Move Up"
-msgstr ""
+msgstr "Flytta uppåt"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Move Down"
-msgstr ""
+msgstr "Flytta nedåt"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Join"
-msgstr ""
+msgstr "Gå in"
 
 #: src/mesh-servers-page.c:693
 msgctxt "ServersPage|"
 msgid "Ask to download"
-msgstr ""
+msgstr "Fråga vid hämtning"
 
 #: src/mesh-servers-page.c:693
 msgctxt "ServersPage|"
 msgid "Always download"
-msgstr ""
+msgstr "Hämta alltid"
 
 #: src/mesh-servers-page.c:693
 msgctxt "ServersPage|"
 msgid "Never download"
-msgstr ""
+msgstr "Hämta aldrig"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Name"
-msgstr ""
+msgstr "Namn"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Address"
-msgstr ""
+msgstr "Adress"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Resources"
-msgstr ""
+msgstr "Resurser"
 
 #: src/mesh-servers-page.c:716
 msgctxt "ServersPage|"
 msgid "Servers"
-msgstr ""
+msgstr "Servrar"
 
-#: src/mesh-setup-wizard.c:133
+#: src/mesh-setup-wizard.c:131
 msgctxt "SetupWizard|"
 msgid "%1 Quick Setup"
-msgstr ""
+msgstr "%1-snabbkonfiguration"
 
-#: src/mesh-setup-wizard.c:143
-msgctxt "JavaWizardPage|"
-msgid "Java"
-msgstr ""
-
-#: src/mesh-setup-wizard.c:147
-msgctxt "JavaWizardPage|"
-msgid ""
-"You do not have a working Java set up yet or it went missing.\n"
-"Please select one of the following or browse for a java executable."
-msgstr ""
-
-#: src/mesh-setup-wizard.c:155
+#: src/mesh-setup-wizard.c:138
 msgctxt "SetupWizard|"
 msgid "Refresh"
-msgstr ""
+msgstr "Uppdatera"
 
-#: src/mesh-setup-wizard.c:156
+#: src/mesh-setup-wizard.c:148
+msgctxt "JavaWizardPage|"
+msgid "Java"
+msgstr "Java"
+
+#: src/mesh-setup-wizard.c:152
+msgctxt "JavaWizardPage|"
+msgid ""
+"Choose an installed Java runtime to play Minecraft. You can also download "
+"Java later in Preferences."
+msgstr ""
+"Välj en installerad Java-exekveringsmiljö för att spela Minecraft. Du kan "
+"även hämta Java senare i Inställningar."
+
+#: src/mesh-setup-wizard.c:168
+msgctxt "SetupWizard|"
+msgid "Set Up Later"
+msgstr "Konfigurera senare"
+
+#: src/mesh-setup-wizard.c:169
 msgctxt "SetupWizard|"
 msgid "Finish"
-msgstr ""
+msgstr "Slutför"
 
 #: src/mesh-technic-page.c:157
 msgctxt "TechnicPage|"
 msgid " by "
-msgstr ""
+msgstr " av "
 
 #: src/mesh-technic-page.c:354
 msgctxt "TechnicPage|"
 msgid "Search and filter ..."
-msgstr ""
+msgstr "Sök och filtrera…"
 
+# https://www.technicpack.net/
 #: src/mesh-technic-page.c:359
 msgctxt "TechnicPage|"
 msgid "Technic"
-msgstr ""
+msgstr "Technic"
 
 #: src/mesh-time.c:39
 msgctxt "PlayTime"
 msgid "%1d %2h %3m"
-msgstr ""
+msgstr "%1d %2h %3m"
 
 #: src/mesh-time.c:41
 msgctxt "PlayTime"
 msgid "%1h %2m"
-msgstr ""
+msgstr "%1h %2m"
 
 #: src/mesh-time.c:44
 #, c-format
 msgctxt "PlayTime"
 msgid "%1m %2s"
-msgstr ""
+msgstr "%1m %2s"
 
-#: src/mesh-untrusted-mods-dialog.c:63
+#: src/mesh-untrusted-mods-dialog.c:51
 msgctxt "UntrustedModsDialog|"
-msgid "Easy There!"
+msgid ""
+"This modpack contains code bundled in the archive or downloaded from a "
+"source other than Modrinth or CurseForge."
 msgstr ""
+"Detta moddpaket innehåller kod som kommer med arkivet eller hämtas från en "
+"annan källa än Modrinth eller CurseForge."
 
-#: src/mesh-untrusted-mods-dialog.c:92
+#: src/mesh-untrusted-mods-dialog.c:52
 msgctxt "UntrustedModsDialog|"
-msgid "I trust this modpack and wish to proceed regardless"
-msgstr ""
+msgid "Install Unverified Files?"
+msgstr "Installera overifierade filer?"
 
-#: src/mesh-untrusted-mods-dialog.c:97
+#: src/mesh-untrusted-mods-dialog.c:73
 msgctxt "UntrustedModsDialog|"
-msgid "Install anyway"
+msgid ""
+"These files can run code on your computer. Continue only if you trust the "
+"modpack and its sources."
 msgstr ""
+"Dessa filer kan köra kod på datorn. Fortsätt bara om du litar på moddpaketet "
+"och dess källor."
+
+#: src/mesh-untrusted-mods-dialog.c:78
+msgctxt "UntrustedModsDialog|"
+msgid "I trust this modpack and its sources"
+msgstr "Jag litar på detta moddpaket och dess källor"
+
+#: src/mesh-untrusted-mods-dialog.c:83
+msgctxt "UntrustedModsDialog|"
+msgid "Install Anyway"
+msgstr "Installera ändå"
 
 #: src/mesh-update.c:55
 msgctxt "Update|"
@@ -4513,201 +4786,207 @@ msgid ""
 "Instance update failed because: %1\n"
 "\n"
 msgstr ""
+"Instansuppdatering misslyckades på grund av: %1\n"
+"\n"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Releases"
-msgstr ""
+msgstr "Utgåvor"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Snapshots"
-msgstr ""
+msgstr "Ögonblicksbilder"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Old Snapshots"
-msgstr ""
+msgstr "Gamla ögonblicksbilder"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Betas"
-msgstr ""
+msgstr "Beta-versioner"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Alphas"
-msgstr ""
+msgstr "Alfa-versioner"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Experiments"
-msgstr ""
+msgstr "Experiment"
 
 #: src/mesh-vanilla-page.c:133
 msgctxt "VanillaPage|"
 msgid "Filter"
-msgstr ""
+msgstr "Filter"
 
 #: src/mesh-vanilla-page.c:148
 msgctxt "VanillaPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Uppdatera"
 
 #: src/mesh-vanilla-page.c:153
 msgctxt "VanillaPage|"
 msgid "Vanilla"
-msgstr ""
+msgstr "Original"
 
 #: src/mesh-version-page.c:34
 msgctxt "VersionPage|"
 msgid "Install Forge"
-msgstr ""
+msgstr "Installera Forge"
 
 #: src/mesh-version-page.c:34
 msgctxt "VersionPage|"
 msgid "Select Forge version"
-msgstr ""
+msgstr "Välj Forge-version"
 
+# TODO: unfinished string?
 #: src/mesh-version-page.c:35
 msgctxt "VersionPage|"
 msgid "No Forge versions are currently available for Minecraft "
-msgstr ""
+msgstr "Inga Forge-versioner är tillgängliga för tillfället för Minecraft "
 
 #: src/mesh-version-page.c:35
 msgctxt "VersionPage|"
 msgid "Couldn't load or download the Forge version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta Forge-versionslistorna!"
 
 #: src/mesh-version-page.c:36
 msgctxt "VersionPage|"
 msgid "Install NeoForge"
-msgstr ""
+msgstr "Installera NeoForge"
 
 #: src/mesh-version-page.c:36
 msgctxt "VersionPage|"
 msgid "Select NeoForge version"
-msgstr ""
+msgstr "Välj NeoForge-version"
 
 #: src/mesh-version-page.c:37
 msgctxt "VersionPage|"
 msgid "No NeoForge versions are currently available for Minecraft "
-msgstr ""
+msgstr "Inga NeoForge-versioner är tillgängliga för tillfället för Minecraft "
 
 #: src/mesh-version-page.c:37
 msgctxt "VersionPage|"
 msgid "Couldn't load or download the NeoForge version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta NeoForge-versionslistorna!"
 
 #: src/mesh-version-page.c:38
 msgctxt "VersionPage|"
 msgid "Install Fabric"
-msgstr ""
+msgstr "Installera Fabric"
 
 #: src/mesh-version-page.c:38
 msgctxt "VersionPage|"
 msgid "Select Fabric Loader version"
-msgstr ""
+msgstr "Välj Fabric Loader-version"
 
 #: src/mesh-version-page.c:39
 msgctxt "VersionPage|"
 msgid "No Fabric Loader versions are currently available."
-msgstr ""
+msgstr "Inga Fabric Loader-versioner är tillgängliga för tillfället."
 
 #: src/mesh-version-page.c:39
 msgctxt "VersionPage|"
 msgid "Couldn't load or download the Fabric Loader version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta Fabric Loader-versionslistorna!"
 
 #: src/mesh-version-page.c:40
 msgctxt "VersionPage|"
 msgid "Install Quilt"
-msgstr ""
+msgstr "Installera Quilt"
 
 #: src/mesh-version-page.c:40
 msgctxt "VersionPage|"
 msgid "Select Quilt Loader version"
-msgstr ""
+msgstr "Välj Quilt Loader-version"
 
 #: src/mesh-version-page.c:41
 msgctxt "VersionPage|"
 msgid "No Quilt Loader versions are currently available."
-msgstr ""
+msgstr "Inga Quilt Loader-versioner är tillgängliga för tillfället."
 
 #: src/mesh-version-page.c:41
 msgctxt "VersionPage|"
 msgid "Couldn't load or download the Quilt Loader version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta Quilt Loader-versionslistorna!"
 
 #: src/mesh-version-page.c:42
 msgctxt "VersionPage|"
 msgid "Install LiteLoader"
-msgstr ""
+msgstr "Installera LiteLoader"
 
 #: src/mesh-version-page.c:42
 msgctxt "VersionPage|"
 msgid "Select LiteLoader version"
-msgstr ""
+msgstr "Välj LiteLoader-version"
 
 #: src/mesh-version-page.c:43
 msgctxt "VersionPage|"
 msgid "No LiteLoader versions are currently available for Minecraft "
 msgstr ""
+"Inga LiteLoader-versioner är tillgängliga för tillfället för Minecraft "
 
 #: src/mesh-version-page.c:43
 msgctxt "VersionPage|"
 msgid "Couldn't load or download the LiteLoader version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta LiteLoader-versionslistorna!"
 
 #: src/mesh-version-page.c:111 src/mesh-version-page.c:474
 msgctxt "VersionPage|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-version-page.c:215
 msgctxt "VersionPage|"
 msgid "%1 possibly has issues."
-msgstr ""
+msgstr "%1 har möjligen problem."
 
 #: src/mesh-version-page.c:218
 msgctxt "VersionPage|"
 msgid "Warning: "
-msgstr ""
+msgstr "Varning: "
 
 #: src/mesh-version-page.c:347
 msgctxt "VersionPage|"
 msgid "Change %1 version"
-msgstr ""
+msgstr "Byt %1-version"
 
+# intermediary mappings är ett internt koncept i Minecraft.
 #: src/mesh-version-page.c:353
 msgctxt "VersionPage|"
 msgid "No intermediary mappings versions are currently available."
-msgstr ""
+msgstr "Inga intermediary mapping-versioner är tillgängliga för tillfället."
 
+# intermediary mappings är ett internt koncept i Minecraft.
 #: src/mesh-version-page.c:354
 msgctxt "VersionPage|"
 msgid "Couldn't load or download the intermediary mappings version lists!"
-msgstr ""
+msgstr "Kunde inte läsa in eller hämta intermediary mapping-versionslistorna!"
 
 #: src/mesh-version-page.c:399
 msgctxt "VersionPage|"
 msgid "Select jar"
-msgstr ""
+msgstr "Välj jar"
 
 #: src/mesh-version-page.c:399
 msgctxt "VersionPage|"
 msgid "Select jar mods"
-msgstr ""
+msgstr "Välj jar-moddar"
 
 #: src/mesh-version-page.c:401
 msgctxt "VersionPage|"
 msgid "Minecraft.jar replacement (*.jar)"
-msgstr ""
+msgstr "Minecraft.jar-ersättning (*.jar)"
 
 #: src/mesh-version-page.c:401
 msgctxt "VersionPage|"
 msgid "Minecraft.jar mods (*.zip *.jar)"
-msgstr ""
+msgstr "Minecraft.jar-moddar (*.zip *.jar)"
 
 #: src/mesh-version-page.c:475
 msgctxt "VersionPage|"
@@ -4716,171 +4995,174 @@ msgid ""
 "least one account added.\n"
 "Please add your Mojang or Minecraft account."
 msgstr ""
+"MeshMC kan inte hämta Minecraft eller uppdatera instanser om du inte har "
+"lagt till minst ett konto.\n"
+"Lägg till ditt Mojang- eller Minecraft-konto."
 
 #: src/mesh-version-page.c:702
 msgctxt "VersionPage|"
 msgid "Change version"
-msgstr ""
+msgstr "Ändra version"
 
 #: src/mesh-version-page.c:703
 msgctxt "VersionPage|"
 msgid "Move up"
-msgstr ""
+msgstr "Flytta uppåt"
 
 #: src/mesh-version-page.c:704
 msgctxt "VersionPage|"
 msgid "Move down"
-msgstr ""
+msgstr "Flytta nedåt"
 
 #: src/mesh-version-page.c:705
 msgctxt "VersionPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Ta bort"
 
 #: src/mesh-version-page.c:707
 msgctxt "VersionPage|"
 msgid "Customize"
-msgstr ""
+msgstr "Anpassa"
 
 #: src/mesh-version-page.c:708
 msgctxt "VersionPage|"
 msgid "Edit"
-msgstr ""
+msgstr "Redigera"
 
 #: src/mesh-version-page.c:709
 msgctxt "VersionPage|"
 msgid "Revert"
-msgstr ""
+msgstr "Återställ"
 
 #: src/mesh-version-page.c:713
 msgctxt "VersionPage|"
 msgid "Install mods"
-msgstr ""
+msgstr "Installera moddar"
 
 #: src/mesh-version-page.c:721
 msgctxt "VersionPage|"
 msgid "Add to Minecraft.jar"
-msgstr ""
+msgstr "Lägg till i Minecraft.jar"
 
 #: src/mesh-version-page.c:722
 msgctxt "VersionPage|"
 msgid "Replace Minecraft.jar"
-msgstr ""
+msgstr "Ersätt Minecraft.jar"
 
 #: src/mesh-version-page.c:723
 msgctxt "VersionPage|"
 msgid "Add Empty"
-msgstr ""
+msgstr "Lägg till tom"
 
 #: src/mesh-version-page.c:725
 msgctxt "VersionPage|"
 msgid "Open .minecraft"
-msgstr ""
+msgstr "Öppna .minecraft"
 
 #: src/mesh-version-page.c:726
 msgctxt "VersionPage|"
 msgid "Open libraries"
-msgstr ""
+msgstr "Öppna bibliotek"
 
 #: src/mesh-version-page.c:728
 msgctxt "VersionPage|"
 msgid "Reload"
-msgstr ""
+msgstr "Läs in på nytt"
 
 #: src/mesh-version-page.c:729
 msgctxt "VersionPage|"
 msgid "Download All"
-msgstr ""
+msgstr "Hämta alla"
 
 #: src/mesh-version-page.c:732
 msgctxt "VersionPage|"
 msgid "Filter:"
-msgstr ""
+msgstr "Filter:"
 
 #: src/mesh-version-page.c:758
 msgctxt "VersionPage|"
 msgid "Version"
-msgstr ""
+msgstr "Version"
 
 #: src/mesh-version-proxy-model.c:276
 msgid "Minecraft"
-msgstr ""
+msgstr "Minecraft"
 
 #: src/mesh-version-proxy-model.c:278
 msgid "Branch"
-msgstr ""
+msgstr "Gren"
 
 #: src/mesh-version-proxy-model.c:280
 msgid "Type"
-msgstr ""
+msgstr "Typ"
 
 #: src/mesh-version-proxy-model.c:282
 msgid "Architecture"
-msgstr ""
+msgstr "Arkitektur"
 
 #: src/mesh-version-proxy-model.c:284
 msgid "Path"
-msgstr ""
+msgstr "Sökväg"
 
 #: src/mesh-version-proxy-model.c:286
 msgid "Released"
-msgstr ""
+msgstr "Utgiven"
 
 #: src/mesh-version-proxy-model.c:298
 msgid "The name of the version."
-msgstr ""
+msgstr "Namnet på versionen."
 
 #: src/mesh-version-proxy-model.c:300
 msgid "Minecraft version"
-msgstr ""
+msgstr "Minecraft-version"
 
 #: src/mesh-version-proxy-model.c:302
 msgid "The version's branch"
-msgstr ""
+msgstr "Versionens gren"
 
 #: src/mesh-version-proxy-model.c:304
 msgid "The version's type"
-msgstr ""
+msgstr "Versionens typ"
 
 #: src/mesh-version-proxy-model.c:306
 msgid "CPU Architecture"
-msgstr ""
+msgstr "Processorarkitektur"
 
 #: src/mesh-version-proxy-model.c:308
 msgid "Filesystem path to this version"
-msgstr ""
+msgstr "Sökväg i filsystemet till denna version"
 
 #: src/mesh-version-proxy-model.c:310
 msgid "Release date of this version"
-msgstr ""
+msgstr "Utgåvedatum för denna version"
 
 #: src/mesh-version-proxy-model.c:321
 msgctxt "VersionProxyModel|"
 msgid "%1 (installed)"
-msgstr ""
+msgstr "%1 (installerad)"
 
 #: src/mesh-version-proxy-model.c:341
 msgid "Recommended"
-msgstr ""
+msgstr "Rekommenderad"
 
 #: src/mesh-version-proxy-model.c:343
 msgid "Latest"
-msgstr ""
+msgstr "Senaste"
 
 #: src/mesh-version-select-dialog.c:55
 msgctxt "VersionSelectDialog|"
 msgid "Choose Version"
-msgstr ""
+msgstr "Välj version"
 
 #: src/mesh-version-select-dialog.c:65 src/mesh-version-select-dialog.c:67
 msgctxt "VersionSelectDialog|"
 msgid "&Refresh"
-msgstr ""
+msgstr "&Uppdatera"
 
 #: src/mesh-version-select-dialog.c:69
 msgctxt "VersionSelectDialog|"
 msgid "Reloads the version list."
-msgstr ""
+msgstr "Läser in versionslistan på nytt."
 
 #: src/mesh-version-select-widget.c:105
 msgctxt "VersionSelectWidget|"
@@ -4888,258 +5170,284 @@ msgid ""
 "List update failed:\n"
 "%1"
 msgstr ""
+"Listuppdatering misslyckades:\n"
+"%1"
 
 #: src/mesh-version-select-widget.c:106
 msgctxt "VersionSelectWidget|"
 msgid "Error"
-msgstr ""
+msgstr "Fel"
 
 #: src/mesh-version-select-widget.c:119
 msgctxt "VersionListView|"
 msgid "No versions are currently available."
-msgstr ""
+msgstr "Inga versioner är tillgängliga för tillfället."
 
 #: src/mesh-visual-group.c:110
 msgid "Instances"
-msgstr ""
+msgstr "Instanser"
 
 #: src/mesh-world-list-page.c:238
 msgctxt "WorldListPage|"
 msgid "Select a Minecraft world zip"
-msgstr ""
+msgstr "Välj en Minecraft-världszip"
 
 #: src/mesh-world-list-page.c:240
 msgctxt "WorldListPage|"
 msgid "Minecraft World Zip File (*.zip)"
-msgstr ""
-
-#: src/mesh-world-list-page.c:326
-msgctxt "WorldListPage|"
-msgid "Enter a new name for the copy."
-msgstr ""
-
-#: src/mesh-world-list-page.c:326
-msgctxt "WorldListPage|"
-msgid "Enter a new world name."
-msgstr ""
+msgstr "Minecraft-världszipfil (*.zip)"
 
 #: src/mesh-world-list-page.c:327
-msgctxt "WorldListPage|"
-msgid "World name"
-msgstr ""
+msgid "Copy World"
+msgstr "Kopiera värld"
 
-#: src/mesh-world-list-page.c:345
+#: src/mesh-world-list-page.c:327
+msgid "Rename World"
+msgstr "Byt namn på värld"
+
+#: src/mesh-world-list-page.c:328
+msgctxt "WorldListPage|"
+msgid "Enter a new name for the copy."
+msgstr "Ange ett nytt namn för kopian."
+
+#: src/mesh-world-list-page.c:328
+msgctxt "WorldListPage|"
+msgid "Enter a new world name."
+msgstr "Ange ett nytt världsnamn."
+
+#: src/mesh-world-list-page.c:333
+msgid "World Name"
+msgstr "Världsnamn"
+
+#: src/mesh-world-list-page.c:336
+msgid "Rename"
+msgstr "Byt namn"
+
+#: src/mesh-world-list-page.c:349
 msgctxt "WorldListPage|"
 msgid "No MCEdit found or set up!"
-msgstr ""
+msgstr "Inget MCEdit hittat eller konfigurerat!"
 
-#: src/mesh-world-list-page.c:346
+#: src/mesh-world-list-page.c:350
 msgctxt "WorldListPage|"
 msgid ""
 "You do not have MCEdit set up or it was moved.\n"
 "You can set it up in the global settings."
 msgstr ""
+"Du har inte MCEdit konfigurerat eller så har det flyttats.\n"
+"Du kan konfigurera det i de globala inställningarna."
 
-#: src/mesh-world-list-page.c:348
+#: src/mesh-world-list-page.c:352
 msgctxt "WorldListPage|"
 msgid "MCEdit failed to start!"
-msgstr ""
+msgstr "MCEdit misslyckades med att starta!"
 
-#: src/mesh-world-list-page.c:358
+#: src/mesh-world-list-page.c:362
 msgctxt "WorldListPage|"
 msgid "Data packs for %1"
-msgstr ""
+msgstr "Datapaket för %1"
 
-#: src/mesh-world-list-page.c:425
-msgctxt "WorldListPage|"
-msgid "Are you sure?"
-msgstr ""
+#: src/mesh-world-list-page.c:429
+#, c-format
+msgid "“%s” and its saved progress will be permanently deleted."
+msgstr "”%s” och dess sparade framsteg kommer tas bort permanent."
 
-#: src/mesh-world-list-page.c:426
-msgctxt "WorldListPage|"
-msgid ""
-"This will remove the selected world permenantly.\n"
-"The world will be gone forever (A LONG TIME).\n"
-"\n"
-"Do you want to continue?"
-msgstr ""
+#: src/mesh-world-list-page.c:430
+msgid "Delete World?"
+msgstr "Ta bort värld?"
 
-#: src/mesh-world-list-page.c:435
-msgctxt "WorldListPage|"
-msgid "Copy World"
-msgstr ""
+#: src/mesh-world-list-page.c:431
+msgid "Delete"
+msgstr "Ta bort"
 
-#: src/mesh-world-list-page.c:436
-msgctxt "WorldListPage|"
-msgid ""
-"Changing a world while Minecraft is running is potentially unsafe.\n"
-"Do you wish to proceed?"
-msgstr ""
+#: src/mesh-world-list-page.c:439
+msgid "Minecraft Is Running"
+msgstr "Minecraft körs"
 
-#: src/mesh-world-list-page.c:655
-msgctxt "WorldListPage|"
-msgid "Add"
+#: src/mesh-world-list-page.c:440
+msgid "Working with a world while Minecraft is running can cause data loss."
 msgstr ""
+"Att arbeta med en värld under tiden Minecraft körs kan orsaka dataförlust."
 
-#: src/mesh-world-list-page.c:657
-msgctxt "WorldListPage|"
-msgid "Join"
-msgstr ""
+#: src/mesh-world-list-page.c:441
+msgid "Continue Anyway"
+msgstr "Fortsätt ändå"
 
 #: src/mesh-world-list-page.c:659
 msgctxt "WorldListPage|"
-msgid "Join offline"
-msgstr ""
-
-#: src/mesh-world-list-page.c:660
-msgctxt "WorldListPage|"
-msgid "Rename"
-msgstr ""
+msgid "Add"
+msgstr "Lägg till"
 
 #: src/mesh-world-list-page.c:661
 msgctxt "WorldListPage|"
-msgid "Copy"
-msgstr ""
-
-#: src/mesh-world-list-page.c:662
-msgctxt "WorldListPage|"
-msgid "Remove"
-msgstr ""
+msgid "Join"
+msgstr "Gå in"
 
 #: src/mesh-world-list-page.c:663
 msgctxt "WorldListPage|"
-msgid "MCEdit"
-msgstr ""
+msgid "Join offline"
+msgstr "Gå in frånkopplad"
 
 #: src/mesh-world-list-page.c:664
 msgctxt "WorldListPage|"
-msgid "Datapacks"
-msgstr ""
+msgid "Rename"
+msgstr "Byt namn"
 
 #: src/mesh-world-list-page.c:665
 msgctxt "WorldListPage|"
-msgid "Reset Icon"
-msgstr ""
+msgid "Copy"
+msgstr "Kopiera"
+
+#: src/mesh-world-list-page.c:666
+msgctxt "WorldListPage|"
+msgid "Remove"
+msgstr "Ta bort"
 
 #: src/mesh-world-list-page.c:667
 msgctxt "WorldListPage|"
-msgid "Copy Seed"
-msgstr ""
+msgid "MCEdit"
+msgstr "MCEdit"
 
 #: src/mesh-world-list-page.c:668
 msgctxt "WorldListPage|"
-msgid "Refresh"
-msgstr ""
+msgid "Datapacks"
+msgstr "Datapaket"
 
 #: src/mesh-world-list-page.c:669
 msgctxt "WorldListPage|"
-msgid "View Folder"
-msgstr ""
+msgid "Reset Icon"
+msgstr "Återställ ikon"
 
-#: src/mesh-world-list-page.c:701
+#: src/mesh-world-list-page.c:671
+msgctxt "WorldListPage|"
+msgid "Copy Seed"
+msgstr "Kopiera slumpfrö"
+
+#: src/mesh-world-list-page.c:672
+msgctxt "WorldListPage|"
+msgid "Refresh"
+msgstr "Uppdatera"
+
+#: src/mesh-world-list-page.c:673
+msgctxt "WorldListPage|"
+msgid "View Folder"
+msgstr "Visa mapp"
+
+#: src/mesh-world-list-page.c:705
 msgctxt "WorldListPage|"
 msgid "Worlds"
-msgstr ""
+msgstr "Världar"
 
 #: src/mesh-world.c:243
 msgctxt "GameType"
 msgid "Survival"
-msgstr ""
+msgstr "Överlevnad"
 
-#: src/mesh-world.c:243
+#: src/mesh-world.c:244
 msgctxt "GameType"
 msgid "Creative"
-msgstr ""
+msgstr "Kreativt"
 
-#: src/mesh-world.c:244
+#: src/mesh-world.c:245
 msgctxt "GameType"
 msgid "Adventure"
-msgstr ""
+msgstr "Äventyr"
 
-#: src/mesh-world.c:244
+#: src/mesh-world.c:246
 msgctxt "GameType"
 msgid "Spectator"
-msgstr ""
+msgstr "Åskådare"
 
-#: src/mesh-world.c:250
+# TODO: pusselsträng
+#: src/mesh-world.c:252
 msgctxt "GameType"
 msgid "Unknown (%"
-msgstr ""
+msgstr "Okänt (%"
 
-#: src/mesh-world.c:251
+#: src/mesh-world.c:253
 msgctxt "GameType"
 msgid "Undefined"
-msgstr ""
+msgstr "Odefinierat"
 
-#: data/org.projecttick.MeshMC.desktop.in:3
-#: data/org.projecttick.MeshMC.metainfo.xml.in:5
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:3
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:5
 msgid "MeshMC"
-msgstr ""
+msgstr "MeshMC"
 
-#: data/org.projecttick.MeshMC.desktop.in:4
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:4
 msgid "Minecraft Launcher"
-msgstr ""
+msgstr "Minecraft-startare"
 
-#: data/org.projecttick.MeshMC.desktop.in:5
-msgid "Discover, manage, and play Minecraft instances"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.desktop.in:12
-msgid "game;minecraft;mod;modpack;"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.metainfo.xml.in:6
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:5
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:6
 msgid "Manage and play Minecraft instances"
-msgstr ""
+msgstr "Hantera och spela Minecraft-instanser"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:13
+#: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:12
+msgid "game;minecraft;mod;modpack;"
+msgstr "spel;minecraft;modd;modpack;moddpaket;"
+
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:13
 msgid ""
 "MeshMC is a launcher for Minecraft: Java Edition. Create separate instances "
 "to play different versions of the game with their own mods, worlds and "
 "settings."
 msgstr ""
+"MeshMC är ett startprogram för Minecraft: Java Edition. Skapa separata "
+"instanser för att spela olika versioner av spelet med egna moddar, världar "
+"och inställningar."
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:15
-msgid "Install loaders such as Fabric, Forge, NeoForge and Quilt."
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:14
+msgid ""
+"Playing the full game requires a Microsoft account that owns Minecraft: Java "
+"Edition. You can organize instances and import modpacks before signing in."
 msgstr ""
+"Att spela hela spelet kräver ett Microsoft-konto som äger Minecraft: Java "
+"Edition. Du kan organisera instanser och importera moddpaket innan du loggar "
+"in."
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:16
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:16
+msgid "Install loaders such as Fabric, Forge, NeoForge and Quilt."
+msgstr "Installera inläsare som Fabric, Forge, NeoForge och Quilt."
+
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:17
 msgid ""
 "Browse and install mods and modpacks, or import a local modpack archive."
 msgstr ""
+"Bläddra bland och installera moddar och moddpaket, eller importera ett "
+"lokalt moddpaketsarkiv."
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:17
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:18
 msgid "Manage worlds, screenshots and resource packs for each instance."
-msgstr ""
+msgstr "Hantera världar, skärmbilder och resurspaket för varje instans."
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:18
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:19
 msgid "Choose a Java runtime, tune memory settings and inspect game logs."
 msgstr ""
+"Välj en Java-exekveringsmiljö, trimma minnesinställningar och inspektera "
+"spelloggar."
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:23
-msgid "The main MeshMC window"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:24
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:44
+msgid "Organize separate Minecraft instances in the library"
+msgstr "Organisera separata Minecraft-instanser i biblioteket"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:27
-msgid "Modpack installation"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:28
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:48
+msgid "Import an instance from a modpack archive"
+msgstr "Importera en instans från ett moddpaketsarkiv"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:31
-msgid "Modpack updating"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:32
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:52
+msgid "Manage mods for an instance"
+msgstr "Hantera moddar för en instans"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:35
-msgid "Mod installation"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:36
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:56
+msgid "Browse saved worlds for an instance"
+msgstr "Bläddra bland sparade världar för en instans"
 
-#: data/org.projecttick.MeshMC.metainfo.xml.in:39
-msgid "Mod updating"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.metainfo.xml.in:43
-msgid "Instance management"
-msgstr ""
-
-#: data/org.projecttick.MeshMC.metainfo.xml.in:47
-msgid "Customization"
-msgstr ""
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:40
+#: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:60
+msgid "Manage Minecraft profiles and browse skins"
+msgstr "Hantera Minecraft-profiler och bläddra bland skins"
