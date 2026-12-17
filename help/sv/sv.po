@@ -1,0 +1,161 @@
+# Swedish translation for MeshMC.
+# Copyright © 2026 MeshMC's COPYRIGHT HOLDER
+# This file is distributed under the same license as the MeshMC package.
+# Anders Jonsson <anders.jonsson@norsjovallen.se>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: MeshMC main\n"
+"POT-Creation-Date: 2026-12-16 22:18+0000\n"
+"PO-Revision-Date: 2026-12-18 00:36+0100\n"
+"Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
+"Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
+
+#. (itstool) path: page/title
+#: C/index.page:4
+msgid "MeshMC Help"
+msgstr "MeshMC-hjälp"
+
+#. (itstool) path: page/p
+#: C/index.page:5
+msgid ""
+"MeshMC manages separate installations of Minecraft: Java Edition. Each "
+"instance has its own game version, mods, worlds, and settings."
+msgstr ""
+"MeshMC hanterar separata installationer av Minecraft: Java Edition. Varje "
+"instans har sina egna spelversioner, moddar, världar och inställningar."
+
+#. (itstool) path: section/title
+#: C/index.page:9
+msgid "Create and play an instance"
+msgstr "Skapa och spela en instans"
+
+#. (itstool) path: item/p
+#: C/index.page:11
+msgid ""
+"Choose <gui>Add Instance</gui> and select a Minecraft version from the "
+"<gui>Vanilla</gui> page. Give the instance a name and select <gui>Create</"
+"gui>."
+msgstr ""
+"Välj <gui>Lägg till instans</gui> och välj en Minecraft-version från sidan "
+"<gui>Original</gui>. Ge instansen ett namn och välj <gui>Skapa</gui>."
+
+#. (itstool) path: item/p
+#: C/index.page:14
+msgid ""
+"Open the main menu and choose <gui>Accounts</gui>, then <gui>Manage "
+"Accounts</gui>. Choose <gui>Add Microsoft Account</gui> and follow the sign-"
+"in instructions in your browser."
+msgstr ""
+"Öppna huvudmenyn och välj <gui>Konton</gui>, sedan <gui>Hantera konton</"
+"gui>. Välj <gui>Lägg till Microsoft-konto</gui> och följ "
+"inloggningsinstruktionerna i din webbläsare."
+
+#. (itstool) path: item/p
+#: C/index.page:17
+msgid ""
+"Select the instance and choose <gui>Launch</gui>. MeshMC downloads the game "
+"files. If you need a different Java runtime, open the <gui>Java</gui> page "
+"in <gui>Preferences</gui> and choose <gui>Download Java…</gui>."
+msgstr ""
+"Välj instansen och välj <gui>Starta</gui>. MeshMC hämtar spelfilerna. Om du "
+"behöver en annan Java-exekveringsmiljö, öppna <gui>Java</gui>-sidan i "
+"<gui>Inställningar</gui> och välj <gui>Hämta Java…</gui>."
+
+#. (itstool) path: section/p
+#: C/index.page:22
+msgid ""
+"To play the full game, use a Microsoft account that owns Minecraft: Java "
+"Edition."
+msgstr ""
+"För att spela det fullständiga spelet, använd ett Microsoft-konto som äger "
+"Minecraft: Java Edition."
+
+#. (itstool) path: section/title
+#: C/index.page:27
+msgid "Import a modpack"
+msgstr "Importera ett moddpaket"
+
+#. (itstool) path: section/p
+#: C/index.page:28
+msgid ""
+"Choose <gui>Import Instance…</gui> from the main menu. Select <gui>Browse</"
+"gui> to choose a local <file>.mrpack</file> or <file>.zip</file> archive, or "
+"enter a direct download link. Review the instance name and choose "
+"<gui>Create</gui>."
+msgstr ""
+"Välj <gui>Importera instans…</gui> från huvudmenyn. Välj <gui>Bläddra</gui> "
+"för att välja ett lokalt <file>.mrpack</file>- eller <file>.zip</file>-"
+"arkiv, eller ange en direkt hämtningslänk. Granska instansnamnet och välj "
+"<gui>Skapa</gui>."
+
+#. (itstool) path: section/p
+#: C/index.page:32
+msgid ""
+"To find a new modpack, choose <gui>Add Instance</gui> and select a provider "
+"such as Modrinth or CurseForge."
+msgstr ""
+"För att hitta ett nytt moddpaket, välj <gui>Lägg till instans</gui> och välj "
+"en leverantör som Modrinth eller CurseForge."
+
+#. (itstool) path: section/title
+#: C/index.page:37
+msgid "Manage and back up an instance"
+msgstr "Hantera och säkerhetskopiera en instans"
+
+#. (itstool) path: section/p
+#: C/index.page:38
+msgid ""
+"Select an instance and choose <gui>Edit Instance</gui> from the instance "
+"actions menu. Use its pages to manage the game version, loaders, mods, "
+"worlds, resource packs, and screenshots."
+msgstr ""
+"Välj en instans och välj <gui>Redigera instans</gui> från "
+"instansåtgärdsmenyn. Använd dess sidor för att hantera spelversionen, "
+"inläsare, moddar, världar, resurspaket och skärmbilder."
+
+#. (itstool) path: section/p
+#: C/index.page:41
+msgid ""
+"Close the game before backing up a world. Use <gui>Instance Folder</gui> to "
+"find the instance and copy it to another location. Deleting the instance "
+"removes its worlds and other files."
+msgstr ""
+"Stäng spelet innan du säkerhetskopierar en värld. Använd <gui>Instansmapp</"
+"gui> för att hitta instansen och kopiera den till en annan plats. Att ta "
+"bort instansen tar bort dess världar och andra filer."
+
+#. (itstool) path: section/title
+#: C/index.page:47
+msgid "Troubleshoot a launch"
+msgstr "Felsök en uppstart"
+
+#. (itstool) path: section/p
+#: C/index.page:48
+msgid ""
+"If a game fails to start, read the game log for the first error. Check that "
+"you are signed in, that the loader and mods match the game version, and that "
+"the instance uses a compatible Java runtime. Java settings are available in "
+"<gui>Preferences</gui> and in the settings for an individual instance."
+msgstr ""
+"Om ett spel misslyckas med att starta, titta i spelloggen efter det första "
+"felet. Kontrollera att du är inloggad, att inläsaren och moddarna stämmer "
+"överens med spelversionen, samt att instansen använder en Java-"
+"exekveringsmiljö som är kompatibel. Java-inställningar är tillgängliga i "
+"<gui>Inställningar</gui> och i inställningarna för en individuell instans."
+
+#. (itstool) path: section/p
+#: C/index.page:53
+msgid ""
+"Use <gui>Report a Bug</gui> in the main menu to report a MeshMC issue. "
+"Review any logs for personal information before sharing them."
+msgstr ""
+"Använd <gui>Rapportera ett fel</gui> i huvudmenyn för att rapportera ett "
+"MeshMC-problem. Granska loggar så de inte innehåller personlig information "
+"innan du delar dem."
