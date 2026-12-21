@@ -55,6 +55,8 @@ MeshInstanceProvider mesh_minecraft_instance_provider (const gchar *data_directo
 MeshPackProfile *mesh_minecraft_instance_profile (MeshMinecraftInstance *instance);
 MeshLaunchProfile *mesh_minecraft_instance_build_profile (MeshMinecraftInstance *instance, GError **error);
 MeshOpSys mesh_minecraft_instance_rule_system (MeshMinecraftInstance *instance);
+gchar *mesh_minecraft_instance_default_java (MeshMinecraftInstance *instance);
+gchar *mesh_minecraft_instance_java_directory (MeshMinecraftInstance *instance);
 guint mesh_minecraft_instance_java_bits (MeshMinecraftInstance *instance);
 const gchar *mesh_minecraft_instance_path (MeshMinecraftInstance *instance, MeshMinecraftPath path);
 MeshWorldList *mesh_minecraft_instance_worlds (MeshMinecraftInstance *instance, GError **error);

@@ -85,8 +85,7 @@ execute (MeshLaunchStep *step, gpointer data)
   const gchar *override = mesh_minecraft_instance_path (instance, MESH_MINECRAFT_LOCAL_LIBRARIES);
   const MeshOpSys system = mesh_minecraft_instance_rule_system (instance);
   const guint java_bits = mesh_minecraft_instance_java_bits (instance);
-  g_autofree gchar *java_text = mesh_instance_setting_string (base, "JavaVersion", "");
-  g_auto (MeshJavaVersion) java = mesh_java_version_parse (java_text);
+  const MeshJavaCheckResult *java = mesh_launch_task_java (launch);
   const GPtrArray *sources = mesh_launch_profile_natives (profile);
   for (guint i = 0; i < sources->len; ++i)
     {
@@ -104,7 +103,7 @@ execute (MeshLaunchStep *step, gpointer data)
             continue;
           g_autoptr (GPtrArray) extracted = mesh_zip_extract_filtered (file->path, "", target, -1, mesh_task_cancellable (MESH_TASK (step)),
                                                                        NULL, NULL, exclude_native, &filter, &error);
-          if (!extracted || (java.major >= 8 && !adjust_suffix (extracted, &error)))
+          if (!extracted || (java && java->version.major >= 8 && !adjust_suffix (extracted, &error)))
             {
               g_prefix_error (&error, "%s: ", file->path);
               mesh_task_fail (MESH_TASK (step), error);

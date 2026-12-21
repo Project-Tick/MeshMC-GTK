@@ -2,9 +2,12 @@
 #include "mesh-minecraft-instance.h"
 
 #include "mesh-auth-session.h"
+#include "mesh-check-java.h"
+#include "mesh-java-runtime.h"
 #include "mesh-java-utils.h"
 #include "mesh-launch-task.h"
 #include "mesh-legacy-upgrade-task.h"
+#include "mesh-zip.h"
 
 #ifdef G_OS_UNIX
 #include <glib/gstdio.h>
@@ -69,7 +72,7 @@ instance_paths_and_update (void)
   g_autofree gchar *game_sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, jar_text, -1);
   g_autofree gchar *patch = g_strdup_printf (
       "{\"uid\":\"net.minecraft\",\"name\":\"Minecraft\",\"version\":\"1.9\",\"type\":\"release\",\"mainClass\":\"TestMain\","
-      "\"minecraftArguments\":\"--username ${auth_player_name}\","
+      "\"javaVersion\":{\"majorVersion\":21},\"minecraftArguments\":\"--username ${auth_player_name}\","
       "\"mainJar\":{\"name\":\"com.mojang:minecraft:1.9:client\",\"downloads\":{\"artifact\":{\"url\":\"%s\",\"sha1\":\"%s\",\"size\":3}}},"
       "\"assetIndex\":{\"id\":\"test\",\"url\":\"%s\",\"sha1\":\"%s\",\"size\":%" G_GSIZE_FORMAT ",\"totalSize\":0}}",
       game_uri, game_sha1, asset_uri, asset_sha1, strlen (asset_text));
@@ -122,22 +125,13 @@ instance_paths_and_update (void)
 
 #ifdef G_OS_UNIX
 #ifdef MESH_MINECRAFT_HTTP
-  g_autofree gchar *java = g_build_filename (data, "java", NULL);
-  put (data, "java", "#!/bin/sh\nprintf '%s\\n' \"$@\" > launched.txt\n"
-                     "case \"$*\" in *org.gnome.gitlab.msduman.meshmc.EntryPoint*)\n"
-                     "  while IFS= read -r line; do printf '%s\\n' \"$line\"; [ \"$line\" = launch ] && break; done > launch-script.txt;;\n"
-                     "esac\n");
+  g_autofree gchar *java = g_build_filename (data, "configured-java", NULL);
+  put (data, "configured-java", "#!/bin/sh\nif [ \"$1\" = -jar ]; then printf '%s\\n' 'java.version=21' 'os.arch=amd64' 'java.vendor=test'; exit 0; fi\nprintf '%s\\n' \"$@\" > launched.txt\n"
+                                "case \"$*\" in *org.gnome.gitlab.msduman.meshmc.EntryPoint*)\n"
+                                "  while IFS= read -r line; do printf '%s\\n' \"$line\"; [ \"$line\" = launch ] && break; done > launch-script.txt;;\n"
+                                "esac\n");
   g_assert_cmpint (g_chmod (java, 0700), ==, 0);
-  g_autoptr (GFile) java_file = g_file_new_for_path (java);
-  g_autoptr (GFileInfo) java_info = g_file_query_info (java_file, "time::modified,time::modified-usec", G_FILE_QUERY_INFO_NONE, NULL, &error);
-  g_assert_no_error (error);
-  gint64 timestamp = (gint64) g_file_info_get_attribute_uint64 (java_info, G_FILE_ATTRIBUTE_TIME_MODIFIED) * 1000 +
-                     g_file_info_get_attribute_uint32 (java_info, G_FILE_ATTRIBUTE_TIME_MODIFIED_USEC) / 1000;
   g_assert_true (mesh_instance_set_setting (instance, "JavaPath", g_variant_new_string (java), &error));
-  g_assert_true (mesh_instance_set_setting (instance, "JavaArchitecture", g_variant_new_string ("amd64"), &error));
-  g_assert_true (mesh_instance_set_setting (instance, "JavaVersion", g_variant_new_string ("21"), &error));
-  g_assert_true (mesh_instance_set_setting (instance, "JavaVendor", g_variant_new_string ("test"), &error));
-  g_assert_true (mesh_instance_set_setting (instance, "JavaTimestamp", g_variant_new_int64 (timestamp), &error));
   g_assert_cmpstr (mesh_instance_setting_string (instance, "MCLaunchMethod", ""), ==, "LauncherPart");
   g_assert_true (mesh_instance_set_setting (instance, "MCLaunchMethod", g_variant_new_string ("Auto"), &error));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinWidth", g_variant_new_int64 (1280), &error));
@@ -149,6 +143,9 @@ instance_paths_and_update (void)
   g_assert_nonnull (task);
   run_task (MESH_TASK (task), MESH_TASK_SUCCEEDED);
   g_assert_null (mesh_instance_launch_task (instance));
+  const MeshJavaCheckResult *configured_java = mesh_launch_task_java (task);
+  g_assert_nonnull (configured_java);
+  g_assert_cmpstr (configured_java->path, ==, java);
   g_assert_true (mesh_instance_launch_log (instance) == mesh_launch_task_log_model (task));
   g_assert_cmpuint (g_list_model_get_n_items (mesh_log_model_items (mesh_instance_launch_log (instance))), >, 0);
   g_autofree gchar *launched = g_build_filename (game_root, "launched.txt", NULL);
@@ -168,6 +165,9 @@ instance_paths_and_update (void)
   g_assert_nonnull (strstr (arguments, "-Dmultimc.instance.title="));
   g_assert_nonnull (strstr (arguments, "-Dmultimc.instance.icon="));
   g_autofree gchar *auto_log = mesh_log_model_to_text (mesh_instance_launch_log (instance));
+  g_assert_nonnull (strstr (auto_log, "Checking configured Java:"));
+  g_assert_nonnull (strstr (auto_log, "from the configured Java setting:"));
+  g_assert_nonnull (strstr (auto_log, java));
   g_assert_nonnull (strstr (auto_log, "Launching Minecraft directly.\n"));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinWidth", g_variant_new_int64 (1), &error));
   g_assert_true (mesh_instance_set_setting (instance, "MinecraftWinHeight", g_variant_new_int64 (1), &error));
@@ -233,6 +233,32 @@ instance_paths_and_update (void)
   g_assert_no_error (error);
   g_assert_null (strstr (arguments, "--width\n"));
   g_assert_null (strstr (arguments, "--height\n"));
+
+  g_autofree gchar *managed_java = g_build_filename (data, "java", "fallback", "bin", "java", NULL);
+  const MeshJavaPlatform *platform = mesh_java_runtime_platform ();
+  g_autofree gchar *fallback_script = g_strdup_printf ("#!/bin/sh\nif [ \"$1\" = -jar ]; then printf '%%s\\n' 'java.version=21.0.999' 'os.arch=%s' 'java.vendor=fallback'; exit 0; fi\nprintf '%%s\\n' \"$@\" > launched.txt\n",
+                                                       platform ? platform->arch : "amd64");
+  put (data, "java/fallback/bin/java", fallback_script);
+  g_assert_cmpint (g_chmod (managed_java, 0700), ==, 0);
+  g_autofree gchar *old_java = g_build_filename (data, "old-java", NULL);
+  put (data, "old-java", "#!/bin/sh\nprintf '%s\\n' 'java.version=1.8.0_202' 'os.arch=amd64' 'java.vendor=old'\n");
+  g_assert_cmpint (g_chmod (old_java, 0700), ==, 0);
+  g_assert_true (mesh_instance_set_setting (instance, "JavaPath", g_variant_new_string (old_java), &error));
+  g_assert_true (mesh_instance_set_setting (instance, "JavaVersion", g_variant_new_string ("1.8.0_202"), &error));
+  g_assert_no_error (error);
+  g_autoptr (MeshLaunchTask) fallback = mesh_instance_create_launch_task (instance, G_OBJECT (auth), NULL);
+  run_task (MESH_TASK (fallback), MESH_TASK_SUCCEEDED);
+  const MeshJavaCheckResult *selected = mesh_launch_task_java (fallback);
+  g_assert_nonnull (selected);
+  g_assert_cmpint (selected->version.major, ==, 21);
+  g_assert_cmpstr (selected->path, ==, managed_java);
+  g_autofree gchar *fallback_log = mesh_log_model_to_text (mesh_instance_launch_log (instance));
+  g_assert_nonnull (strstr (fallback_log, "This instance requires Java 21."));
+  g_assert_nonnull (strstr (fallback_log, "from installed Java scan:"));
+  g_autofree gchar *saved_path = mesh_instance_setting_string (instance, "JavaPath", "");
+  g_autofree gchar *saved_version = mesh_instance_setting_string (instance, "JavaVersion", "");
+  g_assert_cmpstr (saved_path, ==, old_java);
+  g_assert_cmpstr (saved_version, ==, "1.8.0_202");
 
   /* Configurations from the Old-Qt branch carry the historical "MeshMCPart" value. Like the
    * Qt side, an invalid method stops the launch with a fatal message instead of starting the game. */
@@ -581,10 +607,209 @@ project_legacy_assets (void)
   g_assert_no_error (error);
 }
 
+#ifdef MESH_MINECRAFT_HTTP
+typedef struct
+{
+  GUri *server;
+  const MeshJavaPlatform *platform;
+  GBytes *archive;
+  gchar *manifest;
+  const gchar *script;
+  gboolean fallback, legacy;
+  guint mojang_requests, adoptium_requests;
+} JavaCatalogFixture;
+
+static void
+route_java_request (SoupSession *session, SoupMessage *message, JavaCatalogFixture *fixture)
+{
+  (void) session;
+  GUri *uri = soup_message_get_uri (message);
+  g_autoptr (GUri) local = g_uri_build (G_URI_FLAGS_ENCODED, g_uri_get_scheme (fixture->server), NULL,
+                                        g_uri_get_host (fixture->server), g_uri_get_port (fixture->server),
+                                        g_uri_get_path (uri), g_uri_get_query (uri), NULL);
+  soup_message_set_uri (message, local);
+}
+
+static void
+java_catalog_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  JavaCatalogFixture *fixture = data;
+  const gchar *body;
+  g_autofree gchar *json = NULL;
+  if (g_str_has_suffix (path, "/all.json"))
+    {
+      ++fixture->mojang_requests;
+      if (fixture->fallback)
+        {
+          soup_server_message_set_status (message, SOUP_STATUS_SERVICE_UNAVAILABLE, NULL);
+          return;
+        }
+      g_autofree gchar *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, fixture->manifest, -1);
+      if (fixture->legacy)
+        json = g_strdup_printf ("{\"mac-os-arm64\":{\"jre-legacy\":[]},\"mac-os\":{\"jre-legacy\":[{\"version\":{\"name\":\"8u74-cacert462b08\"},"
+                                "\"manifest\":{\"url\":\"https://example.test/runtime.json\",\"sha1\":\"%s\"}}]}}",
+                                sha1);
+      else
+        json = g_strdup_printf ("{\"%s\":{\"java-runtime-fixture\":[{\"version\":{\"name\":\"99.0.1\"},"
+                                "\"manifest\":{\"url\":\"https://example.test/runtime.json\",\"sha1\":\"%s\"}}]}}",
+                                fixture->platform->mojang, sha1);
+      body = json;
+    }
+  else if (g_str_has_suffix (path, "/99/ga") || g_str_has_suffix (path, "/8/ga"))
+    {
+      ++fixture->adoptium_requests;
+      g_assert_true (fixture->fallback);
+      g_assert_cmpstr (g_hash_table_lookup (query, "image_type"), ==, "jre");
+      const gchar *arch = fixture->legacy ? "x64" : fixture->platform->arch;
+      g_assert_cmpstr (g_hash_table_lookup (query, "architecture"), ==, arch);
+      g_autofree gchar *digest = g_compute_checksum_for_bytes (G_CHECKSUM_SHA256, fixture->archive);
+      json = g_strdup_printf ("[{\"version_data\":{\"major\":%d,\"security\":1},"
+                              "\"binaries\":[{\"os\":\"%s\",\"architecture\":\"%s\",\"image_type\":\"jre\","
+                              "\"package\":{\"link\":\"https://example.test/runtime.zip\",\"checksum\":\"%s\"}}]}]",
+                              fixture->legacy ? 8 : 99, fixture->platform->os, arch, digest);
+      body = json;
+    }
+  else if (g_str_equal (path, "/runtime.json"))
+    body = fixture->manifest;
+  else if (g_str_equal (path, "/runtime-bin"))
+    body = fixture->script;
+  else if (g_str_equal (path, "/runtime.zip"))
+    {
+      gsize size;
+      const gchar *bytes = g_bytes_get_data (fixture->archive, &size);
+      soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+      soup_server_message_set_response (message, "application/zip", SOUP_MEMORY_COPY, bytes, size);
+      return;
+    }
+  else
+    g_error ("Unexpected request in launch-time Java test: %s", path);
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "application/octet-stream", SOUP_MEMORY_COPY, body, strlen (body));
+}
+
+static void
+launch_downloads_java (gconstpointer data)
+{
+  const gchar *mode = data;
+  JavaCatalogFixture fixture = { .platform = mesh_java_runtime_platform (),
+                                 .fallback = g_str_has_suffix (mode, "adoptium"),
+                                 .legacy = g_str_has_prefix (mode, "intel-") };
+  if (!fixture.platform || (!fixture.fallback && !fixture.platform->mojang))
+    {
+      g_test_skip ("Mojang has no native runtime catalog for this platform");
+      return;
+    }
+  if (fixture.legacy)
+    {
+      if (g_strcmp0 (fixture.platform->runtime, "mac-os-arm64") != 0)
+        {
+          g_test_skip ("Intel Java 8 fallback is for Apple Silicon");
+          return;
+        }
+      gchar *argv[] = { "/usr/bin/arch", "-x86_64", "/usr/bin/true", NULL };
+      gint status;
+      if (!g_spawn_sync (NULL, argv, NULL, G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
+                         NULL, NULL, NULL, NULL, &status, NULL) ||
+          !g_spawn_check_wait_status (status, NULL))
+        {
+          g_test_skip ("Rosetta is unavailable");
+          return;
+        }
+    }
+  g_autoptr (GError) error = NULL;
+  g_autoptr (SoupServer) server = soup_server_new (NULL, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) uri = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  fixture.server = uri;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-launch-java-XXXXXX", &error);
+  g_assert_no_error (error);
+  g_autofree gchar *instances = g_build_filename (root, "instances", NULL);
+  g_autofree gchar *groups = g_build_filename (root, "groups.json", NULL);
+  put (instances, "fixture/instance.cfg", "InstanceType=OneSix\nJavaPath=/missing/java\nJavaVersion=8\n");
+  put (instances, "fixture/mmc-pack.json", "{\"formatVersion\":1,\"components\":[{\"uid\":\"net.minecraft\"}]}");
+  gint major = fixture.legacy ? 8 : 99;
+  g_autofree gchar *patch = g_strdup_printf ("{\"uid\":\"net.minecraft\",\"name\":\"Minecraft\","
+                                             "\"version\":\"fixture\",\"javaVersion\":{\"majorVersion\":%d}}",
+                                             major);
+  put (instances, "fixture/patches/net.minecraft.json", patch);
+
+  g_autofree gchar *script = g_strdup_printf ("#!/bin/sh\nprintf 'java.version=%s\\nos.arch=%s\\njava.vendor=fixture\\n'\n",
+                                              fixture.legacy ? "1.8.0_74" : "99.0.1", fixture.legacy ? "x64" : fixture.platform->arch);
+  fixture.script = script;
+  g_autofree gchar *sha1 = g_compute_checksum_for_string (G_CHECKSUM_SHA1, script, -1);
+  g_autofree gchar *manifest = g_strdup_printf ("{\"files\":{\"bin/java\":{\"type\":\"file\",\"executable\":true,"
+                                                "\"downloads\":{\"raw\":{\"url\":\"https://example.test/runtime-bin\","
+                                                "\"sha1\":\"%s\",\"size\":%" G_GSIZE_FORMAT "}}}}}",
+                                                sha1, strlen (script));
+  fixture.manifest = manifest;
+  g_autoptr (GBytes) bytes = g_bytes_new_static (script, strlen (script));
+  const MeshZipEntry entry = { .name = "bin/java", .contents = bytes };
+  g_autofree gchar *zip = g_build_filename (root, "runtime.zip", NULL);
+  g_assert_true (mesh_zip_write (zip, &entry, 1, NULL, NULL, NULL, &error));
+  g_assert_no_error (error);
+  g_autoptr (GFile) archive = g_file_new_for_path (zip);
+  g_autoptr (GBytes) archive_bytes = g_file_load_bytes (archive, NULL, NULL, &error);
+  g_assert_no_error (error);
+  fixture.archive = archive_bytes;
+  soup_server_add_handler (server, NULL, java_catalog_response, &fixture, NULL);
+
+  MeshInstanceProvider provider = mesh_minecraft_instance_provider (root, NULL);
+  g_autoptr (MeshInstanceList) list = mesh_instance_list_new (NULL, instances, groups, &provider, &error);
+  g_assert_no_error (error);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (list, "fixture");
+  g_assert_true (MESH_IS_MINECRAFT_INSTANCE (instance));
+  SoupSession *session = mesh_minecraft_instance_session (MESH_MINECRAFT_INSTANCE (instance));
+  g_signal_connect (session, "request-queued", G_CALLBACK (route_java_request), &fixture);
+
+  g_autoptr (MeshLaunchTask) launch = mesh_launch_task_new (instance);
+  g_autoptr (MeshLaunchStep) selection = mesh_launch_select_java_new (NULL, NULL, MESH_NET_OFFLINE);
+  g_assert_true (mesh_launch_task_append (launch, selection));
+  run_task (MESH_TASK (launch), MESH_TASK_SUCCEEDED);
+  const MeshJavaCheckResult *java = mesh_launch_task_java (launch);
+  g_assert_nonnull (java);
+  g_assert_cmpint (java->version.major, ==, major);
+  if (fixture.legacy && fixture.mojang_requests == 0)
+    {
+      g_test_skip ("A compatible Java 8 is already installed");
+      g_signal_handlers_disconnect_by_data (session, &fixture);
+      g_assert_true (mesh_fs_remove (root, &error));
+      return;
+    }
+  g_assert_cmpuint (fixture.mojang_requests, ==, fixture.platform->mojang ? 1 : 0);
+  g_assert_cmpuint (fixture.adoptium_requests, ==, fixture.fallback ? 1 : 0);
+  g_autofree gchar *log = mesh_log_model_to_text (mesh_instance_launch_log (instance));
+  g_assert_nonnull (strstr (log, "Configured Java executable not found: /missing/java"));
+  g_assert_nonnull (strstr (log, fixture.legacy ? "(x64) from" : "Downloading Java 99.0.1"));
+  g_assert_nonnull (strstr (log, fixture.fallback ? "from Eclipse Adoptium JRE:" : "from Mojang:"));
+  if (fixture.fallback && fixture.platform->mojang)
+    g_assert_nonnull (strstr (log, "Mojang could not supply a compatible Java runtime:"));
+  g_autofree gchar *saved_path = mesh_instance_setting_string (instance, "JavaPath", "");
+  g_autofree gchar *saved_version = mesh_instance_setting_string (instance, "JavaVersion", "");
+  g_assert_cmpstr (saved_path, ==, "/missing/java");
+  g_assert_cmpstr (saved_version, ==, "8");
+  g_signal_handlers_disconnect_by_data (session, &fixture);
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+#endif
+
 int
 main (int argc, char **argv)
 {
   g_test_init (&argc, &argv, NULL);
+#ifdef MESH_MINECRAFT_HTTP
+  g_test_add_data_func ("/minecraft/java-download/mojang", "mojang", launch_downloads_java);
+  g_test_add_data_func ("/minecraft/java-download/adoptium", "adoptium", launch_downloads_java);
+  g_test_add_data_func ("/minecraft/java-download/intel-mojang", "intel-mojang", launch_downloads_java);
+  g_test_add_data_func ("/minecraft/java-download/intel-adoptium", "intel-adoptium", launch_downloads_java);
+#endif
   g_test_add_func ("/minecraft/provider-update-and-launch", instance_paths_and_update);
   g_test_add_func ("/minecraft/legacy-upgrade", upgrade_legacy_instance);
   g_test_add_func ("/minecraft/component-dependencies", resolve_local_dependencies);

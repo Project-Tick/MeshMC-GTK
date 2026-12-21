@@ -22,7 +22,6 @@
 #include "mesh-theme.h"
 #include "mesh-ui.h"
 #include "mesh-windows.h"
-#include "mesh-wizard.h"
 #include "mesh-zip.h"
 #ifdef GDK_WINDOWING_X11
 #include <gdk/x11/gdkx.h>
@@ -331,12 +330,12 @@ java_dialog_response (SoupServer *server, SoupServerMessage *message, const gcha
                                  suffix, fixture->checksum);
       body = payload;
     }
-  else if ((fixture->provider == JAVA_FIXTURE_MOJANG || fixture->provider == JAVA_FIXTURE_MOJANG_EMPTY) && g_str_has_suffix (path, "/all.json"))
+  else if (g_str_has_suffix (path, "/all.json"))
     {
       const gchar *platform = mesh_java_runtime_os ();
       const gchar *os = g_str_equal (platform, "mac-os-arm64") ? "mac-os-arm64" : g_str_equal (platform, "mac-os-x64") ? "mac-os"
                                                                                                                        : "linux";
-      if (fixture->provider == JAVA_FIXTURE_MOJANG_EMPTY)
+      if (fixture->provider != JAVA_FIXTURE_MOJANG)
         {
           payload = g_strdup_printf ("{\"%s\":{}}", os);
           soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
@@ -482,7 +481,7 @@ java_download_dialog (gconstpointer data)
     }
   g_assert_nonnull (window);
   GtkListBox *providers = java_dialog_list (GTK_WIDGET (window), "Provider");
-  const gchar *const icons[] = { "adoptium.svg", "azul.svg", "openj9_hex_custom.svg", "mojang.svg" };
+  const gchar *const icons[] = { "mojang.svg", "adoptium.svg", "azul.svg", "openj9_hex_custom.svg" };
   for (guint i = 0; i < G_N_ELEMENTS (icons); ++i)
     {
       GtkListBoxRow *row = gtk_list_box_get_row_at_index (providers, i);
@@ -496,8 +495,8 @@ java_download_dialog (gconstpointer data)
       g_assert_cmpstr (basename, ==, icons[i]);
       g_assert_true (g_file_query_exists (file, NULL));
     }
-  if (fixture.provider >= JAVA_FIXTURE_ZULU)
-    gtk_list_box_select_row (providers, gtk_list_box_get_row_at_index (providers, MIN (fixture.provider, JAVA_FIXTURE_MOJANG) - JAVA_FIXTURE_ADOPTIUM));
+  gint provider = fixture.provider >= JAVA_FIXTURE_MOJANG ? 0 : MAX (1, fixture.provider);
+  gtk_list_box_select_row (providers, gtk_list_box_get_row_at_index (providers, provider));
   GtkListBox *versions = java_dialog_list (GTK_WIDGET (window), "Version");
   GtkListBox *builds = java_dialog_list (GTK_WIDGET (window), "Build");
   GtkWidget *download = find_button (GTK_WIDGET (window), "Download");
@@ -1294,66 +1293,6 @@ library_header_and_search (void)
   g_assert_no_error (error);
 }
 
-static void
-setup_finished (gpointer data)
-{
-  guint *calls = data;
-  ++*calls;
-}
-
-static void
-first_run_setup (void)
-{
-  if (!requires_display (TRUE))
-    return;
-  g_autoptr (GtkApplication) app = GTK_APPLICATION (adw_application_new ("org.gnome.gitlab.msduman.MeshMC.Tests.Setup", G_APPLICATION_NON_UNIQUE));
-  g_autoptr (GError) error = NULL;
-  g_application_register (G_APPLICATION (app), NULL, &error);
-  g_assert_no_error (error);
-  g_autoptr (MeshSettings) settings = mesh_settings_new ();
-  mesh_settings_register_key (settings, "LastHostname", g_variant_new_string (""));
-  mesh_settings_register_key (settings, "JavaPath", g_variant_new_string (""));
-  mesh_settings_register_key (settings, "MinMemAlloc", g_variant_new_int32 (512));
-  mesh_settings_register_key (settings, "MaxMemAlloc", g_variant_new_int32 (2048));
-  mesh_settings_register_key (settings, "PermGen", g_variant_new_int32 (128));
-  const gchar *checker = g_getenv ("MESH_TEST_JAVA_JAR");
-  g_assert_nonnull (checker);
-  g_assert_true (g_file_test (checker, G_FILE_TEST_IS_REGULAR));
-  g_autoptr (MeshJavaInstallList) runtimes = mesh_java_install_list_new (settings, checker, NULL);
-  guint calls = 0;
-  g_autoptr (GtkWindow) window = mesh_setup_wizard_new (app, settings, runtimes, checker, NULL, 8192, setup_finished, &calls);
-  g_assert_nonnull (window);
-  g_autoptr (GVariant) hostname_before = mesh_settings_get (settings, "LastHostname");
-  g_assert_cmpstr (g_variant_get_string (hostname_before, NULL), ==, "");
-  g_object_ref (window);
-  gtk_window_set_default_size (window, 540, 420);
-  gtk_window_present (window);
-  settle_window_layout ();
-
-  AdwToolbarView *toolbar = ADW_TOOLBAR_VIEW (adw_application_window_get_content (ADW_APPLICATION_WINDOW (window)));
-  GtkWidget *body = adw_toolbar_view_get_content (toolbar);
-  g_assert_true (GTK_IS_SCROLLED_WINDOW (body));
-  GtkWidget *later = find_button (GTK_WIDGET (window), "Set Up Later");
-  GtkWidget *finish = find_button (GTK_WIDGET (window), "Finish");
-  g_assert_nonnull (later);
-  g_assert_nonnull (finish);
-  g_assert_true (gtk_widget_get_mapped (later));
-  g_assert_true (gtk_widget_get_mapped (finish));
-  g_assert_false (gtk_widget_is_ancestor (later, body));
-  g_assert_true (gtk_window_get_default_widget (window) == finish);
-  g_assert_null (adw_application_window_get_visible_dialog (ADW_APPLICATION_WINDOW (window)));
-  g_assert_true (gtk_widget_grab_focus (later));
-  g_signal_emit_by_name (later, "clicked");
-  settle_window_layout ();
-  g_assert_cmpuint (calls, ==, 1);
-  g_autoptr (GVariant) hostname_after = mesh_settings_get (settings, "LastHostname");
-  g_assert_cmpstr (g_variant_get_string (hostname_after, NULL), ==, g_get_host_name ());
-  g_assert_null (mesh_setup_wizard_new (app, settings, runtimes, checker, NULL, 8192, setup_finished, &calls));
-  g_assert_false (gtk_widget_get_visible (GTK_WIDGET (window)));
-  g_autoptr (GVariant) java = mesh_settings_get (settings, "JavaPath");
-  g_assert_cmpstr (g_variant_get_string (java, NULL), ==, "");
-}
-
 static GtkWindow *
 application_test_window (GApplication *app, const gchar *name)
 {
@@ -1493,13 +1432,9 @@ application_lifecycle (gconstpointer data)
   g_autoptr (GError) error = NULL;
   g_autofree gchar *sandbox = g_dir_make_tmp ("meshmc-application-lifecycle-XXXXXX", &error);
   g_assert_no_error (error);
-  g_autofree gchar *root = default_directory ? g_build_filename (sandbox, mesh_build_config.launcher_name, NULL)
+  g_autofree gchar *root = default_directory ? g_build_filename (sandbox, "MeshMC", NULL)
                                              : g_strdup (sandbox);
-  g_autofree gchar *java = g_find_program_in_path ("java");
-  g_assert_nonnull (java);
-  g_autofree gchar *config = g_strdup_printf ("LastHostname=%s\nJavaPath=%s\nApplicationsMenuEntry=false\nProxyType=None\n",
-                                              g_get_host_name (), java);
-  put (root, "meshmc.cfg", config);
+  put (root, "meshmc.cfg", "ApplicationsMenuEntry=false\nProxyType=None\n");
   put (root, "MeshMC-0.log", "previous log");
   put (root, "instances/fixture/instance.cfg", "InstanceType=OneSix\nname=Fixture\n");
   put (root, "instances/fixture/mmc-pack.json",
@@ -3840,7 +3775,6 @@ main (int argc, char **argv)
   g_test_add_data_func ("/instance-ui/microsoft-verification-layout/wide", GINT_TO_POINTER (850), microsoft_verification_layout);
   g_test_add_data_func ("/instance-ui/microsoft-verification-layout/compact", GINT_TO_POINTER (400), microsoft_verification_layout);
   g_test_add_func ("/instance-ui/profile-account-menu", profile_account_menu);
-  g_test_add_func ("/instance-ui/first-run-setup", first_run_setup);
   g_test_add_data_func ("/instance-ui/java-download-dialog/provider-unavailable", NULL, java_download_dialog);
   g_test_add_data_func ("/instance-ui/java-download-dialog/adoptium", GINT_TO_POINTER (JAVA_FIXTURE_ADOPTIUM), java_download_dialog);
   g_test_add_data_func ("/instance-ui/java-download-dialog/zulu", GINT_TO_POINTER (JAVA_FIXTURE_ZULU), java_download_dialog);

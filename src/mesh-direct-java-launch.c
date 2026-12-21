@@ -309,11 +309,10 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
                                : "Minecraft has no launch class");
       return FALSE;
     }
-  g_autofree gchar *configured = mesh_instance_setting_string (base, "JavaPath", "");
-  g_autofree gchar *java = mesh_fs_resolve_executable (configured);
+  const MeshJavaCheckResult *java = mesh_launch_task_java (owner);
   if (!java)
     {
-      g_set_error (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "Java executable was not found: %s", configured);
+      g_set_error_literal (error, G_IO_ERROR, G_IO_ERROR_NOT_FOUND, "No Java runtime was selected for this launch");
       return FALSE;
     }
   g_autoptr (GPtrArray) args = g_ptr_array_new_with_free_func (g_free);
@@ -331,7 +330,7 @@ prepare (MeshLaunchStep *step, gpointer data, GStrv *argv, gchar **working_direc
       for (guint i = 1; wrapper_args[i]; ++i)
         g_ptr_array_add (args, g_strdup (wrapper_args[i]));
     }
-  g_ptr_array_add (args, g_steal_pointer (&java));
+  g_ptr_array_add (args, g_strdup (java->path));
   g_auto (GStrv) vm = mesh_minecraft_instance_java_arguments (instance);
   for (guint i = 0; vm[i]; ++i)
     g_ptr_array_add (args, g_strdup (vm[i]));

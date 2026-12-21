@@ -151,16 +151,6 @@ MeshJavaWidgetStatus mesh_java_settings_widget_status (GtkWidget *widget);
 const gchar *mesh_java_settings_widget_path (GtkWidget *widget);
 void mesh_java_settings_widget_memory (GtkWidget *widget, gint *min, gint *max, gint *permgen);
 
-typedef enum
-{
-  MESH_JAVA_VALIDATE_BLOCKED,
-  MESH_JAVA_VALIDATE_WITHOUT_JAVA,
-  MESH_JAVA_VALIDATE_READY,
-} MeshJavaValidation;
-
-void mesh_java_settings_widget_validate_async (GtkWidget *widget, GCancellable *cancel, GAsyncReadyCallback callback, gpointer data);
-MeshJavaValidation mesh_java_settings_widget_validate_finish (GtkWidget *widget, GAsyncResult *result, GError **error);
-
 typedef void (*MeshDescriptionLinkActivated) (GtkWidget *, const gchar *, gpointer);
 GtkWidget *mesh_project_description_page_new (SoupSession *session, MeshHttpCache *cache);
 void mesh_project_description_page_set_html (GtkWidget *widget, const gchar *html, const gchar *base_uri);

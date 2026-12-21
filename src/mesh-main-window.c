@@ -564,7 +564,7 @@ activate (GSimpleAction *action, GVariant *parameter, gpointer data)
     }
   else if (ACTION ("logs"))
     {
-      g_autofree gchar *filename = g_strconcat (mesh_build_config.launcher_name, "-0.log", NULL);
+      g_autofree gchar *filename = g_strconcat ("MeshMC-0.log", NULL);
       g_autofree gchar *path = g_build_filename (s->data_directory, filename, NULL);
       g_autoptr (GError) error = NULL;
       mesh_desktop_open_file (path, &error);
@@ -1081,7 +1081,7 @@ make_menus (MainWindow *view)
   append_action (library, C_ ("MainWindow|", "View Instance Folder"), "instances-folder");
   append_action (library, C_ ("MainWindow|", "View Central Mods Folder"), "central-mods");
   g_menu_append_section (view->primary_menu, NULL, G_MENU_MODEL (library));
-  g_autofree gchar *about = mesh_format (C_ ("MainWindow|", "About %1"), (const gchar *[]){ mesh_build_config.launcher_name, NULL });
+  const gchar *about = C_ ("MainWindow|", "About MeshMC");
   g_autoptr (GMenu) standard = g_menu_new ();
   g_menu_append (standard, C_ ("MainWindow|", "Preferences"), "app.preferences");
   append_action (standard, C_ ("MainWindow|", "Keyboard Shortcuts"), "shortcuts");
@@ -1114,7 +1114,7 @@ make_menus (MainWindow *view)
 
   g_menu_remove_all (view->instance_items);
   g_menu_remove_all (view->export_items);
-  append_action (view->export_items, mesh_build_config.launcher_name, "export");
+  append_action (view->export_items, "MeshMC", "export");
   append_action (view->export_items, C_ ("MainWindow|", "Modrinth Pack"), "export-modrinth");
   append_action (view->export_items, C_ ("MainWindow|", "CurseForge Pack"), "export-curseforge");
   const guint sections[] = { 0, 3, 5, 10, 13, G_N_ELEMENTS (instance_entries) };
@@ -1197,7 +1197,7 @@ static GtkWidget *
 main_header (MainWindow *view)
 {
   AdwHeaderBar *header = ADW_HEADER_BAR (adw_header_bar_new ());
-  view->title = ADW_WINDOW_TITLE (adw_window_title_new (mesh_build_config.launcher_display_name, ""));
+  view->title = ADW_WINDOW_TITLE (adw_window_title_new ("MeshMC", ""));
   adw_header_bar_set_title_widget (header, GTK_WIDGET (view->title));
 
   view->add_button = gtk_button_new_from_icon_name ("list-add-symbolic");
@@ -1314,7 +1314,7 @@ mesh_main_window_new (MeshApplication *app, const MeshServices *services)
   g_autoptr (GtkWindowGroup) group = gtk_window_group_new ();
   gtk_window_group_add_window (group, window);
   gtk_application_window_set_show_menubar (GTK_APPLICATION_WINDOW (window), FALSE);
-  gtk_window_set_title (window, mesh_build_config.launcher_display_name);
+  gtk_window_set_title (window, "MeshMC");
   mesh_gui_set_window_theme (window, services->themes);
   gtk_widget_set_name (GTK_WIDGET (window), "MainWindow");
   gtk_window_set_default_size (window, 800, 600);

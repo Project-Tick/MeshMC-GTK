@@ -208,7 +208,7 @@ printf '%s\n' '[Settings]' 'gtk-decoration-layout=:close' 'gtk-font-name=Adwaita
 screens="/results/$theme"
 mkdir -p "$screens"
 fixture=$(mktemp -d)
-printf 'ApplicationsMenuEntry=false\nJavaPath=/usr/bin/java\nLastHostname=%s\nSelectedInstance=survival\nShowGlobalGameTime=false\nInstanceIconSize=64\nMainWindowGeometry=960x540\nNewInstanceGeometry=960x540\nSettingsGeometry=960x540\nConsoleWindowGeometry=960x540\nAccountsDialogGeometry=960x540\n' "$HOSTNAME" > "$fixture/meshmc.cfg"
+printf 'ApplicationsMenuEntry=false\nJavaPath=/usr/bin/java\nSelectedInstance=survival\nShowGlobalGameTime=false\nInstanceIconSize=64\nMainWindowGeometry=960x540\nNewInstanceGeometry=960x540\nSettingsGeometry=960x540\nConsoleWindowGeometry=960x540\nAccountsDialogGeometry=960x540\n' > "$fixture/meshmc.cfg"
 write_instance() {
   mkdir -p "$fixture/instances/$1"
   printf 'InstanceType=OneSix\nname=%s\niconKey=%s\n' "$2" "$3" > "$fixture/instances/$1/instance.cfg"
@@ -259,10 +259,6 @@ capture() {
   fi
 }
 if [[ "$stage" == first-run ]]; then
-  wizard=$(window 'MeshMC Quick Setup$')
-  capture "$wizard" first-run-java
-  printf 'close|MeshMC Quick Setup|unused\n' > "$MESHMC_SHOT_COMMAND.tmp"
-  mv "$MESHMC_SHOT_COMMAND.tmp" "$MESHMC_SHOT_COMMAND"
   main=$(window '^MeshMC$')
   capture "$main" empty-library
   exit
@@ -392,7 +388,7 @@ for theme in light dark; do
     dbus-run-session -- bash /opt/meshmc-capture/session.sh /tmp/meshmc-build "$theme" "$stage"
   done
   for shot in library import new-instance preferences instance mods worlds notes instance-settings \
-              game-screenshots accounts export-instance create-shortcut first-run-java empty-library; do
+              game-screenshots accounts export-instance create-shortcut empty-library; do
     if [[ ! -s "/results/$theme/$shot.png" ]]; then
       echo "Missing capture: $theme/$shot.png" >&2
       exit 1
