@@ -15,11 +15,13 @@
         "--socket=pulseaudio",
         "--device=all",
         "--share=network",
-        "--filesystem=xdg-run/app/com.discordapp.Discord:create",
         "--filesystem=xdg-download:ro",
         "--filesystem=~/.ftba:ro",
         "--filesystem=/sys/kernel/mm/hugepages:ro",
-        "--filesystem=/sys/kernel/mm/transparent_hugepage:ro"
+        "--filesystem=/sys/kernel/mm/transparent_hugepage:ro",
+        "--env=PATH=/app/bin:/usr/bin:/usr/lib/extensions/vulkan/gamescope/bin:/usr/lib/extensions/vulkan/MangoHud/bin",
+        "--env=GLYCIN_DISABLE_SANDBOX=i-know-the-risks",
+	    "--env=VK_LAYER_PATH=/usr/lib/extensions/vulkan/share/vulkan/implicit_layer.d/"
     ],
     "cleanup": [
         "/include",
@@ -33,6 +35,13 @@
         "*.la",
         "*.a"
     ],
+    "build-options": {
+        "append-path": "/usr/lib/sdk/openjdk17/bin:/usr/lib/sdk/openjdk17/jvm/openjdk-17/bin",
+        "env": {
+            "JAVA_HOME": "/usr/lib/sdk/openjdk17/jvm/openjdk-17",
+            "JAVA_COMPILER": "/usr/lib/sdk/openjdk17/jvm/openjdk-17/bin/javac"
+        }
+    },
     "modules": [
         {
             "name": "flite",
@@ -176,25 +185,10 @@
             "test-commands": [
                 "env GLYCIN_DISABLE_SANDBOX=i-know-the-risks ninja test"
             ],
-            "build-options": {
-                "append-path": "/usr/lib/sdk/openjdk17/jvm/openjdk-17/bin",
-                "env": {
-                    "JAVA_HOME": "/usr/lib/sdk/openjdk17/jvm/openjdk-17",
-                    "JAVA_COMPILER": "/usr/lib/sdk/openjdk17/jvm/openjdk-17/bin/javac"
-                }
-            },
-            "post-install": [
-                "mv /app/bin/meshmc /app/bin/meshmcrun",
-                "install -Dm755 \"$FLATPAK_BUILDER_BUILDDIR/meshmc\" /app/bin/meshmc"
-            ],
             "sources": [
                 {
                     "type": "dir",
                     "path": "../.."
-                },
-                {
-                    "type": "file",
-                    "path": "meshmc"
                 }
             ]
         }
