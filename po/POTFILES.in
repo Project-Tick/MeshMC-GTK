@@ -10,6 +10,7 @@ src/mesh-base-instance.c
 src/mesh-base-profiler.c
 src/mesh-blocked-mods-dialog.c
 src/mesh-capes-model.c
+src/mesh-check-java.c
 src/mesh-content-download-task.c
 src/mesh-content-filter-widget.c
 src/mesh-content-provider-page.c
@@ -81,7 +82,6 @@ src/mesh-project-item-delegate.c
 src/mesh-proxy-page.c
 src/mesh-screenshots-page.c
 src/mesh-servers-page.c
-src/mesh-setup-wizard.c
 src/mesh-technic-page.c
 src/mesh-time.c
 src/mesh-untrusted-mods-dialog.c

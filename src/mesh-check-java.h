@@ -19,5 +19,7 @@
 
 #pragma once
 #include "mesh-launch-step.h"
+#include "mesh-mode.h"
 
 MeshLaunchStep *mesh_launch_check_java_new (const gchar *checker_jar, const gchar *binary_directory);
+MeshLaunchStep *mesh_launch_select_java_new (const gchar *checker_jar, const gchar *binary_directory, MeshNetMode mode);

@@ -302,6 +302,14 @@ mesh_java_find_paths (const gchar *managed_root)
   g_autofree gchar *from_path = g_find_program_in_path (mesh_java_binary_name ());
   if (from_path)
     add_candidate (&candidates, from_path);
+  const gchar *path = g_getenv ("PATH");
+  g_auto (GStrv) directories = g_strsplit (path ? path : "", G_SEARCHPATH_SEPARATOR_S, -1);
+  for (guint i = 0; directories[i]; ++i)
+    {
+      g_autofree gchar *java = g_build_filename (*directories[i] ? directories[i] : ".", mesh_java_binary_name (), NULL);
+      add_candidate (&candidates, java);
+    }
+  add_home (&candidates, g_getenv ("JAVA_HOME"));
 #if defined(__APPLE__)
   const gchar *locations[] = { "/Library/Java/JavaVirtualMachines", "/System/Library/Java/JavaVirtualMachines" };
   for (guint i = 0; i < G_N_ELEMENTS (locations); ++i)

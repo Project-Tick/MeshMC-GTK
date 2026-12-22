@@ -291,8 +291,10 @@ mojang_catalog (void)
       "{\"linux\":{\"jre-legacy\":[{\"version\":{\"name\":\"8u202\"},"
       "\"manifest\":{\"url\":\"https://example.test/legacy.json\",\"sha1\":\"%s\"}}],"
       "\"java-runtime-delta\":[{\"version\":{\"name\":\"21.0.13.1-2\"},"
-      "\"manifest\":{\"url\":\"https://example.test/delta.json\",\"sha1\":\"%s\"}}]}}",
-      sha1, sha1);
+      "\"manifest\":{\"url\":\"https://example.test/delta.json\",\"sha1\":\"%s\"}}]},"
+      "\"mac-os-arm64\":{\"jre-legacy\":[]},\"mac-os\":{\"jre-legacy\":[{\"version\":{\"name\":\"1.8.0_74-cacert462b08\"},"
+      "\"manifest\":{\"url\":\"https://example.test/intel-legacy.json\",\"sha1\":\"%s\"}}]}}",
+      sha1, sha1, sha1);
   g_autoptr (GBytes) bytes = g_bytes_new_static (json, strlen (json));
   g_autoptr (GError) error = NULL;
   g_autoptr (JsonNode) root = mesh_json_parse (bytes, TRUE, &error);
@@ -310,6 +312,16 @@ mojang_catalog (void)
   g_autoptr (GArray) majors = mesh_java_runtime_index_from_builds (builds);
   g_assert_cmpuint (majors->len, ==, 2);
   g_assert_cmpint (g_array_index (majors, gint, 0), ==, 21);
+  g_autoptr (GPtrArray) arm = mesh_java_runtime_parse_mojang (root, "mac-os-arm64", &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (arm->len, ==, 0);
+  g_autoptr (GPtrArray) catalog = mesh_java_runtime_parse_mojang_catalog (root, "mac-os-arm64", &error);
+  g_assert_no_error (error);
+  g_assert_cmpuint (catalog->len, ==, 1);
+  const MeshJavaRuntime *intel = catalog->pdata[0];
+  g_assert_cmpstr (intel->runtime_os, ==, "mac-os-x64");
+  g_assert_cmpint (intel->version.major, ==, 8);
+  g_assert_cmpint (intel->version.security, ==, 74);
 }
 
 gint

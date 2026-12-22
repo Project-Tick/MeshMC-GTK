@@ -47,7 +47,6 @@
 #include "mesh-text-print.h"
 #include "mesh-texturepack-folder-model.h"
 #include "mesh-update.h"
-#include "mesh-verify-java-install.h"
 #include "mesh-version-compare.h"
 
 typedef struct
@@ -148,17 +147,37 @@ mesh_minecraft_instance_profile (MeshMinecraftInstance *instance)
   return instance->profile;
 }
 
+gchar *
+mesh_minecraft_instance_java_directory (MeshMinecraftInstance *instance)
+{
+  if (instance->global)
+    return mesh_java_managed_root (instance->global);
+  g_autofree gchar *root = g_path_get_dirname (instance->paths[MESH_MINECRAFT_SHARED_LIBRARIES]);
+  return g_build_filename (root, "java", NULL);
+}
+
+gchar *
+mesh_minecraft_instance_default_java (MeshMinecraftInstance *instance)
+{
+  g_autoptr (GVariant) path = instance->global ? mesh_settings_get (instance->global, "JavaPath") : NULL;
+  return path ? g_variant_dup_string (path, NULL) : NULL;
+}
+
 MeshOpSys
 mesh_minecraft_instance_rule_system (MeshMinecraftInstance *instance)
 {
-  g_autofree gchar *architecture = mesh_instance_setting_string (MESH_INSTANCE (instance), "JavaArchitecture", "");
+  const MeshJavaCheckResult *java = mesh_launch_task_java (mesh_instance_launch_task (MESH_INSTANCE (instance)));
+  g_autofree gchar *configured = java ? NULL : mesh_instance_setting_string (MESH_INSTANCE (instance), "JavaArchitecture", "");
+  const gchar *architecture = java ? java->architecture : configured;
   return mesh_os_library_system (architecture);
 }
 
 guint
 mesh_minecraft_instance_java_bits (MeshMinecraftInstance *instance)
 {
-  g_autofree gchar *architecture = mesh_instance_setting_string (MESH_INSTANCE (instance), "JavaArchitecture", "");
+  const MeshJavaCheckResult *java = mesh_launch_task_java (mesh_instance_launch_task (MESH_INSTANCE (instance)));
+  g_autofree gchar *configured = java ? NULL : mesh_instance_setting_string (MESH_INSTANCE (instance), "JavaArchitecture", "");
+  const gchar *architecture = java ? java->architecture : configured;
   switch (mesh_architecture_from_string (architecture))
     {
     case MESH_ARCH_X86:
@@ -320,7 +339,7 @@ mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance)
       g_ptr_array_add (args, g_strdup ("-Dfml.ignorePatchDiscrepancies=true"));
     }
 #ifdef __APPLE__
-  g_autofree gchar *title = mesh_instance_window_title (base, mesh_build_config.launcher_name);
+  g_autofree gchar *title = mesh_instance_window_title (base, "MeshMC");
   g_ptr_array_add (args, g_strdup ("-Xdock:icon=icon.png"));
   g_ptr_array_add (args, g_strconcat ("-Xdock:name=", title, NULL));
   if (profile && mesh_launch_profile_has_trait (profile, "FirstThreadOnMacOS"))
@@ -348,12 +367,14 @@ mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance)
       g_ptr_array_add (args, g_strdup_printf ("-Xms%" G_GINT64_FORMAT "m", MIN (min, max)));
       g_ptr_array_add (args, g_strdup_printf ("-Xmx%" G_GINT64_FORMAT "m", MAX (min, max)));
     }
-  g_autofree gchar *version_text = mesh_instance_setting_string (base, "JavaVersion", "");
-  g_auto (MeshJavaVersion) version = mesh_java_version_parse (version_text);
+  const MeshJavaCheckResult *java = mesh_launch_task_java (mesh_instance_launch_task (base));
+  g_autofree gchar *version_text = java ? NULL : mesh_instance_setting_string (base, "JavaVersion", "");
+  g_auto (MeshJavaVersion) fallback = java ? (MeshJavaVersion){ 0 } : mesh_java_version_parse (version_text);
+  const MeshJavaVersion *version = java ? &java->version : &fallback;
   gint64 permgen = mesh_instance_setting_integer (base, "PermGen");
-  if (version.parseable && mesh_java_version_requires_permgen (&version) && permgen > 0 && permgen != 64)
+  if (version->parseable && mesh_java_version_requires_permgen (version) && permgen > 0 && permgen != 64)
     g_ptr_array_add (args, g_strdup_printf ("-XX:PermSize=%" G_GINT64_FORMAT "m", permgen));
-  if (version.major >= 9)
+  if (version->major >= 9)
     g_ptr_array_add (args, g_strdup ("-XX:-UseBASE64Intrinsics"));
   g_ptr_array_add (args, g_strdup ("-Duser.language=en"));
   g_ptr_array_add (args, NULL);
@@ -369,7 +390,8 @@ variables (MeshInstance *instance)
   g_hash_table_insert (values, g_strdup ("INST_ID"), g_strdup (mesh_instance_id (instance)));
   g_hash_table_insert (values, g_strdup ("INST_DIR"), g_strdup (mesh_instance_root (instance)));
   g_hash_table_insert (values, g_strdup ("INST_MC_DIR"), g_strdup (self->game));
-  g_hash_table_insert (values, g_strdup ("INST_JAVA"), mesh_instance_setting_string (instance, "JavaPath", ""));
+  const MeshJavaCheckResult *java = mesh_launch_task_java (mesh_instance_launch_task (instance));
+  g_hash_table_insert (values, g_strdup ("INST_JAVA"), java ? g_strdup (java->path) : mesh_instance_setting_string (instance, "JavaPath", ""));
   g_auto (GStrv) args = mesh_minecraft_instance_java_arguments (self);
   g_hash_table_insert (values, g_strdup ("INST_JAVA_ARGS"), g_strjoinv (" ", args));
   return values;
@@ -535,8 +557,6 @@ create_launch (MeshInstance *instance, GObject *auth, MeshQuickPlayTarget *targe
   mesh_launch_task_set_censor (launch, censor);
   g_autofree gchar *header = g_strdup_printf ("Minecraft folder is:\n%s\n", self->game);
   append_step (launch, mesh_launch_text_line_step_new (header, MESH_LOG_LAUNCHER));
-  g_autofree gchar *jar = mesh_java_find_checker_jar (".");
-  append_step (launch, mesh_launch_check_java_new (jar, NULL));
   g_autofree gchar *configured = mesh_instance_setting_string (instance, "MCLaunchMethod", mesh_minecraft_launch_policy_value (MESH_MINECRAFT_LAUNCH_LAUNCHER_PART));
   if (!mesh_minecraft_launch_policy_valid (configured))
     {
@@ -545,6 +565,9 @@ create_launch (MeshInstance *instance, GObject *auth, MeshQuickPlayTarget *targe
       return launch;
     }
   const MeshMinecraftLaunchPolicy policy = mesh_minecraft_launch_policy_parse (configured, MESH_MINECRAFT_LAUNCH_LAUNCHER_PART);
+  MeshNetMode mode = account->status == MESH_AUTH_PLAYABLE_ONLINE ? MESH_NET_ONLINE : MESH_NET_OFFLINE;
+  g_autofree gchar *jar = mesh_java_find_checker_jar (".");
+  append_step (launch, mesh_launch_select_java_new (jar, NULL, mode));
   append_step (launch, mesh_create_game_folders_step_new ());
   g_autoptr (MeshQuickPlayTarget) fallback = NULL;
   if (account->demo)
@@ -558,13 +581,12 @@ create_launch (MeshInstance *instance, GObject *auth, MeshQuickPlayTarget *targe
     append_step (launch, mesh_launch_pre_command_new (self->game));
   if (account->status == MESH_AUTH_PLAYABLE_ONLINE && !account->demo)
     append_step (launch, mesh_claim_account_step_new (session));
-  append_step (launch, mesh_launch_update_step_new (account->status == MESH_AUTH_PLAYABLE_ONLINE ? MESH_NET_ONLINE : MESH_NET_OFFLINE));
+  append_step (launch, mesh_launch_update_step_new (mode));
   append_step (launch, mesh_mod_minecraft_jar_step_new ());
   append_step (launch, mesh_scan_mod_folders_step_new ());
   append_step (launch, mesh_extract_natives_step_new ());
   append_step (launch, mesh_print_instance_info_step_new ());
   append_step (launch, mesh_reconstruct_assets_step_new ());
-  append_step (launch, mesh_verify_java_install_step_new ());
   append_step (launch, mesh_minecraft_process_step_new (session, target, policy));
   g_autofree gchar *post = mesh_instance_setting_string (instance, "PostExitCommand", "");
   if (*post)

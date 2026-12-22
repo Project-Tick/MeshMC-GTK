@@ -20,6 +20,7 @@
 #pragma once
 
 #include "mesh-base-instance.h"
+#include "mesh-java-checker.h"
 #include "mesh-launch-step.h"
 #include "mesh-log-model.h"
 
@@ -30,6 +31,8 @@ G_DECLARE_FINAL_TYPE (MeshLaunchTask, mesh_launch_task, MESH, LAUNCH_TASK, MeshT
 MeshLaunchTask *mesh_launch_task_new (MeshInstance *instance);
 gboolean mesh_launch_task_append (MeshLaunchTask *task, MeshLaunchStep *step);
 gboolean mesh_launch_task_prepend (MeshLaunchTask *task, MeshLaunchStep *step);
+const MeshJavaCheckResult *mesh_launch_task_java (MeshLaunchTask *task);
+void mesh_launch_task_set_java (MeshLaunchTask *task, MeshJavaCheckResult *java);
 MeshInstance *mesh_launch_task_instance (MeshLaunchTask *task);
 const gchar *mesh_launch_task_create_native_directory (MeshLaunchTask *task, const gchar *path, GError **error);
 const gchar *mesh_launch_task_native_directory (MeshLaunchTask *task);

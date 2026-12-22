@@ -44,6 +44,15 @@ typedef struct
   MeshJavaRuntimeVersion version;
 } MeshJavaRuntime;
 
+#define MESH_JAVA_MOJANG_CATALOG "https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json"
+
+typedef struct
+{
+  const gchar *runtime, *os, *arch, *zulu_suffix, *mojang;
+} MeshJavaPlatform;
+
+const MeshJavaPlatform *mesh_java_runtime_platform (void);
+gchar *mesh_java_runtime_release_uri (const MeshJavaPlatform *platform, gboolean openj9, gint major, const gchar *image, guint page_size, guint page);
 const gchar *mesh_java_runtime_os (void);
 gchar *mesh_java_runtime_format_version (const MeshJavaRuntimeVersion *version);
 MeshJavaRuntime *mesh_java_runtime_copy (const MeshJavaRuntime *runtime);
@@ -52,6 +61,7 @@ GArray *mesh_java_runtime_parse_release_index (JsonNode *root, GError **error);
 GPtrArray *mesh_java_runtime_parse_release_builds (JsonArray *releases, gint major, const gchar *os, const gchar *arch, gboolean openj9);
 GPtrArray *mesh_java_runtime_parse_zulu (JsonNode *root, const gchar *archive_suffix, GError **error);
 GPtrArray *mesh_java_runtime_parse_mojang (JsonNode *root, const gchar *platform, GError **error);
+GPtrArray *mesh_java_runtime_parse_mojang_catalog (JsonNode *root, const gchar *platform, GError **error);
 GArray *mesh_java_runtime_index_from_builds (const GPtrArray *builds);
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (MeshJavaRuntime, mesh_java_runtime_free)

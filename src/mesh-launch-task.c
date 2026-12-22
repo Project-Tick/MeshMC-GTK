@@ -35,6 +35,7 @@ struct _MeshLaunchTask
   GHashTable *censor;
   MeshLaunchStep *active;
   gchar *native_directory;
+  MeshJavaCheckResult *java;
   guint started;
   gint64 pid;
   gboolean waiting;
@@ -94,7 +95,12 @@ step_finished (MeshTask *step, MeshLaunchTask *launch)
   if (mesh_task_state (step) == MESH_TASK_SUCCEEDED)
     next (launch);
   else
-    complete (launch, mesh_task_state (step), mesh_task_error (step));
+    {
+      const GError *error = mesh_task_error (step);
+      if (mesh_task_state (step) == MESH_TASK_FAILED && error)
+        mesh_launch_task_log (launch, MESH_LOG_ERROR, error->message);
+      complete (launch, mesh_task_state (step), error);
+    }
 }
 
 static void
@@ -139,6 +145,7 @@ execute (MeshTask *task)
       mesh_task_fail_message (task, "The instance is already running");
       return;
     }
+  g_clear_pointer (&launch->java, mesh_java_check_result_free);
   launch->pid = -1;
   launch->owns_instance = TRUE;
   mesh_instance_set_crashed (launch->instance, FALSE);
@@ -165,6 +172,7 @@ mesh_launch_task_finalize (GObject *object)
 {
   MeshLaunchTask *launch = MESH_LAUNCH_TASK (object);
   clear_native_directory (launch);
+  g_clear_pointer (&launch->java, mesh_java_check_result_free);
   g_clear_object (&launch->instance);
   g_clear_object (&launch->log);
   g_clear_pointer (&launch->censor, g_hash_table_unref);
@@ -220,6 +228,19 @@ mesh_launch_task_prepend (MeshLaunchTask *task, MeshLaunchStep *step)
 {
   return add_step (task, step, 0);
 }
+const MeshJavaCheckResult *
+mesh_launch_task_java (MeshLaunchTask *task)
+{
+  return task ? task->java : NULL;
+}
+
+void
+mesh_launch_task_set_java (MeshLaunchTask *task, MeshJavaCheckResult *java)
+{
+  g_clear_pointer (&task->java, mesh_java_check_result_free);
+  task->java = java;
+}
+
 MeshInstance *
 mesh_launch_task_instance (MeshLaunchTask *task)
 {

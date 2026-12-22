@@ -116,19 +116,6 @@ typedef struct
 
 typedef struct
 {
-  const gchar *runtime, *os, *arch, *zulu_suffix, *mojang;
-} JavaPlatform;
-
-static const JavaPlatform platforms[] = {
-  { "linux-x64", "linux", "x64", "-linux_x64.zip", "linux" },
-  { "linux-arm64", "linux", "aarch64", "-linux_aarch64.tar.gz", NULL },
-  { "linux-riscv64", "linux", "riscv64", NULL, NULL },
-  { "mac-os-x64", "mac", "x64", "-macosx_x64.zip", "mac-os" },
-  { "mac-os-arm64", "mac", "aarch64", "-macosx_aarch64.zip", "mac-os-arm64" },
-};
-
-typedef struct
-{
   SoupSession *session;
   gchar *directory;
   GtkListBox *providers;
@@ -141,7 +128,7 @@ typedef struct
   GTask *completion;
   gboolean installing;
   JavaSource source;
-  const JavaPlatform *platform;
+  const MeshJavaPlatform *platform;
   GPtrArray *catalog;
 } JavaDownloadDialog;
 
@@ -150,7 +137,7 @@ typedef struct
   GWeakRef window;
   GCancellable *cancel;
   JavaSource source;
-  const JavaPlatform *platform;
+  const MeshJavaPlatform *platform;
   gint major;
   guint page;
   GPtrArray *builds;
@@ -276,10 +263,13 @@ show_builds (JavaDownloadDialog *view, GPtrArray *items)
   for (guint i = 0; i < items->len; ++i)
     {
       MeshJavaRuntime *runtime = items->pdata[i];
-      if (g_strcmp0 (runtime->runtime_os, platform) == 0)
+      if (g_str_equal (runtime->runtime_os, platform) ||
+          (view->source == MOJANG && g_str_equal (platform, "mac-os-arm64") &&
+           g_str_equal (runtime->runtime_os, "mac-os-x64")))
         {
           g_autofree gchar *text = mesh_java_runtime_format_version (&runtime->version);
-          append_row (view->builds, text, NULL, runtime);
+          g_autofree gchar *label = g_str_equal (runtime->runtime_os, platform) ? NULL : mesh_format (C_ ("JavaDownloadDialog|", "%1 (Intel)"), (const gchar *const[]){ text, NULL });
+          append_row (view->builds, label ? label : text, NULL, runtime);
         }
     }
   GtkListBoxRow *first = gtk_list_box_get_row_at_index (view->builds, 0);
@@ -346,7 +336,7 @@ details_finished (GObject *source, GAsyncResult *result, gpointer data)
   g_clear_object (&view->request);
   g_autoptr (GArray) versions = NULL;
   if (root && request->source == MOJANG)
-    view->catalog = mesh_java_runtime_parse_mojang (root, request->platform->mojang, &error);
+    view->catalog = mesh_java_runtime_parse_mojang_catalog (root, request->platform->mojang, &error);
   else if (root && request->source == ZULU)
     view->catalog = mesh_java_runtime_parse_zulu (root, request->platform->zulu_suffix, &error);
   else if (root)
@@ -366,7 +356,7 @@ start_details (JavaDownloadDialog *view, DetailsRequest *request)
   switch (request->source)
     {
     case MOJANG:
-      uri = g_strdup ("https://piston-meta.mojang.com/v1/products/java-runtime/2ec0cc96c44e5a76b9c8b7c39df7210883d12871/all.json");
+      uri = g_strdup (MESH_JAVA_MOJANG_CATALOG);
       break;
     case ZULU:
       uri = g_strdup_printf ("https://api.azul.com/metadata/v1/zulu/packages/?os=%s&arch=%s&archive_type=%s"
@@ -378,15 +368,8 @@ start_details (JavaDownloadDialog *view, DetailsRequest *request)
     case ADOPTIUM:
     case SEMERU:
       {
-        const gboolean openj9 = request->source == SEMERU;
-        const gchar *base = openj9 ? "https://api.adoptopenjdk.net" : "https://api.adoptium.net";
-        if (!request->major)
-          uri = g_strconcat (base, "/v3/info/available_releases", NULL);
-        else
-          uri = g_strdup_printf ("%s/v3/assets/feature_releases/%d/ga?os=%s&architecture=%s"
-                                 "&image_type=jre&jvm_impl=%s&heap_size=normal&vendor=%s&page_size=%d&page=%u&sort_order=DESC",
-                                 base, request->major, request->platform->os, request->platform->arch,
-                                 openj9 ? "openj9" : "hotspot", openj9 ? "ibm" : "eclipse", JAVA_RELEASE_PAGE_SIZE, request->page);
+        uri = mesh_java_runtime_release_uri (request->platform, request->source == SEMERU, request->major,
+                                             "jre", JAVA_RELEASE_PAGE_SIZE, request->page);
         break;
       }
     }
@@ -649,22 +632,17 @@ mesh_java_download_dialog_choose (GtkWindow *parent, SoupSession *session, MeshS
   g_signal_connect_object (view->providers, "row-selected", G_CALLBACK (provider_selected), window, 0);
   g_signal_connect_object (view->versions, "row-selected", G_CALLBACK (version_selected), window, 0);
   g_signal_connect_object (view->builds, "row-selected", G_CALLBACK (build_selected), window, 0);
-  const gchar *platform = mesh_java_runtime_os ();
-  for (guint i = 0; i < G_N_ELEMENTS (platforms); ++i)
-    if (g_str_equal (platform, platforms[i].runtime))
-      {
-        view->platform = &platforms[i];
-        break;
-      }
+  view->platform = mesh_java_runtime_platform ();
   static const JavaProvider providers[] = {
+    { MOJANG, "Mojang", "mojang" },
     { ADOPTIUM, "Eclipse Adoptium", "adoptium" },
     { ZULU, "Azul Zulu", "azul" },
     { SEMERU, "IBM Semeru (OpenJ9)", "openj9_hex_custom" },
-    { MOJANG, "Mojang", "mojang" },
   };
   for (guint i = 0; i < G_N_ELEMENTS (providers); ++i)
     append_row (view->providers, providers[i].name, providers[i].icon, (gpointer) &providers[i]);
-  gtk_list_box_select_row (view->providers, gtk_list_box_get_row_at_index (view->providers, 0));
+  gint initial = view->platform && view->platform->mojang ? 0 : 1;
+  gtk_list_box_select_row (view->providers, gtk_list_box_get_row_at_index (view->providers, initial));
   gtk_window_present (window);
 }
 

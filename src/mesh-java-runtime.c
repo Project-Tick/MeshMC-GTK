@@ -42,6 +42,36 @@ mesh_java_runtime_os (void)
 #endif
 }
 
+static const MeshJavaPlatform platforms[] = {
+  { "linux-x64", "linux", "x64", "-linux_x64.zip", "linux" },
+  { "linux-arm64", "linux", "aarch64", "-linux_aarch64.tar.gz", NULL },
+  { "linux-riscv64", "linux", "riscv64", NULL, NULL },
+  { "mac-os-x64", "mac", "x64", "-macosx_x64.zip", "mac-os" },
+  { "mac-os-arm64", "mac", "aarch64", "-macosx_aarch64.zip", "mac-os-arm64" },
+};
+
+const MeshJavaPlatform *
+mesh_java_runtime_platform (void)
+{
+  const gchar *runtime = mesh_java_runtime_os ();
+  for (guint i = 0; i < G_N_ELEMENTS (platforms); ++i)
+    if (g_str_equal (runtime, platforms[i].runtime))
+      return &platforms[i];
+  return NULL;
+}
+
+gchar *
+mesh_java_runtime_release_uri (const MeshJavaPlatform *platform, gboolean openj9, gint major, const gchar *image, guint page_size, guint page)
+{
+  const gchar *base = openj9 ? "https://api.adoptopenjdk.net" : "https://api.adoptium.net";
+  if (!major)
+    return g_strconcat (base, "/v3/info/available_releases", NULL);
+  return g_strdup_printf ("%s/v3/assets/feature_releases/%d/ga?os=%s&architecture=%s"
+                          "&image_type=%s&jvm_impl=%s&heap_size=normal&vendor=%s&page_size=%u&page=%u&sort_order=DESC",
+                          base, major, platform->os, platform->arch, image, openj9 ? "openj9" : "hotspot",
+                          openj9 ? "ibm" : "eclipse", page_size, page);
+}
+
 gchar *
 mesh_java_runtime_format_version (const MeshJavaRuntimeVersion *version)
 {
@@ -135,7 +165,7 @@ valid_download (const gchar *link, const gchar *checksum, gsize hash_length, con
 }
 
 static MeshJavaRuntime *
-archive_runtime (const MeshJavaRuntimeVersion *version, const gchar *vendor, const gchar *prefix, const gchar *link, const gchar *checksum)
+archive_runtime (const MeshJavaRuntimeVersion *version, const gchar *vendor, const gchar *prefix, const gchar *link, const gchar *checksum, const gchar *image)
 {
   MeshJavaRuntime *runtime = g_new0 (MeshJavaRuntime, 1);
   g_autofree gchar *number = mesh_java_runtime_format_version (version);
@@ -144,7 +174,7 @@ archive_runtime (const MeshJavaRuntimeVersion *version, const gchar *vendor, con
   runtime->checksum_hash = g_strdup (checksum);
   runtime->checksum_type = g_strdup ("sha256");
   runtime->download_type = g_strdup ("archive");
-  runtime->package_type = g_strdup ("jre");
+  runtime->package_type = g_strdup (image);
   runtime->runtime_os = g_strdup (mesh_java_runtime_os ());
   runtime->vendor = g_strdup (vendor);
   runtime->version = *version;
@@ -157,7 +187,8 @@ release_build (JsonObject *binary, const MeshJavaRuntimeVersion *version, const 
   g_autofree gchar *binary_os = read_string (binary, "os");
   g_autofree gchar *binary_arch = read_string (binary, "architecture");
   g_autofree gchar *image = read_string (binary, "image_type");
-  if (g_strcmp0 (binary_os, os) != 0 || g_strcmp0 (binary_arch, arch) != 0 || !g_str_equal (image, "jre"))
+  if (g_strcmp0 (binary_os, os) != 0 || g_strcmp0 (binary_arch, arch) != 0 ||
+      (!g_str_equal (image, "jre") && !g_str_equal (image, "jdk")))
     return NULL;
 
   JsonObject *package = mesh_json_require_object (json_object_get_member (binary, "package"), "package", NULL);
@@ -165,7 +196,8 @@ release_build (JsonObject *binary, const MeshJavaRuntimeVersion *version, const 
   g_autofree gchar *checksum = read_string (package, "checksum");
   if (!valid_download (link, checksum, 64, ".tar.gz") && !valid_download (link, checksum, 64, ".zip"))
     return NULL;
-  return archive_runtime (version, openj9 ? "ibm" : "eclipse", openj9 ? "ibm_semeru-open_jre" : "eclipse_temurin_jre", link, checksum);
+  g_autofree gchar *prefix = g_strconcat (openj9 ? "ibm_semeru-open_" : "eclipse_temurin_", image, NULL);
+  return archive_runtime (version, openj9 ? "ibm" : "eclipse", prefix, link, checksum, image);
 }
 
 GPtrArray *
@@ -236,7 +268,7 @@ mesh_java_runtime_parse_zulu (JsonNode *root, const gchar *archive_suffix, GErro
         .patch = json_array_get_length (parts) > 4 ? array_number (parts, 3) : 0,
         .build = array_number (parts, json_array_get_length (parts) > 4 ? 4 : 3),
       };
-      MeshJavaRuntime *runtime = archive_runtime (&version, "azul", "azul_zulu_jre", url, checksum);
+      MeshJavaRuntime *runtime = archive_runtime (&version, "azul", "azul_zulu_jre", url, checksum, "jre");
       g_ptr_array_add (builds, runtime);
     }
   return g_steal_pointer (&builds);
@@ -257,6 +289,12 @@ mojang_version (gchar *version)
   gchar *suffix = strchr (version, '-');
   if (suffix)
     *suffix++ = '\0';
+  if (g_str_has_prefix (version, "1.") && strchr (version, '_'))
+    {
+      g_auto (GStrv) parts = g_strsplit_set (version + 2, "._", -1);
+      if (g_strv_length (parts) == 3)
+        return (MeshJavaRuntimeVersion){ .major = version_number (parts[0]), .security = version_number (parts[2]), .build = version_number (suffix) };
+    }
   gboolean legacy = strchr (version, 'u') != NULL;
   g_auto (GStrv) parts = g_strsplit_set (version, ".u", -1);
   guint length = g_strv_length (parts);
@@ -271,8 +309,8 @@ mojang_version (gchar *version)
   };
 }
 
-GPtrArray *
-mesh_java_runtime_parse_mojang (JsonNode *root, const gchar *platform, GError **error)
+static GPtrArray *
+parse_mojang (JsonNode *root, const gchar *platform, const gchar *only, GError **error)
 {
   JsonObject *catalog = mesh_json_require_object (root, "Minecraft runtime catalog", error);
   if (!catalog)
@@ -288,7 +326,7 @@ mesh_java_runtime_parse_mojang (JsonNode *root, const gchar *platform, GError **
   json_object_iter_init (&cursor, components);
   while (json_object_iter_next (&cursor, &component, &node))
     {
-      if (!g_regex_match_simple ("^[a-z0-9]+(-[a-z0-9]+)*$", component, 0, 0))
+      if ((only && !g_str_equal (only, component)) || !g_regex_match_simple ("^[a-z0-9]+(-[a-z0-9]+)*$", component, 0, 0))
         continue;
       JsonArray *entries = mesh_json_require_array (node, component, NULL);
       for (guint i = 0; entries && i < json_array_get_length (entries); ++i)
@@ -314,12 +352,33 @@ mesh_java_runtime_parse_mojang (JsonNode *root, const gchar *platform, GError **
           runtime->checksum_type = g_strdup ("sha1");
           runtime->download_type = g_strdup ("manifest");
           runtime->package_type = g_strdup ("jre");
-          runtime->runtime_os = g_strdup (mesh_java_runtime_os ());
+          runtime->runtime_os = g_strdup (only ? "mac-os-x64" : mesh_java_runtime_os ());
           runtime->version = number;
           g_ptr_array_add (builds, runtime);
         }
     }
   return g_steal_pointer (&builds);
+}
+
+GPtrArray *
+mesh_java_runtime_parse_mojang (JsonNode *root, const gchar *platform, GError **error)
+{
+  return parse_mojang (root, platform, NULL, error);
+}
+
+GPtrArray *
+mesh_java_runtime_parse_mojang_catalog (JsonNode *root, const gchar *platform, GError **error)
+{
+  GPtrArray *builds = mesh_java_runtime_parse_mojang (root, platform, error);
+  if (!builds || !g_str_equal (platform, "mac-os-arm64"))
+    return builds;
+  for (guint i = 0; i < builds->len; ++i)
+    if (g_str_equal (((MeshJavaRuntime *) builds->pdata[i])->name, "jre-legacy"))
+      return builds;
+  GPtrArray *legacy = parse_mojang (root, "mac-os", "jre-legacy", NULL);
+  if (legacy)
+    g_ptr_array_extend_and_steal (builds, legacy);
+  return builds;
 }
 
 static gint

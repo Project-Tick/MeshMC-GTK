@@ -40,14 +40,12 @@
 #include "mesh-pages.h"
 #include "mesh-quick-play-target.h"
 #include "mesh-settings-page.h"
-#include "mesh-wizard.h"
 
 struct _MeshApplication
 {
   MeshServices services;
-  GtkWindow *main, *wizard;
+  GtkWindow *main;
   GHashTable *windows, *controllers;
-  GQueue pending;
   GCancellable *cancel;
   gchar *directory, *program, *binary, *resources, *checker_jar, *root;
   FILE *log;
@@ -155,7 +153,6 @@ register_settings (MeshSettings *settings)
     { "JavaArchitecture", NULL, "" },
     { "JavaVersion", NULL, "" },
     { "JavaVendor", NULL, "" },
-    { "LastHostname", NULL, "" },
     { "JvmArgs", NULL, "" },
     { "MCLaunchMethod", NULL, "LauncherPart" },
     { "LastOfflinePlayerName", NULL, "" },
@@ -225,7 +222,7 @@ register_settings (MeshSettings *settings)
 static gboolean
 load_settings (MeshApplication *app, GError **error)
 {
-  g_autofree gchar *path = g_build_filename (app->directory, mesh_build_config.launcher_config_file, NULL);
+  g_autofree gchar *path = g_build_filename (app->directory, "meshmc.cfg", NULL);
   g_autoptr (GError) read_error = NULL;
   g_autoptr (GHashTable) values = mesh_ini_read (path, &read_error);
   if (!values && !g_error_matches (read_error, G_FILE_ERROR, G_FILE_ERROR_NOENT) &&
@@ -319,12 +316,12 @@ open_log (MeshApplication *app, GError **error)
 {
   for (gint i = 4; i > 0; --i)
     {
-      g_autofree gchar *from = g_strdup_printf ("%s-%d.log", mesh_build_config.launcher_name, i - 1);
-      g_autofree gchar *to = g_strdup_printf ("%s-%d.log", mesh_build_config.launcher_name, i);
+      g_autofree gchar *from = g_strdup_printf ("MeshMC-%d.log", i - 1);
+      g_autofree gchar *to = g_strdup_printf ("MeshMC-%d.log", i);
       if (g_file_test (from, G_FILE_TEST_IS_REGULAR) && !g_file_test (from, G_FILE_TEST_IS_SYMLINK))
         g_rename (from, to);
     }
-  g_autofree gchar *path = g_strdup_printf ("%s-0.log", mesh_build_config.launcher_name);
+  g_autofree gchar *path = g_strdup_printf ("MeshMC-0.log");
   g_autoptr (GFile) file = g_file_new_for_path (path);
   if (g_file_test (path, G_FILE_TEST_IS_SYMLINK) && !g_file_delete (file, NULL, error))
     return FALSE;
@@ -335,7 +332,7 @@ open_log (MeshApplication *app, GError **error)
       return FALSE;
     }
   g_log_set_default_handler (log_message, app);
-  g_message ("%s %s (%s)", mesh_build_config.launcher_name, mesh_build_config.version, mesh_build_config.git_commit);
+  g_message ("MeshMC %s (%s)", mesh_build_config.version, mesh_build_config.git_commit);
   g_message ("GTK %u.%u.%u, data directory %s", gtk_get_major_version (), gtk_get_minor_version (), gtk_get_micro_version (), app->directory);
   return TRUE;
 }
@@ -461,8 +458,6 @@ window_removed (GtkApplication *gtk, GtkWindow *window, MeshApplication *app)
       app->main = NULL;
       mesh_mac_menu_bar_update (gtk, app->services.settings, NULL);
     }
-  if (window == app->wizard)
-    app->wizard = NULL;
   GHashTableIter it;
   gpointer value;
   g_hash_table_iter_init (&it, app->windows);
@@ -671,39 +666,6 @@ install_menu_entry (MeshApplication *app)
 #endif
 }
 
-static void
-startup_finished (gpointer data)
-{
-  MeshApplication *app = data;
-  app->wizard = NULL;
-  gboolean requested = !g_queue_is_empty (&app->pending);
-  StartupRequest *request;
-  while ((request = g_queue_pop_head (&app->pending)))
-    {
-      g_autoptr (MeshInstance) instance = request->instance ? mesh_instance_list_find (app->services.instances, request->instance) : NULL;
-      if (instance)
-        {
-          g_autoptr (MeshQuickPlayTarget) target = request->server ? mesh_quick_play_multiplayer (request->server) : request->world ? mesh_quick_play_singleplayer (request->world)
-                                                                                                                                    : NULL;
-          mesh_application_launch (app, instance, app->main, !request->offline, FALSE, request->profile, request->name, target);
-        }
-      else
-        {
-          GtkWindow *window = mesh_application_main (app, TRUE);
-          if (request->instance)
-            {
-              g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "Instance '%1' could not be found."), (const gchar *[]){ request->instance, NULL });
-              mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), message);
-            }
-        }
-      if (request->import)
-        mesh_main_window_add_instance (mesh_application_main (app, TRUE), request->import);
-      startup_request_free (request);
-    }
-  if (!requested)
-    mesh_application_main (app, TRUE);
-}
-
 static gboolean
 begin_request (MeshApplication *app, StartupRequest *request, GError **error)
 {
@@ -716,15 +678,27 @@ begin_request (MeshApplication *app, StartupRequest *request, GError **error)
         }
       app->initialized = TRUE;
       install_menu_entry (app);
-      const MeshServices *s = &app->services;
-      app->wizard = mesh_setup_wizard_new (s->gtk, s->settings, s->runtimes, s->checker_jar,
-                                           s->binary_directory, s->ram, startup_finished, app);
     }
-  g_queue_push_tail (&app->pending, request);
-  if (app->wizard)
-    gtk_window_present (app->wizard);
+
+  g_autoptr (MeshInstance) instance = request->instance ? mesh_instance_list_find (app->services.instances, request->instance) : NULL;
+  if (instance)
+    {
+      g_autoptr (MeshQuickPlayTarget) target = request->server ? mesh_quick_play_multiplayer (request->server) : request->world ? mesh_quick_play_singleplayer (request->world)
+                                                                                                                                : NULL;
+      mesh_application_launch (app, instance, app->main, !request->offline, FALSE, request->profile, request->name, target);
+    }
   else
-    startup_finished (app);
+    {
+      GtkWindow *window = mesh_application_main (app, TRUE);
+      if (request->instance)
+        {
+          g_autofree gchar *message = mesh_format (C_ ("MainWindow|", "Instance '%1' could not be found."), (const gchar *[]){ request->instance, NULL });
+          mesh_custom_message_box_show (GTK_WIDGET (window), _ ("Error"), message);
+        }
+    }
+  if (request->import)
+    mesh_main_window_add_instance (mesh_application_main (app, TRUE), request->import);
+  startup_request_free (request);
   return TRUE;
 }
 
@@ -814,7 +788,7 @@ preferences_action (GSimpleAction *action, GVariant *value, gpointer data)
   (void) action;
   (void) value;
   MeshApplication *app = data;
-  if (app->initialized && !app->wizard)
+  if (app->initialized)
     mesh_application_show_settings (app, mesh_application_main (app, TRUE), NULL);
 }
 
@@ -874,12 +848,12 @@ default_data_directory (const gchar *binary, const gchar *root)
   g_autofree gchar *marker = g_build_filename (binary, "dontmovemacdata", NULL);
   if (g_file_test (marker, G_FILE_TEST_IS_REGULAR))
     return g_strdup (binary);
-  return g_build_filename (g_get_home_dir (), "Library", "Application Support", mesh_build_config.launcher_name, NULL);
+  return g_build_filename (g_get_home_dir (), "Library", "Application Support", "MeshMC", NULL);
 #else
   const gchar *portable_root = root;
   (void) binary;
   g_autofree gchar *marker = g_build_filename (portable_root, "portable.txt", NULL);
-  return g_file_test (marker, G_FILE_TEST_IS_REGULAR) ? g_strdup (portable_root) : g_build_filename (g_get_user_data_dir (), mesh_build_config.launcher_name, NULL);
+  return g_file_test (marker, G_FILE_TEST_IS_REGULAR) ? g_strdup (portable_root) : g_build_filename (g_get_user_data_dir (), "MeshMC", NULL);
 #endif
 }
 
@@ -910,7 +884,6 @@ application_clear (MeshApplication *app)
   g_clear_object (&s->gtk);
   g_clear_pointer (&app->windows, g_hash_table_unref);
   g_clear_pointer (&app->controllers, g_hash_table_unref);
-  g_queue_clear_full (&app->pending, (GDestroyNotify) startup_request_free);
   g_clear_object (&s->runtimes);
   g_clear_object (&s->accounts);
   g_clear_object (&s->capes);
@@ -968,7 +941,7 @@ mesh_application_run (gint argc, gchar **argv)
       return 1;
     }
 
-  g_set_application_name (mesh_build_config.launcher_display_name);
+  g_set_application_name ("MeshMC");
   app.program = g_steal_pointer (&program);
   app.binary = g_steal_pointer (&binary);
   app.root = root_path (app.binary);

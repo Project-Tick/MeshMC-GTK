@@ -27,12 +27,6 @@ G_BEGIN_DECLS
 
 typedef struct
 {
-  const gchar *launcher_name;
-  const gchar *launcher_display_name;
-  const gchar *launcher_copyright;
-  const gchar *launcher_domain;
-  const gchar *launcher_config_file;
-  const gchar *launcher_git;
   const gchar *version;
   const gchar *git_commit;
 

@@ -390,7 +390,7 @@ create_shortcut (ShortcutDialog *view, const gchar *path, GError **error)
     {
       g_autofree gchar *bin = g_path_get_dirname (program);
       g_autofree gchar *leaf = g_path_get_basename (bin);
-      g_autofree gchar *wrapper = g_build_filename (bin, "..", mesh_build_config.launcher_name, NULL);
+      g_autofree gchar *wrapper = g_build_filename (bin, "..", "MeshMC", NULL);
       if (g_str_equal (leaf, "bin") && g_file_test (wrapper, G_FILE_TEST_IS_EXECUTABLE))
         g_set_str (&program, wrapper);
     }
@@ -520,7 +520,7 @@ choose_path (GtkButton *button, GtkWindow *window)
   g_autoptr (GFile) initial = g_file_new_for_path (directory && *directory ? directory : g_get_home_dir ());
   gtk_file_dialog_set_initial_folder (chooser, initial);
   g_autofree gchar *name = mesh_instance_name (view->instance);
-  g_autofree gchar *display = g_strdup_printf ("%s - %s", name, mesh_build_config.launcher_display_name);
+  g_autofree gchar *display = g_strdup_printf ("%s - MeshMC", name);
   g_autofree gchar *stem = mesh_fs_clean_filename (display, '_');
   g_autofree gchar *suggested = g_strconcat (stem, extension (view), NULL);
   gtk_file_dialog_set_initial_name (chooser, suggested);

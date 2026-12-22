@@ -246,7 +246,7 @@ uploaded (GObject *source, GAsyncResult *result, gpointer data)
   (void) source;
   g_autoptr (MeshLogModel) model = data;
   g_autofree gchar *link = mesh_gui_upload_paste_finish (result, NULL);
-  g_autofree gchar *line = link ? g_strdup_printf ("%s: Log uploaded to: %s", mesh_build_config.launcher_name, link) : g_strdup_printf ("%s: Log upload failed!", mesh_build_config.launcher_name);
+  g_autofree gchar *line = link ? g_strdup_printf ("MeshMC: Log uploaded to: %s", link) : g_strdup_printf ("MeshMC: Log upload failed!");
   mesh_log_model_append (model, link ? MESH_LOG_LAUNCHER : MESH_LOG_ERROR, line);
 }
 
@@ -259,7 +259,7 @@ upload_answered (GObject *source, GAsyncResult *result, gpointer data)
   if (g_strcmp0 (response, "upload") != 0 || !model || !gtk_widget_get_root (page))
     return;
   g_autofree gchar *time = now ();
-  g_autofree gchar *line = g_strdup_printf ("%s: Log upload triggered at: %s", mesh_build_config.launcher_name, time);
+  g_autofree gchar *line = g_strdup_printf ("MeshMC: Log upload triggered at: %s", time);
   mesh_log_model_append (model, MESH_LOG_LAUNCHER, line);
   g_autofree gchar *text = mesh_log_model_to_text (model);
   mesh_gui_upload_paste_async (page, view_for (page)->session, page_settings (page), text, NULL, uploaded, g_object_ref (model));

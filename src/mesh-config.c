@@ -2,12 +2,6 @@
 #include "config.h"
 
 const MeshBuildConfig mesh_build_config = {
-  .launcher_name = "MeshMC",
-  .launcher_display_name = "MeshMC",
-  .launcher_copyright = "The Project Tick and MeshMC Contributors",
-  .launcher_domain = "projecttick.org",
-  .launcher_config_file = "meshmc.cfg",
-  .launcher_git = "https://gitlab.gnome.org/msduman/MeshMC",
   .version = PACKAGE_VERSION,
   .git_commit = GIT_COMMIT,
   .files_mirrors = (const gchar *const[]){ FILES_MIRRORS, NULL },
@@ -32,5 +26,5 @@ const MeshBuildConfig mesh_build_config = {
   .legacy_ftb_cdn_base_url = "https://dist.creeper.host/FTB2/",
   .atl_download_server_url = "https://download.nodecdn.net/containers/atl/",
   .technic_api_base_url = "https://api.technicpack.net/",
-  .technic_api_build = "multimc",
+  .technic_api_build = "meshmc",
 };
