@@ -1,3 +1,26 @@
+Version 14.0
+~~~~~~~~~~~~
+Released: 2026-12-24
+
+Also, this is an announcement: MeshMC Qt is no longer officially supported on Linux systems. We recommend switching to the GTK variant or moving to MultiMC instead.
+
+This is a stable release of GTK variant with the following changes:
+
+- Removed Windows support.
+- Fixed Java timestamps to ensure reproducible builds.
+- Added initial documentation has been added.
+- Added new screenshots.
+- Added initial Yelp support.
+- Updated GNOME HIG Compatibility.
+- Removed all Markdown files and swapped to RST.
+- Removed Custom macOS packaging.
+- Added screenshot tool.
+- Severed The Java downloader's connection to meta.projecttick.org.
+- MeshMC GTK is now being localized by Damned Lies.
+- MeshMC has been deeply branded.
+- Added native java install and selection system.
+- Fixed GNOME Builder Flatpak build issue.
+
 Version 13.1
 ~~~~~~~~~~~~
 Released: 2026-12-11
