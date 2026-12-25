@@ -3437,6 +3437,61 @@ mods_filter_and_toggle (void)
 }
 
 static void
+mods_page_loads_off_thread (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GError) error = NULL;
+  g_autofree gchar *root = g_dir_make_tmp ("meshmc-mod-page-async-XXXXXX", &error);
+  g_assert_no_error (error);
+  put (root, "instances/demo/instance.cfg", "InstanceType=OneSix\nname=Demo\n");
+  put (root, "instances/demo/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  g_autoptr (MeshInstanceList) instances = instances_new (root);
+  g_autoptr (MeshInstance) instance = mesh_instance_list_find (instances, "demo");
+  const gchar *game = mesh_instance_path (instance, MESH_INSTANCE_GAME_ROOT);
+  g_autofree gchar *directory = g_build_filename (game, "mods", NULL);
+  g_assert_true (mesh_fs_ensure_directory (directory, &error));
+  g_assert_no_error (error);
+  enum
+  {
+    MODS = 120
+  };
+  for (guint i = 0; i < MODS; ++i)
+    {
+      g_autofree gchar *id = g_strdup_printf ("fixture-%03u", i);
+      g_autofree gchar *json = g_strdup_printf (
+          "{\"schemaVersion\":1,\"id\":\"%s\",\"name\":\"%s\",\"version\":\"1\"}", id, id);
+      g_autoptr (GBytes) bytes = g_bytes_new_static (json, strlen (json));
+      const MeshZipEntry entry = { .name = "fabric.mod.json", .contents = bytes };
+      g_autofree gchar *file = g_strconcat (directory, G_DIR_SEPARATOR_S, id, ".jar", NULL);
+      g_assert_true (mesh_zip_write (file, &entry, 1, NULL, NULL, NULL, &error));
+      g_assert_no_error (error);
+    }
+  g_autoptr (MeshSettings) settings = mesh_settings_new ();
+  g_autoptr (MeshModFolder) folder = mesh_mod_folder_new (directory, MESH_MOD_FOLDER_MODS);
+  MeshPageSpec spec = mesh_mod_folder_page_new (instance, folder, settings, "mods", "Mods", "Loader-mods", MESH_CONTENT_MOD, NULL, NULL, NULL);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  adw_window_set_content (ADW_WINDOW (window), spec.content);
+  gtk_window_set_default_size (window, 600, 500);
+  gtk_window_present (window);
+  settle_window_layout ();
+  spec.opened (spec.content);
+  g_assert_cmpuint (g_list_model_get_n_items (mesh_mod_folder_model (folder)), ==, 0);
+  gint64 deadline = g_get_monotonic_time () + 30 * G_USEC_PER_SEC;
+  while (g_list_model_get_n_items (mesh_mod_folder_model (folder)) < MODS && g_get_monotonic_time () < deadline)
+    {
+      iterate ();
+      g_usleep (10000);
+    }
+  g_assert_cmpuint (g_list_model_get_n_items (mesh_mod_folder_model (folder)), ==, MODS);
+  spec.closed (spec.content);
+  gtk_window_destroy (window);
+  settle_window_layout ();
+  g_assert_true (mesh_fs_remove (root, &error));
+  g_assert_no_error (error);
+}
+
+static void
 screenshot_file_actions (void)
 {
   if (!requires_display (TRUE))
@@ -3649,6 +3704,7 @@ download_summary_ownership (void)
   g_ptr_array_add (selected, mesh_download_item_copy (&(MeshDownloadItem){ .origin = &mod }));
   g_autoptr (GPtrArray) dependencies = g_ptr_array_new_with_free_func (free_summary_dependency);
   MeshResolvedDependency *dependency = g_new0 (MeshResolvedDependency, 1);
+  dependency->required = TRUE; /* required dependencies are preselected for download */
   dependency->download = mesh_download_item_copy (&(MeshDownloadItem){ .origin = &library });
   g_ptr_array_add (dependencies, dependency);
   g_autoptr (GPtrArray) plan = NULL;
@@ -3962,6 +4018,7 @@ main (int argc, char **argv)
   g_test_add_func ("/instance-ui/managed-pack-local-preflight", managed_pack_local_preflight);
   g_test_add_func ("/instance-ui/new-component-validation", new_component_validation);
   g_test_add_func ("/instance-ui/mods-filter-and-toggle", mods_filter_and_toggle);
+  g_test_add_func ("/instance-ui/mods-page-loads-off-thread", mods_page_loads_off_thread);
   g_test_add_func ("/instance-ui/screenshot-file-actions", screenshot_file_actions);
   g_test_add_func ("/instance-ui/other-logs-read-and-delete", other_logs_read_and_delete);
   g_test_add_func ("/instance-ui/content-download-discard", content_download_discard);
