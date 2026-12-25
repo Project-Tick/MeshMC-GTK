@@ -1,5 +1,3 @@
-#version 150 core
-
 out vec4 finalColor;
 
 uniform vec3 baseColor;

@@ -131,11 +131,10 @@ mesh_skin_widget_init (MeshSkinWidget *self)
 {
   GtkGLArea *area = GTK_GL_AREA (self);
 #if GTK_CHECK_VERSION(4, 12, 0)
-  gtk_gl_area_set_allowed_apis (area, GDK_GL_API_GL);
+  gtk_gl_area_set_allowed_apis (area, GDK_GL_API_GL | GDK_GL_API_GLES);
 #else
-  gtk_gl_area_set_use_es (area, FALSE);
+  gtk_gl_area_set_use_es (area, -1);
 #endif
-  gtk_gl_area_set_required_version (area, 3, 2);
   gtk_gl_area_set_has_depth_buffer (area, TRUE);
   gtk_gl_area_set_auto_render (area, FALSE);
   self->skin = mesh_skin_placeholder ("placeholder_skin.png");

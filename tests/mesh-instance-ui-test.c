@@ -15,16 +15,21 @@
 #include "mesh-java-utils.h"
 #include "mesh-launcher-runtime.h"
 #include "mesh-minecraft-instance.h"
+#include "mesh-modrinth-content-model.h"
 #include "mesh-pack-browser-page.h"
 #include "mesh-pages.h"
 #include "mesh-quick-play-target.h"
 #include "mesh-skin-widget.h"
 #include "mesh-theme.h"
 #include "mesh-ui.h"
+#include "mesh-widgets.h"
 #include "mesh-windows.h"
 #include "mesh-zip.h"
 #ifdef GDK_WINDOWING_X11
 #include <gdk/x11/gdkx.h>
+#endif
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/wayland/gdkwayland.h>
 #endif
 #ifdef GDK_WINDOWING_MACOS
 #include <gdk/macos/gdkmacos.h>
@@ -37,9 +42,9 @@
 
 static gboolean display_available;
 
-#ifdef GDK_WINDOWING_X11
+#if defined(GDK_WINDOWING_X11) || defined(GDK_WINDOWING_WAYLAND)
 static GLogWriterOutput
-x11_test_log_writer (GLogLevelFlags level, const GLogField *fields, gsize n_fields, gpointer data)
+display_test_log_writer (GLogLevelFlags level, const GLogField *fields, gsize n_fields, gpointer data)
 {
   if ((level & G_LOG_LEVEL_MASK) == G_LOG_LEVEL_WARNING)
     {
@@ -54,9 +59,10 @@ x11_test_log_writer (GLogLevelFlags level, const GLogField *fields, gsize n_fiel
           else if (g_str_equal (fields[i].key, "MESSAGE"))
             message = fields[i].value;
         }
-      /* GDK 4.24 can warn about a duplicate submission under Xvfb. Keep it in the test log. */
       if (g_strcmp0 (domain, "Gdk") == 0 &&
-          g_strcmp0 (message, "gdk_frame_timings_submitted() called on submitted frame.") == 0)
+          (g_strcmp0 (message, "gdk_frame_timings_submitted() called on submitted frame.") == 0 ||
+           g_strcmp0 (message, "gdk_frame_timings_presented() called on already presented frame.") == 0 ||
+           g_str_has_prefix (message, "Duplicate call to gdk_frame_timings_presented()")))
         return g_log_writer_standard_streams (level & ~G_LOG_FLAG_FATAL, fields, n_fields, data);
     }
   return g_log_writer_default (level, fields, n_fields, data);
@@ -164,10 +170,20 @@ activate_titlebar_close (GtkWindow *window)
   GtkWidget *button = find_titlebar_close (GTK_WIDGET (window));
   g_assert_nonnull (button);
   g_assert_true (gtk_widget_is_sensitive (button));
-  graphene_rect_t bounds;
-  g_assert_true (gtk_widget_compute_bounds (button, GTK_WIDGET (window), &bounds));
-  GtkWidget *target = gtk_widget_pick (GTK_WIDGET (window), bounds.origin.x + bounds.size.width / 2,
-                                       bounds.origin.y + bounds.size.height / 2, GTK_PICK_DEFAULT);
+  GtkWidget *target = NULL;
+  gint64 deadline = g_get_monotonic_time () + 2 * G_USEC_PER_SEC;
+  do
+    {
+      graphene_rect_t bounds;
+      g_assert_true (gtk_widget_compute_bounds (button, GTK_WIDGET (window), &bounds));
+      target = gtk_widget_pick (GTK_WIDGET (window), bounds.origin.x + bounds.size.width / 2,
+                                bounds.origin.y + bounds.size.height / 2, GTK_PICK_DEFAULT);
+      if (target == button || (target && gtk_widget_is_ancestor (target, button)))
+        break;
+      iterate ();
+      g_usleep (10000);
+    }
+  while (g_get_monotonic_time () < deadline);
   g_assert_true (target == button || (target && gtk_widget_is_ancestor (target, button)));
   g_signal_emit_by_name (button, "clicked");
 #endif
@@ -1036,6 +1052,12 @@ profile_account_menu (void)
   g_assert_nonnull (make_default);
   g_assert_nonnull (refresh);
   g_assert_true (gtk_widget_is_sensitive (refresh));
+
+  GtkWidget *preview = find_widget (GTK_WIDGET (window), MESH_TYPE_SKIN_WIDGET, NULL);
+  g_assert_nonnull (preview);
+  g_assert_true (gtk_widget_get_realized (preview));
+  g_assert_no_error (gtk_gl_area_get_error (GTK_GL_AREA (preview)));
+
   g_assert_true (gtk_widget_activate_action (menu, "account.set-default", NULL));
   g_assert_true (mesh_account_list_default (accounts) == selected);
   g_assert_false (gtk_widget_is_sensitive (make_default));
@@ -3727,13 +3749,7 @@ skin_render (void)
   iterate ();
   GtkGLArea *area = GTK_GL_AREA (widget);
   gtk_gl_area_make_current (area);
-  const GError *error = gtk_gl_area_get_error (area);
-  if (error)
-    {
-      g_test_skip (error->message);
-      gtk_window_destroy (window);
-      return;
-    }
+  g_assert_no_error (gtk_gl_area_get_error (area));
   gtk_gl_area_attach_buffers (area);
   gboolean drawn = FALSE;
   g_signal_emit_by_name (area, "render", gtk_gl_area_get_context (area), &drawn);
@@ -3751,6 +3767,129 @@ skin_render (void)
   gtk_window_destroy (window);
 }
 
+static void
+description_image_response (SoupServer *server, SoupServerMessage *message, const gchar *path, GHashTable *query, gpointer data)
+{
+  (void) server;
+  (void) path;
+  (void) query;
+  soup_server_message_set_status (message, SOUP_STATUS_OK, NULL);
+  soup_server_message_set_response (message, "image/png", SOUP_MEMORY_COPY, g_bytes_get_data (data, NULL),
+                                    g_bytes_get_size (data));
+}
+
+static void
+project_description_markdown (void)
+{
+  if (!requires_display (TRUE))
+    return;
+  g_autoptr (GdkPixbuf) banner = gdk_pixbuf_new (GDK_COLORSPACE_RGB, FALSE, 8, 120, 40);
+  gdk_pixbuf_fill (banner, 0x3465a4ff);
+  g_autoptr (GError) error = NULL;
+  gchar *png_data = NULL;
+  gsize png_size = 0;
+  g_assert_true (gdk_pixbuf_save_to_buffer (banner, &png_data, &png_size, "png", &error, NULL));
+  g_assert_no_error (error);
+  g_autoptr (GBytes) png = g_bytes_new_take (png_data, png_size);
+  g_autoptr (SoupServer) server = soup_server_new (NULL, &error);
+  g_assert_no_error (error);
+  soup_server_add_handler (server, NULL, description_image_response, png, NULL);
+  if (!soup_server_listen_local (server, 0, SOUP_SERVER_LISTEN_IPV4_ONLY, &error))
+    {
+      g_test_skip (error->message);
+      return;
+    }
+  GSList *uris = soup_server_get_uris (server);
+  g_autoptr (GUri) base = g_uri_ref (uris->data);
+  g_slist_free_full (uris, (GDestroyNotify) g_uri_unref);
+  g_autofree gchar *image_uri = g_uri_to_string (base);
+  g_autofree gchar *markdown = g_strconcat (
+      "Sodium is a powerful optimization mod for the Minecraft client, which greatly improves frame rates.\n"
+      "\n"
+      "<center> <img src=\"",
+      image_uri, "\" alt=\"Sodium 0.4 Comparison\"></img> <p> spacing </p> </center>\n"
+                 "\n"
+                 "<h1 id=\"installation\">📥 Installation Guide</h1>\n"
+                 "Sodium is available for **multiple mod loaders**, and you should generally not need to `configure` anything.\n",
+      NULL);
+  g_autofree gchar *html = mesh_modrinth_render_description (markdown);
+  g_assert_nonnull (html);
+  g_autofree gchar *expected_img = g_strconcat ("<img src=\"", image_uri, NULL);
+  g_assert_nonnull (strstr (html, expected_img));
+  g_assert_null (strstr (html, "&lt;img"));
+  g_assert_null (strstr (html, "&lt;center&gt;"));
+
+  g_autoptr (SoupSession) session = soup_session_new ();
+  GtkWidget *page = mesh_project_description_page_new (session, NULL);
+  GtkWindow *window = GTK_WINDOW (adw_window_new ());
+  gtk_window_set_default_size (window, 400, 350);
+  adw_window_set_content (ADW_WINDOW (window), page);
+  gtk_window_present (window);
+  iterate ();
+  mesh_project_description_page_set_html (page, html, NULL);
+  settle_window_layout ();
+
+  GtkTextView *text = GTK_TEXT_VIEW (find_widget (page, GTK_TYPE_TEXT_VIEW, NULL));
+  g_assert_nonnull (text);
+  GtkTextBuffer *buffer = gtk_text_view_get_buffer (text);
+  GtkTextIter start, end;
+  gtk_text_buffer_get_bounds (buffer, &start, &end);
+  g_autofree gchar *rendered = gtk_text_buffer_get_text (buffer, &start, &end, FALSE);
+  /* The embedded markup is rendered, not displayed as literal text. */
+  g_assert_null (strstr (rendered, "<img"));
+  g_assert_null (strstr (rendered, "<center>"));
+  g_assert_null (strstr (rendered, "<h1"));
+  g_assert_null (strstr (rendered, "&lt;"));
+  g_assert_nonnull (strstr (rendered, "Sodium is a powerful optimization mod"));
+  g_assert_nonnull (strstr (rendered, "Installation Guide"));
+  g_assert_nonnull (strstr (rendered, "multiple mod loaders"));
+  g_assert_nonnull (strstr (rendered, "configure"));
+
+  /* Headings from the markup keep the heading style, markdown emphasis is styled. */
+  static const struct
+  {
+    const gchar *text;
+    const gchar *tag;
+  } styled_words[] = {
+    { "Installation Guide", "heading" },
+    { "multiple mod loaders", "bold" },
+    { "configure", "code" },
+  };
+  GtkTextTagTable *tag_table = gtk_text_buffer_get_tag_table (buffer);
+  for (gsize i = 0; i < G_N_ELEMENTS (styled_words); ++i)
+    {
+      const gchar *found = strstr (rendered, styled_words[i].text);
+      g_assert_nonnull (found);
+      GtkTextIter at;
+      gtk_text_buffer_get_iter_at_offset (buffer, &at, (gint) (found - rendered));
+      GSList *tags = gtk_text_iter_get_tags (&at);
+      g_assert_nonnull (g_slist_find (tags, gtk_text_tag_table_lookup (tag_table, styled_words[i].tag)));
+      g_slist_free (tags);
+    }
+
+  /* The downloaded image becomes a visible, sized inline picture: the text
+   * view must reserve real space for it (a bare GtkPicture measures 0x0). */
+  GtkWidget *picture = NULL;
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (g_get_monotonic_time () < deadline)
+    {
+      for (GtkWidget *child = gtk_widget_get_first_child (GTK_WIDGET (text)); child; child = gtk_widget_get_next_sibling (child))
+        if (GTK_IS_PICTURE (child))
+          picture = child;
+      if (picture && gtk_widget_get_visible (picture) && gtk_widget_get_width (picture) > 2 && gtk_widget_get_height (picture) > 2)
+        break;
+      iterate ();
+      g_usleep (50000);
+    }
+  g_assert_nonnull (picture);
+  g_assert_true (gtk_widget_get_visible (picture));
+  g_assert_cmpint (gtk_widget_get_width (picture), >, 2);
+  g_assert_cmpint (gtk_widget_get_height (picture), >, 2);
+  g_test_message ("picture allocated %dx%d", gtk_widget_get_width (picture), gtk_widget_get_height (picture));
+  gtk_window_destroy (window);
+  settle_window_layout ();
+}
+
 int
 main (int argc, char **argv)
 {
@@ -3764,9 +3903,16 @@ main (int argc, char **argv)
     g_assert_true (display_available);
   if (display_available)
     {
-#ifdef GDK_WINDOWING_X11
-      if (GDK_IS_X11_DISPLAY (gdk_display_get_default ()))
-        g_log_set_writer_func (x11_test_log_writer, NULL, NULL);
+#if defined(GDK_WINDOWING_X11) || defined(GDK_WINDOWING_WAYLAND)
+      if (
+#if defined(GDK_WINDOWING_X11)
+          GDK_IS_X11_DISPLAY (gdk_display_get_default ()) ||
+#endif
+#if defined(GDK_WINDOWING_WAYLAND)
+          GDK_IS_WAYLAND_DISPLAY (gdk_display_get_default ()) ||
+#endif
+          FALSE)
+        g_log_set_writer_func (display_test_log_writer, NULL, NULL);
 #endif
       adw_init ();
       mesh_gui_configure_text_focus (gdk_display_get_default ());
@@ -3821,5 +3967,6 @@ main (int argc, char **argv)
   g_test_add_func ("/instance-ui/content-download-discard", content_download_discard);
   g_test_add_func ("/instance-ui/download-summary-ownership", download_summary_ownership);
   g_test_add_func ("/instance-ui/skin-render", skin_render);
+  g_test_add_func ("/instance-ui/project-description-markdown", project_description_markdown);
   return g_test_run ();
 }
