@@ -54,16 +54,20 @@ struct _MeshSkinRenderer
 };
 
 static GLuint
-shader (const gchar *name, GLenum type, GError **error)
+shader (const gchar *name, GLenum type, gboolean gles, GError **error)
 {
   g_autoptr (GBytes) bytes = mesh_skin_resource ("shaders", name, error);
   if (!bytes)
     return 0;
   gsize size;
   const GLchar *source = g_bytes_get_data (bytes, &size);
-  const GLint length = size;
+  const GLchar *header = gles
+                             ? (const GLchar *) "#version 300 es\nprecision highp float;\nprecision highp int;\n"
+                             : (const GLchar *) "#version 150 core\n";
+  const GLchar *sources[] = { header, source };
+  const GLint lengths[] = { (GLint) strlen ((const gchar *) header), (GLint) size };
   GLuint id = glCreateShader (type);
-  glShaderSource (id, 1, &source, &length);
+  glShaderSource (id, G_N_ELEMENTS (sources), sources, lengths);
   glCompileShader (id);
   GLint ok;
   glGetShaderiv (id, GL_COMPILE_STATUS, &ok);
@@ -79,12 +83,12 @@ shader (const gchar *name, GLenum type, GError **error)
 }
 
 static GLuint
-program (const gchar *vertex, const gchar *fragment, const gchar *const *attributes, GError **error)
+program (const gchar *vertex, const gchar *fragment, const gchar *const *attributes, gboolean gles, GError **error)
 {
-  GLuint vs = shader (vertex, GL_VERTEX_SHADER, error);
+  GLuint vs = shader (vertex, GL_VERTEX_SHADER, gles, error);
   if (!vs)
     return 0;
-  GLuint fs = shader (fragment, GL_FRAGMENT_SHADER, error);
+  GLuint fs = shader (fragment, GL_FRAGMENT_SHADER, gles, error);
   if (!fs)
     {
       glDeleteShader (vs);
@@ -118,11 +122,13 @@ mesh_skin_renderer_new (GError **error)
   renderer->vertices = g_array_new (FALSE, FALSE, sizeof (Vertex));
   renderer->indices = g_array_new (FALSE, FALSE, sizeof (GLuint));
   renderer->translucent = g_array_new (FALSE, FALSE, sizeof (Triangle));
+  GdkGLContext *context = gdk_gl_context_get_current ();
+  gboolean gles = context && gdk_gl_context_get_api (context) == GDK_GL_API_GLES;
   const gchar *attributes[] = { "position", "texcoords", "texnr", "transparency", NULL };
   const gchar *bg_attributes[] = { "position", NULL };
-  renderer->program = program ("skin.vert", "skin.frag", attributes, error);
+  renderer->program = program ("skin.vert", "skin.frag", attributes, gles, error);
   if (renderer->program)
-    renderer->background = program ("bg.vert", "bg.frag", bg_attributes, error);
+    renderer->background = program ("bg.vert", "bg.frag", bg_attributes, gles, error);
   if (!renderer->background)
     {
       mesh_skin_renderer_free (renderer);

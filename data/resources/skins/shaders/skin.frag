@@ -1,5 +1,3 @@
-#version 150 core
-
 in vec2 texCoord;
 flat in int texID;
 flat in int texTransparency;

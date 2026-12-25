@@ -2,6 +2,7 @@
 #include "mesh-file-system.h"
 #include "mesh-json.h"
 #include "mesh-mod-update-check-task.h"
+#include "mesh-modrinth-content-model.h"
 #include "mesh-pack-layout.h"
 #include "mesh-zip.h"
 
@@ -219,6 +220,39 @@ mod_update_check (gconstpointer data)
 }
 #endif
 
+static void
+modrinth_description_rendering (void)
+{
+  const gchar *markdown =
+      "Sodium is a powerful optimization mod for the Minecraft client.\n"
+      "\n"
+      "<center> <img src=\"https://cdn.modrinth.com/data/AANobbMI/images/5ca2e8f6c72f3d543dd3dc95b706964c5678d80e.png\" alt=\"Sodium 0.4 Comparison\"></img> <p> spacing </p> </center>\n"
+      "\n"
+      "<h1 id=\"installation\">📥 Installation Guide</h1>\n"
+      "If you would like to **support** development, consider `buying a coffee`.\n"
+      "\n"
+      "```\n"
+      "Place Sodium into your mods folder like anything else.\n"
+      "```\n"
+      "\n"
+      "The mod *optimizes* rendering ~~drastically~~: see <https://modrinth.com/mod/sodium>.\n"
+      "Count 1 < 2 or a & b.\n";
+  g_autofree gchar *html = mesh_modrinth_render_description (markdown);
+  g_assert_nonnull (html);
+  g_assert_nonnull (strstr (html, "<img src=\"https://cdn.modrinth.com/data/AANobbMI/images/5ca2e8f6c72f3d543dd3dc95b706964c5678d80e.png\""));
+  g_assert_nonnull (strstr (html, "<h1 id=\"installation\">📥 Installation Guide</h1>"));
+  g_assert_null (strstr (html, "&lt;img"));
+  g_assert_null (strstr (html, "&lt;center&gt;"));
+  g_assert_nonnull (strstr (html, "<strong>support</strong>"));
+  g_assert_nonnull (strstr (html, "<code>buying a coffee</code>"));
+  g_assert_nonnull (strstr (html, "<em>optimizes</em>"));
+  g_assert_nonnull (strstr (html, "<del>drastically</del>"));
+  g_assert_nonnull (strstr (html, "<pre><code>Place Sodium into your mods folder"));
+  g_assert_nonnull (strstr (html, "href=\"https://modrinth.com/mod/sodium\""));
+  g_assert_nonnull (strstr (html, "1 &lt; 2 or a &amp; b"));
+  g_assert_null (strstr (html, "1 < 2"));
+}
+
 int
 main (int argc, char **argv)
 {
@@ -236,6 +270,7 @@ main (int argc, char **argv)
   g_test_add_data_func ("/content-layout/mismatched-roots", &mismatched_roots, pack_layout);
   g_test_add_data_func ("/content-layout/resource-pack", &resources, pack_layout);
   g_test_add_func ("/content-list/export-formats", list_export_formats);
+  g_test_add_func ("/content-modrinth/description-rendering", modrinth_description_rendering);
 #ifdef MESH_MODPLATFORM_HTTP
   g_test_add_data_func ("/content-update/check", NULL, mod_update_check);
   g_test_add_data_func ("/content-update/abort", GINT_TO_POINTER (TRUE), mod_update_check);

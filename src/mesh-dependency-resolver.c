@@ -248,7 +248,7 @@ resolve (MeshDependencyResolver *resolver, Resolution *state, MeshResolvedDepend
   MeshContentProjectInfo fallback = { .id = project_id };
   if (version)
     entry->download = mesh_content_version_download (entry->provider, version, info ? info : &fallback);
-  if (!entry->download && !g_cancellable_is_cancelled (cancel))
+  if (!entry->download && entry->required && !g_cancellable_is_cancelled (cancel))
     {
       const MeshContentProvider alternate = entry->provider == MESH_CONTENT_CURSEFORGE ? MESH_CONTENT_MODRINTH : MESH_CONTENT_CURSEFORGE;
       g_autoptr (MeshContentProject) other = alternate_project (alternate, info, cancel);

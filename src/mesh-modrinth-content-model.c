@@ -99,8 +99,12 @@ mesh_modrinth_render_description (const gchar *markdown)
 {
   if (!markdown || !*markdown)
     return g_strdup ("");
-  hoedown_renderer *renderer = hoedown_html_renderer_new (HOEDOWN_HTML_ESCAPE, 0);
-  hoedown_document *document = hoedown_document_new (renderer, HOEDOWN_EXT_TABLES, 8);
+  hoedown_renderer *renderer = hoedown_html_renderer_new (0, 0);
+  hoedown_document *document = hoedown_document_new (renderer,
+                                                     HOEDOWN_EXT_TABLES | HOEDOWN_EXT_FENCED_CODE |
+                                                         HOEDOWN_EXT_AUTOLINK | HOEDOWN_EXT_STRIKETHROUGH |
+                                                         HOEDOWN_EXT_NO_INTRA_EMPHASIS,
+                                                     16);
   hoedown_buffer *body = hoedown_buffer_new (4096);
   hoedown_document_render (document, body, (const uint8_t *) markdown, strlen (markdown));
   gchar *html = g_strdup (hoedown_buffer_cstr (body));

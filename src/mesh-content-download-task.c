@@ -331,16 +331,19 @@ commit (MeshContentDownloadTask *self, Transfer *transfer, GError **error)
 }
 
 static void
+folder_reloaded (GObject *source, GAsyncResult *result, gpointer data)
+{
+  (void) data;
+  mesh_mod_folder_reload_finish (MESH_MOD_FOLDER (source), result, NULL);
+}
+
+static void
 finish_run (MeshContentDownloadTask *self, const GError *error)
 {
   MeshTask *task = MESH_TASK (self);
   g_autoptr (GError) result = error ? g_error_copy (error) : NULL;
   if (self->completed)
-    {
-      g_autoptr (GError) reload_error = NULL;
-      if (!mesh_mod_folder_reload (self->folder, &reload_error) && !result)
-        result = g_steal_pointer (&reload_error);
-    }
+    mesh_mod_folder_reload_async (self->folder, NULL, folder_reloaded, NULL);
   clear_run (self);
   g_object_set_data (G_OBJECT (self->folder), "mesh-content-download", NULL);
   if (g_cancellable_is_cancelled (mesh_task_cancellable (task)))

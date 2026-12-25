@@ -968,13 +968,26 @@ visible (GtkWidget *page)
 }
 
 static void
+folder_reloaded (GObject *source, GAsyncResult *result, gpointer data)
+{
+  g_autoptr (GtkWidget) page = data;
+  g_autoptr (GError) error = NULL;
+  if (!mesh_mod_folder_reload_finish (MESH_MOD_FOLDER (source), result, &error) && gtk_widget_get_root (page))
+    local_error (page, error);
+}
+
+static void
 opened (GtkWidget *page)
 {
   ModFolderPage *view = view_for (page);
   view->opened = TRUE;
   g_autoptr (GError) error = NULL;
   if (!mesh_mod_folder_watch (view->folder, TRUE, &error))
-    local_error (page, error);
+    {
+      local_error (page, error);
+      return;
+    }
+  mesh_mod_folder_reload_async (view->folder, NULL, folder_reloaded, g_object_ref (page));
   update_actions (page);
 }
 

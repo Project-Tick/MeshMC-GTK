@@ -65,6 +65,14 @@ mod_install_and_sidecars (void)
   g_assert_true (mesh_mod_folder_install (folder, source, &error));
   g_assert_no_error (error);
   GListModel *model = mesh_mod_folder_model (folder);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (g_list_model_get_n_items (model) < 1 && g_get_monotonic_time () < deadline)
+    {
+      while (g_main_context_iteration (NULL, FALSE))
+        {
+        }
+      g_usleep (10000);
+    }
   g_assert_cmpuint (g_list_model_get_n_items (model), ==, 1);
   g_autoptr (MeshMod) mod = g_list_model_get_item (model, 0);
   g_assert_cmpstr (mesh_mod_name (mod), ==, "Fabric example");
@@ -246,6 +254,14 @@ remote_update (void)
   g_assert_cmpstr (stored->version_id, ==, "incoming");
   g_assert_cmpstr (stored->sha1, ==, checksum);
   GListModel *model = mesh_mod_folder_model (folder);
+  gint64 deadline = g_get_monotonic_time () + 5 * G_USEC_PER_SEC;
+  while (g_list_model_get_n_items (model) < 1 && g_get_monotonic_time () < deadline)
+    {
+      while (g_main_context_iteration (NULL, FALSE))
+        {
+        }
+      g_usleep (10000);
+    }
   g_assert_cmpuint (g_list_model_get_n_items (model), ==, 1);
   g_autoptr (MeshMod) mod = g_list_model_get_item (model, 0);
   g_assert_false (mesh_mod_enabled (mod));

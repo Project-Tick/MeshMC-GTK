@@ -193,7 +193,7 @@ mesh_mod_folder_watch (MeshModFolder *folder, gboolean enabled, GError **error)
     return FALSE;
   g_autoptr (GFile) path = g_file_new_for_path (folder->path);
   g_autoptr (GFileMonitor) monitor = g_file_monitor_directory (path, G_FILE_MONITOR_WATCH_MOVES, NULL, error);
-  if (!monitor || !mesh_mod_folder_reload (folder, error))
+  if (!monitor)
     return FALSE;
   folder->monitor = g_steal_pointer (&monitor);
   g_signal_connect_object (folder->monitor, "changed", G_CALLBACK (directory_changed), folder, 0);
@@ -267,8 +267,8 @@ copy_regular (const gchar *source, const gchar *path, GChecksum *checksum, gint6
   return g_output_stream_close (G_OUTPUT_STREAM (out), NULL, error);
 }
 
-gboolean
-mesh_mod_folder_install (MeshModFolder *folder, const gchar *path, GError **error)
+static gboolean
+install_file (MeshModFolder *folder, const gchar *path, GError **error)
 {
   if (!writable (folder, error))
     return FALSE;
@@ -318,11 +318,20 @@ mesh_mod_folder_install (MeshModFolder *folder, const gchar *path, GError **erro
       };
       if (!mesh_mod_metadata_index_put (folder->metadata, &origin, error))
         {
-          mesh_mod_folder_reload (folder, NULL);
+          mesh_mod_folder_reload_async (folder, NULL, monitor_done, NULL);
           return FALSE;
         }
     }
-  return mesh_mod_folder_reload (folder, error);
+  return TRUE;
+}
+
+gboolean
+mesh_mod_folder_install (MeshModFolder *folder, const gchar *path, GError **error)
+{
+  if (!install_file (folder, path, error))
+    return FALSE;
+  mesh_mod_folder_reload_async (folder, NULL, monitor_done, NULL);
+  return TRUE;
 }
 
 static MeshMod *
@@ -363,8 +372,9 @@ mesh_mod_folder_import_files (MeshModFolder *folder, GSList *files, GError **err
   for (GSList *item = files; item; item = item->next)
     {
       g_autofree gchar *path = g_file_get_path (item->data);
-      if (path && !mesh_mod_folder_install (folder, path, error))
+      if (path && !install_file (folder, path, error))
         return FALSE;
     }
+  mesh_mod_folder_reload_async (folder, NULL, monitor_done, NULL);
   return TRUE;
 }

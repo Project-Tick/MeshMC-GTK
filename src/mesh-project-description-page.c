@@ -122,6 +122,7 @@ update_pictures (GtkWidget *widget)
       g_autoptr (GdkTexture) texture = gdk_memory_texture_new (width, height, format, pixels,
                                                                (gsize) gdk_pixbuf_get_rowstride (scaled));
       gtk_picture_set_paintable (picture->widget, GDK_PAINTABLE (texture));
+      gtk_widget_set_size_request (GTK_WIDGET (picture->widget), width, height);
       gtk_widget_set_visible (GTK_WIDGET (picture->widget), TRUE);
     }
 }

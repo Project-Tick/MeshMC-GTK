@@ -149,7 +149,7 @@ detail (GtkBox *box, const gchar *message, const gchar *value)
 }
 
 static void
-append_download (AdwAlertDialog *dialog, const MeshDownloadItem *download, GPtrArray *requires, gboolean active)
+append_download (AdwAlertDialog *dialog, const MeshDownloadItem *download, GPtrArray *requires, gboolean active, const gchar *inactive_hint)
 {
   SummaryDialog *summary = summary_dialog (dialog);
   const MeshModOrigin *origin = download->origin;
@@ -159,8 +159,8 @@ append_download (AdwAlertDialog *dialog, const MeshDownloadItem *download, GPtrA
   row->check = GTK_CHECK_BUTTON (gtk_check_button_new ());
   gtk_widget_set_valign (GTK_WIDGET (row->check), GTK_ALIGN_START);
   gtk_check_button_set_active (row->check, active);
-  if (!active)
-    gtk_widget_set_tooltip_text (GTK_WIDGET (row->check), C_ ("DownloadSummaryDialog|", "Unticked because a version of this is already installed. Tick it to replace that version."));
+  if (!active && inactive_hint)
+    gtk_widget_set_tooltip_text (GTK_WIDGET (row->check), inactive_hint);
   gtk_box_append (GTK_BOX (wrapper), GTK_WIDGET (row->check));
 
   const gchar *name = origin->name && *origin->name ? origin->name : origin->filename;
@@ -298,13 +298,19 @@ mesh_download_summary_dialog_choose (GtkWidget *parent, const GPtrArray *selecte
 
   g_autoptr (GPtrArray) downloads = sorted_view (selected, download_by_name);
   for (guint i = 0; i < downloads->len; ++i)
-    append_download (dialog, downloads->pdata[i], NULL, TRUE);
+    append_download (dialog, downloads->pdata[i], NULL, TRUE, NULL);
   g_autoptr (GPtrArray) ordered = sorted_view (dependencies, dependency_by_name);
   for (guint i = 0; i < ordered->len; ++i)
     {
       const MeshResolvedDependency *dependency = ordered->pdata[i];
       if (dependency->download)
-        append_download (dialog, dependency->download, dependency->required_by, !dependency->maybe_installed);
+        {
+          const gboolean active = dependency->required && !dependency->maybe_installed;
+          const gchar *hint = active                        ? NULL
+                              : dependency->maybe_installed ? C_ ("DownloadSummaryDialog|", "Unticked because a version of this is already installed. Tick it to replace that version.")
+                                                            : C_ ("DownloadSummaryDialog|", "Optional dependency. Tick to include it.");
+          append_download (dialog, dependency->download, dependency->required_by, active, hint);
+        }
       else
         {
           GtkBox *missing = GTK_BOX (gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8));
