@@ -362,11 +362,8 @@ mesh_minecraft_instance_java_arguments (MeshMinecraftInstance *instance)
     }
   gint64 min = mesh_instance_setting_integer (base, "MinMemAlloc");
   gint64 max = mesh_instance_setting_integer (base, "MaxMemAlloc");
-  if (min > 0 && max > 0)
-    {
-      g_ptr_array_add (args, g_strdup_printf ("-Xms%" G_GINT64_FORMAT "m", MIN (min, max)));
-      g_ptr_array_add (args, g_strdup_printf ("-Xmx%" G_GINT64_FORMAT "m", MAX (min, max)));
-    }
+  g_ptr_array_add (args, g_strdup_printf ("-Xms%" G_GINT64_FORMAT "m", MIN (min, max)));
+  g_ptr_array_add (args, g_strdup_printf ("-Xmx%" G_GINT64_FORMAT "m", MAX (min, max)));
   const MeshJavaCheckResult *java = mesh_launch_task_java (mesh_instance_launch_task (base));
   g_autofree gchar *version_text = java ? NULL : mesh_instance_setting_string (base, "JavaVersion", "");
   g_auto (MeshJavaVersion) fallback = java ? (MeshJavaVersion){ 0 } : mesh_java_version_parse (version_text);
