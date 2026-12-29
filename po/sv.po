@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MeshMC\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/msduman/MeshMC/-/work_items\n"
-"POT-Creation-Date: 2026-12-15 18:02+0000\n"
-"PO-Revision-Date: 2026-12-16 21:57+0100\n"
+"POT-Creation-Date: 2026-12-25 13:19+0000\n"
+"PO-Revision-Date: 2026-12-22 21:35+0100\n"
 "Last-Translator: Anders Jonsson <anders.jonsson@norsjovallen.se>\n"
 "Language-Team: Swedish <tp-sv@listor.tp-sv.se>\n"
 "Language: sv\n"
@@ -45,15 +45,14 @@ msgstr "Öppna verifieringssidan, ange sedan koden nedan."
 
 #: src/mesh-accounts-dialog.c:547 src/mesh-accounts-dialog.c:560
 #: src/mesh-accounts-dialog.c:612 src/mesh-accounts-dialog.c:628
-#: src/mesh-application.c:586 src/mesh-application.c:616
-#: src/mesh-application.c:625 src/mesh-application.c:696
+#: src/mesh-application.c:581 src/mesh-application.c:611
+#: src/mesh-application.c:620 src/mesh-application.c:696
 #: src/mesh-blocked-mods-dialog.c:115 src/mesh-download-content-dialog.c:317
 #: src/mesh-ftb-legacy-page.c:290 src/mesh-instance-window.c:52
 #: src/mesh-instance-window.c:138 src/mesh-mod-folder-page.c:228
 #: src/mesh-new-instance-dialog.c:184 src/mesh-new-instance-dialog.c:199
 #: src/mesh-new-instance-dialog.c:235 src/mesh-page-dialog.c:46
-#: src/mesh-servers-page.c:364 src/mesh-setup-wizard.c:81
-#: src/mesh-world-list-page.c:98
+#: src/mesh-servers-page.c:364 src/mesh-world-list-page.c:98
 msgid "Error"
 msgstr "Fel"
 
@@ -212,13 +211,13 @@ msgstr "Sidåtgärder"
 msgid "More Actions"
 msgstr "Fler åtgärder"
 
-#: src/mesh-application.c:522 src/mesh-main-window.c:470
+#: src/mesh-application.c:517 src/mesh-main-window.c:470
 #: src/mesh-main-window.c:1086
 msgctxt "MainWindow|"
 msgid "Preferences"
 msgstr "Inställningar"
 
-#: src/mesh-application.c:624
+#: src/mesh-application.c:619
 msgctxt "MainWindow|"
 msgid "Account '%1' could not be found."
 msgstr "Kontot ”%1” kunde inte hittas."
@@ -239,8 +238,8 @@ msgstr "Varning"
 
 #: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:481
 #: src/mesh-export-pack-dialog.c:213 src/mesh-ftb-legacy-page.c:331
-#: src/mesh-java-download-dialog.c:563 src/mesh-java-settings-widget.c:381
-#: src/mesh-launcher-page.c:220 src/mesh-log-page.c:233 src/mesh-log-pages.h:95
+#: src/mesh-java-download-dialog.c:546 src/mesh-launcher-page.c:220
+#: src/mesh-log-page.c:233 src/mesh-log-pages.h:95
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
 #: src/mesh-other-logs-page.c:326 src/mesh-screenshots-page.c:202
 #: src/mesh-screenshots-page.c:450
@@ -249,8 +248,8 @@ msgstr "Nej"
 
 #: src/mesh-atl-optional-mod-dialog.c:162 src/mesh-create-shortcut-dialog.c:481
 #: src/mesh-export-pack-dialog.c:213 src/mesh-ftb-legacy-page.c:331
-#: src/mesh-java-download-dialog.c:563 src/mesh-java-settings-widget.c:381
-#: src/mesh-launcher-page.c:220 src/mesh-log-page.c:233 src/mesh-log-pages.h:95
+#: src/mesh-java-download-dialog.c:546 src/mesh-launcher-page.c:220
+#: src/mesh-log-page.c:233 src/mesh-log-pages.h:95
 #: src/mesh-managed-pack-page.c:527 src/mesh-managed-pack-page.c:571
 #: src/mesh-other-logs-page.c:326 src/mesh-screenshots-page.c:202
 #: src/mesh-screenshots-page.c:450
@@ -413,8 +412,49 @@ msgctxt "CapesModel|"
 msgid "Nothing"
 msgstr "Ingenting"
 
+#: src/mesh-check-java.c:201
+#, c-format
+msgid ""
+"No compatible Java %d runtime could be installed. Check the launch log for "
+"details."
+msgstr ""
+"Ingen kompatibel Java %d-exekveringsmiljö kunde installeras. Kontrollera "
+"startloggen för detaljer."
+
+#: src/mesh-check-java.c:201
+msgid "No compatible Java runtime was found."
+msgstr "Ingen kompatibel Java-exekveringsmiljö hittades."
+
+#: src/mesh-check-java.c:322
+msgid "Downloading Java…"
+msgstr "Hämtar Java…"
+
+#: src/mesh-check-java.c:353
+msgid "Finding a Java download…"
+msgstr "Söker en Java-hämtning…"
+
+#: src/mesh-check-java.c:430
+msgid "Looking for installed Java runtimes…"
+msgstr "Söker efter installerade Java-exekveringsmiljöer…"
+
+#: src/mesh-check-java.c:501
+msgid "Checking the selected Java runtime…"
+msgstr "Kontrollerar den valda Java-exekveringsmiljön…"
+
+#: src/mesh-check-java.c:538
+msgid "Minecraft metadata is missing."
+msgstr "Minecraft-metadata saknas."
+
+#: src/mesh-check-java.c:567
+msgid "Loading Minecraft metadata…"
+msgstr "Läser in Minecraft-metadata…"
+
+#: src/mesh-check-java.c:573
+msgid "Could not load Minecraft metadata."
+msgstr "Kunde inte läsa in Minecraft-metadata."
+
 # TODO: ngettext
-#: src/mesh-content-download-task.c:556
+#: src/mesh-content-download-task.c:559
 msgctxt "ContentDownloadTask|"
 msgid "Downloading %1 file(s)..."
 msgstr "Hämtar %1 fil(er)…"
@@ -932,15 +972,6 @@ msgstr "Hjälp"
 msgid "Review the selection before downloading"
 msgstr "Granska urvalet före hämtning"
 
-#: src/mesh-download-summary-dialog.c:163
-msgctxt "DownloadSummaryDialog|"
-msgid ""
-"Unticked because a version of this is already installed. Tick it to replace "
-"that version."
-msgstr ""
-"Omarkerad eftersom en version av denna redan är installerad. Kryssa i för "
-"att ersätta den versionen."
-
 #: src/mesh-download-summary-dialog.c:172
 msgctxt "DownloadSummaryDialog|"
 msgid "Filename: %1"
@@ -1005,12 +1036,26 @@ msgstr "Endast %1 som är ikryssade kommer hämtas!"
 msgid "Download"
 msgstr "Hämta"
 
-#: src/mesh-download-summary-dialog.c:313
+#: src/mesh-download-summary-dialog.c:310
+msgctxt "DownloadSummaryDialog|"
+msgid ""
+"Unticked because a version of this is already installed. Tick it to replace "
+"that version."
+msgstr ""
+"Omarkerad eftersom en version av denna redan är installerad. Kryssa i för "
+"att ersätta den versionen."
+
+#: src/mesh-download-summary-dialog.c:311
+msgctxt "DownloadSummaryDialog|"
+msgid "Optional dependency. Tick to include it."
+msgstr "Valfritt beroende. Kryssa i för att inkludera det."
+
+#: src/mesh-download-summary-dialog.c:319
 msgctxt "DownloadSummaryDialog|"
 msgid "not found"
 msgstr "hittades inte"
 
-#: src/mesh-download-summary-dialog.c:314
+#: src/mesh-download-summary-dialog.c:320
 msgctxt "DownloadSummaryDialog|"
 msgid ""
 "No compatible version of this dependency could be found on either provider. "
@@ -1976,17 +2021,17 @@ msgctxt "JavaDownloadDialog|"
 msgid "Installing Java..."
 msgstr "Installerar Java…"
 
-#: src/mesh-java-download-dialog.c:244
+#: src/mesh-java-download-dialog.c:231
 msgctxt "JavaDownloadDialog|"
 msgid "Yes (%1)"
 msgstr "Ja (%1)"
 
-#: src/mesh-java-download-dialog.c:246
+#: src/mesh-java-download-dialog.c:233
 msgctxt "JavaDownloadDialog|"
 msgid "None"
 msgstr "Ingen"
 
-#: src/mesh-java-download-dialog.c:247
+#: src/mesh-java-download-dialog.c:234
 msgctxt "JavaDownloadDialog|"
 msgid ""
 "Ready to download: %1\n"
@@ -1999,103 +2044,108 @@ msgstr ""
 "Plattform: %3\n"
 "Kontrollsumma: %4"
 
-#: src/mesh-java-download-dialog.c:289 src/mesh-java-download-dialog.c:339
-#: src/mesh-java-download-dialog.c:465
+#: src/mesh-java-download-dialog.c:271
+msgctxt "JavaDownloadDialog|"
+msgid "%1 (Intel)"
+msgstr "%1 (Intel)"
+
+#: src/mesh-java-download-dialog.c:279 src/mesh-java-download-dialog.c:329
+#: src/mesh-java-download-dialog.c:448
 msgctxt "JavaDownloadDialog|"
 msgid "No builds available for your platform (%1)."
 msgstr "Inga byggen tillgängliga för din plattform (%1)."
 
-#: src/mesh-java-download-dialog.c:301
+#: src/mesh-java-download-dialog.c:291
 msgctxt "JavaDownloadDialog|"
 msgid "Select a version."
 msgstr "Välj en version."
 
-#: src/mesh-java-download-dialog.c:301
+#: src/mesh-java-download-dialog.c:291
 msgctxt "JavaDownloadDialog|"
 msgid "No versions available for this provider."
 msgstr "Inga versioner tillgängliga för denna leverantör."
 
-#: src/mesh-java-download-dialog.c:342
+#: src/mesh-java-download-dialog.c:332
 msgctxt "JavaDownloadDialog|"
 msgid "Failed to load runtime details: %1"
 msgstr "Misslyckades med att läsa in detaljer för exekveringsmiljö: %1"
 
-#: src/mesh-java-download-dialog.c:359
+#: src/mesh-java-download-dialog.c:349
 msgctxt "JavaDownloadDialog|"
 msgid "Failed to load versions: %1"
 msgstr "Misslyckades med att läsa in versioner: %1"
 
-#: src/mesh-java-download-dialog.c:442
+#: src/mesh-java-download-dialog.c:425
 msgctxt "JavaDownloadDialog|"
 msgid "Loading builds for %1..."
 msgstr "Läser in byggen för %1…"
 
-#: src/mesh-java-download-dialog.c:468
+#: src/mesh-java-download-dialog.c:451
 msgctxt "JavaDownloadDialog|"
 msgid "Loading versions for %1..."
 msgstr "Läser in versioner för %1…"
 
-#: src/mesh-java-download-dialog.c:505
+#: src/mesh-java-download-dialog.c:488
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download Failed"
 msgstr "Hämtning av Java misslyckades"
 
-#: src/mesh-java-download-dialog.c:517
+#: src/mesh-java-download-dialog.c:500
 msgctxt "JavaDownloadDialog|"
 msgid "Stop"
 msgstr "Stoppa"
 
-#: src/mesh-java-download-dialog.c:544
+#: src/mesh-java-download-dialog.c:527
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download"
 msgstr "Java-hämtning"
 
-#: src/mesh-java-download-dialog.c:544
+#: src/mesh-java-download-dialog.c:527
 msgctxt "JavaDownloadDialog|"
 msgid "Invalid Java runtime name or vendor."
 msgstr "Ogiltigt namn eller leverantör för Java-exekveringsmiljö."
 
-#: src/mesh-java-download-dialog.c:561
+#: src/mesh-java-download-dialog.c:544
 msgctxt "JavaDownloadDialog|"
 msgid "Reinstall the Java runtime at %1?"
 msgstr "Installera om Java-exekveringsmiljön på %1?"
 
-#: src/mesh-java-download-dialog.c:562
+#: src/mesh-java-download-dialog.c:545
 msgctxt "JavaDownloadDialog|"
 msgid "Already Installed"
 msgstr "Redan installerad"
 
-#: src/mesh-java-download-dialog.c:605
+#: src/mesh-java-download-dialog.c:588
 msgctxt "JavaDownloadDialog|"
 msgid "Download Java"
 msgstr "Hämta Java"
 
-#: src/mesh-java-download-dialog.c:625
+#: src/mesh-java-download-dialog.c:608
 msgctxt "JavaDownloadDialog|"
 msgid "Provider"
 msgstr "Leverantör"
 
-#: src/mesh-java-download-dialog.c:626
+#: src/mesh-java-download-dialog.c:609
 msgctxt "JavaDownloadDialog|"
 msgid "Version"
 msgstr "Version"
 
-#: src/mesh-java-download-dialog.c:627
+#: src/mesh-java-download-dialog.c:610
 msgctxt "JavaDownloadDialog|"
 msgid "Build"
 msgstr "Bygge"
 
-#: src/mesh-java-download-dialog.c:631
+#: src/mesh-java-download-dialog.c:614
 msgctxt "JavaDownloadDialog|"
 msgid "Select a Java provider, version, and build to download."
 msgstr "Välj en Java-leverantör, version och bygge att hämta."
 
-#: src/mesh-java-download-dialog.c:638
+#: src/mesh-java-download-dialog.c:621
 msgctxt "JavaDownloadDialog|"
 msgid "Cancel"
 msgstr "Avbryt"
 
-#: src/mesh-java-download-dialog.c:639
+#: src/mesh-java-download-dialog.c:622
 msgctxt "JavaDownloadDialog|"
 msgid "Download"
 msgstr "Hämta"
@@ -2274,26 +2324,6 @@ msgstr "Den maximala mängd minne som Minecraft får använda."
 msgctxt "JavaSettingsWidget|"
 msgid "The amount of memory available to store loaded Java classes."
 msgstr "Mängden minne som finns för att lagra inlästa Java-klasser."
-
-#: src/mesh-java-settings-widget.c:375
-msgctxt "JavaSettingsWidget|"
-msgid ""
-"You didn't select a Java version or selected something that doesn't work.\n"
-"%1 will not be able to start Minecraft.\n"
-"Do you wish to proceed without any Java?\n"
-"\n"
-"You can change the Java version in the settings later.\n"
-msgstr ""
-"Du valde ingen Java-version eller valde något som inte fungerar.\n"
-"%1 kommer inte kunna starta Minecraft.\n"
-"Vill du fortsätta utan Java?\n"
-"\n"
-"Du kan ändra Java-versionen i inställningarna senare.\n"
-
-#: src/mesh-java-settings-widget.c:380
-msgctxt "JavaSettingsWidget|"
-msgid "No Java version selected"
-msgstr "Ingen Java-version vald"
 
 #: src/mesh-jprofiler.c:40 src/mesh-jvisualvm.c:42
 msgctxt "JavaProfiler"
@@ -2523,7 +2553,7 @@ msgctxt "LaunchController|"
 msgid "Force Stop"
 msgstr "Påtvinga stopp"
 
-#: src/mesh-launch-task.c:312
+#: src/mesh-launch-task.c:333
 msgctxt "LaunchTask|"
 msgid ""
 "MeshMC stopped watching the game log because the log length surpassed %1 "
@@ -3292,8 +3322,8 @@ msgstr "Visa mapp för centrala moddar"
 
 #: src/mesh-main-window.c:1084
 msgctxt "MainWindow|"
-msgid "About %1"
-msgstr "Om %1"
+msgid "About MeshMC"
+msgstr "Om MeshMC"
 
 #: src/mesh-main-window.c:1092
 msgctxt "MainWindow|"
@@ -3660,7 +3690,7 @@ msgid_plural "Remove the recorded download source for %u selected files?"
 msgstr[0] "Ta bort den lagrade hämtningskällan för %u markerad fil?"
 msgstr[1] "Ta bort den lagrade hämtningskällan för %u markerade filer?"
 
-#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1241
+#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1254
 msgctxt "ModFolderPage|"
 msgid "Reset Metadata"
 msgstr "Återställ metadata"
@@ -3731,7 +3761,7 @@ msgstr ""
 "version."
 
 #: src/mesh-mod-folder-page.c:656 src/mesh-mod-folder-page.c:739
-#: src/mesh-mod-folder-page.c:1240
+#: src/mesh-mod-folder-page.c:1253
 msgctxt "ModFolderPage|"
 msgid "Verify Dependencies"
 msgstr "Verifiera beroenden"
@@ -3801,82 +3831,82 @@ msgctxt "ModFolderPage|"
 msgid "Cannot Check Updates"
 msgstr "Kan inte söka efter uppdateringar"
 
-#: src/mesh-mod-folder-page.c:1075
+#: src/mesh-mod-folder-page.c:1088
 msgctxt "ModFolderPage|"
 msgid "Enabled"
 msgstr "Aktiverad"
 
-#: src/mesh-mod-folder-page.c:1232
+#: src/mesh-mod-folder-page.c:1245
 msgctxt "ModFolderPage|"
 msgid "Add"
 msgstr "Lägg till"
 
-#: src/mesh-mod-folder-page.c:1236
+#: src/mesh-mod-folder-page.c:1249
 msgctxt "ModFolderPage|"
 msgid "Download"
 msgstr "Hämta"
 
-#: src/mesh-mod-folder-page.c:1238 src/mesh-mod-folder-page.c:1242
+#: src/mesh-mod-folder-page.c:1251 src/mesh-mod-folder-page.c:1255
 msgctxt "ModFolderPage|"
 msgid "Check for Updates"
 msgstr "Sök efter uppdateringar"
 
-#: src/mesh-mod-folder-page.c:1243
+#: src/mesh-mod-folder-page.c:1256
 msgctxt "ModFolderPage|"
 msgid "Change Version"
 msgstr "Ändra version"
 
-#: src/mesh-mod-folder-page.c:1247
+#: src/mesh-mod-folder-page.c:1260
 msgctxt "ModFolderPage|"
 msgid "Remove"
 msgstr "Ta bort"
 
-#: src/mesh-mod-folder-page.c:1248
+#: src/mesh-mod-folder-page.c:1261
 msgctxt "ModFolderPage|"
 msgid "Enable"
 msgstr "Aktivera"
 
-#: src/mesh-mod-folder-page.c:1249
+#: src/mesh-mod-folder-page.c:1262
 msgctxt "ModFolderPage|"
 msgid "Disable"
 msgstr "Inaktivera"
 
-#: src/mesh-mod-folder-page.c:1251
+#: src/mesh-mod-folder-page.c:1264
 msgctxt "ModFolderPage|"
 msgid "View Configs"
 msgstr "Visa konfigurationer"
 
-#: src/mesh-mod-folder-page.c:1252
+#: src/mesh-mod-folder-page.c:1265
 msgctxt "ModFolderPage|"
 msgid "View Folder"
 msgstr "Visa mapp"
 
-#: src/mesh-mod-folder-page.c:1253
+#: src/mesh-mod-folder-page.c:1266
 msgctxt "ModFolderPage|"
 msgid "View Homepage"
 msgstr "Visa webbsida"
 
-#: src/mesh-mod-folder-page.c:1254
+#: src/mesh-mod-folder-page.c:1267
 msgctxt "ModFolderPage|"
 msgid "Export List"
 msgstr "Exportlista"
 
-#: src/mesh-mod-folder-page.c:1257
+#: src/mesh-mod-folder-page.c:1270
 msgctxt "ModFolderPage|"
 msgid "Filter:"
 msgstr "Filter:"
 
-#: src/mesh-mod-folder-page.c:1266
+#: src/mesh-mod-folder-page.c:1279
 msgctxt "ModFolderPage|"
 msgid "Name"
 msgstr "Namn"
 
-#: src/mesh-mod-folder-page.c:1267
+#: src/mesh-mod-folder-page.c:1280
 msgctxt "ModFolderPage|"
 msgid "Version"
 msgstr "Version"
 
-#: src/mesh-mod-folder-page.c:1268
+#: src/mesh-mod-folder-page.c:1281
 msgctxt "ModFolderPage|"
 msgid "File name"
 msgstr "Filnamn"
@@ -4681,40 +4711,6 @@ msgctxt "ServersPage|"
 msgid "Servers"
 msgstr "Servrar"
 
-#: src/mesh-setup-wizard.c:131
-msgctxt "SetupWizard|"
-msgid "%1 Quick Setup"
-msgstr "%1-snabbkonfiguration"
-
-#: src/mesh-setup-wizard.c:138
-msgctxt "SetupWizard|"
-msgid "Refresh"
-msgstr "Uppdatera"
-
-#: src/mesh-setup-wizard.c:148
-msgctxt "JavaWizardPage|"
-msgid "Java"
-msgstr "Java"
-
-#: src/mesh-setup-wizard.c:152
-msgctxt "JavaWizardPage|"
-msgid ""
-"Choose an installed Java runtime to play Minecraft. You can also download "
-"Java later in Preferences."
-msgstr ""
-"Välj en installerad Java-exekveringsmiljö för att spela Minecraft. Du kan "
-"även hämta Java senare i Inställningar."
-
-#: src/mesh-setup-wizard.c:168
-msgctxt "SetupWizard|"
-msgid "Set Up Later"
-msgstr "Konfigurera senare"
-
-#: src/mesh-setup-wizard.c:169
-msgctxt "SetupWizard|"
-msgid "Finish"
-msgstr "Slutför"
-
 #: src/mesh-technic-page.c:157
 msgctxt "TechnicPage|"
 msgid " by "
@@ -5451,3 +5447,54 @@ msgstr "Bläddra bland sparade världar för en instans"
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:60
 msgid "Manage Minecraft profiles and browse skins"
 msgstr "Hantera Minecraft-profiler och bläddra bland skins"
+
+#~ msgctxt "JavaSettingsWidget|"
+#~ msgid ""
+#~ "You didn't select a Java version or selected something that doesn't "
+#~ "work.\n"
+#~ "%1 will not be able to start Minecraft.\n"
+#~ "Do you wish to proceed without any Java?\n"
+#~ "\n"
+#~ "You can change the Java version in the settings later.\n"
+#~ msgstr ""
+#~ "Du valde ingen Java-version eller valde något som inte fungerar.\n"
+#~ "%1 kommer inte kunna starta Minecraft.\n"
+#~ "Vill du fortsätta utan Java?\n"
+#~ "\n"
+#~ "Du kan ändra Java-versionen i inställningarna senare.\n"
+
+#~ msgctxt "JavaSettingsWidget|"
+#~ msgid "No Java version selected"
+#~ msgstr "Ingen Java-version vald"
+
+#~ msgctxt "MainWindow|"
+#~ msgid "About %1"
+#~ msgstr "Om %1"
+
+#~ msgctxt "SetupWizard|"
+#~ msgid "%1 Quick Setup"
+#~ msgstr "%1-snabbkonfiguration"
+
+#~ msgctxt "SetupWizard|"
+#~ msgid "Refresh"
+#~ msgstr "Uppdatera"
+
+#~ msgctxt "JavaWizardPage|"
+#~ msgid "Java"
+#~ msgstr "Java"
+
+#~ msgctxt "JavaWizardPage|"
+#~ msgid ""
+#~ "Choose an installed Java runtime to play Minecraft. You can also download "
+#~ "Java later in Preferences."
+#~ msgstr ""
+#~ "Välj en installerad Java-exekveringsmiljö för att spela Minecraft. Du kan "
+#~ "även hämta Java senare i Inställningar."
+
+#~ msgctxt "SetupWizard|"
+#~ msgid "Set Up Later"
+#~ msgstr "Konfigurera senare"
+
+#~ msgctxt "SetupWizard|"
+#~ msgid "Finish"
+#~ msgstr "Slutför"
