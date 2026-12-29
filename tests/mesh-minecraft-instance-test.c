@@ -432,6 +432,8 @@ java_settings_inheritance (void)
        "InstanceType=OneSix\nOverrideMemory=false\nMinMemAlloc=640\nMaxMemAlloc=1536\n"
        "PermGen=256\nOverrideJavaArgs=false\nJvmArgs=-Dsource=instance\n");
   put (root, "instances/test/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
+  put (root, "instances/bare/instance.cfg", "InstanceType=OneSix\n");
+  put (root, "instances/bare/mmc-pack.json", "{\"formatVersion\":1,\"components\":[]}");
   g_autoptr (MeshSettings) settings = mesh_settings_new ();
   mesh_settings_register_key (settings, "MinMemAlloc", g_variant_new_int32 (1024));
   mesh_settings_register_key (settings, "MaxMemAlloc", g_variant_new_int32 (4096));
@@ -453,6 +455,12 @@ java_settings_inheritance (void)
   g_assert_true (g_strv_contains ((const gchar *const *) inherited, "-Dtitle=Two Words"));
   g_assert_false (g_strv_contains ((const gchar *const *) inherited, "-Dsource=instance"));
 
+  g_autoptr (MeshInstance) bare = mesh_instance_list_find (list, "bare");
+  g_assert_true (MESH_IS_MINECRAFT_INSTANCE (bare));
+  g_auto (GStrv) bare_arguments = mesh_minecraft_instance_java_arguments (MESH_MINECRAFT_INSTANCE (bare));
+  g_assert_true (g_strv_contains ((const gchar *const *) bare_arguments, "-Xms1024m"));
+  g_assert_true (g_strv_contains ((const gchar *const *) bare_arguments, "-Xmx4096m"));
+
   g_assert_true (mesh_instance_set_setting (instance, "OverrideMemory", g_variant_new_boolean (TRUE), &error));
   g_assert_true (mesh_instance_set_setting (instance, "OverrideJavaArgs", g_variant_new_boolean (TRUE), &error));
   g_assert_true (mesh_instance_set_setting (instance, "OverrideJavaLocation", g_variant_new_boolean (TRUE), &error));
@@ -470,6 +478,7 @@ java_settings_inheritance (void)
   g_auto (GStrv) updated = mesh_minecraft_instance_java_arguments (minecraft);
   g_assert_true (g_strv_contains ((const gchar *const *) updated, "-Xmx6144m"));
   g_assert_false (g_strv_contains ((const gchar *const *) updated, "-Xmx1536m"));
+  g_clear_object (&bare);
   g_clear_object (&instance);
   g_clear_object (&list);
   g_assert_true (mesh_fs_remove (root, &error));
