@@ -6,8 +6,8 @@
 msgid ""
 msgstr "Project-Id-Version: MeshMC main\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/msduman/MeshMC/-/work_items\n"
-"POT-Creation-Date: 2026-12-21 20:07+0000\n"
-"PO-Revision-Date: 2026-12-21 20:07+0000\n"
+"POT-Creation-Date: 2026-12-25 13:19+0000\n"
+"PO-Revision-Date: 2026-12-29 20:07+0000\n"
 "Last-Translator: Asier Saratsua Garmendia <asiersarasua@ni.eus>\n"
 "Language-Team: Basque <eu@li.org>\n"
 "Language: eu\n"
@@ -19,7 +19,7 @@ msgstr "Project-Id-Version: MeshMC main\n"
 #: src/mesh-about-dialog.c:59
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:8
 msgid "The Project Tick and MeshMC Contributors"
-msgstr ""
+msgstr "The Project Tick eta MeshMC garatzaileak"
 
 #: src/mesh-about-dialog.c:61
 msgid "translator-credits"
@@ -34,7 +34,7 @@ msgstr "Gehitu Microsoft kontua"
 msgctxt "AccountsDialog|"
 msgid ""
 "Open the verification page or scan the QR code, then enter the code below."
-msgstr ""
+msgstr "Ireki egiaztatze-orria edo eskaneatu QR kodea, eta ondoren sartu beheko kodea."
 
 #: src/mesh-accounts-dialog.c:352
 msgctxt "AccountsDialog|"
@@ -441,7 +441,7 @@ msgstr ""
 msgid "Could not load Minecraft metadata."
 msgstr ""
 
-#: src/mesh-content-download-task.c:556
+#: src/mesh-content-download-task.c:559
 msgctxt "ContentDownloadTask|"
 msgid "Downloading %1 file(s)..."
 msgstr ""
@@ -940,13 +940,6 @@ msgstr "Laguntza"
 msgid "Review the selection before downloading"
 msgstr ""
 
-#: src/mesh-download-summary-dialog.c:163
-msgctxt "DownloadSummaryDialog|"
-msgid ""
-"Unticked because a version of this is already installed. Tick it to replace "
-"that version."
-msgstr ""
-
 #: src/mesh-download-summary-dialog.c:172
 msgctxt "DownloadSummaryDialog|"
 msgid "Filename: %1"
@@ -1008,12 +1001,24 @@ msgstr ""
 msgid "Download"
 msgstr ""
 
-#: src/mesh-download-summary-dialog.c:313
+#: src/mesh-download-summary-dialog.c:310
+msgctxt "DownloadSummaryDialog|"
+msgid ""
+"Unticked because a version of this is already installed. Tick it to replace "
+"that version."
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:311
+msgctxt "DownloadSummaryDialog|"
+msgid "Optional dependency. Tick to include it."
+msgstr ""
+
+#: src/mesh-download-summary-dialog.c:319
 msgctxt "DownloadSummaryDialog|"
 msgid "not found"
 msgstr ""
 
-#: src/mesh-download-summary-dialog.c:314
+#: src/mesh-download-summary-dialog.c:320
 msgctxt "DownloadSummaryDialog|"
 msgid ""
 "No compatible version of this dependency could be found on either provider. "
@@ -1923,27 +1928,27 @@ msgstr ""
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
 msgid "Loading runtime details..."
-msgstr ""
+msgstr "Exekuzio-denboraren xehetasunak kargatzen..."
 
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
 msgid "Downloading Java..."
-msgstr ""
+msgstr "Java deskargatzen..."
 
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
 msgid "Installing Java..."
-msgstr ""
+msgstr "Java instalatzen..."
 
 #: src/mesh-java-download-dialog.c:231
 msgctxt "JavaDownloadDialog|"
 msgid "Yes (%1)"
-msgstr ""
+msgstr "Bai (%1)"
 
 #: src/mesh-java-download-dialog.c:233
 msgctxt "JavaDownloadDialog|"
 msgid "None"
-msgstr ""
+msgstr "Bat ere ez"
 
 #: src/mesh-java-download-dialog.c:234
 msgctxt "JavaDownloadDialog|"
@@ -1957,7 +1962,7 @@ msgstr ""
 #: src/mesh-java-download-dialog.c:271
 msgctxt "JavaDownloadDialog|"
 msgid "%1 (Intel)"
-msgstr ""
+msgstr "%1 (Intel)"
 
 #: src/mesh-java-download-dialog.c:279 src/mesh-java-download-dialog.c:329
 #: src/mesh-java-download-dialog.c:448
@@ -1968,12 +1973,12 @@ msgstr ""
 #: src/mesh-java-download-dialog.c:291
 msgctxt "JavaDownloadDialog|"
 msgid "Select a version."
-msgstr ""
+msgstr "Hautatu bertsio bat."
 
 #: src/mesh-java-download-dialog.c:291
 msgctxt "JavaDownloadDialog|"
 msgid "No versions available for this provider."
-msgstr ""
+msgstr "Ez dago bertsiorik erabilgarri hornitzaile honentzat."
 
 #: src/mesh-java-download-dialog.c:332
 msgctxt "JavaDownloadDialog|"
@@ -1998,7 +2003,7 @@ msgstr ""
 #: src/mesh-java-download-dialog.c:488
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download Failed"
-msgstr ""
+msgstr "Javaren deskargak huts egin du"
 
 #: src/mesh-java-download-dialog.c:500
 msgctxt "JavaDownloadDialog|"
@@ -2013,7 +2018,7 @@ msgstr "Java deskarga"
 #: src/mesh-java-download-dialog.c:527
 msgctxt "JavaDownloadDialog|"
 msgid "Invalid Java runtime name or vendor."
-msgstr ""
+msgstr "Javaren exekuzio-denbora edo hornitzaile baliogabea."
 
 #: src/mesh-java-download-dialog.c:544
 msgctxt "JavaDownloadDialog|"
@@ -2048,7 +2053,7 @@ msgstr "Eraikuntza"
 #: src/mesh-java-download-dialog.c:614
 msgctxt "JavaDownloadDialog|"
 msgid "Select a Java provider, version, and build to download."
-msgstr ""
+msgstr "Hautatu Java hornitzaile, bertsio eta eraikuntza bat deskargatzeko."
 
 #: src/mesh-java-download-dialog.c:621
 msgctxt "JavaDownloadDialog|"
@@ -2068,7 +2073,7 @@ msgstr "Hautatu Java bertsio bat"
 #: src/mesh-java-page.c:135
 msgctxt "JavaPage|"
 msgid "Find Java executable"
-msgstr ""
+msgstr "Aurkitu Java exekutagarria"
 
 #: src/mesh-java-page.c:286 src/mesh-java-page.c:305
 msgctxt "JavaPage|"
@@ -2101,17 +2106,17 @@ msgstr "Memoria"
 #: src/mesh-java-page.c:363
 msgctxt "JavaPage|"
 msgid "Minimum memory allocation:"
-msgstr ""
+msgstr "Gutxieneko memoria-esleipena:"
 
 #: src/mesh-java-page.c:364 src/mesh-java-page.c:369
 msgctxt "JavaPage|"
 msgid "The amount of memory Minecraft is started with."
-msgstr ""
+msgstr "Minecraft abiaraztean erabilitako memoria kantitatea."
 
 #: src/mesh-java-page.c:365
 msgctxt "JavaPage|"
 msgid "Maximum memory allocation:"
-msgstr ""
+msgstr "Gehieneko memoria-esleipena:"
 
 #: src/mesh-java-page.c:366 src/mesh-java-page.c:370
 msgctxt "JavaPage|"
@@ -2126,17 +2131,17 @@ msgstr ""
 #: src/mesh-java-page.c:372
 msgctxt "JavaPage|"
 msgid "Java Runtime"
-msgstr ""
+msgstr "Javaren exekuzio-denbora"
 
 #: src/mesh-java-page.c:375
 msgctxt "JavaPage|"
 msgid "Java path:"
-msgstr ""
+msgstr "Java bide-izena:"
 
 #: src/mesh-java-page.c:376
 msgctxt "JavaPage|"
 msgid "JVM arguments:"
-msgstr ""
+msgstr "JVM argumentuak:"
 
 #: src/mesh-java-page.c:378
 msgctxt "JavaPage|"
@@ -2161,7 +2166,7 @@ msgstr "Instalazioak"
 #: src/mesh-java-page.c:386
 msgctxt "JavaPage|"
 msgid "Installed Java Runtimes"
-msgstr ""
+msgstr "Instalatutako Javaren exekuzio-denborak"
 
 #: src/mesh-java-page.c:392
 msgctxt "JavaPage|"
@@ -2209,7 +2214,7 @@ msgstr "Memoria"
 #: src/mesh-java-settings-widget.c:299
 msgctxt "JavaSettingsWidget|"
 msgid "Minimum memory allocation:"
-msgstr ""
+msgstr "Gutxieneko memoria-esleipena:"
 
 #: src/mesh-java-settings-widget.c:299
 msgctxt "JavaSettingsWidget|"
@@ -2234,16 +2239,16 @@ msgstr ""
 #: src/mesh-jprofiler.c:40 src/mesh-jvisualvm.c:42
 msgctxt "JavaProfiler"
 msgid "Empty path"
-msgstr ""
+msgstr "Bide-izen hutsa"
 
 #: src/mesh-jprofiler.c:53
 msgctxt "JavaProfiler"
 msgid "Invalid JProfiler install"
-msgstr ""
+msgstr "JProfiler instalazio baliogabea"
 
 #: src/mesh-jprofiler.c:71
 msgid "Invalid JProfiler port"
-msgstr ""
+msgstr "JProfiler ataka baliogabea"
 
 #: src/mesh-jprofiler.c:83
 msgctxt "JProfiler|"
@@ -2258,12 +2263,12 @@ msgstr ""
 #: src/mesh-jvisualvm.c:62
 msgctxt "JVisualVM|"
 msgid "JVisualVM started"
-msgstr ""
+msgstr "JVisualVM abiarazi da"
 
 #: src/mesh-launch-controller.c:99
 msgctxt "LaunchController|"
 msgid "Stop"
-msgstr ""
+msgstr "Gelditu"
 
 #: src/mesh-launch-controller.c:121
 msgctxt "LaunchController|"
@@ -2277,22 +2282,22 @@ msgstr ""
 #: src/mesh-launch-controller.c:122
 msgctxt "LaunchController|"
 msgid "Waiting."
-msgstr ""
+msgstr "Zain."
 
 #: src/mesh-launch-controller.c:123
 msgctxt "LaunchController|"
 msgid "Launch"
-msgstr ""
+msgstr "Abiarazi"
 
 #: src/mesh-launch-controller.c:135
 msgctxt "LaunchController|"
 msgid "Couldn't start the profiler: %1"
-msgstr ""
+msgstr "Ezin da profilatzailea hasi: %1"
 
 #: src/mesh-launch-controller.c:136
 msgctxt "LaunchController|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-launch-controller.c:175
 msgctxt "LaunchController|"
@@ -2302,12 +2307,12 @@ msgstr ""
 #: src/mesh-launch-controller.c:205
 msgctxt "LaunchController|"
 msgid "Failed to launch."
-msgstr ""
+msgstr "Abioak huts egin du"
 
 #: src/mesh-launch-controller.c:244
 msgctxt "LaunchController|"
 msgid "This Minecraft version does not support demo mode."
-msgstr ""
+msgstr "Minecraft bertsio honek ez du demo modua onartzen."
 
 #: src/mesh-launch-controller.c:247
 msgctxt "LaunchController|"
@@ -2322,12 +2327,12 @@ msgstr ""
 #: src/mesh-launch-controller.c:330
 msgctxt "LaunchController|"
 msgid "Play Demo"
-msgstr ""
+msgstr "Jokatu demoa"
 
 #: src/mesh-launch-controller.c:402
 msgctxt "LaunchController|"
 msgid "Play Offline"
-msgstr ""
+msgstr "Jokatu lineaz kanpo"
 
 #: src/mesh-launch-controller.c:439
 msgctxt "LaunchController|"
@@ -2337,7 +2342,7 @@ msgstr ""
 #: src/mesh-launch-controller.c:463
 msgctxt "LaunchController|"
 msgid "No Accounts"
-msgstr ""
+msgstr "Konturik ez"
 
 #: src/mesh-launch-controller.c:464
 msgctxt "LaunchController|"
@@ -2349,12 +2354,12 @@ msgstr ""
 #: src/mesh-launch-controller.c:465
 msgctxt "LaunchController|"
 msgid "Add Account"
-msgstr ""
+msgstr "Gehitu kontua"
 
 #: src/mesh-launch-controller.c:472
 msgctxt "LaunchController|"
 msgid "Which account would you like to use?"
-msgstr ""
+msgstr "Zein kontu erabili nahi duzu?"
 
 #: src/mesh-launch-controller.c:481
 msgctxt "LaunchController|"
@@ -2366,7 +2371,7 @@ msgstr ""
 #: src/mesh-launch-controller.c:486 src/mesh-launch-controller.c:518
 msgctxt "LaunchController|"
 msgid "Account refresh failed"
-msgstr ""
+msgstr "Kontua freskatzeak huts egin du"
 
 #: src/mesh-launch-controller.c:487
 msgctxt "LaunchController|"
@@ -2378,7 +2383,7 @@ msgstr ""
 #: src/mesh-launch-controller.c:488 src/mesh-launch-controller.c:511
 msgctxt "LaunchController|"
 msgid "Open Accounts"
-msgstr ""
+msgstr "Ireki kontuak"
 
 #: src/mesh-launch-controller.c:509
 msgctxt "LaunchController|"
@@ -2397,7 +2402,7 @@ msgstr ""
 #: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
 msgid "Play demo?"
-msgstr ""
+msgstr "Jokatu demoa?"
 
 #: src/mesh-launch-controller.c:515
 msgctxt "LaunchController|"
@@ -2423,7 +2428,7 @@ msgstr ""
 #: src/mesh-launch-controller.c:575
 msgctxt "LaunchController|"
 msgid "Force Stop Minecraft?"
-msgstr ""
+msgstr "Behartu Minecraft gelditzera?"
 
 #: src/mesh-launch-controller.c:576
 msgctxt "LaunchController|"
@@ -2435,7 +2440,7 @@ msgstr ""
 #: src/mesh-launch-controller.c:577
 msgctxt "LaunchController|"
 msgid "Force Stop"
-msgstr ""
+msgstr "Behartu gelditzea"
 
 #: src/mesh-launch-task.c:333
 msgctxt "LaunchTask|"
@@ -2449,47 +2454,47 @@ msgstr ""
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Instances"
-msgstr ""
+msgstr "Instantziak"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Mods"
-msgstr ""
+msgstr "Mod-ak"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Icons"
-msgstr ""
+msgstr "Ikonoak"
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
 msgid "Skins"
-msgstr ""
+msgstr "Azalak"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Instance Folder"
-msgstr ""
+msgstr "Instantzien karpeta"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Mods Folder"
-msgstr ""
+msgstr "Mod-en karpeta"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Icons Folder"
-msgstr ""
+msgstr "Ikonoen karpeta"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Skins Folder"
-msgstr ""
+msgstr "Azalen karpeta"
 
 #: src/mesh-launcher-page.c:53
 msgctxt "LauncherPage|"
 msgid "Add Instance Folder"
-msgstr ""
+msgstr "Gehitu instantzia-karpeta"
 
 #: src/mesh-launcher-page.c:55
 msgctxt "LauncherPage|"
@@ -2580,12 +2585,12 @@ msgstr ""
 #: src/mesh-launcher-page.c:338
 msgctxt "LauncherPage|"
 msgid "Folders"
-msgstr ""
+msgstr "Karpetak"
 
 #: src/mesh-launcher-page.c:350
 msgctxt "LauncherPage|"
 msgid "Open Folder"
-msgstr ""
+msgstr "Ireki karpeta"
 
 #: src/mesh-launcher-page.c:360
 msgctxt "LauncherPage|"
@@ -2595,12 +2600,12 @@ msgstr ""
 #: src/mesh-launcher-page.c:374
 msgctxt "LauncherPage|"
 msgid "Add…"
-msgstr ""
+msgstr "Gehitu…"
 
 #: src/mesh-launcher-page.c:375
 msgctxt "LauncherPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Kendu"
 
 #: src/mesh-launcher-page.c:383
 msgctxt "LauncherPage|"
@@ -2615,12 +2620,12 @@ msgstr ""
 #: src/mesh-launcher-page.c:385
 msgctxt "LauncherPage|"
 msgid "By name"
-msgstr ""
+msgstr "izenaren arabera"
 
 #: src/mesh-launcher-page.c:389
 msgctxt "LauncherPage|"
 msgid "Show MeshMC in the applications menu"
-msgstr ""
+msgstr "Erakutsi MeshMC aplikazioen menua"
 
 #: src/mesh-launcher-page.c:395
 msgctxt "LauncherPage|"
@@ -2660,7 +2665,7 @@ msgstr "Errorea"
 #: src/mesh-legacy-upgrade-page.c:81
 msgctxt "LegacyUpgradePage|"
 msgid "%1 (Migrated)"
-msgstr ""
+msgstr "%1 (migratua)"
 
 #: src/mesh-legacy-upgrade-page.c:89 src/mesh-legacy-upgrade-page.c:96
 msgctxt "LegacyUpgradePage|"
@@ -2711,7 +2716,7 @@ msgstr "Jarraitu eguneratzen"
 #: src/mesh-log-page.c:305
 msgctxt "LogPage|"
 msgid "Wrap lines"
-msgstr ""
+msgstr "Egokitu lerroak"
 
 #: src/mesh-log-page.c:309
 msgctxt "LogPage|"
@@ -2736,7 +2741,7 @@ msgstr "Aurkitu"
 #: src/mesh-log-page.c:320
 msgctxt "LogPage|"
 msgid "Bottom"
-msgstr ""
+msgstr "Behea"
 
 #: src/mesh-log-page.c:327
 msgctxt "LogPage|"
@@ -2754,7 +2759,7 @@ msgstr ""
 
 #: src/mesh-logged-process.c:153
 msgid "Process crashed."
-msgstr ""
+msgstr "Prozesua kraskatu da."
 
 #: src/mesh-logged-process.c:155
 msgctxt "LoggedProcess|"
@@ -2779,92 +2784,92 @@ msgstr ""
 #: src/mesh-main-window.c:65 src/mesh-main-window.c:1046
 msgctxt "MainWindow|"
 msgid "Change Icon"
-msgstr ""
+msgstr "Aldatu ikonoa"
 
 #: src/mesh-main-window.c:66
 msgctxt "MainWindow|"
 msgid "Rename"
-msgstr ""
+msgstr "Aldatu izena"
 
 #: src/mesh-main-window.c:67 src/mesh-main-window.c:1038
 msgctxt "MainWindow|"
 msgid "Change Group"
-msgstr ""
+msgstr "Aldatu taldea"
 
 #: src/mesh-main-window.c:68 src/mesh-main-window.c:825
 #: src/mesh-main-window.c:1035
 msgctxt "MainWindow|"
 msgid "Launch"
-msgstr ""
+msgstr "Abiarazi"
 
 #: src/mesh-main-window.c:69 src/mesh-main-window.c:712
 #: src/mesh-main-window.c:1036
 msgctxt "MainWindow|"
 msgid "Launch Offline"
-msgstr ""
+msgstr "Abiarazi lineaz kanpo"
 
 #: src/mesh-main-window.c:70 src/mesh-main-window.c:460
 #: src/mesh-main-window.c:1037 src/mesh-main-window.c:1111
 msgctxt "MainWindow|"
 msgid "Edit Instance"
-msgstr ""
+msgstr "Editatu instantzia"
 
 #: src/mesh-main-window.c:71 src/mesh-main-window.c:1049
 msgctxt "MainWindow|"
 msgid "Edit Notes"
-msgstr ""
+msgstr "Editatu oharrak"
 
 #: src/mesh-main-window.c:72 src/mesh-main-window.c:1050
 msgctxt "MainWindow|"
 msgid "View Mods"
-msgstr ""
+msgstr "Ikusi mod-ak"
 
 #: src/mesh-main-window.c:73 src/mesh-main-window.c:1051
 msgctxt "MainWindow|"
 msgid "View Worlds"
-msgstr ""
+msgstr "Ikusi munduak"
 
 #: src/mesh-main-window.c:74 src/mesh-main-window.c:1052
 msgctxt "MainWindow|"
 msgid "Manage Screenshots"
-msgstr ""
+msgstr "Kudeatu pantaila-argazkiak"
 
 #: src/mesh-main-window.c:75 src/mesh-main-window.c:1053
 msgctxt "MainWindow|"
 msgid "Minecraft Folder"
-msgstr ""
+msgstr "Minecraft karpeta"
 
 #: src/mesh-main-window.c:76 src/mesh-main-window.c:1055
 msgctxt "MainWindow|"
 msgid "Config Folder"
-msgstr ""
+msgstr "Konfigurazio-karpeta"
 
 #: src/mesh-main-window.c:77 src/mesh-main-window.c:1039
 msgctxt "MainWindow|"
 msgid "Instance Folder"
-msgstr ""
+msgstr "Instantzia-karpeta"
 
 #: src/mesh-main-window.c:78 src/mesh-main-window.c:1043
 msgctxt "MainWindow|"
 msgid "Create Shortcut"
-msgstr ""
+msgstr "Sortu lasterbidea"
 
 #: src/mesh-main-window.c:79 src/mesh-main-window.c:1040
 msgctxt "MainWindow|"
 msgid "Export Instance"
-msgstr ""
+msgstr "Esportatu instantzia"
 
 #: src/mesh-main-window.c:80 src/mesh-main-window.c:311
 #: src/mesh-main-window.c:1042
 msgctxt "MainWindow|"
 msgid "Delete"
-msgstr ""
+msgstr "Ezabatu"
 
 #: src/mesh-main-window.c:81 src/mesh-main-window.c:462
 #: src/mesh-main-window.c:1041
 msgctxt "MainWindow|"
 msgid "Copy Instance"
-msgstr ""
+msgstr "Kopiatu instantzia"
 
 #: src/mesh-main-window.c:85
 msgctxt "MainWindow|"
@@ -2874,7 +2879,7 @@ msgstr ""
 #: src/mesh-main-window.c:86
 msgctxt "MainWindow|"
 msgid "Instances"
-msgstr ""
+msgstr "Instantziak"
 
 #: src/mesh-main-window.c:87
 msgctxt "MainWindow|"
@@ -2884,22 +2889,22 @@ msgstr ""
 #: src/mesh-main-window.c:88
 msgctxt "MainWindow|"
 msgid "Skins"
-msgstr ""
+msgstr "Azalak"
 
 #: src/mesh-main-window.c:89
 msgctxt "MainWindow|"
 msgid "Java"
-msgstr ""
+msgstr "Java"
 
 #: src/mesh-main-window.c:90
 msgctxt "MainWindow|"
 msgid "Instance Icons"
-msgstr ""
+msgstr "Instantzia-ikonoak"
 
 #: src/mesh-main-window.c:91
 msgctxt "MainWindow|"
 msgid "Logs"
-msgstr ""
+msgstr "Erregistroak"
 
 #: src/mesh-main-window.c:161
 msgctxt "MainWindow|"
@@ -2914,27 +2919,27 @@ msgstr ""
 #: src/mesh-main-window.c:571
 msgctxt "MainWindow|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-main-window.c:199 src/mesh-main-window.c:214
 msgctxt "MainWindow|"
 msgid "Stop"
-msgstr ""
+msgstr "Gelditu"
 
 #: src/mesh-main-window.c:203
 msgctxt "MainWindow|"
 msgid "Sign in to download Minecraft"
-msgstr ""
+msgstr "Hasi saioa Minecraft deskargatzeko"
 
 #: src/mesh-main-window.c:204 src/mesh-main-window.c:709
 msgctxt "MainWindow|"
 msgid "Manage Accounts"
-msgstr ""
+msgstr "Kudeatu kontuak"
 
 #: src/mesh-main-window.c:214
 msgctxt "MainWindow|"
 msgid "Creating instance…"
-msgstr ""
+msgstr "Instantzia sortzen…"
 
 #: src/mesh-main-window.c:344
 msgctxt "MainWindow|"
@@ -2956,144 +2961,144 @@ msgstr ""
 #: src/mesh-main-window.c:381 src/mesh-main-window.c:383
 msgctxt "MainWindow|"
 msgid "Group name"
-msgstr ""
+msgstr "Talde-izena"
 
 #: src/mesh-main-window.c:381
 msgctxt "MainWindow|"
 msgid "Enter a new group name."
-msgstr ""
+msgstr "Sartu talde-izen berria."
 
 #: src/mesh-main-window.c:396
 msgctxt "MainWindow|"
 msgid "Group"
-msgstr ""
+msgstr "Taldea"
 
 #: src/mesh-main-window.c:458 src/mesh-main-window.c:1034
 #: src/mesh-main-window.c:1102 src/mesh-main-window.c:1351
 msgctxt "MainWindow|"
 msgid "Add Instance"
-msgstr ""
+msgstr "Gehitu instantzia"
 
 #: src/mesh-main-window.c:459 src/mesh-main-window.c:1079
 #: src/mesh-main-window.c:1357
 msgctxt "MainWindow|"
 msgid "Import Instance…"
-msgstr ""
+msgstr "Inportatu instantzia…"
 
 #: src/mesh-main-window.c:461 src/mesh-main-window.c:1046
 msgctxt "MainWindow|"
 msgid "Rename Instance"
-msgstr ""
+msgstr "Aldatu instantziaren izena"
 
 #: src/mesh-main-window.c:463
 msgctxt "MainWindow|"
 msgid "Reload Instances"
-msgstr ""
+msgstr "Birkargatu instantzia"
 
 #: src/mesh-main-window.c:464
 msgctxt "MainWindow|"
 msgid "Open Instance Context Menu"
-msgstr ""
+msgstr "Ireki instantziaren laster-menua"
 
 #: src/mesh-main-window.c:465
 msgctxt "MainWindow|"
 msgid "Search Instances"
-msgstr ""
+msgstr "Bilatu instantziak"
 
 #: src/mesh-main-window.c:466
 msgctxt "MainWindow|"
 msgid "Increase Icon Size"
-msgstr ""
+msgstr "Handiagotu ikono-tamaina"
 
 #: src/mesh-main-window.c:467
 msgctxt "MainWindow|"
 msgid "Decrease Icon Size"
-msgstr ""
+msgstr "Txikiagotu ikono-tamaina"
 
 #: src/mesh-main-window.c:468
 msgctxt "MainWindow|"
 msgid "Reset Icon Size"
-msgstr ""
+msgstr "Berrezarri ikono-tamaina"
 
 #: src/mesh-main-window.c:469 src/mesh-main-window.c:1099
 msgctxt "MainWindow|"
 msgid "Main Menu"
-msgstr ""
+msgstr "Menu nagusia"
 
 #: src/mesh-main-window.c:471 src/mesh-main-window.c:1067
 #: src/mesh-main-window.c:1088 src/mesh-main-window.c:1089
 msgctxt "MainWindow|"
 msgid "Help"
-msgstr ""
+msgstr "Laguntza"
 
 #: src/mesh-main-window.c:472
 msgctxt "MainWindow|"
 msgid "Close Window"
-msgstr ""
+msgstr "Itxi leihoa"
 
 #: src/mesh-main-window.c:473
 msgctxt "MainWindow|"
 msgid "Quit"
-msgstr ""
+msgstr "Irten"
 
 #: src/mesh-main-window.c:476 src/mesh-main-window.c:1087
 msgctxt "MainWindow|"
 msgid "Keyboard Shortcuts"
-msgstr ""
+msgstr "Laster-teklak"
 
 #: src/mesh-main-window.c:514
 msgctxt "MainWindow|"
 msgid "Are you sure you want to delete the group %1"
-msgstr ""
+msgstr "Ziur zaude %1 taldea ezabatzea nahi duzula?"
 
 #: src/mesh-main-window.c:517
 msgctxt "MainWindow|"
 msgid "Delete group"
-msgstr ""
+msgstr "Ezabatu taldea"
 
 #: src/mesh-main-window.c:687
 msgctxt "MainWindow|"
 msgid "Unknown account"
-msgstr ""
+msgstr "Kontu ezezaguna"
 
 #: src/mesh-main-window.c:706
 msgctxt "MainWindow|"
 msgid "No Default Account"
-msgstr ""
+msgstr "Ez dago kontu lehenetsirik"
 
 #: src/mesh-main-window.c:714
 msgctxt "MainWindow|"
 msgid "Launch Demo"
-msgstr ""
+msgstr "Abiarazi demoa"
 
 #: src/mesh-main-window.c:716
 msgctxt "MainWindow|"
 msgid "Launch As"
-msgstr ""
+msgstr "Abiarazi honela..."
 
 #: src/mesh-main-window.c:720
 msgctxt "MainWindow|"
 msgid "Profilers"
-msgstr ""
+msgstr "Profilatzaileak"
 
 #: src/mesh-main-window.c:725
 msgid "Offline Profilers"
-msgstr ""
+msgstr "Lineaz kanpoko profilatzaileak"
 
 #: src/mesh-main-window.c:733
 msgctxt "MainWindow|"
 msgid "No instance selected"
-msgstr ""
+msgstr "Ez da instantziarik hautatu"
 
 #: src/mesh-main-window.c:738
 msgctxt "MinecraftInstance|"
 msgid "Minecraft %1"
-msgstr ""
+msgstr "Minecraft %1"
 
 #: src/mesh-main-window.c:758
 msgctxt "MinecraftInstance|"
 msgid ", has crashed."
-msgstr ""
+msgstr ", kraskatu da."
 
 #: src/mesh-main-window.c:773
 msgctxt "MainWindow|"
@@ -3118,12 +3123,12 @@ msgstr ""
 #: src/mesh-main-window.c:907 src/mesh-main-window.c:909
 msgctxt "MainWindow|"
 msgid "Create instance"
-msgstr ""
+msgstr "Sortu instantzia"
 
 #: src/mesh-main-window.c:912
 msgctxt "MainWindow|"
 msgid "Delete group '%1'"
-msgstr ""
+msgstr "Ezabatu '%1' taldea"
 
 #: src/mesh-main-window.c:956
 msgctxt "MainWindow|"
@@ -3133,52 +3138,52 @@ msgstr ""
 #: src/mesh-main-window.c:1044
 msgctxt "MainWindow|"
 msgid "Settings"
-msgstr ""
+msgstr "Ezarpenak"
 
 #: src/mesh-main-window.c:1048
 msgctxt "MainWindow|"
 msgid "Instance Settings"
-msgstr ""
+msgstr "Instantzia-ezarpenak"
 
 #: src/mesh-main-window.c:1054
 msgctxt "MainWindow|"
 msgid "Mods Folder"
-msgstr ""
+msgstr "Mod-en karpeta"
 
 #: src/mesh-main-window.c:1061
 msgctxt "MainWindow|"
 msgid "File"
-msgstr ""
+msgstr "Fitxategia"
 
 #: src/mesh-main-window.c:1062
 msgctxt "MainWindow|"
 msgid "Edit"
-msgstr ""
+msgstr "Editatu"
 
 #: src/mesh-main-window.c:1063
 msgctxt "MainWindow|"
 msgid "Instance"
-msgstr ""
+msgstr "Instantzia"
 
 #: src/mesh-main-window.c:1064
 msgctxt "MainWindow|"
 msgid "View"
-msgstr ""
+msgstr "Ikusi"
 
 #: src/mesh-main-window.c:1065
 msgctxt "MainWindow|"
 msgid "Folders"
-msgstr ""
+msgstr "Karpetak"
 
 #: src/mesh-main-window.c:1066 src/mesh-main-window.c:1080
 msgctxt "MainWindow|"
 msgid "Accounts"
-msgstr ""
+msgstr "Kontuak"
 
 #: src/mesh-main-window.c:1081
 msgctxt "MainWindow|"
 msgid "View Instance Folder"
-msgstr ""
+msgstr "Ikusi instantzien karpeta"
 
 #: src/mesh-main-window.c:1082
 msgctxt "MainWindow|"
@@ -3188,20 +3193,20 @@ msgstr ""
 #: src/mesh-main-window.c:1084
 msgctxt "MainWindow|"
 msgid "About MeshMC"
-msgstr ""
+msgstr "MeshMC aplikazioari buruz"
 
 #: src/mesh-main-window.c:1092
 msgctxt "MainWindow|"
 msgid "Report a Bug"
-msgstr ""
+msgstr "Jakinarazi akatsa"
 
 #: src/mesh-main-window.c:1105
 msgid "Instance Actions"
-msgstr ""
+msgstr "Instantzia-ekintzak"
 
 #: src/mesh-main-window.c:1108
 msgid "View"
-msgstr ""
+msgstr "Ikusi"
 
 #: src/mesh-main-window.c:1118
 msgctxt "MainWindow|"
@@ -3219,16 +3224,16 @@ msgstr ""
 
 #: src/mesh-main-window.c:1172
 msgid "Icon Size"
-msgstr ""
+msgstr "Ikono-tamaina"
 
 #: src/mesh-main-window.c:1223 src/mesh-main-window.c:1225
 #: src/mesh-main-window.c:1368
 msgid "Search Instances"
-msgstr ""
+msgstr "Bilatu instantziak"
 
 #: src/mesh-main-window.c:1347
 msgid "No Instances"
-msgstr ""
+msgstr "Instantziarik ez"
 
 #: src/mesh-main-window.c:1348
 msgid ""
@@ -3243,17 +3248,17 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:493
 msgctxt "ManagedPackPage|"
 msgid "Update Pack"
-msgstr ""
+msgstr "Eguneratu paketea"
 
 #: src/mesh-managed-pack-page.c:168 src/mesh-managed-pack-page.c:723
 msgctxt "ManagedPackPage|"
 msgid "Fetching versions..."
-msgstr ""
+msgstr "Bertsioak atzitzen..."
 
 #: src/mesh-managed-pack-page.c:169
 msgctxt "ManagedPackPage|"
 msgid "Cannot update!"
-msgstr ""
+msgstr "Ezin da eguneratu"
 
 #: src/mesh-managed-pack-page.c:247 src/mesh-managed-pack-page.c:292
 msgctxt "ManagedPackPage|"
@@ -3263,7 +3268,7 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:258 src/mesh-managed-pack-page.c:360
 msgctxt "ManagedPackPage|"
 msgid "Fetching changelogs..."
-msgstr ""
+msgstr "Aldaketen erregistroa atzitzen..."
 
 #: src/mesh-managed-pack-page.c:288
 msgctxt "ManagedPackPage|"
@@ -3273,7 +3278,7 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:334
 msgctxt "ManagedPackPage|"
 msgid "%1 (Current)"
-msgstr ""
+msgstr "%1 (unekoa)"
 
 #: src/mesh-managed-pack-page.c:387
 msgctxt "ManagedPackPage|"
@@ -3299,17 +3304,17 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:446 src/mesh-managed-pack-page.c:448
 msgctxt "ManagedPackPage|"
 msgid "Update Successful"
-msgstr ""
+msgstr "Eguneratzea ongi gauzatu da"
 
 #: src/mesh-managed-pack-page.c:451
 msgctxt "ManagedPackPage|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-managed-pack-page.c:493
 msgctxt "ManagedPackPage|"
 msgid "Abort"
-msgstr ""
+msgstr "Abortatu"
 
 #: src/mesh-managed-pack-page.c:523
 msgctxt "ManagedPackPage|"
@@ -3324,12 +3329,12 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:526
 msgctxt "ManagedPackPage|"
 msgid "Change instance name"
-msgstr ""
+msgstr "Aldatu instantziaren izena"
 
 #: src/mesh-managed-pack-page.c:554
 msgctxt "ManagedPackPage|"
 msgid "Instance is running"
-msgstr ""
+msgstr "Instantzia abioan dago"
 
 #: src/mesh-managed-pack-page.c:555
 msgctxt "ManagedPackPage|"
@@ -3353,7 +3358,7 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:593
 msgctxt "ManagedPackPage|"
 msgid "No URL"
-msgstr ""
+msgstr "URLrik ez"
 
 #: src/mesh-managed-pack-page.c:593
 msgctxt "ManagedPackPage|"
@@ -3370,67 +3375,67 @@ msgstr ""
 #: src/mesh-managed-pack-page.c:603
 msgctxt "ManagedPackPage|"
 msgid "Invalid URL"
-msgstr ""
+msgstr "URL baliogabea"
 
 #: src/mesh-managed-pack-page.c:623
 msgctxt "ManagedPackPage|"
 msgid "Choose update file"
-msgstr ""
+msgstr "Aukeratu eguneratze-fitxategia"
 
 #: src/mesh-managed-pack-page.c:627
 msgctxt "ManagedPackPage|"
 msgid "CurseForge pack"
-msgstr ""
+msgstr "CurseForge paketea"
 
 #: src/mesh-managed-pack-page.c:627
 msgctxt "ManagedPackPage|"
 msgid "Modrinth pack"
-msgstr ""
+msgstr "Modrinth paketea"
 
 #: src/mesh-managed-pack-page.c:688
 msgctxt "ManagedPackPage|"
 msgid "Pack Information"
-msgstr ""
+msgstr "Pakete-informazioa"
 
 #: src/mesh-managed-pack-page.c:695
 msgctxt "ManagedPackPage|"
 msgid "Pack Name:"
-msgstr ""
+msgstr "Pakete-izena:"
 
 #: src/mesh-managed-pack-page.c:696
 msgctxt "ManagedPackPage|"
 msgid "Current version:"
-msgstr ""
+msgstr "Uneko bertsioa:"
 
 #: src/mesh-managed-pack-page.c:697
 msgctxt "ManagedPackPage|"
 msgid "Provider information:"
-msgstr ""
+msgstr "Hornitzaile-informazioa:"
 
 #: src/mesh-managed-pack-page.c:704
 msgctxt "ManagedPackPage|"
 msgid "Update to version:"
-msgstr ""
+msgstr "Eguneratu honako bertsiora:"
 
 #: src/mesh-managed-pack-page.c:713
 msgctxt "ManagedPackPage|"
 msgid "URL:"
-msgstr ""
+msgstr "URLa:"
 
 #: src/mesh-managed-pack-page.c:724
 msgctxt "ManagedPackPage|"
 msgid "Update From File"
-msgstr ""
+msgstr "Eguneratu fitxategitik"
 
 #: src/mesh-managed-pack-page.c:727
 msgctxt "ManagedPackPage|"
 msgid "Changelog"
-msgstr ""
+msgstr "Aldaketek erregistroa"
 
 #: src/mesh-managed-pack-page.c:737
 msgctxt "ManagedPackPage|"
 msgid "Reload page"
-msgstr ""
+msgstr "Birkargatu orria"
 
 #: src/mesh-managed-pack-versions.c:143
 msgid " for %1"
@@ -3535,7 +3540,7 @@ msgid_plural "Remove the recorded download source for %u selected files?"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1241
+#: src/mesh-mod-folder-page.c:445 src/mesh-mod-folder-page.c:1254
 msgctxt "ModFolderPage|"
 msgid "Reset Metadata"
 msgstr ""
@@ -3599,7 +3604,7 @@ msgid ""
 msgstr ""
 
 #: src/mesh-mod-folder-page.c:656 src/mesh-mod-folder-page.c:739
-#: src/mesh-mod-folder-page.c:1240
+#: src/mesh-mod-folder-page.c:1253
 msgctxt "ModFolderPage|"
 msgid "Verify Dependencies"
 msgstr ""
@@ -3630,12 +3635,12 @@ msgstr ""
 #: src/mesh-mod-folder-page.c:771
 msgctxt "ModFolderPage|"
 msgid "Cannot Change Version"
-msgstr ""
+msgstr "Ezin da bertsioa aldatu"
 
 #: src/mesh-mod-folder-page.c:853
 msgctxt "ModFolderPage|"
 msgid "Select %1 version"
-msgstr ""
+msgstr "Hautatu %1 bertsioa"
 
 #: src/mesh-mod-folder-page.c:871
 msgctxt "ModFolderPage|"
@@ -3659,104 +3664,104 @@ msgstr ""
 
 #: src/mesh-mod-folder-page.c:880
 msgid "Continue"
-msgstr ""
+msgstr "Jarraitu"
 
 #: src/mesh-mod-folder-page.c:936
 msgctxt "ModFolderPage|"
 msgid "Cannot Check Updates"
-msgstr ""
+msgstr "Ezin dira eguneratzeak bilatu"
 
-#: src/mesh-mod-folder-page.c:1075
+#: src/mesh-mod-folder-page.c:1088
 msgctxt "ModFolderPage|"
 msgid "Enabled"
-msgstr ""
+msgstr "Gaituta"
 
-#: src/mesh-mod-folder-page.c:1232
+#: src/mesh-mod-folder-page.c:1245
 msgctxt "ModFolderPage|"
 msgid "Add"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1236
-msgctxt "ModFolderPage|"
-msgid "Download"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1238 src/mesh-mod-folder-page.c:1242
-msgctxt "ModFolderPage|"
-msgid "Check for Updates"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1243
-msgctxt "ModFolderPage|"
-msgid "Change Version"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1247
-msgctxt "ModFolderPage|"
-msgid "Remove"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1248
-msgctxt "ModFolderPage|"
-msgid "Enable"
-msgstr ""
+msgstr "Gehitu"
 
 #: src/mesh-mod-folder-page.c:1249
 msgctxt "ModFolderPage|"
-msgid "Disable"
-msgstr ""
+msgid "Download"
+msgstr "Deskargatu"
 
-#: src/mesh-mod-folder-page.c:1251
+#: src/mesh-mod-folder-page.c:1251 src/mesh-mod-folder-page.c:1255
+msgctxt "ModFolderPage|"
+msgid "Check for Updates"
+msgstr "Begiratu eguneratzeak dauden"
+
+#: src/mesh-mod-folder-page.c:1256
+msgctxt "ModFolderPage|"
+msgid "Change Version"
+msgstr "Aldatu bertsioa"
+
+#: src/mesh-mod-folder-page.c:1260
+msgctxt "ModFolderPage|"
+msgid "Remove"
+msgstr "Kendu"
+
+#: src/mesh-mod-folder-page.c:1261
+msgctxt "ModFolderPage|"
+msgid "Enable"
+msgstr "Gaitu"
+
+#: src/mesh-mod-folder-page.c:1262
+msgctxt "ModFolderPage|"
+msgid "Disable"
+msgstr "Desgaitu"
+
+#: src/mesh-mod-folder-page.c:1264
 msgctxt "ModFolderPage|"
 msgid "View Configs"
-msgstr ""
+msgstr "Ikusi konfigurazioak"
 
-#: src/mesh-mod-folder-page.c:1252
+#: src/mesh-mod-folder-page.c:1265
 msgctxt "ModFolderPage|"
 msgid "View Folder"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1253
-msgctxt "ModFolderPage|"
-msgid "View Homepage"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1254
-msgctxt "ModFolderPage|"
-msgid "Export List"
-msgstr ""
-
-#: src/mesh-mod-folder-page.c:1257
-msgctxt "ModFolderPage|"
-msgid "Filter:"
-msgstr ""
+msgstr "Ikusi karpeta"
 
 #: src/mesh-mod-folder-page.c:1266
 msgctxt "ModFolderPage|"
-msgid "Name"
-msgstr ""
+msgid "View Homepage"
+msgstr "Ikusi orri nagusia"
 
 #: src/mesh-mod-folder-page.c:1267
 msgctxt "ModFolderPage|"
-msgid "Version"
-msgstr ""
+msgid "Export List"
+msgstr "Esportatu zerrenda"
 
-#: src/mesh-mod-folder-page.c:1268
+#: src/mesh-mod-folder-page.c:1270
+msgctxt "ModFolderPage|"
+msgid "Filter:"
+msgstr "Iragazkia:"
+
+#: src/mesh-mod-folder-page.c:1279
+msgctxt "ModFolderPage|"
+msgid "Name"
+msgstr "Izena"
+
+#: src/mesh-mod-folder-page.c:1280
+msgctxt "ModFolderPage|"
+msgid "Version"
+msgstr "Bertsioa"
+
+#: src/mesh-mod-folder-page.c:1281
 msgctxt "ModFolderPage|"
 msgid "File name"
-msgstr ""
+msgstr "FItxategi-izena"
 
 #: src/mesh-mod-install-conflict-analyzer.c:61
 msgid "Fresh"
-msgstr ""
+msgstr "Freskatu"
 
 #: src/mesh-mod-install-conflict-analyzer.c:63
 msgid "Already installed"
-msgstr ""
+msgstr "Jadanik instalatua"
 
 #: src/mesh-mod-install-conflict-analyzer.c:67
 msgid "Name conflict"
-msgstr ""
+msgstr "Izen-gatazka"
 
 #: src/mesh-mod-install-conflict-analyzer.c:69
 msgid "File name clash"
@@ -3776,7 +3781,7 @@ msgstr ""
 
 #: src/mesh-mod-install-conflict-analyzer.c:122
 msgid "Local copy"
-msgstr ""
+msgstr "Kopia lokala"
 
 #: src/mesh-mod-install-conflict-analyzer.c:131
 msgid "A different file named %1 is already installed and will be replaced"
@@ -3806,39 +3811,40 @@ msgstr ""
 #: src/mesh-mod-update-dialog.c:104
 msgctxt "ModUpdateDialog|"
 msgid "Source"
-msgstr ""
+msgstr "Iturburua"
 
 #: src/mesh-mod-update-dialog.c:105
 msgctxt "ModUpdateDialog|"
 msgid "Current"
-msgstr ""
+msgstr "Unekoa"
 
 #: src/mesh-mod-update-dialog.c:106
 msgctxt "ModUpdateDialog|"
 msgid "New"
-msgstr ""
+msgstr "Berria"
 
 #: src/mesh-mod-update-dialog.c:122
 msgctxt "ModUpdateDialog|"
 msgid ""
 "%1 → %2\n"
 "File: %3 → %4"
-msgstr ""
+msgstr "%1 → %2\n"
+"Fitxategia: %3 → %4"
 
 #: src/mesh-mod-update-dialog.c:133
 msgctxt "ModUpdateDialog|"
 msgid "Select all"
-msgstr ""
+msgstr "Hautatu dena"
 
 #: src/mesh-mod-update-dialog.c:134
 msgctxt "ModUpdateDialog|"
 msgid "Select none"
-msgstr ""
+msgstr "Ez hautatu ezer"
 
 #: src/mesh-mod-update-dialog.c:143
 msgctxt "ModUpdateDialog|"
 msgid "Update"
-msgstr ""
+msgstr "Eguneratu"
 
 #: src/mesh-modrinth-export-dialog.c:141
 msgctxt "ModrinthExportDialog|"
@@ -3853,17 +3859,17 @@ msgstr ""
 #: src/mesh-modrinth-export-dialog.c:179
 msgctxt "ModrinthExportDialog|"
 msgid "Warnings"
-msgstr ""
+msgstr "Abisuak"
 
 #: src/mesh-modrinth-export-dialog.c:190 src/mesh-modrinth-export-dialog.c:235
 msgctxt "ModrinthExportDialog|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-modrinth-export-dialog.c:204
 msgctxt "ModrinthExportDialog|"
 msgid "Stop"
-msgstr ""
+msgstr "Gelditu"
 
 #: src/mesh-modrinth-export-dialog.c:268
 msgctxt "ModrinthExportDialog|"
@@ -3876,12 +3882,12 @@ msgstr ""
 #: src/mesh-modrinth-export-dialog.c:276
 msgctxt "ModrinthExportDialog|"
 msgid "Warning"
-msgstr ""
+msgstr "Abisua"
 
 #: src/mesh-modrinth-export-dialog.c:311
 msgctxt "ModrinthExportDialog|"
 msgid "Browse..."
-msgstr ""
+msgstr "Arakatu…"
 
 #: src/mesh-modrinth-export-dialog.c:327
 msgctxt "ModrinthExportDialog|"
@@ -3891,37 +3897,37 @@ msgstr ""
 #: src/mesh-modrinth-export-dialog.c:335
 msgctxt "ModrinthExportDialog|"
 msgid "Metadata"
-msgstr ""
+msgstr "Metadatuak"
 
 #: src/mesh-modrinth-export-dialog.c:338
 msgctxt "ModrinthExportDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Izena"
 
 #: src/mesh-modrinth-export-dialog.c:339
 msgctxt "ModrinthExportDialog|"
 msgid "Version"
-msgstr ""
+msgstr "Bertsioa"
 
 #: src/mesh-modrinth-export-dialog.c:340
 msgctxt "ModrinthExportDialog|"
 msgid "Description"
-msgstr ""
+msgstr "Deskribapena"
 
 #: src/mesh-modrinth-export-dialog.c:344
 msgctxt "ModrinthExportDialog|"
 msgid "Export Options"
-msgstr ""
+msgstr "Esportatzeko aukerak"
 
 #: src/mesh-modrinth-export-dialog.c:346
 msgctxt "ModrinthExportDialog|"
 msgid "File"
-msgstr ""
+msgstr "Fitxategia"
 
 #: src/mesh-modrinth-export-dialog.c:347
 msgctxt "ModrinthExportDialog|"
 msgid "Include Minecraft config"
-msgstr ""
+msgstr "Sartu Minecraft konfigurazioa"
 
 #: src/mesh-modrinth-export-dialog.c:348
 msgctxt "ModrinthExportDialog|"
@@ -3970,51 +3976,51 @@ msgstr ""
 #: src/mesh-net-job.c:129
 msgctxt "NetJob|"
 msgid "%1 of %2"
-msgstr ""
+msgstr "%1 / %2"
 
 #: src/mesh-net-job.c:137
 msgctxt "NetJob|"
 msgid "%1 out of %2 files done"
-msgstr ""
+msgstr "%1 / %2 fitxategi egin dira"
 
 #: src/mesh-new-component-dialog.c:64 src/mesh-new-component-dialog.c:122
 msgctxt "NewComponentDialog|"
 msgid "uid"
-msgstr ""
+msgstr "uid"
 
 #: src/mesh-new-component-dialog.c:118
 msgctxt "NewComponentDialog|"
 msgid "Add Empty Component"
-msgstr ""
+msgstr "Gehitu osagai hutsa"
 
 #: src/mesh-new-component-dialog.c:121
 msgctxt "NewComponentDialog|"
 msgid "Name"
-msgstr ""
+msgstr "Izena"
 
 #: src/mesh-new-instance-dialog.c:283
 msgctxt "NewInstanceDialog|"
 msgid "New Instance"
-msgstr ""
+msgstr "Instantzia berria"
 
 #: src/mesh-new-instance-dialog.c:328
 msgctxt "NewInstanceDialog|"
 msgid "Folder:"
-msgstr ""
+msgstr "Karpeta:"
 
 #: src/mesh-new-instance-dialog.c:336
 msgctxt "NewInstanceDialog|"
 msgid "Reset"
-msgstr ""
+msgstr "Berrezarri"
 
 #: src/mesh-new-instance-dialog.c:348
 msgid "Create"
-msgstr ""
+msgstr "Sortu"
 
 #: src/mesh-notes-page.c:58
 msgctxt "NotesPage|"
 msgid "Notes"
-msgstr ""
+msgstr "Oharrak"
 
 #: src/mesh-offline-name-dialog.c:55
 msgctxt "OfflineNameDialog|"
@@ -4024,12 +4030,12 @@ msgstr ""
 #: src/mesh-offline-name-dialog.c:56
 msgctxt "OfflineNameDialog|"
 msgid "Player name"
-msgstr ""
+msgstr "Jokalariaren izena"
 
 #: src/mesh-offline-name-dialog.c:61
 msgctxt "OfflineNameDialog|"
 msgid "Retry Online"
-msgstr ""
+msgstr "Saiatu berriro linean"
 
 #: src/mesh-other-logs-page.c:154
 msgctxt "OtherLogsPage|"
@@ -4052,7 +4058,7 @@ msgstr ""
 #: src/mesh-other-logs-page.c:295
 msgctxt "OtherLogsPage|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-other-logs-page.c:259
 msgctxt "OtherLogsPage|"
@@ -4091,52 +4097,52 @@ msgstr ""
 #: src/mesh-other-logs-page.c:313
 msgctxt "OtherLogsPage|"
 msgid "Clean up"
-msgstr ""
+msgstr "Garbitu"
 
 #: src/mesh-other-logs-page.c:313 src/mesh-other-logs-page.c:389
 msgctxt "OtherLogsPage|"
 msgid "Delete"
-msgstr ""
+msgstr "Ezabatu"
 
 #: src/mesh-other-logs-page.c:314
 msgctxt "OtherLogsPage|"
 msgid "Do you really want to delete all log files?"
-msgstr ""
+msgstr "Ziur zaude erregistro-fitxategiak ezabatu nahi dituzula?"
 
 #: src/mesh-other-logs-page.c:377 src/mesh-other-logs-page.c:411
 msgctxt "OtherLogsPage|"
 msgid "Other logs"
-msgstr ""
+msgstr "Beste erregistro batzuk"
 
 #: src/mesh-other-logs-page.c:388
 msgctxt "OtherLogsPage|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiatu"
 
 #: src/mesh-other-logs-page.c:393
 msgctxt "OtherLogsPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Kargatu"
 
 #: src/mesh-other-logs-page.c:396
 msgctxt "OtherLogsPage|"
 msgid "Clean"
-msgstr ""
+msgstr "Garbitu"
 
 #: src/mesh-other-logs-page.c:397
 msgctxt "OtherLogsPage|"
 msgid "Reload"
-msgstr ""
+msgstr "Birkargatu"
 
 #: src/mesh-other-logs-page.c:402
 msgctxt "OtherLogsPage|"
 msgid "Search:"
-msgstr ""
+msgstr "Bilatu:"
 
 #: src/mesh-other-logs-page.c:402
 msgctxt "OtherLogsPage|"
 msgid "Find"
-msgstr ""
+msgstr "Aurkitu"
 
 #: src/mesh-pack-browser-page.c:336
 msgid "Search Modpacks"
@@ -4274,47 +4280,47 @@ msgstr ""
 #: src/mesh-proxy-page.c:68
 msgctxt "ProxyPage|"
 msgid "Type"
-msgstr ""
+msgstr "Mota"
 
 #: src/mesh-proxy-page.c:69
 msgctxt "ProxyPage|"
 msgid "Default"
-msgstr ""
+msgstr "Lehenetsia"
 
 #: src/mesh-proxy-page.c:69
 msgctxt "ProxyPage|"
 msgid "None"
-msgstr ""
+msgstr "Bat ere ez"
 
 #: src/mesh-proxy-page.c:77
 msgctxt "ProxyPage|"
 msgid "Address and Port"
-msgstr ""
+msgstr "Helbidea eta ataka"
 
 #: src/mesh-proxy-page.c:80
 msgctxt "ProxyPage|"
 msgid "Address"
-msgstr ""
+msgstr "Helbidea"
 
 #: src/mesh-proxy-page.c:81
 msgctxt "ProxyPage|"
 msgid "Port"
-msgstr ""
+msgstr "Ataka"
 
 #: src/mesh-proxy-page.c:83
 msgctxt "ProxyPage|"
 msgid "Authentication"
-msgstr ""
+msgstr "Autentifikazioa"
 
 #: src/mesh-proxy-page.c:87
 msgctxt "ProxyPage|"
 msgid "Username:"
-msgstr ""
+msgstr "Erabiltzaile-izena:"
 
 #: src/mesh-proxy-page.c:88
 msgctxt "ProxyPage|"
 msgid "Password:"
-msgstr ""
+msgstr "Pasahitza:"
 
 #: src/mesh-proxy-page.c:89
 msgctxt "ProxyPage|"
@@ -4326,28 +4332,28 @@ msgstr ""
 #: src/mesh-proxy-page.c:92
 msgctxt "ProxyPage|"
 msgid "Proxy"
-msgstr ""
+msgstr "Proxya"
 
 #: src/mesh-screenshots-page.c:132 src/mesh-screenshots-page.c:647
 #: src/mesh-screenshots-page.c:697
 msgctxt "ScreenshotsPage|"
 msgid "View Folder"
-msgstr ""
+msgstr "Ikusi karpeta"
 
 #: src/mesh-screenshots-page.c:159 src/mesh-screenshots-page.c:693
 msgctxt "ScreenshotsPage|"
 msgid "Copy Image"
-msgstr ""
+msgstr "Kopiatu irudia"
 
 #: src/mesh-screenshots-page.c:186 src/mesh-screenshots-page.c:695
 msgctxt "ScreenshotsPage|"
 msgid "Delete"
-msgstr ""
+msgstr "Ezabatu"
 
 #: src/mesh-screenshots-page.c:201
 msgctxt "ScreenshotsPage|"
 msgid "Are you sure?"
-msgstr ""
+msgstr "Ziur zaude?"
 
 #: src/mesh-screenshots-page.c:201
 msgctxt "ScreenshotsPage|"
@@ -4358,17 +4364,17 @@ msgstr ""
 #: src/mesh-screenshots-page.c:247 src/mesh-screenshots-page.c:696
 msgctxt "ScreenshotsPage|"
 msgid "Rename"
-msgstr ""
+msgstr "Aldatu izena"
 
 #: src/mesh-screenshots-page.c:275 src/mesh-screenshots-page.c:410
 msgctxt "ScreenshotsPage|"
 msgid "Unknown error"
-msgstr ""
+msgstr "Errore ezezaguna"
 
 #: src/mesh-screenshots-page.c:314
 msgctxt "ScreenshotsPage|"
 msgid "Imgur Album Creation"
-msgstr ""
+msgstr "Imgur albumaren sorrera"
 
 #: src/mesh-screenshots-page.c:343
 msgctxt "ScreenshotsPage|"
@@ -4412,97 +4418,97 @@ msgstr ""
 #: src/mesh-screenshots-page.c:449
 msgctxt "ScreenshotsPage|"
 msgid "Upload?"
-msgstr ""
+msgstr "Kargatu?"
 
 #: src/mesh-screenshots-page.c:691
 msgctxt "ScreenshotsPage|"
 msgid "Upload"
-msgstr ""
+msgstr "Kargatu"
 
 #: src/mesh-screenshots-page.c:694
 msgctxt "ScreenshotsPage|"
 msgid "Copy File(s)"
-msgstr ""
+msgstr "Kopiatu fitxategia(k)"
 
 #: src/mesh-screenshots-page.c:722
 msgctxt "ScreenshotsPage|"
 msgid "Screenshots"
-msgstr ""
+msgstr "Pantaila-argazkiak"
 
 #: src/mesh-servers-page.c:64
 msgctxt "ServersPage"
 msgid "Minecraft Server"
-msgstr ""
+msgstr "Minecraft zerbitzaria"
 
 #: src/mesh-servers-page.c:608
 msgctxt "ServersModel|"
 msgid "Address"
-msgstr ""
+msgstr "Helbidea"
 
 #: src/mesh-servers-page.c:608
 msgctxt "ServersModel|"
 msgid "Name"
-msgstr ""
+msgstr "Izena"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Add"
-msgstr ""
+msgstr "Gehitu"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Kendu"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Move Up"
-msgstr ""
+msgstr "Mugitu gora"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Move Down"
-msgstr ""
+msgstr "Mugitu behera"
 
 #: src/mesh-servers-page.c:666
 msgctxt "ServersPage|"
 msgid "Join"
-msgstr ""
+msgstr "Elkartu"
 
 #: src/mesh-servers-page.c:693
 msgctxt "ServersPage|"
 msgid "Ask to download"
-msgstr ""
+msgstr "Galdetu deskargatzeko"
 
 #: src/mesh-servers-page.c:693
 msgctxt "ServersPage|"
 msgid "Always download"
-msgstr ""
+msgstr "Beti deskargatu"
 
 #: src/mesh-servers-page.c:693
 msgctxt "ServersPage|"
 msgid "Never download"
-msgstr ""
+msgstr "Ez deskargatu inoiz"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Name"
-msgstr ""
+msgstr "Izena"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Address"
-msgstr ""
+msgstr "Helbidea"
 
 #: src/mesh-servers-page.c:694
 msgctxt "ServersPage|"
 msgid "Resources"
-msgstr ""
+msgstr "Baliabideak"
 
 #: src/mesh-servers-page.c:716
 msgctxt "ServersPage|"
 msgid "Servers"
-msgstr ""
+msgstr "Zerbitzariak"
 
 #: src/mesh-technic-page.c:157
 msgctxt "TechnicPage|"
@@ -4522,18 +4528,18 @@ msgstr ""
 #: src/mesh-time.c:39
 msgctxt "PlayTime"
 msgid "%1d %2h %3m"
-msgstr ""
+msgstr "%1d %2h %3m"
 
 #: src/mesh-time.c:41
 msgctxt "PlayTime"
 msgid "%1h %2m"
-msgstr ""
+msgstr "%1h %2m"
 
 #: src/mesh-time.c:44
 #, c-format
 msgctxt "PlayTime"
 msgid "%1m %2s"
-msgstr ""
+msgstr "%1m %2s"
 
 #: src/mesh-untrusted-mods-dialog.c:51
 msgctxt "UntrustedModsDialog|"
@@ -4562,7 +4568,7 @@ msgstr ""
 #: src/mesh-untrusted-mods-dialog.c:83
 msgctxt "UntrustedModsDialog|"
 msgid "Install Anyway"
-msgstr ""
+msgstr "Instalatu halere"
 
 #: src/mesh-update.c:55
 msgctxt "Update|"
@@ -4574,42 +4580,42 @@ msgstr ""
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Releases"
-msgstr ""
+msgstr "Argitalpenak"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Snapshots"
-msgstr ""
+msgstr "Bat-batekoak"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Old Snapshots"
-msgstr ""
+msgstr "Bat-bateko zaharrak"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Betas"
-msgstr ""
+msgstr "Betak"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Alphas"
-msgstr ""
+msgstr "Alfak"
 
 #: src/mesh-vanilla-page.c:36
 msgctxt "VanillaPage|"
 msgid "Experiments"
-msgstr ""
+msgstr "Esperimentuak"
 
 #: src/mesh-vanilla-page.c:133
 msgctxt "VanillaPage|"
 msgid "Filter"
-msgstr ""
+msgstr "Iragazi"
 
 #: src/mesh-vanilla-page.c:148
 msgctxt "VanillaPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Freskatu"
 
 #: src/mesh-vanilla-page.c:153
 msgctxt "VanillaPage|"
@@ -4619,12 +4625,12 @@ msgstr ""
 #: src/mesh-version-page.c:34
 msgctxt "VersionPage|"
 msgid "Install Forge"
-msgstr ""
+msgstr "Instalatu Forge"
 
 #: src/mesh-version-page.c:34
 msgctxt "VersionPage|"
 msgid "Select Forge version"
-msgstr ""
+msgstr "Hautatu Forge bertsioa"
 
 #: src/mesh-version-page.c:35
 msgctxt "VersionPage|"
@@ -4639,12 +4645,12 @@ msgstr ""
 #: src/mesh-version-page.c:36
 msgctxt "VersionPage|"
 msgid "Install NeoForge"
-msgstr ""
+msgstr "Instalatu NeoForge"
 
 #: src/mesh-version-page.c:36
 msgctxt "VersionPage|"
 msgid "Select NeoForge version"
-msgstr ""
+msgstr "Hautatu NeoForge bertsioa"
 
 #: src/mesh-version-page.c:37
 msgctxt "VersionPage|"
@@ -4659,7 +4665,7 @@ msgstr ""
 #: src/mesh-version-page.c:38
 msgctxt "VersionPage|"
 msgid "Install Fabric"
-msgstr ""
+msgstr "Instalatu Fabric"
 
 #: src/mesh-version-page.c:38
 msgctxt "VersionPage|"
@@ -4679,7 +4685,7 @@ msgstr ""
 #: src/mesh-version-page.c:40
 msgctxt "VersionPage|"
 msgid "Install Quilt"
-msgstr ""
+msgstr "Instalatu Quilt"
 
 #: src/mesh-version-page.c:40
 msgctxt "VersionPage|"
@@ -4699,7 +4705,7 @@ msgstr ""
 #: src/mesh-version-page.c:42
 msgctxt "VersionPage|"
 msgid "Install LiteLoader"
-msgstr ""
+msgstr "Instalatu LiteLoader"
 
 #: src/mesh-version-page.c:42
 msgctxt "VersionPage|"
@@ -4719,7 +4725,7 @@ msgstr ""
 #: src/mesh-version-page.c:111 src/mesh-version-page.c:474
 msgctxt "VersionPage|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-version-page.c:215
 msgctxt "VersionPage|"
@@ -4729,7 +4735,7 @@ msgstr ""
 #: src/mesh-version-page.c:218
 msgctxt "VersionPage|"
 msgid "Warning: "
-msgstr ""
+msgstr "Abisua: "
 
 #: src/mesh-version-page.c:347
 msgctxt "VersionPage|"
@@ -4777,42 +4783,42 @@ msgstr ""
 #: src/mesh-version-page.c:702
 msgctxt "VersionPage|"
 msgid "Change version"
-msgstr ""
+msgstr "Aldatu bertsioa"
 
 #: src/mesh-version-page.c:703
 msgctxt "VersionPage|"
 msgid "Move up"
-msgstr ""
+msgstr "Mugitu gora"
 
 #: src/mesh-version-page.c:704
 msgctxt "VersionPage|"
 msgid "Move down"
-msgstr ""
+msgstr "Mugitu behera"
 
 #: src/mesh-version-page.c:705
 msgctxt "VersionPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Kendu"
 
 #: src/mesh-version-page.c:707
 msgctxt "VersionPage|"
 msgid "Customize"
-msgstr ""
+msgstr "Pertsonalizatu"
 
 #: src/mesh-version-page.c:708
 msgctxt "VersionPage|"
 msgid "Edit"
-msgstr ""
+msgstr "Editatu"
 
 #: src/mesh-version-page.c:709
 msgctxt "VersionPage|"
 msgid "Revert"
-msgstr ""
+msgstr "Leheneratu"
 
 #: src/mesh-version-page.c:713
 msgctxt "VersionPage|"
 msgid "Install mods"
-msgstr ""
+msgstr "Instalatu mod-ak"
 
 #: src/mesh-version-page.c:721
 msgctxt "VersionPage|"
@@ -4827,57 +4833,57 @@ msgstr ""
 #: src/mesh-version-page.c:723
 msgctxt "VersionPage|"
 msgid "Add Empty"
-msgstr ""
+msgstr "Gehitu hutsa"
 
 #: src/mesh-version-page.c:725
 msgctxt "VersionPage|"
 msgid "Open .minecraft"
-msgstr ""
+msgstr "Ireki .minecraft"
 
 #: src/mesh-version-page.c:726
 msgctxt "VersionPage|"
 msgid "Open libraries"
-msgstr ""
+msgstr "Ireki liburutegiak"
 
 #: src/mesh-version-page.c:728
 msgctxt "VersionPage|"
 msgid "Reload"
-msgstr ""
+msgstr "Birkargatu"
 
 #: src/mesh-version-page.c:729
 msgctxt "VersionPage|"
 msgid "Download All"
-msgstr ""
+msgstr "Deskargatu dena"
 
 #: src/mesh-version-page.c:732
 msgctxt "VersionPage|"
 msgid "Filter:"
-msgstr ""
+msgstr "Iragazkia:"
 
 #: src/mesh-version-page.c:758
 msgctxt "VersionPage|"
 msgid "Version"
-msgstr ""
+msgstr "Bertsioa"
 
 #: src/mesh-version-proxy-model.c:276
 msgid "Minecraft"
-msgstr ""
+msgstr "Minecraft"
 
 #: src/mesh-version-proxy-model.c:278
 msgid "Branch"
-msgstr ""
+msgstr "Adarra"
 
 #: src/mesh-version-proxy-model.c:280
 msgid "Type"
-msgstr ""
+msgstr "Mota"
 
 #: src/mesh-version-proxy-model.c:282
 msgid "Architecture"
-msgstr ""
+msgstr "Arkitektura"
 
 #: src/mesh-version-proxy-model.c:284
 msgid "Path"
-msgstr ""
+msgstr "Bide-izena"
 
 #: src/mesh-version-proxy-model.c:286
 msgid "Released"
@@ -4885,23 +4891,23 @@ msgstr ""
 
 #: src/mesh-version-proxy-model.c:298
 msgid "The name of the version."
-msgstr ""
+msgstr "Bertsioaren izena."
 
 #: src/mesh-version-proxy-model.c:300
 msgid "Minecraft version"
-msgstr ""
+msgstr "Minecraft bertsioa"
 
 #: src/mesh-version-proxy-model.c:302
 msgid "The version's branch"
-msgstr ""
+msgstr "Bertsioaren adarra"
 
 #: src/mesh-version-proxy-model.c:304
 msgid "The version's type"
-msgstr ""
+msgstr "Bertsioaren mota"
 
 #: src/mesh-version-proxy-model.c:306
 msgid "CPU Architecture"
-msgstr ""
+msgstr "PUZ arkitektura"
 
 #: src/mesh-version-proxy-model.c:308
 msgid "Filesystem path to this version"
@@ -4918,21 +4924,21 @@ msgstr ""
 
 #: src/mesh-version-proxy-model.c:341
 msgid "Recommended"
-msgstr ""
+msgstr "Gomendatua"
 
 #: src/mesh-version-proxy-model.c:343
 msgid "Latest"
-msgstr ""
+msgstr "Azkena"
 
 #: src/mesh-version-select-dialog.c:55
 msgctxt "VersionSelectDialog|"
 msgid "Choose Version"
-msgstr ""
+msgstr "Aukeratu bertsioa"
 
 #: src/mesh-version-select-dialog.c:65 src/mesh-version-select-dialog.c:67
 msgctxt "VersionSelectDialog|"
 msgid "&Refresh"
-msgstr ""
+msgstr "&Freskatu"
 
 #: src/mesh-version-select-dialog.c:69
 msgctxt "VersionSelectDialog|"
@@ -4949,7 +4955,7 @@ msgstr ""
 #: src/mesh-version-select-widget.c:106
 msgctxt "VersionSelectWidget|"
 msgid "Error"
-msgstr ""
+msgstr "Errorea"
 
 #: src/mesh-version-select-widget.c:119
 msgctxt "VersionListView|"
@@ -4958,7 +4964,7 @@ msgstr ""
 
 #: src/mesh-visual-group.c:110
 msgid "Instances"
-msgstr ""
+msgstr "Instantziak"
 
 #: src/mesh-world-list-page.c:238
 msgctxt "WorldListPage|"
@@ -4972,29 +4978,29 @@ msgstr ""
 
 #: src/mesh-world-list-page.c:327
 msgid "Copy World"
-msgstr ""
+msgstr "Kopiatu mundua"
 
 #: src/mesh-world-list-page.c:327
 msgid "Rename World"
-msgstr ""
+msgstr "Aldatu munduaren izena"
 
 #: src/mesh-world-list-page.c:328
 msgctxt "WorldListPage|"
 msgid "Enter a new name for the copy."
-msgstr ""
+msgstr "Sartu izen berria kopiarako."
 
 #: src/mesh-world-list-page.c:328
 msgctxt "WorldListPage|"
 msgid "Enter a new world name."
-msgstr ""
+msgstr "Sartu izen berria mundurako."
 
 #: src/mesh-world-list-page.c:333
 msgid "World Name"
-msgstr ""
+msgstr "Munduaren izena"
 
 #: src/mesh-world-list-page.c:336
 msgid "Rename"
-msgstr ""
+msgstr "Aldatu izena"
 
 #: src/mesh-world-list-page.c:349
 msgctxt "WorldListPage|"
@@ -5025,15 +5031,15 @@ msgstr ""
 
 #: src/mesh-world-list-page.c:430
 msgid "Delete World?"
-msgstr ""
+msgstr "Ezabatu mundua?"
 
 #: src/mesh-world-list-page.c:431
 msgid "Delete"
-msgstr ""
+msgstr "Ezabatu"
 
 #: src/mesh-world-list-page.c:439
 msgid "Minecraft Is Running"
-msgstr ""
+msgstr "Minecraft abian dago"
 
 #: src/mesh-world-list-page.c:440
 msgid "Working with a world while Minecraft is running can cause data loss."
@@ -5041,42 +5047,42 @@ msgstr ""
 
 #: src/mesh-world-list-page.c:441
 msgid "Continue Anyway"
-msgstr ""
+msgstr "Jarraitu dena den"
 
 #: src/mesh-world-list-page.c:659
 msgctxt "WorldListPage|"
 msgid "Add"
-msgstr ""
+msgstr "Gehitu"
 
 #: src/mesh-world-list-page.c:661
 msgctxt "WorldListPage|"
 msgid "Join"
-msgstr ""
+msgstr "Elkartu"
 
 #: src/mesh-world-list-page.c:663
 msgctxt "WorldListPage|"
 msgid "Join offline"
-msgstr ""
+msgstr "Elkartu lineaz kanpo"
 
 #: src/mesh-world-list-page.c:664
 msgctxt "WorldListPage|"
 msgid "Rename"
-msgstr ""
+msgstr "Aldatu izena"
 
 #: src/mesh-world-list-page.c:665
 msgctxt "WorldListPage|"
 msgid "Copy"
-msgstr ""
+msgstr "Kopiatu"
 
 #: src/mesh-world-list-page.c:666
 msgctxt "WorldListPage|"
 msgid "Remove"
-msgstr ""
+msgstr "Kendu"
 
 #: src/mesh-world-list-page.c:667
 msgctxt "WorldListPage|"
 msgid "MCEdit"
-msgstr ""
+msgstr "MCEdit"
 
 #: src/mesh-world-list-page.c:668
 msgctxt "WorldListPage|"
@@ -5086,66 +5092,66 @@ msgstr ""
 #: src/mesh-world-list-page.c:669
 msgctxt "WorldListPage|"
 msgid "Reset Icon"
-msgstr ""
+msgstr "Berrezarri ikonoa"
 
 #: src/mesh-world-list-page.c:671
 msgctxt "WorldListPage|"
 msgid "Copy Seed"
-msgstr ""
+msgstr "Kopiatu hazia"
 
 #: src/mesh-world-list-page.c:672
 msgctxt "WorldListPage|"
 msgid "Refresh"
-msgstr ""
+msgstr "Freskatu"
 
 #: src/mesh-world-list-page.c:673
 msgctxt "WorldListPage|"
 msgid "View Folder"
-msgstr ""
+msgstr "Ikusi karpeta"
 
 #: src/mesh-world-list-page.c:705
 msgctxt "WorldListPage|"
 msgid "Worlds"
-msgstr ""
+msgstr "Munduak"
 
 #: src/mesh-world.c:243
 msgctxt "GameType"
 msgid "Survival"
-msgstr ""
+msgstr "Biziraupena"
 
 #: src/mesh-world.c:244
 msgctxt "GameType"
 msgid "Creative"
-msgstr ""
+msgstr "Sortzailea"
 
 #: src/mesh-world.c:245
 msgctxt "GameType"
 msgid "Adventure"
-msgstr ""
+msgstr "Abentura"
 
 #: src/mesh-world.c:246
 msgctxt "GameType"
 msgid "Spectator"
-msgstr ""
+msgstr "Ikuslea"
 
 #: src/mesh-world.c:252
 msgctxt "GameType"
 msgid "Unknown (%"
-msgstr ""
+msgstr "Ezezaguna (%"
 
 #: src/mesh-world.c:253
 msgctxt "GameType"
 msgid "Undefined"
-msgstr ""
+msgstr "Definitu gabe"
 
 #: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:3
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:5
 msgid "MeshMC"
-msgstr ""
+msgstr "MeshMC"
 
 #: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:4
 msgid "Minecraft Launcher"
-msgstr ""
+msgstr "Minecraft abiarazlea"
 
 #: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:5
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:6
@@ -5154,7 +5160,7 @@ msgstr ""
 
 #: data/org.gnome.gitlab.msduman.MeshMC.desktop.in:12
 msgid "game;minecraft;mod;modpack;"
-msgstr ""
+msgstr "jokoa;minecraft;mod;modpack;"
 
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:13
 msgid ""
