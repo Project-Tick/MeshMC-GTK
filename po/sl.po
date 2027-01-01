@@ -21,7 +21,6 @@ msgid "The Project Tick and MeshMC Contributors"
 msgstr "Sodelavci:"
 
 #: src/mesh-about-dialog.c:61
-#, fuzzy
 msgid "translator-credits"
 msgstr "Martin Srebotnjak <miles@filmsi.net>"
 
@@ -110,7 +109,6 @@ msgid "Model"
 msgstr "Model"
 
 #: src/mesh-accounts-dialog.c:957
-#, fuzzy
 msgctxt "AccountsDialog|"
 msgid "Classic"
 msgstr "Klasično"
@@ -439,6 +437,8 @@ msgid ""
 "No compatible Java %d runtime could be installed. Check the launch log for "
 "details."
 msgstr ""
+"Združljivega izvajalnega okolja Java %d ni bilo mogoče namestiti. Za "
+"podrobnosti preverite zapisnik zagona."
 
 #: src/mesh-check-java.c:201
 #, fuzzy
@@ -1137,7 +1137,7 @@ msgstr ""
 #: src/mesh-download-summary-dialog.c:311
 msgctxt "DownloadSummaryDialog|"
 msgid "Optional dependency. Tick to include it."
-msgstr ""
+msgstr "Izbirna odvisnost. Označite za vključitev."
 
 #: src/mesh-download-summary-dialog.c:319
 #, fuzzy
@@ -1297,11 +1297,15 @@ msgid "Result"
 msgstr "Rezultat"
 
 #: src/mesh-export-list-dialog.c:328
+#, fuzzy
 msgctxt "ExportListDialog|"
 msgid ""
 "This depends on the mods' metadata. To ensure it is available, run an update "
 "on the instance. Installing the updates isn't necessary."
 msgstr ""
+"To je odvisno od metapodatkov modifikacij. Da zagotovite njihovo "
+"razpoložljivost, zaženite posodobitev instance. Namestitev posodobitev ni "
+"potrebna."
 
 #: src/mesh-export-list-dialog.c:334
 msgctxt "ExportListDialog|"
@@ -1562,6 +1566,8 @@ msgid ""
 "Failed to download pack information for code %1.\n"
 "Should it be removed now?"
 msgstr ""
+"Prenos podatkov o paketu za kodo %1 ni uspel.\n"
+"Ali naj bodo zdaj odstranjeni?"
 
 #: src/mesh-ftb-legacy-page.c:378
 #, fuzzy
@@ -1669,6 +1675,8 @@ msgid ""
 "The <a href=\"%1\">link to the uploaded log</a> has been placed in your "
 "clipboard."
 msgstr ""
+"<a href=\"%1\">Povezava do naloženega zapisnika</a> je bila shranjena v "
+"odložišče."
 
 #: src/mesh-gui-util.c:307
 #, fuzzy
@@ -1677,7 +1685,7 @@ msgstr "Naloži"
 
 #: src/mesh-gui-util.c:326
 msgid "The log file is too big. You'll have to upload it manually."
-msgstr ""
+msgstr "Datoteka zapisnika je prevelika. Prenesti jo boste morali ročno."
 
 #: src/mesh-gui-util.c:455
 #, fuzzy
@@ -1787,6 +1795,7 @@ msgid "Java path:"
 msgstr "Pot za Javo:"
 
 #: src/mesh-instance-settings-page.c:80 src/mesh-instance-settings-page.c:112
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "Java arguments"
 msgstr "Argumenti Jave"
@@ -2009,9 +2018,10 @@ msgid "Miscellaneous"
 msgstr "Razno"
 
 #: src/mesh-instance-settings-page.c:599
+#, fuzzy
 msgctxt "InstanceSettingsPage|"
 msgid "The amount of memory Minecraft is started with."
-msgstr "Količina pomnilnika, s katerim se zažene Minecraft."
+msgstr "Količina pomnilnika, ki ga uporablja proces"
 
 #: src/mesh-instance-settings-page.c:599
 msgctxt "InstanceSettingsPage|"
@@ -2118,7 +2128,7 @@ msgstr ""
 #: src/mesh-java-common.c:93
 #, fuzzy
 msgid "JVM arguments warning"
-msgstr "Opozorilo argumentov JVM"
+msgstr "Argumenti:\n"
 
 #: src/mesh-java-common.c:102
 msgctxt "JavaCommon"
@@ -2132,7 +2142,7 @@ msgstr ""
 #: src/mesh-java-common.c:103
 #, fuzzy
 msgid "Java test success"
-msgstr "Preizkus Jave uspešno zaključen"
+msgstr "Uspešno zaključeno."
 
 #: src/mesh-java-common.c:107
 msgid "The specified Java binary didn't work with the arguments you provided:"
@@ -2151,9 +2161,10 @@ msgid "Loading runtime details..."
 msgstr "Poteka nalaganje podrobnosti programa …"
 
 #: src/mesh-java-download-dialog.c:55
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Downloading Java..."
-msgstr "Prejemanje Jave …"
+msgstr "Prejemanje …"
 
 #: src/mesh-java-download-dialog.c:55
 msgctxt "JavaDownloadDialog|"
@@ -2166,6 +2177,7 @@ msgid "Yes (%1)"
 msgstr "Da (%1)"
 
 #: src/mesh-java-download-dialog.c:233
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "None"
 msgstr "Brez"
@@ -2184,9 +2196,13 @@ msgstr ""
 "Kontrolna vsota: %4"
 
 #: src/mesh-java-download-dialog.c:271
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "%1 (Intel)"
-msgstr "%1 (Intel)"
+msgstr ""
+"Uporabite barvno paleto, če je količina barv manjša ali enaka tej količini, "
+"ali -1, če želite uporabiti privzeto kodiranje.\n"
+"Uporablja se za modularno kodiranje."
 
 #: src/mesh-java-download-dialog.c:279 src/mesh-java-download-dialog.c:329
 #: src/mesh-java-download-dialog.c:448
@@ -2213,24 +2229,28 @@ msgid "Failed to load runtime details: %1"
 msgstr "Povezane datoteke ni bilo mogoče naložiti: %1"
 
 #: src/mesh-java-download-dialog.c:349
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Failed to load versions: %1"
-msgstr "Nalaganje različic je spodletelo: %1"
+msgstr "Nalaganje predloge %1 je spodletelo."
 
 #: src/mesh-java-download-dialog.c:425
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Loading builds for %1..."
-msgstr "Nalaganje gradenj za %1 …"
+msgstr "Poteka nalaganje …"
 
 #: src/mesh-java-download-dialog.c:451
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Loading versions for %1..."
-msgstr "Nalaganje različic za %1 …"
+msgstr "Različice"
 
 #: src/mesh-java-download-dialog.c:488
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Java Download Failed"
-msgstr "Prejemanje Jave ni uspelo"
+msgstr "Prejemanje ni uspelo"
 
 #: src/mesh-java-download-dialog.c:500
 msgctxt "JavaDownloadDialog|"
@@ -2261,9 +2281,10 @@ msgid "Already Installed"
 msgstr "Že nameščeno"
 
 #: src/mesh-java-download-dialog.c:588
+#, fuzzy
 msgctxt "JavaDownloadDialog|"
 msgid "Download Java"
-msgstr "Prenesi _Javo"
+msgstr "_Java"
 
 #: src/mesh-java-download-dialog.c:608
 msgctxt "JavaDownloadDialog|"
@@ -2724,10 +2745,9 @@ msgid "Instances"
 msgstr "_Primeri"
 
 #: src/mesh-launcher-page.c:52
-#, fuzzy
 msgctxt "LauncherPage|"
 msgid "Mods"
-msgstr "Modifikacije"
+msgstr ""
 
 #: src/mesh-launcher-page.c:52
 msgctxt "LauncherPage|"
@@ -2802,7 +2822,7 @@ msgstr "Zaženi/ustavi beleženje učinkovitosti delovanja"
 #: src/mesh-launcher-page.c:115
 msgctxt "LauncherPage|"
 msgid "The applications menu starts another copy of MeshMC, in %1."
-msgstr "Meni programov zažene še en program MeshMC v mapi %1."
+msgstr ""
 
 #: src/mesh-launcher-page.c:126
 msgctxt "LauncherPage|"
@@ -2810,7 +2830,6 @@ msgid ""
 "MeshMC is installed as a package here: the package provides its applications "
 "menu entry."
 msgstr ""
-"MeshMC je tukaj nameščen kot paket: paket omogoča vnos v meniju programov."
 
 #: src/mesh-launcher-page.c:129
 #, fuzzy
@@ -2824,8 +2843,6 @@ msgid ""
 "MeshMC is hidden from the applications menu. Its entry stays, to give "
 "MeshMC's windows their icon."
 msgstr ""
-"MeshMC je skrit iz menija programov. Njegova vnosna postavka ostane, da se "
-"oknom programa MeshMC prikažejo ustrezne ikone."
 
 #: src/mesh-launcher-page.c:132
 msgctxt "LauncherPage|"
@@ -2833,8 +2850,6 @@ msgid ""
 "The applications menu has an entry for MeshMC that MeshMC didn't make. It is "
 "left as it is."
 msgstr ""
-"V meniju programov je vnos za MeshMC, ki ga ni ustvaril sam MeshMC. Pusti se "
-"tak, kot je."
 
 #: src/mesh-launcher-page.c:153 src/mesh-launcher-page.c:388
 #, fuzzy
@@ -2855,9 +2870,6 @@ msgid ""
 "one '!'. Java is known to cause problems if that is the case, your instances "
 "(probably) won't start!"
 msgstr ""
-"Poskušate določiti mapo za instance, katere pot vsebuje vsaj en znak »!«. V "
-"takšnem primeru je znano, da Java povzroča težave, zato se vaše instance "
-"(verjetno) ne bodo zagnale!"
 
 #: src/mesh-launcher-page.c:232
 msgctxt "LauncherPage|"
@@ -4437,9 +4449,12 @@ msgid "Include global datapacks folder:"
 msgstr "Vključi mapo"
 
 #: src/mesh-modrinth-export-dialog.c:354
+#, fuzzy
 msgctxt "ModrinthExportDialog|"
 msgid "Use this if your modpack contains a mod which adds global datapacks."
 msgstr ""
+"To uporabite, če vaš paket modifikacij vsebuje modifikacijo, ki dodaja "
+"globalne podatkovne pakete."
 
 #: src/mesh-modrinth-pack-manifest.c:300
 #, fuzzy
@@ -5139,9 +5154,10 @@ msgstr ""
 "delamo bete! Prosimo, da jih preizkusite!"
 
 #: src/mesh-vanilla-page.c:36
+#, fuzzy
 msgctxt "VanillaPage|"
 msgid "Alphas"
-msgstr ""
+msgstr "Alfe"
 
 #: src/mesh-vanilla-page.c:36
 #, fuzzy
@@ -5775,16 +5791,22 @@ msgid ""
 "to play different versions of the game with their own mods, worlds and "
 "settings."
 msgstr ""
+"MeshMC je zaganjalnik za Minecraft: Java Edition. Ustvarite ločene instance "
+"za igranje različnih različic igre, od katerih ima vsaka svoje modifikacije, "
+"svetove in nastavitve."
 
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:14
 msgid ""
 "Playing the full game requires a Microsoft account that owns Minecraft: Java "
 "Edition. You can organize instances and import modpacks before signing in."
 msgstr ""
+"Za igranje celotne igre je potreben Microsoftov račun, ki ima v lasti "
+"Minecraft: Java Edition. Instance lahko urejate in pakete modifikacij "
+"uvozite, še preden se prijavite."
 
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:16
 msgid "Install loaders such as Fabric, Forge, NeoForge and Quilt."
-msgstr ""
+msgstr "Namestite nalagalnike, kot so Fabric, Forge, NeoForge in Quilt."
 
 #: data/org.gnome.gitlab.msduman.MeshMC.metainfo.xml.in:17
 msgid ""
